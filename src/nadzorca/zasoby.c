@@ -21,10 +21,23 @@ static int moc_stan = -1;          /* the battery state it was measured in */
 static struct k1_komunikat pomiar_wyslany;
 static int pomiar_znany;
 int bateria_okienko; /* gui's battery popover is open: read every BATERIA_CO_ZASOBY s */
+static struct k1_bat_kierunek bat_kier = { -1, -1, 0, 0 }; /* 0.13.5 step 3: charging the kernel does not say */
+static int bat_powod = -1, bat_stan_jadra = -1;
 
 void odczytaj_baterie(double t)
 {
+    int jadro, powod;
     k1_bateria_odczytaj(SYS "/class/power_supply", &bateria_teraz);
+    jadro = bateria_teraz.stan;
+    powod = k1_bateria_kierunek(&bat_kier, &bateria_teraz, t);
+    if (powod != bat_powod || jadro != bat_stan_jadra) {
+        if (powod != K1_BAT_KIER_JADRO || bat_powod > K1_BAT_KIER_JADRO) /* K1 corrects it, or stopped: one line */
+            k1_log(TAG, "bateria: stan od jądra %d (%s), K1: %s", jadro,
+                   jadro == K1_BAT_NIEZNANY ? "nieznany" : jadro == K1_BAT_NIE_LADUJE ? "nie ładuje" : "pewny",
+                   k1_bat_kier_nazwa(powod));
+        bat_powod = powod;
+        bat_stan_jadra = jadro;
+    }
     bateria_odczytana = 1;
     if (bateria_teraz.stan != moc_stan) { /* charging ↔ discharging: start the average again */
         moc_stan = bateria_teraz.stan;

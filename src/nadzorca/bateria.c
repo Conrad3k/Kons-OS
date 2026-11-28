@@ -167,6 +167,7 @@ static void wpis(int katalog, const char *nazwa, struct zbior *z, struct k1_bate
         return;
     if (czytaj(fd, "type", typ, sizeof typ) == 0) {
         if (strcmp(typ, "Mains") == 0) {
+            b->zasilacz_jest = 1;
             if (liczba(fd, "online") == 1)
                 b->zasilacz = 1;
         } else if (strcmp(typ, "Battery") == 0 && !(czytaj(fd, "scope", s, sizeof s) == 0 && strcmp(s, "Device") == 0) &&
@@ -224,7 +225,7 @@ int k1_bateria_odczytaj(const char *katalog, struct k1_bateria *b)
     b->obecna = 0;
     b->procent = -1;
     b->stan = K1_BAT_NIEZNANY;
-    b->zasilacz = 0;
+    b->zasilacz = b->zasilacz_jest = 0;
     b->moc_mw = b->energia_mwh = b->pelna_mwh = -1;
     d = opendir(katalog);
     if (d == NULL)
@@ -236,6 +237,62 @@ int k1_bateria_odczytaj(const char *katalog, struct k1_bateria *b)
     if (z.baterie > 0)
         podsumuj(&z, b);
     return 0;
+}
+
+void k1_bat_kier_init(struct k1_bat_kierunek *k)
+{
+    k->min = k->max = -1;
+    k->kierunek = 0;
+    k->kiedy = 0;
+}
+
+/* The charge in per mille of the full one: from the energy (finer), else from the percent; -1 unknown. */
+static long long promile(const struct k1_bateria *b)
+{
+    if (b->energia_mwh >= 0 && b->pelna_mwh > 0)
+        return b->energia_mwh * 1000 / b->pelna_mwh;
+    return b->procent >= 0 ? b->procent * 10LL : -1;
+}
+
+int k1_bateria_kierunek(struct k1_bat_kierunek *k, struct k1_bateria *b, double t)
+{
+    long long v = promile(b);
+    if (!b->obecna || (b->stan != K1_BAT_NIEZNANY && b->stan != K1_BAT_NIE_LADUJE) || !b->zasilacz_jest || v < 0) {
+        k1_bat_kier_init(k);
+        return K1_BAT_KIER_JADRO;
+    }
+    if (!b->zasilacz) {
+        k1_bat_kier_init(k);
+        b->stan = K1_BAT_ROZLADOWANIE;
+        return K1_BAT_KIER_ODLACZONY;
+    }
+    if (k->min < 0)
+        k->min = k->max = v;
+    k->min = v < k->min ? v : k->min;
+    k->max = v > k->max ? v : k->max;
+    if (v - k->min >= K1_BAT_KIER_PROG || k->max - v >= K1_BAT_KIER_PROG) {
+        k->kierunek = v - k->min >= K1_BAT_KIER_PROG ? 1 : -1;
+        k->kiedy = t;
+        k->min = k->max = v; /* from here on: the noise around the new charge */
+    } else if (k->kierunek != 0 && t - k->kiedy > K1_BAT_KIER_WAZNY_S) {
+        k->kierunek = 0;
+    }
+    if (k->kierunek != 0) {
+        b->stan = k->kierunek > 0 ? K1_BAT_LADOWANIE : K1_BAT_ROZLADOWANIE;
+        return k->kierunek > 0 ? K1_BAT_KIER_WZROST : K1_BAT_KIER_SPADEK;
+    }
+    b->stan = b->procent >= 100 ? K1_BAT_PELNA : K1_BAT_NIE_LADUJE;
+    return b->procent >= 100 ? K1_BAT_KIER_PELNA : K1_BAT_KIER_STOI;
+}
+
+const char *k1_bat_kier_nazwa(int powod)
+{
+    static const char *const t[] = { "jak mówi jądro", "zasilacz odłączony — na baterii",
+                                     "zasilacz podłączony, ładunek rośnie — ładowanie",
+                                     "zasilacz podłączony, ładunek spada — na baterii",
+                                     "zasilacz podłączony, ładunek stoi — nie ładuje",
+                                     "zasilacz podłączony, 100 % — naładowana" };
+    return powod > 0 && powod < (int)(sizeof t / sizeof t[0]) ? t[powod] : t[0];
 }
 
 void k1_bat_hist_init(struct k1_bat_historia *h, int interwal)

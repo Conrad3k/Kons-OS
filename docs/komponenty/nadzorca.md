@@ -29,6 +29,18 @@ Od 0.9.0 drugie gniazdo: rtnetlink (`NETLINK_ROUTE`, grupa `RTMGRP_LINK`; tylko 
 sieciowa, karta usunięta, kabel włożony albo wyjęty. Wiadomość tylko budzi nadzorcę; co się zmieniło, czyta z sysfs
 (`class/net/*/carrier`) — `siec.c`, bez parsowania wiadomości.
 
+## Ładowanie, którego jądro nie mówi (0.13.5 krok 3, T8)
+Stan baterii jest słowem jądra (`status`: Charging, Discharging, Full, Not charging; inne — „nieznany”). Niektóre
+laptopy (Lenovo Y700) przy ładowaniu podają „Unknown”, więc ikony ładowania nie było. Czysta reguła
+`k1_bateria_kierunek` (`bateria.c`, test na hoście) poprawia tylko stan **niepewny** („nieznany”, „nie ładuje”) i tylko,
+gdy komputer ma zasilacz w sysfs (`Mains`): zasilacz odłączony — na baterii; podłączony i ładunek (energia, inaczej
+procent; w promilach pełnego) wzrósł o ponad 2,5 % od najniższego odczytu — ładowanie, przez 10 min od ostatniego
+wzrostu; spadł o tyle — na baterii; ani to, ani to — „zasilacz podłączony, nie ładuje” (przy 100 % — naładowana). Szum
+±1 % nie rusza ikony; tryb oszczędzania baterii Lenovo („Not charging” przy 60 %, ładunek stoi) zostaje „nie ładuje”.
+Stanu, który jądro mówi wprost, K1 nie zmienia. Log tylko przy zmianie: „bateria: stan od jądra 4 (nie ładuje), K1:
+zasilacz podłączony, ładunek rośnie — ładowanie”. Test: `scripts/test-m5.sh` (drugi start z pendrive'a — tablica ACPI
+ze stanem 0 i ładunkiem rosnącym przy każdym odczycie).
+
 ## Historia baterii (0.6.0)
 Nadzorca jest klientem skarbca jako właściciel `K1_WL_SYSTEM` (obiekt `K1_OB_BATERIA`, format
 `k1_bat_arch.h`): odczyt raz po otwarciu magazynu, zapis tego uruchomienia od razu, co 5 min i przy
