@@ -49,7 +49,7 @@ rm -f "$TESTY"/dzwiek-*.png "$TESTY/dzwiek.log" "$TESTY/dzwiek.sock" "$WAV"
 r=0
 
 cat > "$K1_BUDOWA/dzwiek.py" <<'PY'
-import os, sys
+import os, re, sys
 sys.path.insert(0, os.environ["K1_TESTY_PY"])
 from k1qemu import Maszyna
 log, mon, out, limit = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4])
@@ -83,6 +83,11 @@ q.sprawdz("przełącznik w okienku: scena głośników wyłączona (próby niże
           q.czekaj_na(lambda: not (q.element(OK, "Kons Spatial Audio") or {}).get("stan", 1) & 1, czas=30))
 q.sprawdz("NEGATYWNY/węzły: /dev/snd ma tylko usługa dźwięku (program testowy patrzy na deskryptory)",
           q.czekaj(r"K1-TEST: dźwięk: węzły karty ma tylko usługa dźwięku", czas=30))
+
+
+def slad(wzor, n=14):
+    """The lines of the whole log matching `wzor` (the last n): a failure's details, also from before the check."""
+    return " ‖ ".join([w for w in q.tekst().splitlines() if re.search(wzor, w)][-n:]) or "brak"
 
 
 def glosnosc(proc):
@@ -195,7 +200,8 @@ q.klik_w("Ustawienia", "Powiedz coś")
 q.sprawdz("„Powiedz coś”: usługa nagrywa, Ustawienia słyszą tylko poziom — pasek rośnie ponad połowę (ton −12 dB)",
           q.czekaj(r"K1-DZWIEK: mikrofon: słucha Ustawienia \(poziom\)", czas=30) and
           q.czekaj(r"K1-DZWIEK: mikrofon nagrywa", czas=30) and
-          q.czekaj(r"K1-USTAWIENIA: mikrofon: słychać \(poziom ponad połowę\)", czas=60))
+          q.czekaj(r"K1-USTAWIENIA: mikrofon: słychać \(poziom ponad połowę\)", czas=60),
+          slad(r"uruchomiono dzwiek|ton testowy|pierwszy okres|usługa dźwięku (zabita|nie zabita)"))
 q.sprawdz("znak „mikrofon włączony” na górnym pasku (pulpit wie od usługi dźwięku)",
           q.czekaj(r"K1-GUI: mikrofon: znak pokazany", czas=30) and q.czekaj_na_element("Pasek górny", "Mikrofon", czas=30))
 q.zrzut("mikrofon-ustawienia", gdy=lambda w, h, px: True)
@@ -368,7 +374,8 @@ q.sprawdz("strefa próbna z mikrofonem: VMM dostaje zgodę, karta gościa ma wej
           q.czekaj(r"K1-TEST: mikrofon: strefa próbna słucha — uruchomiona", czas=240) and
           q.czekaj(r"K1-NADZORCA: strefa 1 \(.*\): .*, mikrofon, gość testowy", czas=60) and
           q.czekaj(r"K1-DZWIEK: mikrofon: słucha strefa \(próbki\)", czas=240) and
-          q.czekaj(r"K1-GOSC: mikrofon: ton", czas=240))
+          q.czekaj(r"K1-GOSC: mikrofon: ton", czas=240),
+          slad(r"K1-STREFA: (gość|strefa 1: koniec|dźwięk|mikrofon)|K1-NADZORCA: strefa 1 \(|K1-TEST: mikrofon: strefa", 30))
 q.sprawdz("znak mikrofonu na pasku okna sesji (ekran od pulpitu) i na górnym pasku",
           q.czekaj(r"K1-EKRAN: strefa 1: mikrofon słucha(?!,)", czas=60) and
           q.czekaj_na_element(SZ, "Wycisz mikrofon sesji", czas=60) and q.element("Pasek górny", "Mikrofon") is not None)

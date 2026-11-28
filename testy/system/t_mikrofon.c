@@ -121,19 +121,26 @@ void t_mikrofon(void)
 }
 
 /* scripts/test-dzwiek.sh: once Ustawienia → Dźwięk shows "Powiedz coś", the test tone goes into the microphone (QEMU's
- * card records silence) — the script then sees the bar move. */
+ * card records silence) — the script then sees the bar move. The tone lives in the service's process: a new one (the
+ * service restarted, e.g. killed by the test earlier) gets it again — CI once recorded without it. */
 void t_mikrofon_opis(const struct k1_opis_el *el, int n)
 {
-    static int zrobione;
+    static long dla; /* the sound service's process that has the tone */
+    long pid;
     int fd;
-    for (int i = 0; i < n && !zrobione; i++)
+    for (int i = 0; i < n; i++)
         if (strncmp(el[i].nazwa, "Powiedz coś", sizeof el[i].nazwa) == 0) {
-            zrobione = 1;
+            pid = find_process("dzwiek");
+            if (pid <= 0 || pid == dla)
+                return;
+            dla = pid;
             fd = t_dzw_kanal(0, 0);
             if (fd >= 0)
                 t_dzw_wyslij(fd, k1_komunikat_nowy(K1_KOM_DZWIEK_MIKROFON, 0, K1_DZW_MIK_TESTOWY, 1, 0, 0, 0), -1);
-            k1_log(TAG, "mikrofon: ton testowy %s", fd >= 0 && !stracil(fd, 1) ? "włączony" : "NIE włączony");
+            k1_log(TAG, "mikrofon: ton testowy %s (usługa dźwięku: pid %ld)",
+                   fd >= 0 && !stracil(fd, 1) ? "włączony" : "NIE włączony", pid);
             if (fd >= 0)
                 close(fd);
+            return;
         }
 }
