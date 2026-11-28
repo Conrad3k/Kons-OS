@@ -11,7 +11,7 @@ Brakuje: drogi, którą do K1 trafia inna obca aplikacja, miejsca na jej obraz, 
 i rozmów przez UDP.
 Ten plik jest SAMODZIELNY: cel, kroki, ich stan, luki (punkt 5) i decyzje (punkt 4). Mapa drogi: docs/DO_ZROBIENIA.txt.
 Korekta 2026-11-28 (prośba właściciela): mikrofon w K1 i znak „mikrofon włączony” (krok 4 a–b, D6, T10, L14 część
-o nagrywaniu, L16 część o znaku) przechodzą do wersji 0.13.5 „Mikrofon” (docs/PLAN-0.13.5.txt), która idzie przed tym
+o nagrywaniu, L16 część o znaku) przechodzą do wersji 0.13.5 „Mikrofon” (docs/archiwum/PLAN-0.13.5.txt), która idzie przed tym
 planem. Tu w kroku 4 zostają: zgoda „mikrofon” w wierszu aplikacji (D5 — Discord dostaje wejście drogą z 0.13.5) i UDP
 w Raptor Bridge. 0.13.5 zajmie ADR 0065 — numery ADR w tabeli niżej przesuwają się o jeden.
 Plik jest planem, nie specyfikacją: każdy krok ze zmianą architektury ustala swój ADR (od 0065, kolejne wolne — 0061 i

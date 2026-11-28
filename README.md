@@ -41,22 +41,23 @@ w osobnej „klatce”, a system sprawdza przy starcie, czy nikt go nie podmieni
 | 0.12.3 Dźwięk wysokiej jakości | czystszy dźwięk (liczenie z zapasem, 24 bity do karty, przeglądarka we własnym formacie), korektor systemowy (10 pasm, gotowe ustawienia), Kons Spatial Audio — dźwięk przestrzenny ze sceną do przeciągania, gotowymi scenami i „Posłuchaj” | PRZETESTOWANE w QEMU (karta zapisuje dźwięk do pliku: przezroczystość, korektor, pasma sceny; ADR 0055); odsłuch — na sprzęcie (lista w `docs/DO_ZROBIENIA.txt`) |
 | 0.13 Bezpieczny start | nowa wersja trafia do laptopa 20 minut po wydaniu (czas na zatrzymanie, gdyby ktoś przejął GitHuba), ogłoszenie z terminem, TPM 2.0 — starsza wersja nie otworzy danych, cofnięte dane wykryte, tryb ratunkowy (Esc przy starcie: poprzednia wersja, raport na pendrive), obraz wydania bez portu szeregowego i z ekranem awarii, nowa klawiatura lub mysz z USB czeka na „Pozwól”, Ctrl+Alt+Del — ekran zabezpieczeń K1 i hasło tylko tam | PRZETESTOWANE w QEMU z KVM i swtpm (ADR 0056–0062); Secure Boot, TPM i Esc przy starcie — na sprzęcie |
 | 0.13.2 Filmy kartą | film w przeglądarce rozpakowuje karta graficzna (H.264; sesja z przełącznikiem „Szybka grafika i filmy”, strony dostają prośbę o H.264), każdą prośbę strefy sprawdza dekoder filmów K1; filmy H.264 grają w każdej sesji | PRZETESTOWANE w QEMU ze strefą próbną i dekoderem testowym, sterownik VA na hoście (ADR 0063); film na karcie Intela — na sprzęcie |
-| 0.13.5 Mikrofon | mikrofon wbudowany (cyfrowy) i w słuchawkach: Ustawienia → Dźwięk (poziom, próba), przeglądarka tylko w sesji z przełącznikiem „Mikrofon”, znak „mikrofon włączony” rysowany przez K1; gładziki starszych MacBooków, ładowanie baterii rozpoznawane pewniej | PLANOWANE (`docs/PLAN-0.13.5.txt`) |
-| 0.14 Aplikacje | Sklep w K1 (jedyna droga obcej aplikacji), aplikacje ze Sklepu w osobnych strefach — pierwsza: Discord z rozmowami głosowymi; mikrofon w K1 | PLANOWANE (`docs/PLAN-0.14.0.txt`) |
+| 0.13.5 Mikrofon | mikrofon wbudowany i w słuchawkach: Ustawienia → Dźwięk (poziom, wyciszenie, „Powiedz coś” z paskiem), przeglądarka tylko w sesji z przełącznikiem „Mikrofon”, znak „mikrofon włączony” rysowany przez K1 (kliknięcie wycisza); gładziki starszych MacBooków i Magic Trackpad na kablu, ikona ładowania także na laptopach, które go nie zgłaszają | PRZETESTOWANE w QEMU (drugi kodek z wejściem, ton testowy, strefa próbna z mikrofonem i bez; bateria ACPI z rosnącym ładunkiem; ADR 0065); mikrofon, gładzik MacBooka i ładowanie Y700 — na sprzęcie |
+| 0.14 Aplikacje | Sklep w K1 (jedyna droga obcej aplikacji), aplikacje ze Sklepu w osobnych strefach — pierwsza: Discord z rozmowami głosowymi (mikrofon z 0.13.5) | PLANOWANE (`docs/PLAN-0.14.0.txt`) |
 | 0.15 | audyt końcowy → 1.0 | PLANOWANE |
 
 Od 0.9 etapy to numery wersji (ADR 0035, 0053, 0064); wcześniejsze etapy M0–M6 zostały w tabeli jako historia.
 Plan — co teraz, co dalej i czego potrzeba od właściciela: [`docs/DO_ZROBIENIA.txt`](docs/DO_ZROBIENIA.txt). Zasady:
 [`docs/SPEC.md`](docs/SPEC.md). Co się zmieniło: [`CHANGELOG.md`](CHANGELOG.md).
 
-**Co już jest (0.13.2):** K1 działa w maszynie wirtualnej i z pendrive'a na laptopach (ThinkPad X230, Lenovo IdeaPad
+**Co już jest (0.13.5):** K1 działa w maszynie wirtualnej i z pendrive'a na laptopach (ThinkPad X230, Lenovo IdeaPad
 110), a Instalator zapisuje go na dysk. Pulpit jak w Windows 11, w stylu K1: ikony na pulpicie (aplikacje, Kosz, Twoje
 pliki i foldery z folderu Pulpit), pasek na dole z menu Start i przypiętymi aplikacjami (Zegar, Notatki, Ustawienia, Zasoby,
 Kalkulator, Pliki, Przeglądarka; w menu Start też Instalator i Podgląd), pasek na górze (sieć, bateria — kliknięcie pokazuje czas i pobór
 mocy, dźwięk, data i godzina), okna, Alt+Tab, menu pod prawym przyciskiem i polska klawiatura. **Pliki**: foldery jak w Windows (Pulpit,
 Dokumenty, Obrazy…), Kosz, przeciąganie i zaznaczanie wielu, „Otwórz za pomocą”, zdjęcia z pendrive'a z aparatu albo
 telefonu (FAT; tylko odczyt i import), **Podgląd** zdjęć (PNG, JPEG, GIF, BMP, WebP, do 100 Mpx), tapeta z własnego
-zdjęcia. Zna dyski SATA/NVMe oraz klawiatury, myszy, touchpady i pamięci USB. Notatki, pliki, ustawienia i hasło są
+zdjęcia. Zna dyski SATA/NVMe oraz klawiatury, myszy, touchpady (od 0.13.5 także gładziki starszych MacBooków) i pamięci
+USB. Notatki, pliki, ustawienia i hasło są
 zaszyfrowane na partycji K1-DANE (pendrive albo dysk po instalacji). **Sieć** kablem i Wi-Fi: adres od routera, zegar
 z internetu, lista sieci, hasło wpisane raz; z zewnątrz nic w K1 nie odpowiada. **Przeglądarka**: Firefox w osobnej
 mikro-maszynie (strefie) w zaufanej ramce K1, sesje Ogólna / Bank / Prywatna, okno o dowolnym rozmiarze, **szybka
@@ -72,13 +73,17 @@ Dźwięk; K1 pamięta głośność. Przeglądarka gra przez K1 (kartę dźwięko
 głośnik na pasku okna — kliknięcie ją wycisza. Od 0.12.3 dźwięk jest czystszy (bez „ziarna” przy cichym graniu, 24 bity,
 gdy karta je przyjmuje), Ustawienia → Dźwięk mają **korektor** (10 pasm, gotowe ustawienia, osobno głośniki i słuchawki)
 i **Kons Spatial Audio** — dźwięk przestrzenny: scena z góry, na której przeciągasz pasma (bas, środek, góra) wokół głowy,
-gotowe sceny (Kino, Koncert…), „Posłuchaj”; w słuchawkach naprawdę wokół głowy, na głośnikach szerszy dźwięk. **Aktualizacje**: K1 na dysku sam sprawdza wydania na GitHubie, pobiera
+gotowe sceny (Kino, Koncert…), „Posłuchaj”; w słuchawkach naprawdę wokół głowy, na głośnikach szerszy dźwięk.
+**Mikrofon** (0.13.5): wbudowany albo w słuchawkach — Ustawienia → Dźwięk (poziom, „Wycisz”, „Powiedz coś” z paskiem);
+słyszy go tylko to, czemu pozwolisz: Ustawienia i sesja przeglądarki z przełącznikiem „Mikrofon” (domyślnie wyłączony).
+Gdy coś słucha, K1 rysuje **znak „mikrofon włączony”** na górnym pasku i na pasku okna sesji — kliknięcie wycisza;
+przy ekranie zabezpieczeń mikrofon milczy. Rozmowy na stronach (Meet, Teams) — dopiero w 0.14. **Aktualizacje**: K1 na dysku sam sprawdza wydania na GitHubie, pobiera
 nową wersję i pyta przed instalacją (Ustawienia → Aktualizacje). **Bezpieczny start** (0.13.0): nowa wersja czeka
 20 minut po wydaniu, starsza nie otworzy danych (TPM 2.0), **Ctrl+Alt+Del** zawsze otwiera ekran zabezpieczeń K1 (tam
 ustawiasz hasło — żadna strona go nie podrobi), nowa klawiatura albo mysz z USB czeka na „Pozwól”, a gdy K1 nie wstaje —
 **tryb ratunkowy** (Esc w pierwszej sekundzie startu albo sam po dwóch nieudanych startach: poprzednia wersja, raport na
 pendrive). Czego jeszcze nie ma: innych obcych aplikacji,
-mikrofonu, dźwięku przez HDMI i USB, jasności ekranu i innych klawiszy Fn. Wygląd: [`docs/WYGLAD.md`](docs/WYGLAD.md).
+rozmów głosowych na stronach, dźwięku i mikrofonu przez HDMI, USB i Bluetooth, jasności ekranu i innych klawiszy Fn. Wygląd: [`docs/WYGLAD.md`](docs/WYGLAD.md).
 
 ## Uruchom w maszynie wirtualnej
 1. Pobierz obraz: **Releases** → najnowsze `k1-vX.Y.Z` → plik `k1-X.Y.Z.iso` (ok. 27 MB; od 0.10.9 bez przeglądarki — K1 nie ma
