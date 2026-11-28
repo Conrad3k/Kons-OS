@@ -282,4 +282,8 @@ Krok 3 (2026-11-28, Claude, gałąź claude/dreamy-cray-0fpp2n; ten sam czat co 
   - L12: Lenovo Y700 i MacBook dopisane do listy testów (DO_ZROBIENIA punkt 4); AGENTS.md zmienia właściciel.
   - CI kroku 1: pierwszy przebieg na PR #270 (KVM) nie dał poziomu w „Powiedz coś”, drugi z wpisami w logu przeszedł;
     przyczyna nieznana — gdyby wróciła, log usługi powie, czy przyszedł pierwszy okres z karty i czy z tonem.
-  - Testy: test-m1 12/12, test-m5 wszystko zaliczone; pełny komplet — CI na PR-ze kroku 3.
+  - CI kroku 2 (PR #271): trzy przebiegi — „zła ramka” w test-pobrane (także od uczciwego gościa), potem brak tonu
+    testowego w „Powiedz coś” (ton przepadał z procesem usługi — naprawione w teście) i restart gościa w trybie 25 po
+    1,4 s; trzeci przebieg zielony. Niewyjaśnione — #272 (test-dzwiek wypisuje przy błędzie konsolę gościa).
+  - Testy: test-m1 12/12, test-m5 wszystko zaliczone, test-dzwiek 92/92, test-pobrane 45/45; pełny komplet — CI na PR-ze
+    kroku 3 (#273).

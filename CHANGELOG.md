@@ -26,7 +26,7 @@ Działają też gładziki starszych MacBooków, a ikona ładowania baterii jest 
 - **Mikrofon w przeglądarce** (krok 2, PR #271): Ustawienia → Przeglądarka — przełącznik „Mikrofon” przy każdej sesji
   (Twoje D1: A); karta dźwiękowa strefy ma wejście tylko w sesji z przełącznikiem (bez niego gość nie wie o mikrofonie);
   znak mikrofonu na pasku okna sesji — kliknięcie wycisza mikrofon tej jednej sesji.
-- **Gładziki Apple** (krok 3, PR #@PR3@): sterowniki jądra `bcm5974` (gładzik wbudowany starszych MacBooków) i
+- **Gładziki Apple** (krok 3, PR #273): sterowniki jądra `bcm5974` (gładzik wbudowany starszych MacBooków) i
   `hid-magicmouse` (Magic Trackpad na kablu); K1 rozpoznaje je jak każdy touchpad (po cechach, nie po modelu).
 - **Ładowanie, którego laptop nie zgłasza** (krok 3): gdy jądro mówi „nieznany” albo „nie ładuje”, a zasilacz jest
   podłączony i ładunek rośnie — K1 pokazuje ładowanie; zasilacz odłączony — na baterii; szum ±1 % nie rusza ikony,
@@ -41,6 +41,10 @@ Działają też gładziki starszych MacBooków, a ikona ładowania baterii jest 
   `DZWIEK_MIKROFON` i `DZWIEK_NAGRANO` (bez szerszego typu — ADR 0065, T3).
 - RYZYKA: nowe — mikrofon jako podsłuch i strona w sesji z przełącznikiem; R18 — sterowniki gładzików Apple w jądrze.
 - Plan 0.14.0: mikrofon jest już w 0.13.5; krok 4 (Discord z głosem) idzie tą samą drogą.
+
+### Naprawione
+- Test dźwięku: ton testowy przepadał, gdy usługa dźwięku w trakcie testu ruszała od nowa — program testowy daje go teraz
+  każdemu nowemu procesowi usługi (znalezione w CI); dwa inne błędy stref z CI bez wyjaśnienia — #272.
 
 ### Porządki
 - `src/dzwiek/main.c` podzielony przed rozbudową (`klienci.c`); przegląd „Tymczasowe”: w kodzie nie ma żadnego rozwiązania

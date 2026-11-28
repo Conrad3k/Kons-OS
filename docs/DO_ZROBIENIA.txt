@@ -17,7 +17,7 @@ Praca we dwóch (AGENTS.md): punkt, który ktoś zaczyna, dostaje „[w toku: Cl
 -----------------------------------------------------------------
 Wersja 0.13.5 wydana 2026-11-28 (plan w docs/archiwum/PLAN-0.13.5.txt, ADR 0065; Twoje decyzje D1: A, D2: A, D3: A;
 D4 niepotrzebna — oczekujemy mikrofonu w kodeku HD Audio). Trzy kroki w jednym czacie (Twoja prośba: „w tej sesji
-dokończ całą tę wersję i ją wydaj”), PR #270, #271 i #@PR3@. Wydana przed Twoim testem na laptopach — lista w punkcie 4,
+dokończ całą tę wersję i ją wydaj”), PR #270, #271 i #273. Wydana przed Twoim testem na laptopach — lista w punkcie 4,
 „Najpierw — nowe w 0.13.5”. Gdyby mikrofon coś psuł: „Wycisz mikrofon” (znak na pasku albo klawisz laptopa), przełącznik
 „Mikrofon” w sesji wyłączony — i zgłoś to z raportem (Ustawienia → Informacje → „Zapisz raport na pendrive”).
 Rozmowy na stronach (Meet, Teams) jeszcze nie — potrzebują UDP w Raptor Bridge (plan 0.14.0, krok 4).
@@ -123,6 +123,8 @@ Później (bez wersji — wejdą do planu którejś wersji, gdy będą potrzebne
     do jądra wejdzie pKVM / ochrona przez hiperwizor dla x86; wymaga przebudowy stref (ADR 0042).
 
 Zgłoszenia na GitHubie (Issues) — naprawiać w kroku, który dotyka tej części:
+    [ ] #272 CI: niewyjaśnione błędy stref przy PR #271 („zła ramka” na porcie plików, gość z mikrofonem zrestartował się
+        po 1,4 s) — test-dzwiek przy błędzie wypisuje teraz konsolę gościa
     [ ] #208 jądro strefy: awaria gościa przy 48 połączeniach naraz (test-most)
     [ ] #182 test w systemie: przy błędzie „tylko przekazane deskryptory” opis zawsze mówi „OK”
     [ ] #177 test-pliki zawiesił się w CI na ponad 35 min
