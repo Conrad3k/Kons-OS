@@ -3,6 +3,56 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.13.5] — 2026-11-28
+
+**Mikrofon** (krok tematów 0.12 Dźwięk i „Laptop”; Twoja prośba z 2026-11-28). Laptop ma mikrofon — wbudowany albo
+w słuchawkach — i słyszy go tylko to, czemu pozwolisz: Ustawienia (próba „Powiedz coś” z paskiem poziomu) i sesja
+przeglądarki z włączonym przełącznikiem „Mikrofon” (domyślnie wyłączony wszędzie). Gdy cokolwiek słucha, K1 rysuje
+**znak „mikrofon włączony”** — terakotową pigułkę na górnym pasku i na pasku okna sesji; strona nie może go ukryć,
+kliknięcie wycisza. Przy ekranie zabezpieczeń (Ctrl+Alt+Del) mikrofon milczy. Rozmowy na stronach (Meet, Teams) jeszcze
+nie działają — potrzebują połączeń, które przeglądarka dostanie w 0.14; strona może już nagrywać (dyktowanie, test
+mikrofonu). Przy okazji: gładzik wbudowany starszych MacBooków (mniej więcej 2008–2015) i Magic Trackpad na kablu działają
+jak touchpad, a ikona ładowania pokazuje się także na laptopach, które ładowania nie zgłaszają (Lenovo Y700).
+
+Opis w K1: Mikrofon: wbudowany albo w słuchawkach. Słyszą go tylko Ustawienia (Dźwięk, „Powiedz coś”) i sesja
+przeglądarki z włączonym przełącznikiem „Mikrofon”. Gdy coś słucha, na pasku jest znak mikrofonu; kliknięcie go wycisza.
+Działają też gładziki starszych MacBooków, a ikona ładowania baterii jest na większej liczbie laptopów.
+
+### Dodane
+- **Mikrofon w K1** (krok 1, PR #270, ADR 0065): nagrywa ta sama usługa dźwięku (jeden właściciel karty), tylko gdy ktoś
+  słucha; Ustawienia → Dźwięk → Głośność: część „Mikrofon” — źródło (wbudowany / w słuchawkach, przełącza się samo),
+  wyciszenie, poziom, „Powiedz coś” (Twoje D3: A); znak „mikrofon włączony” na górnym pasku z okienkiem „Mikrofon” (kto
+  słucha, „Wycisz mikrofon”; Twoje D2: A), klawisz laptopa „wyłącz mikrofon”; K1 pamięta poziom i wyciszenie.
+- **Mikrofon w przeglądarce** (krok 2, PR #271): Ustawienia → Przeglądarka — przełącznik „Mikrofon” przy każdej sesji
+  (Twoje D1: A); karta dźwiękowa strefy ma wejście tylko w sesji z przełącznikiem (bez niego gość nie wie o mikrofonie);
+  znak mikrofonu na pasku okna sesji — kliknięcie wycisza mikrofon tej jednej sesji.
+- **Gładziki Apple** (krok 3, PR #273): sterowniki jądra `bcm5974` (gładzik wbudowany starszych MacBooków) i
+  `hid-magicmouse` (Magic Trackpad na kablu); K1 rozpoznaje je jak każdy touchpad (po cechach, nie po modelu).
+- **Ładowanie, którego laptop nie zgłasza** (krok 3): gdy jądro mówi „nieznany” albo „nie ładuje”, a zasilacz jest
+  podłączony i ładunek rośnie — K1 pokazuje ładowanie; zasilacz odłączony — na baterii; szum ±1 % nie rusza ikony,
+  tryb oszczędzania baterii Lenovo zostaje „nie ładuje”.
+- Testy: `test_mikrofon`, `fuzz_mikrofon`, `test_virtio_dzwiek` / `fuzz_virtio_dzwiek` z wejściem, `t_mikrofon` (kto
+  nie może słuchać — testy negatywne), `test-dzwiek.sh` z drugim kodekiem QEMU z wejściem i tonem testowym, strefą próbną
+  z mikrofonem i bez; reguła ładowania w `test_bateria`, gładzik MacBooka w `test_touchpad`, w `test-m5.sh` bateria ACPI
+  z rosnącym ładunkiem; wzorce Ustawień → Dźwięk i → Przeglądarka (przyjęte po Twoim „OK”).
+
+### Zmienione
+- Komunikaty dźwięku: `DZWIEK_KOREKTOR` i `DZWIEK_SCENA` chodzą w obie strony kanału klienta, zwolnione numery to
+  `DZWIEK_MIKROFON` i `DZWIEK_NAGRANO` (bez szerszego typu — ADR 0065, T3).
+- RYZYKA: nowe — mikrofon jako podsłuch i strona w sesji z przełącznikiem; R18 — sterowniki gładzików Apple w jądrze.
+- Plan 0.14.0: mikrofon jest już w 0.13.5; krok 4 (Discord z głosem) idzie tą samą drogą.
+
+### Naprawione
+- Test dźwięku: ton testowy przepadał, gdy usługa dźwięku w trakcie testu ruszała od nowa — program testowy daje go teraz
+  każdemu nowemu procesowi usługi (znalezione w CI); dwa inne błędy stref z CI bez wyjaśnienia — #272.
+
+### Porządki
+- `src/dzwiek/main.c` podzielony przed rozbudową (`klienci.c`); przegląd „Tymczasowe”: w kodzie nie ma żadnego rozwiązania
+  tymczasowego; pliki zmienione w wersji pod limitem 600 wierszy (najdłuższy `src/nadzorca/uslugi.c`, 596 — przed
+  następną rozbudową do podziału).
+- Plan 0.13.5 w `docs/archiwum/`; do „Później”: tłumienie echa i szumu, mikrofon USB i Bluetooth, gładziki SPI nowszych
+  MacBooków, `hid-apple` (klawisz Fn MacBooka), szerszy typ komunikatu K1.
+
 ## [0.13.2] — 2026-11-28
 
 **Filmy kartą** (krok tematu 0.10 Strefy; Twoja prośba z 2026-11-26). Film w przeglądarce — YouTube i inne strony —

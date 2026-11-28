@@ -41,9 +41,10 @@ verity() { # $1 = plik SquashFS (rozszerzany w miejscu)
 }
 
 # Test battery for QEMU (testy/acpi/bateria.asl → ACPI table): $1 = state (1 discharging,
-# 2 charging), $2 = AC adapter online (0/1), $3 = output .aml file.
+# 2 charging), $2 = AC adapter online (0/1), $3 = output .aml file, $4 = mWh the charge grows by on every read
+# (0.13.5 step 3; default 0).
 bateria_aml() {
-    sed "s/@STAN@/$1/; s/@ZASILACZ@/$2/" "$K1_REPO/testy/acpi/bateria.asl" > "${3%.aml}.asl"
+    sed "s/@STAN@/$1/; s/@ZASILACZ@/$2/; s/@WZROST@/${4:-0}/" "$K1_REPO/testy/acpi/bateria.asl" > "${3%.aml}.asl"
     iasl -p "${3%.aml}" "${3%.aml}.asl" >/dev/null 2>&1 || blad "iasl: nie udało się skompilować ${3%.aml}.asl"
 }
 # The kernel's make (scripts/zbuduj-jadro.sh, zbuduj-k1efi.sh), reproducible: fixed user, host, version and

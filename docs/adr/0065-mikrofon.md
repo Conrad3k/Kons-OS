@@ -1,6 +1,6 @@
 # 0065. Mikrofon w K1 i w przeglądarce (0.13.5)
 
-- Status: Przyjęty; wdrożenie — plan `docs/PLAN-0.13.5.txt`, krok 1 (mikrofon w K1) i krok 2 (mikrofon w przeglądarce)
+- Status: Przyjęty; wdrożony w 0.13.5 (kroki 1 i 2 planu `docs/archiwum/PLAN-0.13.5.txt`)
 - Data: 2026-11-28
 - Dotyczy: ADR 0054 (usługa dźwięku — jedyny właściciel karty; tu: także jej nagrywania), ADR 0055 (tor dźwięku), ADR 0061
   (ekran zabezpieczeń), ADR 0042 (VMM strefy, karta virtio-snd), ADR 0064 (Discord z głosem — ta sama droga),

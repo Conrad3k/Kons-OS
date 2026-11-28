@@ -38,7 +38,7 @@ Statusy wiedzy: Z KODU (z czytania kodu K1 po 0.13.2), ZE ŹRÓDEŁ, POTWIERDZON
 0. JAK PRACOWAĆ Z TYM PLANEM (właściciel i nowy czat)
 -----------------------------------------------------
 Jeden krok = jeden nowy czat = jeden PR scalony do main. Właściciel wpisuje (podmień N):
-    „Korzystając ze skilla kons-dev, wykonaj Krok N z docs/PLAN-0.13.5.txt.”
+    „Korzystając ze skilla kons-dev, wykonaj Krok N z docs/archiwum/PLAN-0.13.5.txt.”
 Decyzje [!] (punkt 4) czat zada na początku kroku: krok 1 — D2 (szkice znaku), D3, D4 (tylko gdy mikrofon cyfrowy
 potrzebuje plików od Intela — L5); krok 2 — D1.
 Nowy czat: skill kons-dev (świeży main, PR-y i Issue robota); przeczytaj CEL, swój krok, luki i decyzje, ADR 0054, 0055,
@@ -69,7 +69,7 @@ odrzuconych, te zmienia człowiek): nigdy równolegle z otwartym PR-em robota ze
      Krok                                                      Luki (punkt 5)   Zależy od   Decyzje          Rozmiar  ADR
 [x]  1  Mikrofon w K1: nagrywanie, Ustawienia → Dźwięk, znak   L1–L5            0.13.2      D2, D3, T1–T4    M        0065
 [x]  2  Mikrofon w przeglądarce                               L6–L8            1           D1, T5, T6       M        0065
-[ ]  3  Gładziki Apple, ładowanie baterii; test na laptopach;  L9–L12           2           T7, T8           M        —
+[x]  3  Gładziki Apple, ładowanie baterii; test na laptopach;  L9–L12           2           T7, T8           M        —
         wydanie
 
 
@@ -265,3 +265,25 @@ Krok 2 (2026-11-28, Claude, gałąź claude/dreamy-cray-0fpp2n; ADR 0065):
     Ustawienia → Przeglądarka (przełącznik), przyjęta przez właściciela.
   - CI kroku 1 (KVM): „Powiedz coś” nie dało poziomu, choć w kontenerze (TCG) działa — usługa loguje teraz pierwszy okres
     z karty (ton testowy, wyciszenie — bez poziomu) i odczyty bez okresu; przyczyna — w PR-ze kroku 1.
+Krok 3 (2026-11-28, Claude, gałąź claude/dreamy-cray-0fpp2n; ten sam czat co kroki 1 i 2 — prośba właściciela
+„w tej sesji dokończ całą tę wersję i ją wydaj”):
+  - L9 (T7): `MOUSE_BCM5974` i `HID_MAGICMOUSE` nie były na liście odrzuconych — w jadro/k1.config z komentarzem
+    (424 opcji zamiast 422; KSPP bez zmian). bcm5974 z `INPUT_MT_POINTER` daje też ABS_X/Y, BTN_TOOL_* i BTN_TOUCH, więc
+    wejscie bierze go za touchpad bez zmian w kodzie; rozdzielczości nie podaje — płyta 100 mm, ta sama skala w pionie;
+    oś Y odwraca sam sterownik. test_touchpad z zakresami „Wellspring 8” (MacBook Air 2013–2015). hid-apple — nie (bez
+    niego klawiatura MacBooka działa zwykłym HID, inaczej działa tylko Fn); gładziki SPI — „Później”.
+  - L10: wbudowany gładzik na USB nie pyta przy starcie (jest przed pulpitem); po ponownym wykryciu przez jądro pyta jak
+    każde urządzenie USB, chyba że nie ma innej klawiatury ani myszy — ADR 0060 celowo pamięta tylko odpowiedzi
+    właściciela (kopia identyfikatorów urządzenia ze startu pyta: BadUSB). Bez zmian.
+  - L11 (T8): czysta reguła `k1_bateria_kierunek` (bateria.c) poprawia tylko stan niepewny przy zasilaczu w sysfs:
+    próg 2,5 % ładunku (energia, inaczej procent), ważność wzrostu 10 min, 100 % — naładowana. Linux 7.3 (ACPI) podaje
+    „Not charging” dla stanu 0 — ten sam stan niepewny. test_bateria (66), test-m5: drugi start z pendrive'a na baterii
+    ACPI ze stanem 0 i ładunkiem rosnącym przy każdym odczycie (`@WZROST@`) — po 36 s „ładunek rośnie — ładowanie”.
+  - L12: Lenovo Y700 i MacBook dopisane do listy testów (DO_ZROBIENIA punkt 4); AGENTS.md zmienia właściciel.
+  - CI kroku 1: pierwszy przebieg na PR #270 (KVM) nie dał poziomu w „Powiedz coś”, drugi z wpisami w logu przeszedł;
+    przyczyna nieznana — gdyby wróciła, log usługi powie, czy przyszedł pierwszy okres z karty i czy z tonem.
+  - CI kroku 2 (PR #271): trzy przebiegi — „zła ramka” w test-pobrane (także od uczciwego gościa), potem brak tonu
+    testowego w „Powiedz coś” (ton przepadał z procesem usługi — naprawione w teście) i restart gościa w trybie 25 po
+    1,4 s; trzeci przebieg zielony. Niewyjaśnione — #272 (test-dzwiek wypisuje przy błędzie konsolę gościa).
+  - Testy: test-m1 12/12, test-m5 wszystko zaliczone, test-dzwiek 92/92, test-pobrane 45/45; pełny komplet — CI na PR-ze
+    kroku 3 (#273).

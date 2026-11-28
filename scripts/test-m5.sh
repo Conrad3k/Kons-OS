@@ -290,28 +290,34 @@ USBIMG=$K1_WYNIK/k1-$K1_WERSJA-test-usb.img # 0.13.0 step 4 (ADR 0059): k1-test.
 if [ -f "$USBIMG" ]; then
     cp --sparse=always "$USBIMG" "$TESTY/m5-pendrive.img"
     truncate -s +512M "$TESTY/m5-pendrive.img" # 0.8.0 step 5: a stick larger than the image
+    # 0.13.5 step 3 (T8): the second start on a laptop that charges without saying so ("Not charging", adapter on, the
+    # charge grows ~0.9 % a read): nadzorca sees the charge rise and says "charging" itself
+    bateria_aml 0 1 "$TESTY/bateria-wzrost.aml" 400
     for n in 1 2; do
         PLOG=$TESTY/m5-pendrive$n.log PMON=$TESTY/m5-pendrive$n.sock
         rm -f "$PLOG" "$PMON"
         "$K1_REPO/scripts/uruchom-qemu.sh" --pendrive "$TESTY/m5-pendrive.img" --log "$PLOG" --monitor "$PMON" --czas "$CZAS" \
-            --qemu "-acpitable file=$TESTY/bateria-ladowanie.aml" &
+            --qemu "-acpitable file=$TESTY/$( [ $n -eq 1 ] && echo bateria-ladowanie || echo bateria-wzrost ).aml" &
         PPID_=$!
         # 0.6.0: the battery history of the first boot is kept in skarbiec and read by the second one
         if [ $n -eq 1 ]; then OCZ="K1-SKARBIEC: utworzono nowy magazyn na pustej partycji K1-DANE" BAT="historia baterii zapisana (poprzednich uruchomień: 0)"
         else OCZ="K1-SKARBIEC: magazyn otwarty" BAT="K1-NADZORCA: historia baterii: 1 poprzednich uruchomień"; fi
+        LAD="K1-NADZORCA: bateria: stan od jądra 4 (nie ładuje), K1: zasilacz podłączony, ładunek rośnie — ładowanie"
+        [ $n -eq 1 ] && LAD="K1-GUI: pulpit gotowy" # the first start: the kernel says "Charging" (nothing to correct)
         # 0.8.0 step 5: the first start grows the empty K1-DANE (64 MiB) by the 512 MiB the stick has more; never again
         ROS="K1-NADZORCA: K1-DANE powiększona do końca pendrive'a: 64 → 576 MiB"
         t=0
         jest() { log_k1 "$PLOG" | grep -qF "$1"; } # a kernel message may sit in the middle of a K1 line
         OBR="K1-NADZORCA: obraz strefy przegladarka: miejsce a na sd" # 0.10.9 step 4: the zone image from slot A of the stick
-        while [ $t -lt "$CZAS" ] && ! { jest "$OCZ" && jest "K1-GUI: pulpit gotowy" && jest "$BAT" && jest "$OBR"; }; do
+        while [ $t -lt "$CZAS" ] && ! { jest "$OCZ" && jest "K1-GUI: pulpit gotowy" && jest "$BAT" && jest "$OBR" && jest "$LAD"; }; do
             kill -0 $PPID_ 2>/dev/null || break; sleep 1; t=$((t + 1))
         done
         zamknij_qemu "$PMON" $PPID_
         if jest "$OCZ" && jest "K1-GUI: pulpit gotowy" && jest "partycja danych K1-DANE otwarta" && jest "$BAT" && jest "$OBR" \
+            && jest "$LAD" && { [ $n -eq 1 ] || ! jest "K1: zasilacz odłączony"; } \
             && { [ $n -eq 1 ] && jest "$ROS" || { [ $n -eq 2 ] && ! jest "powiększona"; }; } \
             && ! jest "Kernel panic" && ! jest "BŁĄD"; then
-            echo "  [OK]    start $n z pendrive'a: pulpit, $( [ $n -eq 1 ] && echo 'K1-DANE powiększona do końca pendrive'"'"'a (64 → 576 MiB), nowy zaszyfrowany magazyn, historia baterii zapisana' || echo 'magazyn z poprzedniego startu otwarty (K1-DANE już nie rośnie), historia baterii z poprzedniego startu'), obraz przeglądarki z miejsca A sprawdzony (${t} s)"
+            echo "  [OK]    start $n z pendrive'a: pulpit, $( [ $n -eq 1 ] && echo 'K1-DANE powiększona do końca pendrive'"'"'a (64 → 576 MiB), nowy zaszyfrowany magazyn, historia baterii zapisana' || echo 'magazyn z poprzedniego startu otwarty (K1-DANE już nie rośnie), historia baterii z poprzedniego startu; bateria „Not charging” z rosnącym ładunkiem przy zasilaczu — K1 mówi „ładowanie”'), obraz przeglądarki z miejsca A sprawdzony (${t} s)"
         else
             echo "  [BŁĄD]  start $n z pendrive'a (log: $PLOG)"; r=1
         fi

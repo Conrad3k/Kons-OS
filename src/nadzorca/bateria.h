@@ -15,6 +15,7 @@ struct k1_bateria {
     /* 0.6.3, for Zasoby: power flowing in or out of the batteries, mW (-1 unknown), and their energy
      * now and when full, mWh (-1 unknown: some battery reports neither energy nor charge+voltage) */
     long long moc_mw, energia_mwh, pelna_mwh;
+    int zasilacz_jest; /* 0.13.5: the computer has a "Mains" supply at all (else "offline" says nothing) */
 };
 
 /* gui and Ustawienia get only these fields (the power changes on every read). */
@@ -30,6 +31,27 @@ int k1_bateria_minuty(const struct k1_bateria *b, long long moc_mw);
  * is empty), -1 when it cannot be opened (then `b` = no battery). Values outside sane ranges or
  * not plain decimal numbers are ignored. */
 int k1_bateria_odczytaj(const char *katalog, struct k1_bateria *b);
+
+/* 0.13.5 step 3 (T8): charging that the kernel does not say. Some laptops (Lenovo Y700) report the status "Unknown"
+ * while the adapter charges them. Only an uncertain state ("Unknown", "Not charging") is corrected, from the adapter and
+ * the direction of the charge between reads: adapter unplugged — discharging; plugged in and the charge rose by over
+ * K1_BAT_KIER_PROG — charging (for K1_BAT_KIER_WAZNY_S after the last rise), fell — discharging, neither — "plugged in,
+ * not charging" (full at 100 %). The noise of one percent either way never moves the icon. A state the kernel says
+ * outright (Charging, Discharging, Full) stays as it is. */
+#define K1_BAT_KIER_PROG 25        /* per mille of the full charge */
+#define K1_BAT_KIER_WAZNY_S 600.0  /* s a rise (or a fall) holds without a new one */
+struct k1_bat_kierunek {
+    long long min, max; /* the lowest and highest charge (per mille) since the last change; -1: none yet */
+    int kierunek;       /* +1 rose, -1 fell, 0 neither (within K1_BAT_KIER_WAZNY_S) */
+    double kiedy;       /* when it last rose or fell by K1_BAT_KIER_PROG */
+};
+enum { K1_BAT_KIER_JADRO, K1_BAT_KIER_ODLACZONY, K1_BAT_KIER_WZROST, K1_BAT_KIER_SPADEK, K1_BAT_KIER_STOI,
+       K1_BAT_KIER_PELNA };
+void k1_bat_kier_init(struct k1_bat_kierunek *k);
+/* Corrects b->stan read at time `t` (s); returns why (K1_BAT_KIER_*; JADRO: the kernel's state, unchanged). */
+int k1_bateria_kierunek(struct k1_bat_kierunek *k, struct k1_bateria *b, double t);
+/* K1_BAT_KIER_* for the log (plain words, no numbers of the owner's). */
+const char *k1_bat_kier_nazwa(int powod);
 
 /* Charge history since boot (0.5.5) for the chart in Ustawienia: one byte per sample (percent,
  * + K1_BAT_ZASILACZ on mains). When full, neighbouring samples are merged and the interval doubles,

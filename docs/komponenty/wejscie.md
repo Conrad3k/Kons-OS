@@ -13,7 +13,8 @@ Czyta klawiatury, myszy i touchpady (evdev) i przekazuje zdarzenia do `ekran`. N
 - **Kółko myszy:** `REL_WHEEL` / `REL_HWHEEL`, a gdy urządzenie je ma — dokładniejsze `REL_WHEEL_HI_RES` /
   `REL_HWHEEL_HI_RES` (wtedy zwykłe się pomija). Jednostka K1: 1/120 ząbka (`K1_ZD_ZABEK`), jak w jądrze. Kierunek K1:
   `dy` > 0 = dalej w dół (kółko do siebie), `dx` > 0 = w prawo. Zdarzenie `K1_ZD_PRZEWIJANIE`, źródło `K1_ZD_KOLKO`.
-- **Touchpad** (jądro z protokołami Synaptics, Elantech, ALPS — `docs/komponenty/jadro.md`): urządzenie z `ABS_X`,
+- **Touchpad** (jądro z protokołami Synaptics, Elantech, ALPS; od 0.13.5 gładzik wbudowany starszych MacBooków —
+  `bcm5974` — i Magic Trackpad na kablu — `hid-magicmouse`; `docs/komponenty/jadro.md`): urządzenie z `ABS_X`,
   `ABS_Y`, `BTN_TOUCH` i `BTN_TOOL_FINGER`, nie ekran dotykowy (`INPUT_PROP_DIRECT`). `touchpad.c` zamienia palce na
   zdarzenia K1, tak jak robią to inne systemy:
   - **jeden palec** — ruch kursora (wolny palec: 4 px/mm — dokładnie, szybki: do 16 px/mm; dalej działa prędkość z
@@ -28,6 +29,11 @@ Czyta klawiatury, myszy i touchpady (evdev) i przekazuje zdarzenia do `ekran`. N
     puszcza ten sam. Touchpad z osobnymi przyciskami — przyciski jak są. Z wciśniętym przyciskiem palec przesuwa kursor
     (przeciąganie).
   Bez bezwładności (przewijanie kończy się z palcami) — „bez przesady” (plan 0.10.0 krok 4).
+  Rozpoznanie po cechach, nie po modelu (0.13.5, T7): gładzik MacBooka (bcm5974) ma te same cechy, cały jest
+  przyciskiem i nie podaje rozdzielczości — wtedy K1 bierze płytę za 100 mm szeroką, z tą samą skalą w pionie (gładziki
+  MacBooków mają ok. 100–130 mm; test na hoście z zakresami „Wellspring 8” z `bcm5974.c`). Jest na USB, ale w środku:
+  przy starcie jest przed pulpitem, więc nie pyta o zgodę (ADR 0060); po ponownym wykryciu przez jądro pyta jak każde
+  urządzenie USB, chyba że nie ma innej klawiatury ani myszy (wtedy wchodzi od razu — ADR 0060 bez zmian).
 - Log: każde urządzenie z rodzajem, nazwą i identyfikatorami (`urządzenie 2: touchpad (cały jest przyciskiem)
   „SynPS/2 Synaptics TouchPad” (0011:0002:0007)`) — po nim widać, jaki touchpad ma laptop (S29); nazwa tylko z
   drukowalnych znaków ASCII (urządzenie USB nazywa się samo).

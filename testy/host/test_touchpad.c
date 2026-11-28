@@ -116,6 +116,41 @@ static void przeciagnij_palcem(int x0, int x1, int n)
     palce(0, 0, 0);
 }
 
+/* 0.13.5 step 3 (T7): the built-in touchpad of an older MacBook (bcm5974, Wellspring 8 — MacBook Air 2013–2015: x
+ * -4620…5140, y -150…6600, no resolution; the whole pad is a button). The driver turns y around itself (top = small y),
+ * so K1 sees it as any touchpad: about 98 units a millimetre (a pad taken as 100 mm wide). */
+#define BCM_MM 98
+static void bcm5974(void)
+{
+    struct input_absinfo ax = { .minimum = -4620, .maximum = 5140 }, ay = { .minimum = -150, .maximum = 6600 };
+    int i;
+    int32_t s;
+    tp_start(&tp, &ax, &ay, 1);
+    n_wynikow = 0;
+    for (i = 0; i <= 20; i++) /* 10 mm to the right, 0.5 mm a frame: like a pad that says its resolution */
+        palce(1, i * 10 * BCM_MM / 20, 3300);
+    palce(0, 0, 0);
+    s = suma(K1_ZD_RUCH, 0);
+    EXPECT(s > 30 && s < 120 && suma(K1_ZD_RUCH, 1) == 0 && ile(K1_ZD_PRZYCISK) == 0);
+    tp_start(&tp, &ax, &ay, 1);
+    n_wynikow = 0;
+    for (i = 0; i <= 32; i++) /* two fingers up 16 mm: two notches */
+        palce(2, 0, 4000 - i * BCM_MM / 2);
+    palce(0, 0, 0);
+    s = suma(K1_ZD_PRZEWIJANIE, 1);
+    EXPECT(s >= 2 * K1_ZD_ZABEK - 30 && s <= 2 * K1_ZD_ZABEK && ile(K1_ZD_RUCH) == 0);
+    tp_start(&tp, &ax, &ay, 1);
+    n_wynikow = 0;
+    palce(1, 0, 3300), palce(1, 2, 3301), palce(0, 0, 0); /* a tap */
+    EXPECT(klik(BTN_LEFT));
+    tp_start(&tp, &ax, &ay, 1);
+    n_wynikow = 0;
+    palce(1, 4900, 6500), palce(1, 4900, 6500); /* the pad pressed in its lower right corner: right */
+    ev(EV_KEY, BTN_LEFT, 1), syn(12), ev(EV_KEY, BTN_LEFT, 0), syn(12);
+    palce(0, 0, 0);
+    EXPECT(klik(BTN_RIGHT));
+}
+
 int main(void)
 {
     int i;
@@ -249,6 +284,7 @@ int main(void)
         przeciagnij_palcem(2000, 2400, 20);
         EXPECT(suma(K1_ZD_RUCH, 0) > 0);
     }
+    bcm5974();
     EXPECT(zle_zdarzenia == 0);
     return K1_TEST_KONIEC("test_touchpad");
 }

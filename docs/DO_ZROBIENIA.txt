@@ -4,31 +4,27 @@ K1 — PLAN I CO DO ZROBIENIA
 Jedno miejsce na plan (ADR 0035): tu jest mapa drogi, co teraz, co w kolejnych wersjach, Twoje otwarte decyzje,
 testy na laptopach, rozwiązania tymczasowe i otwarte decyzje techniczne. Kroki bieżącej wersji — w jej planie (punkt 1).
 Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamknięte plany — docs/archiwum/.
-Stan: 0.13.2 „Filmy kartą” — film w przeglądarce rozpakowuje karta (sesja z „Szybka grafika i filmy”), filmy H.264
-grają w każdej sesji; przed nią 0.13.0 „Bezpieczny start” i 0.13.1 (robot: Firefox 153.8). Następna — 0.13.5 „Mikrofon”
-(docs/PLAN-0.13.5.txt, punkt 1), po niej 0.14 „Aplikacje”.
+Stan: 0.13.5 „Mikrofon” — mikrofon w K1 i w sesji przeglądarki z przełącznikiem „Mikrofon”, znak „mikrofon włączony”,
+gładziki starszych MacBooków, ładowanie rozpoznawane pewniej; przed nią 0.13.2 „Filmy kartą”. Następna — 0.14 „Aplikacje”
+(docs/PLAN-0.14.0.txt, punkt 1).
 Data: 2026-11-28.
 
 Oznaczenia:  [!] Twoja decyzja albo działanie   [ ] do zrobienia   [~] częściowo   [x] zrobione
 Praca we dwóch (AGENTS.md): punkt, który ktoś zaczyna, dostaje „[w toku: Claude|Codex, gałąź …]”.
 
 
-1. TERAZ — po wydaniu 0.13.2 „Filmy kartą”: następna 0.13.5 „Mikrofon”, potem 0.14 „Aplikacje”
---------------------------------------------------------------------------------------------
-Wersja 0.13.2 wydana 2026-11-28 (plan w docs/archiwum/PLAN-0.13.2.txt, ADR 0063; Twoje decyzje D1: A, D3: A; D2 z 0.10.9;
-D4 — X230 bez filmów kartą — wynikła ze źródeł). Pięć kroków, PR #262, #263, #264, #265 i #267. Wydana bez testu na
-IdeaPadzie (Twoja decyzja z 2026-11-28: „wydawaj od razu”); tego samego dnia potwierdziłeś: YouTube 1080p płynnie,
-IdeaPad bierze 12,7 W. Reszta listy — punkt 4, „Najpierw — nowe w 0.13.2”. Gdyby
-filmy kartą coś psuły: wyłącz przełącznik „Szybka grafika i filmy” w sesji (filmy wracają na procesor) i zgłoś to.
-Robot wydał w trakcie 0.13.1 (Firefox 153.8).
+1. TERAZ — po wydaniu 0.13.5 „Mikrofon”: następna 0.14 „Aplikacje”
+-----------------------------------------------------------------
+Wersja 0.13.5 wydana 2026-11-28 (plan w docs/archiwum/PLAN-0.13.5.txt, ADR 0065; Twoje decyzje D1: A, D2: A, D3: A;
+D4 niepotrzebna — oczekujemy mikrofonu w kodeku HD Audio). Trzy kroki w jednym czacie (Twoja prośba: „w tej sesji
+dokończ całą tę wersję i ją wydaj”), PR #270, #271 i #273. Wydana przed Twoim testem na laptopach — lista w punkcie 4,
+„Najpierw — nowe w 0.13.5”. Gdyby mikrofon coś psuł: „Wycisz mikrofon” (znak na pasku albo klawisz laptopa), przełącznik
+„Mikrofon” w sesji wyłączony — i zgłoś to z raportem (Ustawienia → Informacje → „Zapisz raport na pendrive”).
+Rozmowy na stronach (Meet, Teams) jeszcze nie — potrzebują UDP w Raptor Bridge (plan 0.14.0, krok 4).
 
-Plan następnej: docs/PLAN-0.13.5.txt „Mikrofon” (Twoja prośba z 2026-11-28; trzy kroki: 1 — mikrofon w K1 (także
-cyfrowy mikrofon laptopa), Ustawienia → Dźwięk i znak „mikrofon włączony”, 2 — mikrofon w przeglądarce z przełącznikiem
-przy sesji, 3 — gładziki starszych MacBooków i pewniejsze rozpoznawanie ładowania (Lenovo Y700), Twój test, wydanie).
-Co wpisać w nowym czacie:
-    „Korzystając ze skilla kons-dev, wykonaj Krok 1 z docs/PLAN-0.13.5.txt.”
-Po 0.13.5: docs/PLAN-0.14.0.txt „Aplikacje” (ADR 0064: Sklep w K1, obraz bazowy, Discord z rozmowami głosowymi — mikrofon
-już z 0.13.5).
+Plan następnej: docs/PLAN-0.14.0.txt „Aplikacje” (ADR 0064: Sklep w K1, obraz bazowy, Discord z rozmowami głosowymi —
+mikrofon już z 0.13.5). Co wpisać w nowym czacie:
+    „Korzystając ze skilla kons-dev, wykonaj Krok 1 z docs/PLAN-0.14.0.txt.”
 
 
 2. MAPA DROGI (ADR 0035, 0053; dawne numery etapów M w nawiasach)
@@ -44,8 +40,8 @@ już z 0.13.5).
     0.13     Bezpieczny start — gotowe: 0.13.0 (łańcuch wydań, TPM, tryb ratunkowy, obraz wydania, dostęp fizyczny,
              zaufany ekran K1, decyzje o jądrze)                                    (M10)
              0.13.2 Filmy kartą — gotowe (karta rozpakowuje H.264 w przeglądarce; krok tematu 0.10 Strefy, ADR 0063)
-             0.13.5 Mikrofon — NASTĘPNA (docs/PLAN-0.13.5.txt; krok tematu 0.12 Dźwięk)
-    0.14     Aplikacje — PLAN (docs/PLAN-0.14.0.txt, ADR 0064): Sklep w K1, obraz bazowy, Discord z rozmowami głosowymi
+             0.13.5 Mikrofon — gotowe (mikrofon w K1 i w przeglądarce, znak; gładziki MacBooków, ładowanie; ADR 0065)
+    0.14     Aplikacje — NASTĘPNA (docs/PLAN-0.14.0.txt, ADR 0064): Sklep w K1, obraz bazowy, Discord z rozmowami głosowymi
     0.15     Audyt → 1.0                                                           (M12)
     Laptop   małe kroki po Twoich zgłoszeniach, w dowolnej wersji jako PATCH       (M5.3)
 Wersje: MINOR (0.9, 0.10…) = nowy temat z mapy; PATCH (0.9.1…) = kolejne kroki i poprawki w temacie. Od 0.10.5 wersje
@@ -55,9 +51,6 @@ PATCH z poprawionym jądrem i pakietami przeglądarki wydaje też robot (ADR 004
 
 3. NASTĘPNE WERSJE I PÓŹNIEJ (zakres wstępny — dokładny plan pisze pierwszy czat danej wersji: docs/PLAN-<wersja>.txt)
 -------------------------------------------------------------------------------------------------------------------
-0.13.5 Mikrofon — plan: docs/PLAN-0.13.5.txt (mikrofon z planu 0.14.0, krok 4 a–b, gładziki Apple i ładowanie baterii —
-    Twoja prośba z 2026-11-28)
-
 0.14 Aplikacje — plan: docs/PLAN-0.14.0.txt (stąd wziął: wspólny obraz bazowy, mikrofon — od 2026-11-28 w 0.13.5; Twoje decyzje z 2026-11-27 —
     tylko Sklep, bez pendrive'a; robot pomaga, nie warunkuje; pierwsza aplikacja Discord; pamięć na start przy każdej
     aplikacji, Discord 500 MiB — ADR 0064)
@@ -80,6 +73,9 @@ Laptop (PATCH w dowolnej wersji, po Twoich zgłoszeniach)
     [ ] jasność ekranu i klawisze Fn (sterownik i915 jest od 0.10.9); tablet USB w maszynie wirtualnej (pozycja
         bezwzględna); I2C-HID (touchpady nowszych laptopów). Klawisze głośności — od 0.12.0; jeśli na laptopie nie działają,
         log wejścia powie, czy potrzeba sterownika platformy (thinkpad_acpi, ideapad-laptop).
+    [ ] z planu 0.13.5: gładziki SPI nowszych MacBooków (applespi, od 2015/2016), Magic Trackpad przez Bluetooth, gesty
+        trzema palcami; klawisz Fn i podświetlenie klawiatury MacBooka (hid-apple — gdy Twój test pokaże, że trzeba);
+        Wi-Fi i kamera MacBooków
 
 Później (bez wersji — wejdą do planu którejś wersji, gdy będą potrzebne)
   Strefy i przeglądarka:
@@ -109,10 +105,10 @@ Później (bez wersji — wejdą do planu którejś wersji, gdy będą potrzebne
     [ ] pełne NFC i pełne porównanie wielkości liter Unicode w nazwach plików
     [ ] Podgląd: powiększanie fragmentu w pełnej rozdzielczości, pełny ekran, pokaz slajdów, przybliżanie kółkiem
         i touchpadem
-  Dźwięk (z planu 0.12.0, punkt 6): mikrofon (D1 = A; od 2026-11-28 w planie 0.13.5), HDMI, karty i słuchawki
-    USB, Bluetooth, budzik w Zegarze (korektor i dźwięk przestrzenny — 0.12.3). Z planu 0.12.3, punkt 6: śledzenie ruchu głowy, zbiory HRTF z pomiarów,
+  Dźwięk (z planu 0.12.0, punkt 6): HDMI, karty i słuchawki USB, Bluetooth (mikrofon — w 0.13.5), budzik w Zegarze (korektor i dźwięk przestrzenny — 0.12.3). Z planu 0.12.3, punkt 6: śledzenie ruchu głowy, zbiory HRTF z pomiarów,
     kształtowanie szumu, 96/192 kHz, korektor i scena dla każdej sesji osobno, wyrównywanie głośności, kompresor,
-    dźwięk 5.1 z filmów.
+    dźwięk 5.1 z filmów. Z planu 0.13.5, punkt 6: tłumienie echa i szumu, automatyczny poziom mikrofonu; mikrofon USB
+    i Bluetooth; kamera; mikrofon dla aplikacji ze Sklepu — plan 0.14.0, krok 4.
     [ ] usypianie kodeka dźwięku (PM w jądrze — zmienia też USB, i915, sieć): najpierw pomiar poboru w Zasobach na X230
         i IdeaPadzie (plan 0.12.0 krok 2, T8; ADR 0054 pkt 12)
   Aktualizacje (z planu 0.10.5): aktualizacja pendrive'a przez sieć; wznawianie przerwanego pobierania; kompresja paczki
@@ -127,21 +123,37 @@ Później (bez wersji — wejdą do planu którejś wersji, gdy będą potrzebne
     do jądra wejdzie pKVM / ochrona przez hiperwizor dla x86; wymaga przebudowy stref (ADR 0042).
 
 Zgłoszenia na GitHubie (Issues) — naprawiać w kroku, który dotyka tej części:
+    [ ] #272 CI: niewyjaśnione błędy stref przy PR #271 („zła ramka” na porcie plików, gość z mikrofonem zrestartował się
+        po 1,4 s) — test-dzwiek przy błędzie wypisuje teraz konsolę gościa
     [ ] #208 jądro strefy: awaria gościa przy 48 połączeniach naraz (test-most)
     [ ] #182 test w systemie: przy błędzie „tylko przekazane deskryptory” opis zawsze mówi „OK”
     [ ] #177 test-pliki zawiesił się w CI na ponad 35 min
     [ ] #99 pomysł po 1.0: boczna wersja K1 na stare laptopy 32-bit / BIOS
 
 
-4. TESTY NA PRAWDZIWYM SPRZĘCIE (ThinkPad X230, Lenovo IdeaPad 110-15ISK)
--------------------------------------------------------------------------
-Jedna lista, ułożona tematami; w nawiasie wersja, która to wprowadziła. Sprawdzasz na najnowszym wydaniu (dziś 0.13.2;
+4. TESTY NA PRAWDZIWYM SPRZĘCIE (ThinkPad X230, Lenovo IdeaPad 110-15ISK; od 0.13.5 też Lenovo Y700 i MacBook)
+-----------------------------------------------------------------------------------------------------------
+Jedna lista, ułożona tematami; w nawiasie wersja, która to wprowadziła. Sprawdzasz na najnowszym wydaniu (dziś 0.13.5;
 aktualizacja: Ustawienia → Aktualizacje → „Sprawdź teraz”). Wydania do 0.8.1 — uznane za przetestowane (Twoja decyzja
 z 2026-11-11). Potwierdzone przez Ciebie: Wi-Fi (2026-11-14), pulpit z i915 na obu laptopach (2026-11-20), instalacja
 0.10.9 od nowa (2026-11-20), przeglądarka i szybka grafika na IdeaPadzie (Speedometer, 2026-11-22), filmy kartą na
 IdeaPadzie (0.13.2: YouTube 1080p płynnie, laptop bierze 12,7 W — 2026-11-28).
 [!] Raz na każdym laptopie: wirtualizacja w BIOS-ie (README, punkt 8) — bez niej przeglądarka nie ruszy.
-Najpierw — nowe w 0.13.2 (filmy kartą; IdeaPad — X230 nie ma szybkiej grafiki, tam tylko ostatni punkt):
+Najpierw — nowe w 0.13.5 (mikrofon — X230 i IdeaPad; gładzik — MacBook; ładowanie — Y700):
+    [ ] Ustawienia → Dźwięk → „Powiedz coś”: mówisz — pasek się rusza; źródło „Wbudowany”; włóż słuchawki z mikrofonem —
+        „W słuchawkach” samo; na górnym pasku terakotowa pigułka z mikrofonem, póki próba trwa; „Zatrzymaj” — znika
+    [ ] pigułka → okienko „Mikrofon”: kto słucha, „Wycisz mikrofon” (pigułka szara, przekreślona, pasek stoi); przycisk
+        laptopa „wyłącz mikrofon” (X230: nad klawiaturą; gdy nic nie robi — raport, sterownik platformy) robi to samo; Ctrl+Alt+Del w czasie próby — pasek stoi
+    [ ] Ustawienia → Przeglądarka → „Mikrofon” przy Ogólnej, zamknij i otwórz sesję; strona z testem mikrofonu (np.
+        „mic test” w wyszukiwarce): Firefox pyta, potem pasek strony się rusza; na pasku okna sesji znak mikrofonu —
+        kliknięcie wycisza tylko tę sesję; sesja bez przełącznika (Bank) — strona mówi, że mikrofonu nie ma
+    [ ] gdy pasek stoi przy mówieniu: raport z Ustawień → Informacje (karta, kodek, gniazda — wtedy zdecydujemy D4)
+    [ ] MacBook (z lat ok. 2008–2015): gładzik — ruch, dwa palce przewijają, stuknięcie = klik, wciśnięcie płyty w prawym
+        dolnym rogu = prawy przycisk; klawiatura pisze (Fn może nie działać); gdy coś nie działa — raport (nazwa urządzenia
+        wejścia w logu)
+    [ ] Y700: zasilacz podłączony — po 2–3 minutach ikona ładowania; odłączony — znika od razu; przy 100 % „Naładowana”;
+        gdy nie — raport (w logu „bateria: stan od jądra …”)
+Nowe w 0.13.2 (filmy kartą; IdeaPad — X230 nie ma szybkiej grafiki, tam tylko ostatni punkt):
     [ ] Ustawienia → Przeglądarka: pod listą „Karta graficzna rozpakowuje filmy: H.264.”; przy Ogólnej przełącznik
         „Szybka grafika i filmy” (włącz, jeśli wyłączony; działa od następnego otwarcia sesji)
     [x] Ogólna z przełącznikiem: YouTube 1080p płynnie, IdeaPad bierze 12,7 W (Ty, 2026-11-28); do sprawdzenia przy okazji:
@@ -309,8 +321,8 @@ Uwagi i błędy: GitHub → Issues (etykiety „feedback”, „błąd”, „po
     Intel PTT albo TPM); GitHub: logowanie dwuetapowe kluczem sprzętowym i „Watch → Releases” (powiadomienie o każdym
     wydaniu — w ciągu 20 minut możesz je zatrzymać, usuwając wydanie).
 [x] 0.13.2 — decyzje D1: A, D3: A podjęte, D2 z 0.10.9, D4 ze źródeł (docs/archiwum/PLAN-0.13.2.txt, punkt 4).
-[!] 0.13.5 — decyzje D1 (mikrofon w przeglądarce), D2 (szkice znaku), D3 (Ustawienia → Mikrofon), D4 (pliki Intela dla
-    mikrofonu cyfrowego — tylko jeśli potrzebne) — docs/PLAN-0.13.5.txt, punkt 4; czat zada je na początku kroków.
+[x] 0.13.5 — decyzje D1: A, D2: A, D3: A podjęte; D4 (pliki Intela dla mikrofonu cyfrowego) niepotrzebna, chyba że Twój
+    test pokaże, że mikrofonu nie ma w kodeku (docs/archiwum/PLAN-0.13.5.txt, punkt 4).
 [!] 0.10.5 — decyzje D4, D5, D7 i D10 weszły jako rekomendacje (kroki szły bez Ciebie) — do potwierdzenia albo zmiany:
     D4 K1 sprawdza sam po połączeniu i co 6 godzin, pobiera od razu, instaluje po „Zainstaluj”; D5 przez sieć aktualizuje
     się tylko K1 na dysku; D7 „Wróć do poprzedniej wersji” w Ustawieniach; D10 przegląd dokumentacji: powtórzenia →
@@ -345,6 +357,7 @@ Twoje ustalenia, które obowiązują (szczegóły w ADR-ach i docs/WYGLAD.md):
 ---------------------------------------------------------------------------------------------------
     Każde miejsce w kodzie ma komentarz `k1: tymczasowe — usunąć w <termin>` i jest wymienione tutaj;
     scripts/sprawdz-czytelnosc.py (testy) pilnuje, żeby żadne nie zostało bez wpisu.
+    [x] przegląd przy porządkach 0.13.5 (2026-11-28): w kodzie nie ma żadnego rozwiązania tymczasowego.
     [x] przegląd przy porządkach 0.13.2 (2026-11-28): w kodzie nie ma żadnego rozwiązania tymczasowego.
     [x] przegląd przy porządkach 0.13.0 (2026-11-27): GRUB w ISO i obrazie USB („tymczasowy do M10” = 0.13, ADR 0010) —
         zamknięte decyzją: GRUB zostaje (ADR 0058 pkt 1; potrzebny do Secure Boot z kluczami Microsoftu, liczy starty
