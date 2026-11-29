@@ -205,7 +205,7 @@ int k1_kom_sprawdz_nadzorca(const struct k1_komunikat *k, enum k1_kanal_kierunek
         return kier == K1_KIER_DO_NADZORCY && k->obiekt == 0 && w(k->a, 1, K1_PROFIL_MAKS) && zera(k, 1);
 
     case K1_KOM_TEST_WYNIK:
-        return kier == K1_KIER_OD_NADZORCY && k->obiekt == 0 && w(k->a, -1, 255) && zera(k, 1);
+        return kier == K1_KIER_OD_NADZORCY && k->obiekt == 0 && w(k->a, -2, 255) && zera(k, 1);
     case K1_KOM_TEST_GNIAZDO:
         return kier == K1_KIER_OD_NADZORCY && k->obiekt == 0 && zera(k, 0);
     case K1_KOM_ZASOBY_SYSTEM:

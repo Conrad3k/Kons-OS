@@ -29,6 +29,7 @@
 #define POTWIERDZ_PO (K1_OGL_ZWLOKA + 60.0)
 #define POTWIERDZ_TEST 20.0        /* the test server's time jumps ahead instead (test-sklep.sh) */
 #define LIMIT_S (10.0 * 60)
+#define PONOW (10.0 * 60)          /* a check that failed: the next one */
 #define ZNAK_TESTU "k1-test-sklep"
 #define BAZA "/rdzen/strefy/baza.skrot"
 
@@ -200,6 +201,7 @@ void sklep_katalog_wynik(int32_t r)
     } else {
         sklep_katalog_stan = r == K1_INST_BLAD_STARSZA ? K1_SKLEP_KAT_STARY : K1_SKLEP_KAT_BLAD;
         k1_log(TAG, "sklep: katalog nie przyjęty (%d)", (int)r);
+        nastepne = k1_teraz() + (sklep_test == 1 ? POTWIERDZ_TEST : PONOW); /* not 6 hours: again soon */
     }
     zamknij(&wynik_mem);
     zamknij(&gniazdo);

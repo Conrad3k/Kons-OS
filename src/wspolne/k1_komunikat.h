@@ -136,7 +136,8 @@ enum k1_komunikat_typ {
     K1_KOM_BATERIA_ARCH = 58, /* obiekt=0, a=length 8..K1_BAT_ARCH_BAJTY, b=sessions 0..K1_BAT_ARCH_SESJE; + 1 sealed memfd */
 
     /* nadzorca → test */
-    K1_KOM_TEST_WYNIK = 60,   /* a=result (exit code, 128+signal, or -1 on error) */
+    K1_KOM_TEST_WYNIK = 60,   /* a=result (exit code, 128+signal, or -1 on error; 0.14.0 step 2a: -2 — a job of the Sklep
+                               * not started: the catalog has no confirmed image yet, or another job runs) */
     K1_KOM_TEST_GNIAZDO = 61, /* reply to TEST_POLACZ, TEST_SKARB: + 1 fd (the client end of the new channel) */
 
     /* nadzorca → Zasoby (once a second; the application never writes to this channel) */

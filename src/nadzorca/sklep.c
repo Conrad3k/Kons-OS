@@ -185,7 +185,7 @@ static int zacznij(int nr, int praca, int z_testu, int z_danymi)
         }
         sk.pobrane = para[0], sk.dla_strefy = para[1];
         fcntl(sk.pobrane, F_SETFL, O_NONBLOCK);
-        if (!strefa_pobierania(cel, z_testu)) {
+        if (!strefa_pobierania(cel, z_testu || sklep_test == 1)) { /* the window in the test of the Sklep: its server too */
             sk.wynik = -1;
             koniec_pracy();
             return -1;

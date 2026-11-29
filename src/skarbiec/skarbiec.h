@@ -40,6 +40,8 @@ int ob_usun(int wl, const char *nazwa);
 void ob_kazdy(int wl, void (*f)(const char *nazwa, void *ctx), void *ctx);
 /* Bytes of the objects of owner `wl` (their data); *ile grows by their number. */
 uint64_t ob_bajty(int wl, uint32_t *ile);
+/* …only its objects od..do_ (0.14.0 step 2a: the image of an application from the Sklep) */
+uint64_t ob_bajty_zakres(int wl, uint32_t od, uint32_t do_, uint32_t *ile);
 /* Room (0.8.1, ADR 0034): free bytes and the whole (the vault's region, or the memory for objects without one). */
 uint64_t ob_wolne(void);
 uint64_t ob_pojemnosc(void);
@@ -94,6 +96,7 @@ int strefy_wolno(int wl, uint32_t obiekt, int obraz, int zapis);
 int strefy_miejsce_na(uint32_t obiekt, uint32_t dl); /* 1: room for it (a piece never takes the files' reserve) */
 void strefy_wyczysc(int wl);                         /* SKARB_WYCZYSC: every piece of `wl`, then WYCZYSZCZONO */
 uint64_t strefy_bajty(uint32_t *kawalki);            /* what the disks of all zones take (Ustawienia → Miejsce) */
+uint64_t aplikacje_bajty(uint32_t *kawalki);         /* 0.14.0 step 2a: what the images of the Sklep's applications take */
 
 /* dostep.c: what applications were given (owner `wl`, file `id`) and the file picker */
 int dostep_daj(int wl, uint32_t id); /* 0, or K1_DOK_BLAD_OTWARTE: it has K1_DOK_DOSTEP_APL files already */

@@ -136,7 +136,7 @@ static void kafelki(struct k1_obraz *o, const struct k1_motyw *m)
 static const char *o_katalogu(void)
 {
     if (!siec && katalog != K1_SKLEP_KAT_DOBRY)
-        return "Bez internetu — sprawdzę Sklep później.";
+        return "Bez internetu. Sklep sprawdzę później.";
     return katalog == K1_SKLEP_KAT_SPRAWDZA ? "Sprawdzam Sklep…"
            : katalog == K1_SKLEP_KAT_STARY  ? "Spis Sklepu jest za stary."
            : katalog == K1_SKLEP_KAT_BLAD   ? "Nie udało się sprawdzić Sklepu."
@@ -151,7 +151,7 @@ static int32_t akcja(struct k1_obraz *o, const struct k1_motyw *m, const struct 
     const char *gora = NULL, *dol = NULL;
     if (s->stan == K1_SKLEP_CZEKA) {
         snprintf(t, sizeof t, "Do instalacji za %d min", (int)(s->d > 0 ? s->d : 1));
-        gora = t, dol = "Nowe obrazy czekają 20 minut — dla bezpieczeństwa.";
+        gora = t, dol = "Dla bezpieczeństwa nowe obrazy czekają 20 minut.";
     } else if (s->stan == K1_SKLEP_INNA_BAZA) {
         gora = "Potrzebna nowsza wersja K1", dol = "Zaktualizuj K1 w Ustawieniach → Aktualizacje.";
     } else if (s->stan == K1_SKLEP_USUWA) {
@@ -215,7 +215,7 @@ static void szczegoly(struct k1_obraz *o, const struct k1_motyw *m)
     y = sekcja(o, m, y, "Ma dostęp do", zgody, n, 1);
     t[0] = "Twoich plików (tylko tych, które sam jej dasz), kamery, ekranu";
     y = sekcja(o, m, y, "Nie ma dostępu do", t, 1, 0);
-    snprintf(pam, sizeof pam, "%u MB, więcej — gdy jest wolna", z->pamiec_mib);
+    snprintf(pam, sizeof pam, "%u MB, więcej, gdy jest wolna", z->pamiec_mib);
     t[0] = pam;
     y = sekcja(o, m, y, "Pamięć na start", t, 1, 0);
     t[0] = z->trwalosc == K1_STALA ? "pamięta logowanie i ustawienia" : "zapomina wszystko";

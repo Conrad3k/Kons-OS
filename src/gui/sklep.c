@@ -25,7 +25,7 @@ void sklep_stan(const struct k1_komunikat *m)
     } else if (!sklep_w_menu(nr) && (rozm_na_pasku(&rozm, klucz) >= 0 || rozm_ikona(&rozm, klucz) >= 0)) {
         rozm_odepnij(&rozm, klucz);
         rozm_usun_ikone(&rozm, klucz);
-        rozm_zmienione("sklep: aplikacji nie ma — zdjęta z paska i pulpitu");
+        rozm_zmienione("sklep: aplikacji nie ma, zdjęta z paska i pulpitu");
     }
     menu.brudna = 1;
 }

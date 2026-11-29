@@ -280,6 +280,35 @@ uint64_t ob_bajty(int wl, uint32_t *ile)
     return b;
 }
 
+/* "o<number>" with od <= number <= do_ (0.14.0 step 2a: the images of the Sklep's applications apart). */
+static int w_zakresie(const char *nazwa, uint32_t od, uint32_t do_)
+{
+    char t[K1_MAG_NAZWA + 1], *koniec;
+    unsigned long n;
+    memcpy(t, nazwa, K1_MAG_NAZWA);
+    t[K1_MAG_NAZWA] = '\0';
+    if (t[0] != 'o' || t[1] < '0' || t[1] > '9')
+        return 0;
+    n = strtoul(t + 1, &koniec, 10);
+    return *koniec == '\0' && n >= od && n <= do_;
+}
+
+uint64_t ob_bajty_zakres(int wl, uint32_t od, uint32_t do_, uint32_t *ile)
+{
+    uint64_t b = 0;
+    int i;
+    if (trwaly) {
+        for (i = 0; i < mag.n_wpisow; i++)
+            if (mag.wpisy[i].wlasciciel == wl && w_zakresie(mag.wpisy[i].nazwa, od, do_))
+                b += mag.wpisy[i].dlugosc, (*ile)++;
+    } else if (!zablokowany) {
+        for (i = 0; i < n_ram; i++)
+            if (ram[i].wlasciciel == wl && w_zakresie(ram[i].nazwa, od, do_))
+                b += ram[i].dl, (*ile)++;
+    }
+    return b;
+}
+
 void ob_kazdy(int wl, void (*f)(const char *nazwa, void *ctx), void *ctx)
 {
     static char nazwy[K1_MAG_MAKS_OBIEKTOW][K1_MAG_NAZWA];

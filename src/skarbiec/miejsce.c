@@ -55,6 +55,8 @@ int miejsce_podzial(int fd, int wlasciciel)
     dok_podzial(bajty, pliki);
     bajty[K1_CZESC_STREFY] = strefy_bajty(&pliki[K1_CZESC_STREFY]);
     pliki[K1_CZESC_STREFY] = 0; /* pieces of disks, not files */
+    bajty[K1_CZESC_APLIKACJE] = aplikacje_bajty(&pliki[K1_CZESC_APLIKACJE]); /* 0.14.0 step 2a: the Sklep's images */
+    pliki[K1_CZESC_APLIKACJE] = 0;
     for (int c = 1; c <= K1_CZESCI_MAKS; c++) {
         uint64_t kib = (bajty[c] + 1023) >> 10;
         struct k1_komunikat m = k1_komunikat_nowy(K1_KOM_SKARB_CZESC, (uint32_t)c, kib > INT32_MAX ? INT32_MAX : (int32_t)kib,

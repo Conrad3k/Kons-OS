@@ -189,8 +189,10 @@ wyjścia albo 128 + sygnał); `URUCHOM` jak od gui. W obrazie produkcyjnym tego 
   dźwięku (`dzwiek.c`) tylko z `GLOSNIKI`, mikrofon (`strefa_mikrofon`) tylko z `MIKROFON`.
 - Obrazy aplikacji ze Sklepu (0.14.0 krok 1b, ADR 0066 pkt 4, `sklep.c`): wiersz z `zrodlo` = `SKLEP` dostaje na fd 11
   zwykły kanał do skarbca (właściciel = jej profil; obraz tylko czyta) i na fd 12 linię obrazu, za którą ręczy K1
-  (`sklep_linia`: krok 1b — `/rdzen/strefy/<obraz>.sklep` z rdzenia obrazu testowego; w trakcie instalacji tej aplikacji
-  — żadnej, strefa nie rusza). **Instalacja**: najpierw usuwa linię, potem strefa pobierania pobiera `<obraz>.img` do
+  (`sklep_linia`: od kroku 2a linia zainstalowanego obrazu ze **spisu** — raz po starcie czytana ze skarbca kanałem
+  obrazu; w trakcie instalacji tej aplikacji — żadnej, strefa nie rusza). **Instalacja** (od kroku 2a tylko obraz
+  potwierdzony w katalogu Sklepu — `sklep_katalog.c`, `docs/komponenty/sklep.md`): najpierw usuwa linię, potem strefa
+  pobierania pobiera `download/k1-v<wersja>/k1-sklep-<obraz>.img` do
   pary gniazd (`sklep_gniazdo` — jak `akt_gniazdo` dla programu zapisującego), a nadzorca tnie bajty na kawałki po 1 MiB
   i zapisuje je po jednym własnym **kanałem obrazu** (`kanal_do_skarbca_obrazu`: `SKARB_KLIENT` e = `K1_SKARB_KL_OBRAZ`)
   — gniazdo czyta znowu dopiero, gdy skarbiec potwierdzi poprzedni kawałek; dokładnie bajty obrazu i stopka strefy
@@ -198,8 +200,11 @@ wyjścia albo 128 + sygnał); `URUCHOM` jak od gui. W obrazie produkcyjnym tego 
   jako niczego (bez formatu) — sprawdza je VMM. **Usunięcie**: linia, potem kawałki (te z linii i dalej, póki skarbiec je
   ma). VMM, który skończył z `K1_STREFA_KONIEC_OBRAZ`, ma obraz usunięty (`sklep_obraz_zly`, przy najbliższej wolnej
   chwili), a pulpit — okienko, także w teście. Jedno zadanie naraz, nigdy w trakcie zadań aktualizacji (strefa pobierania
-  i program zapisujący), najwyżej 40 min. W kroku 1b prosi tylko program testowy (`URUCHOM_STREFE` c, `TEST_WYNIK` na
-  końcu); okno Sklepu — krok 2.
+  i program zapisujący), najwyżej 40 min. Prosi okno Sklepu (`sklep_okno.c`, `KANAL_SKLEPU`; „Usuń” z danymi —
+  `strefa_dane_usun`) i program testowy (`URUCHOM_STREFE` c, `TEST_WYNIK` na końcu, -2: nie ruszyło).
+- Katalog Sklepu (0.14.0 krok 2a, ADR 0066 pkt 5, `sklep_katalog.c`): strefa pobierania + program zapisujący w trybie
+  `K1_INST_SIEC_SKLEP` (`inst_sklep`), zwłoka obrazu, zgodność z obrazem bazowym, stan aplikacji (`sklep_stan`) do okna
+  Sklepu i gui (`sklep_okno.c`, `STREFA_STAN` z obiektem `K1_STREFA_STAN_SKLEP` / `_KATALOG`).
 - Dekoder (0.8.0 krok 4, ADR 0032, `dekoder.c`): na `DEKODER` od klienta z tabeli klientów (0.8.2: Pliki — ten sam
   fd 6 co pendrive; Podgląd — jego fd 6, `podglad_kanal`, tylko `DEKODER`, nadawca UID 208; ADR 0037) — nowy proces `dekoder` w klatce (fd 3: kanał do klienta, obie strony z `SO_PASSCRED`; argument: numer
   aplikacji klienta), drugi koniec klientowi w `DEKODER_KANAL`. Jeden obraz na proces, jeden proces naraz, najwyżej

@@ -113,7 +113,9 @@ obiekty aplikacji (`SKARB_CZYTAJ`, `SKARB_ZAPISZ`, `SKARB_USUN`), ale:
 - zapisy kawałków nie trafiają do logu po jednym (za dużo) — tylko błędy; VMM loguje liczby na końcu sesji;
 - **„Wyczyść dane sesji”** — nadzorca `SKARB_WYCZYSC` (kanał sterujący, a = właściciel strefy) → skarbiec usuwa każdy
   kawałek tego właściciela → `SKARB_WYCZYSZCZONO` (a = właściciel, b = wynik, c = ile kawałków) do nadzorcy;
-- Ustawienia → Miejsce: część `K1_CZESC_STREFY` („Strefy”) — bajty wszystkich dysków stref (`SKARB_CZESC` b = 0: to nie pliki).
+- Ustawienia → Miejsce: część `K1_CZESC_STREFY` („Strefy”) — bajty wszystkich dysków stref (`SKARB_CZESC` b = 0: to nie pliki);
+  od 0.14.0 krok 2a obrazy aplikacji ze Sklepu (`K1_OB_OBRAZ`…`K1_OB_OBRAZ_SKROT`) to osobna część `K1_CZESC_APLIKACJE`
+  („Aplikacje”, `aplikacje_bajty`, `ob_bajty_zakres`).
 
 ## Obrazy aplikacji ze Sklepu (0.14.0 krok 1b, ADR 0066 pkt 4, `strefy.c`)
 Warstwa aplikacji ze Sklepu leży w skarbcu: kawałek `i` to obiekt `K1_OB_OBRAZ + i` (od 131072, po 1 MiB —
