@@ -3,10 +3,10 @@
 Własny, minimalistyczny i bezpieczny system operacyjny na jądrze Linux. Nie jest dystrybucją
 Linuksa: ma własny program startowy, własny ekran i pulpit, własny zaszyfrowany magazyn danych
 (skarbiec) i ścisłą izolację aplikacji. Wszystko, co nasze, jest napisane w C. Z Linuksa bierzemy tylko
-jądro — nie ma powłoki, terminala, pakietów ani bibliotek współdzielonych; każda usługa i aplikacja działa
-w osobnej „klatce”, a system sprawdza przy starcie, czy nikt go nie podmienił.
+jądro; nie ma powłoki, terminala, pakietów ani bibliotek współdzielonych, a każda usługa i aplikacja działa
+w osobnej „klatce”. System sprawdza przy starcie, czy nikt go nie podmienił.
 
-> Wcześniej w tym repozytorium był **Kons-OS** — dystrybucja na bazie Debiana (wersje 0.1.0–0.1.2).
+> Wcześniej w tym repozytorium była porzucona wersja Kons-OS - dystrybucja na bazie Debiana (wersje 0.1.0–0.1.2).
 > Jest zachowany w gałęzi [`archiwum/debian-0.1.2`](../../tree/archiwum/debian-0.1.2) i tagach `v0.1.x`.
 
 ## Na jakim etapie jesteśmy
@@ -46,7 +46,7 @@ w osobnej „klatce”, a system sprawdza przy starcie, czy nikt go nie podmieni
 | 0.15 | audyt końcowy → 1.0 | PLANOWANE |
 
 Od 0.9 etapy to numery wersji (ADR 0035, 0053, 0064); wcześniejsze etapy M0–M6 zostały w tabeli jako historia.
-Plan — co teraz, co dalej i czego potrzeba od właściciela: [`docs/DO_ZROBIENIA.txt`](docs/DO_ZROBIENIA.txt). Zasady:
+Plan - co teraz, co dalej i czego potrzeba od właściciela: [`docs/DO_ZROBIENIA.txt`](docs/DO_ZROBIENIA.txt). Zasady:
 [`docs/SPEC.md`](docs/SPEC.md). Co się zmieniło: [`CHANGELOG.md`](CHANGELOG.md).
 
 **Co już jest (0.13.5):** K1 działa w maszynie wirtualnej i z pendrive'a na laptopach (ThinkPad X230, Lenovo IdeaPad
