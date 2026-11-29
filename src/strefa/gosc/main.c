@@ -294,6 +294,8 @@ int main(void)
         }
     }
     montuj();
+    if (warstwa_naloz() != 0) /* 0.14.0 step 1: the application's files over the base image */
+        wylacz();
     t = tryb();
     loguj("start (tryb %d)", t);
     tryb_jednorazowy(t);

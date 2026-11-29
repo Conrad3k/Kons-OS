@@ -275,6 +275,13 @@ static void obsluz_klienta(struct klient *k)
 
 void klienci_nowy(const struct k1_komunikat *m, int fd)
 {
+    /* 0.14.0 step 1 (ADR 0066): a zone only when its row lets it play (nadzorca checks it first) — and hear only so */
+    const struct k1_strefa_opis *z = m->a == K1_DZW_KLIENT_STREFA ? k1_strefa(m->c) : NULL;
+    if (m->a == K1_DZW_KLIENT_STREFA && !k1_strefa_moze(z, K1_ZGODA_GLOSNIKI)) {
+        k1_log(TAG, "klient %s: strefa %d bez zgody na głośniki — kanał zamknięty", k1_dzw_klient_nazwa(m->a), m->c);
+        close(fd);
+        return;
+    }
     for (int i = 0; i < KLIENCI_MAKS; i++)
         if (klienci[i].fd < 0) {
             memset(&klienci[i], 0, sizeof klienci[i]);
@@ -283,7 +290,8 @@ void klienci_nowy(const struct k1_komunikat *m, int fd)
             klienci[i].uid = (uid_t)m->b;
             klienci[i].strefa = m->c;
             klienci[i].mik_wolno = k1_dzw_klient_slucha(m->a) != K1_DZW_SLUCHA_NIE &&
-                                   (m->a != K1_DZW_KLIENT_STREFA || m->d == 1); /* a zone: only with the switch */
+                                   (m->a != K1_DZW_KLIENT_STREFA || (m->d == 1 && k1_strefa_moze(z, K1_ZGODA_MIKROFON)));
+            /* a zone: only with the switch and its row's permission */
             k1_log(TAG, "klient %s: kanał", k1_dzw_klient_nazwa(m->a));
             wyslij(&klienci[i], stan(&klienci[i]));
             if (k1_dzw_klient_steruje(m->a)) {

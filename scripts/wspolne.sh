@@ -9,6 +9,9 @@ K1_JADRO_ZRODLA=$K1_BUDOWA/zrodla/linux-$K1_JADRO_WERSJA
 K1_JADRO_OBJ=$K1_BUDOWA/jadro-obj
 K1_STREFA_OBJ=$K1_BUDOWA/jadro-strefy-obj  # 0.10.0 (ADR 0042): the zone kernel, the same sources
 K1_NAGLOWKI=$K1_BUDOWA/naglowki
+# 0.14.0 krok 1 (ADR 0066): obrazy stref w miejscu A/B zaraz za k1.efi, w tej kolejności (obraz bazowy, warstwa
+# przeglądarki) — build/wynik/strefa-<nazwa>.img z tabeli strefy/<nazwa>.txt (scripts/zbuduj-strefe.sh)
+K1_OBRAZY_STREF="baza przegladarka"
 # Stały znacznik czasu = powtarzalne wyniki (data ostatniego commita, a bez gita: 0).
 SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(git -C "$K1_REPO" log -1 --format=%ct 2>/dev/null || echo 0)}
 export SOURCE_DATE_EPOCH

@@ -69,6 +69,17 @@
     X(PODGLAD, 9, 17, 208, "podglad", "K1-PODGLAD", "Podgląd", "Zdjęcia i obrazy", OBRAZ, 0,                    \
       (KANAL_SKARBCA, KANAL_PLIKU, KANAL_DEKODERA))
 
+/* 0.14.0 step 1 (ADR 0066, T1): what a zone may use — one line each; a zone's row ORs the bits it has (its column
+ * `zgody`). Only the row decides: an image (from the release or, from step 2, from the Sklep) never brings permissions.
+ * X(NAME, bit, the words after "Ma dostęp do: " in the Sklep (step 2)) */
+#define K1_ZGODY(X)                                                                                                     \
+    X(INTERNET, 0, "internetu")       /* connections through Raptor Bridge (D3: the internet and the router) */      \
+    X(HOSTY, 1, "serwerów wydań K1")  /* only the hosts of K1_HOSTY_POBIERANIA (the download zone, 0.10.5) */        \
+    X(GLOSNIKI, 2, "głośników")       /* a client of the sound service (0.12.0 step 3) */                            \
+    X(MIKROFON, 3, "mikrofonu")       /* may hear the microphone — with the session's switch on (0.13.5, ADR 0065) */
+#define K1_X_ZGODA(n, bit, ...) K1_ZGODA_##n = 1u << (bit),
+enum k1_zgoda { K1_ZGODY(K1_X_ZGODA) };
+
 /* 0.10.0 (ADR 0042): the zones — each a micro machine with its own kernel, run by its own VMM process (program
  * /rdzen/system/strefa, log tag K1-STREFA); one line each, everything else follows from it: the profile and the UID of
  * its VMM (KLATKA_STREFA in src/nadzorca/profile.c with the row's memory), the frame ekran draws, Zasoby, the tests.
@@ -82,7 +93,11 @@
  *   ADR 0046 — no window, no display or input devices; it downloads updates and gives K1 the bytes), 1: fast graphics
  *   and films with the card on by default in its session (0.10.9 step 6, the owner's D5: Ogólna yes, Bank and Prywatna
  *   no; the user changes it in Ustawienia → Przeglądarka; only where the card can — ADR 0049), where its files come from
- *   in Pliki (0.11.0 step 2, ADR 0052: "z przeglądarki", with the session's name after " · ")).
+ *   in Pliki (0.11.0 step 2, ADR 0052: "z przeglądarki", with the session's name after " · "),
+ *   0.14.0 step 1 (ADR 0066): its BASE IMAGE (obraz bazowy: "baza" — the libraries and our programs every application
+ *   shares, ADR 0064 pkt 8; then `image` is only the application's own layer on it, "": none — the download zone;
+ *   "" — `image` is the whole image: the test zone), its PERMISSIONS (zgody: K1_ZGODA_* ORed — what it may use; K1 gives
+ *   it nothing else, whatever its image says; ADR 0064 pkt 3)).
  * The numbers never change (a STALA zone's disk in skarbiec belongs to its profile). The test zone's image is only in
  * the test image: the production image has no file for it, nadzorca refuses to start it. 0.10.0 step 2 (ADR 0043, D2):
  * the browser's sessions — each its own zone (machine, colour, UID); since step 5 Ogólna and Bank remember, Prywatna
@@ -92,15 +107,17 @@
 #define K1_STREFA_PROCESORY_MAKS 254
 #define K1_STREFY(X)                                                                                                    \
     X(PROBNA, 1, 19, 300, "probna", "Strefa próbna", "", 128, 1, 0xA8834A, STALA, EKRAN, 1, "", 1, 0,                \
-      "ze strefy próbnej")                                                                                      \
+      "ze strefy próbnej", "", K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON)                        \
     X(OGOLNA, 2, 20, 301, "przegladarka", "Przeglądarka", "Ogólna", 1536, K1_STREFA_PROCESORY_MAKS, 0x5F8A6A, STALA, \
-      PRZEGLADARKA, 0, "Strony internetowe w osobnej maszynie", 1, 1, "z przeglądarki")                         \
+      PRZEGLADARKA, 0, "Strony internetowe w osobnej maszynie", 1, 1, "z przeglądarki", "baza",                 \
+      K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON)                                                \
     X(BANK, 3, 21, 302, "przegladarka", "Przeglądarka", "Bank", 1536, K1_STREFA_PROCESORY_MAKS, 0x4A6FA5, STALA,     \
-      PRZEGLADARKA, 0, "", 1, 0, "z przeglądarki")                                                              \
+      PRZEGLADARKA, 0, "", 1, 0, "z przeglądarki", "baza", K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON) \
     X(PRYWATNA, 4, 22, 303, "przegladarka", "Przeglądarka", "Prywatna", 1536, K1_STREFA_PROCESORY_MAKS, 0x8B6AA8,     \
-      JEDNORAZOWA, PRZEGLADARKA, 0, "", 1, 0, "z przeglądarki")                                                 \
-    X(POBIERANIE, 5, 23, 304, "przegladarka", "Pobieranie aktualizacji", "", 384, 1, 0x8D8A84, JEDNORAZOWA,         \
-      AKTUALIZACJE, 0, "", 0, 0, "ze strefy pobierania")
+      JEDNORAZOWA, PRZEGLADARKA, 0, "", 1, 0, "z przeglądarki", "baza",                                         \
+      K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON)                                                \
+    X(POBIERANIE, 5, 23, 304, "", "Pobieranie aktualizacji", "", 384, 1, 0x8D8A84, JEDNORAZOWA, AKTUALIZACJE, 0, "", \
+      0, 0, "ze strefy pobierania", "baza", K1_ZGODA_HOSTY)
 
 /* 0.10.9 step 2 (ADR 0049 pkt 2): the film decoder of each zone — derived from the zone's row: its own UID
  * (K1_UID_FILMY_STREF + the zone's number) and profile (K1_PROFIL_FILMY + the number: its sandbox KLATKA_FILMY, its own
@@ -159,7 +176,14 @@ struct k1_strefa_opis {
     int log_goscia;
     int okno;                /* 1: a window at ekran; 0: none (the download zone) */
     int grafika;             /* 0.10.9 step 6 (D5): fast graphics (and films) on by default in its session */
+    const char *baza;        /* 0.14.0 step 1: its base image ("": `obraz` is the whole image) */
+    unsigned zgody;          /* 0.14.0 step 1: K1_ZGODA_* */
 };
+/* 1: the zone's row gives it permission `zgoda` (K1_ZGODA_*); 0 also for no zone. */
+static inline int k1_strefa_moze(const struct k1_strefa_opis *z, unsigned zgoda)
+{
+    return z != (const struct k1_strefa_opis *)0 && (z->zgody & zgoda) != 0;
+}
 /* 1: `profil` is the profile of a zone's VMM (the owner of its disk in skarbiec, 0.10.0 step 5). */
 #define K1_X_PROFIL_STREFY(n, nr, profil, ...) || p == (profil)
 static inline int k1_profil_strefy(int p)

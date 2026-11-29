@@ -342,4 +342,21 @@ Krok 5:
 
 USTALENIA Z WYKONANIA (dopisuje czat po każdym kroku)
 -----------------------------------------------------
-(brak — plan napisany 2026-11-27, przed krokiem 1)
+Krok 1a (2026-11-29, ADR 0066):
+  - T1: wiersz aplikacji = wiersz K1_STREFY z kolumnami `baza` i `zgody` (tabela K1_ZGODY: INTERNET, HOSTY, GLOSNIKI,
+    MIKROFON). Zgodę sprawdza nadzorca (gniazdo — K1_STREFA_ODM_ZGODA, kanał dźwięku, mikrofon) i drugi raz łącznik VMM-a
+    (lacznik_cel po zgodach) i usługa dźwięku. Kolumny „skąd obraz” i „opis do Sklepu” — w 1b, z pierwszym wierszem Sklepu.
+  - T2: overlayfs w jądrze strefy (OVERLAY_FS, bez REDIRECT_ALWAYS_FOLLOW); gosc/warstwa.c: warstwa (dysk
+    „k1-strefa-warstwa”, fd 11 VMM-a) na /warstwa, overlay lowerdir=/warstwa:/ na /korzen, nowy korzeń. Tabele:
+    strefy/baza.txt (128 pakietów, 38 MiB z drzewem) i strefy/przegladarka.txt (5 pakietów: Firefox, pl, libvpx, libevent,
+    NSPR — 97 MiB); pierwszy podział — te same pakiety i wersje co jedna tabela przed nim. Oba w miejscu A/B (baza, potem
+    warstwa); wiersz skrótu ma czwartą liczbę (bajty obrazów za nim). Sprawdzone też bez K1: jądro strefy w QEMU microvm
+    z oboma dyskami — Firefox z warstwy startuje na bazie.
+  - T3 (pomiar na hoście, ADR 0066): dziś każdy odczytany blok obrazu był w pamięci K1 dwa razy (+271 MiB na 134 MiB
+    obrazu) i trzeci raz w gościu; z loop LO_FLAGS_DIRECT_IO i O_DIRECT w VMM-ie: +1 MiB. Pomiaru z prawdziwym Firefoksem
+    w Zasobach nie ma (CI i kontener go nie uruchamiają) — właściciel: „pamięć K1” w Zasobach z otwartą przeglądarką.
+  - Robot: robot.yml stoi, póki otwarty PR człowieka zmienia strefy/baza.txt albo strefy/przegladarka.txt — wyłączać go
+    nie trzeba było.
+  - Testy lokalne (kontener, bez KVM): test-m1 12/12, test-strefa 113/113, test-aktualizacja-siec 31/31 — oba za drugim
+    razem; pierwsze przebiegi: gość trybu 11 „potrójny błąd” w emulacji i pobieranie paczki stanęło w połowie (bez śladu
+    w kodzie K1, za drugim razem przeszły).

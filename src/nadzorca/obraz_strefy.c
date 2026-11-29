@@ -11,7 +11,10 @@
  * quicker); before every start its first block is read again — when that fails (the stick was pulled out), it is
  * dropped and looked for anew. Each device is marked for removal at once (DM_DEFERRED_REMOVE): it goes away by itself
  * when nadzorca and the last VMM let go of it, and its loop device with it (LO_FLAGS_AUTOCLEAR).
- * An image in the core (<image>.img: the test zone of the test image) is opened as before. Part of nadzorca. */
+ * An image in the core (<image>.img: the test zone of the test image) is opened as before.
+ * 0.14.0 step 1 (ADR 0066): the slot holds the base image, then the browser's layer — each found and checked the same way
+ * (its line says how many bytes of images follow it: k1_obraz_strefy.h); the loop devices read the slot past the page
+ * cache and the VMMs read the dm-verity devices so too (T3), the guest keeps its own cache. Part of nadzorca. */
 #include "nadzorca.h"
 #include "dyski.h"
 #include "k1_cmdline.h"
@@ -19,7 +22,7 @@
 #include "k1_verity.h"
 
 #define STREFY "/rdzen/strefy"
-#define OBRAZY_MAKS 2
+#define OBRAZY_MAKS 4 /* 0.14.0 step 1: the base image and the browser's layer (2 more for the next step) */
 
 static struct {
     char nazwa[16];
@@ -27,9 +30,11 @@ static struct {
 } obrazy[OBRAZY_MAKS];
 static unsigned licznik; /* device names are never reused: a removed one may still be held by a VMM */
 
+/* Aligned: the VMMs read the device with O_DIRECT (0.14.0 step 1, T3 — src/strefa/blk.c), and the flag is the open
+ * file's, shared with nadzorca's copy. */
 static int pierwszy_blok(int fd)
 {
-    static uint8_t b[K1_VERITY_BLOK];
+    static uint8_t b[K1_VERITY_BLOK] __attribute__((aligned(K1_VERITY_BLOK)));
     return pread(fd, b, sizeof b, 0) == (ssize_t)sizeof b ? 0 : -1;
 }
 
@@ -42,7 +47,7 @@ static int ustaw(const char *nazwa, const struct k1_obraz_strefy *o, const char 
     fd = open(sciezka, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
     if (fd < 0)
         return -1;
-    loop = k1_loop_podlacz(DEV, fd, od, o->bajty, petla, sizeof petla);
+    loop = k1_loop_podlacz(DEV, fd, od, o->bajty, 1, petla, sizeof petla); /* T3: past the page cache */
     close(fd);
     if (loop < 0) {
         k1_log(TAG, "obraz strefy %s: urządzenie loop nieudane (%s)", nazwa, strerror(errno));
@@ -206,6 +211,8 @@ static void przygotuj(const char *nazwa)
 {
     char sciezka[96];
     int fd;
+    if (nazwa[0] == '\0') /* 0.14.0 step 1: no base image, or no layer */
+        return;
     snprintf(sciezka, sizeof sciezka, STREFY "/%s.skrot", nazwa);
     if (access(sciezka, F_OK) != 0) /* in the core, or not in this image at all (the test zone) */
         return;
@@ -222,7 +229,10 @@ void obrazy_stref_po_starcie(void)
     if (zrobione || (etap_startu() != E_PULPIT && etap_startu() != E_HASLO))
         return;
     zrobione = 1;
-#define X_Z(n_, nr_, profil_, uid_, obraz_, ...) przygotuj(obraz_);
+#define X_Z(n_, nr_, profil_, uid_, obraz_, tytul_, sesja_, pamiec_, procesory_, kolor_, trwalosc_, ikona_, log_, menu_, \
+            okno_, grafika_, poch_, baza_, ...)                                                                        \
+    przygotuj(baza_);                                                                                                  \
+    przygotuj(obraz_);
     K1_STREFY(X_Z)
 #undef X_Z
 }

@@ -43,7 +43,8 @@ ADR 0054 pkt 1); swoje kopie zamyka od razu. Bez `open`, `socket`, `memfd_create
 3. **Klienci** — tabela `K1_DZW_KLIENCI` (`k1_dzwiek.h`): gui (sterujący), program testowy (sterujący; tylko obraz
    testowy, `TEST_DZWIEK`), od kroku 2 Ustawienia (sterujący; kanał w `DZWIEK_KANAL` na ich fd 4 — sekcja „Dźwięk”)
    i od kroku 3 **strefa** (VMM strefy z oknem — nie steruje; kanał w `DZWIEK_KANAL` na fd 7 VMM-a, `DZWIEK_KLIENT` c = numer
-   strefy). Klientów naraz najwyżej 12. Nadzorca robi parę gniazd, końcówkę usługi wysyła w `DZWIEK_KLIENT` (wiersz, UID), gui swoją
+   strefy; od 0.14.0 krok 1, ADR 0066 — tylko strefa ze zgodą `GLOSNIKI` w swoim wierszu: nadzorca nie robi kanału innej,
+   a usługa zamyka kanał strefy bez tej zgody i nie daje słuchać mikrofonu strefie bez zgody `MIKROFON`). Klientów naraz najwyżej 12. Nadzorca robi parę gniazd, końcówkę usługi wysyła w `DZWIEK_KLIENT` (wiersz, UID), gui swoją
    dostaje na fd 5 (`DZWIEK_KANAL`); ekran hasła — nie. Po restarcie usługi albo gui — kanał od nowa. Usługa od razu
    wysyła klientowi stan (`DZWIEK_STAN`: karta, głośność, wyciszenie, wyjście).
 4. **Strumień:** `DZWIEK_OTWORZ` (a = format pierścienia, 0.12.3: S16 albo F32) + pierścień (16384 ramek: 64 KiB S16,

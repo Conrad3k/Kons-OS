@@ -18,14 +18,15 @@
 #                                                 zmiennymi UEFI w PLIKU — klucze, MOK, stan SB; M6d, 0.7.0)
 #
 # Domyślnie: build/wynik/rdzen.squashfs, linia poleceń z jadro/cmdline, log build/qemu/serial.log.
-# Z --obraz (rdzeń na /dev/vda) obraz strefy przeglądarki nie leży w miejscu A/B (0.10.9 krok 4, ADR 0050): dostaje go
-# drugi dysk virtio (adres 0x1c, tylko do odczytu) — build/wynik/strefa-przegladarka.img, inny plik (--obraz-strefy PLIK)
-# albo żaden (--obraz-strefy -). Nadzorca bierze dysk virtio dokładnie wielkości obrazu, jeśli zgadza się ze skrótem w rdzeniu.
+# Z --obraz (rdzeń na /dev/vda) obrazy stref nie leżą w miejscu A/B (0.10.9 krok 4, ADR 0050): dostaje je po jednym
+# dysku virtio na obraz (od adresu 0x1b, tylko do odczytu) — domyślnie obrazy K1_OBRAZY_STREF (0.14.0 krok 1: obraz bazowy
+# i warstwa przeglądarki, build/wynik/strefa-<nazwa>.img), inne pliki (--obraz-strefy PLIK[,PLIK…]) albo żaden
+# (--obraz-strefy -). Nadzorca bierze dysk virtio dokładnie wielkości obrazu, jeśli zgadza się ze skrótem w rdzeniu.
 # Podgląd na żywo: tail -f build/qemu/serial.log
 . "$(dirname "$0")/wspolne.sh"
 
 OBRAZ=$K1_WYNIK/rdzen.squashfs
-OBRAZ_STREFY=$K1_WYNIK/strefa-przegladarka.img
+OBRAZ_STREFY=$(for n in $K1_OBRAZY_STREF; do printf '%s,' "$K1_WYNIK/strefa-$n.img"; done)
 CMDLINE=$(cat "$K1_REPO/jadro/cmdline")
 LOG=$K1_BUDOWA/qemu/serial.log
 MONITOR=$K1_BUDOWA/qemu/monitor.sock
@@ -66,8 +67,13 @@ if [ -w /dev/kvm ] && [ -z "$EMULACJA" ]; then AKCEL="-accel kvm -cpu host"; els
 P512=${PAMIEC:-1024}M P256=${PAMIEC:-256}M
 DYSK=
 [ -n "$OBRAZ" ] && DYSK="-drive file=$OBRAZ,if=virtio,format=raw,readonly=on"
-if [ -n "$OBRAZ" ] && [ "$OBRAZ_STREFY" != - ] && [ -f "$OBRAZ_STREFY" ]; then
-    DYSK="$DYSK -drive if=none,id=obraz-strefy,file=$OBRAZ_STREFY,format=raw,readonly=on -device virtio-blk-pci,drive=obraz-strefy,addr=0x1c"
+if [ -n "$OBRAZ" ] && [ "$OBRAZ_STREFY" != - ]; then
+    ADRES=27 # 0x1b, 0x1c …
+    for plik in $(echo "$OBRAZ_STREFY" | tr ',' ' '); do
+        [ -f "$plik" ] || continue
+        DYSK="$DYSK -drive if=none,id=obraz-strefy-$ADRES,file=$plik,format=raw,readonly=on -device virtio-blk-pci,drive=obraz-strefy-$ADRES,addr=$(printf '0x%x' $ADRES)"
+        ADRES=$((ADRES + 1))
+    done
 fi
 # M6b: the image's dm-verity root hash (OBRAZ.skrot from the build) unless the command line has one
 # already (negative tests pass their own — or none).

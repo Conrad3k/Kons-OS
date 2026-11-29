@@ -31,7 +31,7 @@ int k1_czekaj_na_wezel(const char *sciezka, int kroki)
     return -1;
 }
 
-int k1_loop_podlacz(const char *dev, int plik, uint64_t od, uint64_t bajty, char *out, size_t n)
+int k1_loop_podlacz(const char *dev, int plik, uint64_t od, uint64_t bajty, int bezposrednio, char *out, size_t n)
 {
     struct loop_config cfg;
     char sciezka[64];
@@ -57,7 +57,7 @@ int k1_loop_podlacz(const char *dev, int plik, uint64_t od, uint64_t bajty, char
     cfg.fd = (unsigned)plik;
     cfg.info.lo_offset = od;
     cfg.info.lo_sizelimit = bajty;
-    cfg.info.lo_flags = LO_FLAGS_READ_ONLY | LO_FLAGS_AUTOCLEAR;
+    cfg.info.lo_flags = LO_FLAGS_READ_ONLY | LO_FLAGS_AUTOCLEAR | (bezposrednio ? LO_FLAGS_DIRECT_IO : 0);
     if (ioctl(loop, (int)LOOP_CONFIGURE, &cfg) != 0) {
         e = errno;
         close(loop);

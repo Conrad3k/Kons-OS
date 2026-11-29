@@ -83,7 +83,7 @@ static int attach_builtin(char *device, size_t size)
     img = open(BUILTIN_IMAGE, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
     if (img < 0)
         k1_awaria(TAG, "brak wbudowanego obrazu rdzenia %s: %s", BUILTIN_IMAGE, strerror(errno));
-    loop = k1_loop_podlacz("/dev", img, 0, 0, device, size);
+    loop = k1_loop_podlacz("/dev", img, 0, 0, 0, device, size);
     if (loop < 0)
         k1_awaria(TAG, "%s: %s", loop == -K1_VERITY_WEZEL ? "brak urządzenia loop" : "LOOP_CONFIGURE", strerror(errno));
     close(img);

@@ -26,6 +26,11 @@ int obraz_rozmiar(uint32_t *w, uint32_t *h); /* 0.10.11 step 2: the display's si
 void dzwiek_ton(void);
 void zlosliwy_dzwiek(void); /* zlosliwy.c: TRYB_DZWIEK_ZLY — a format K1 refuses, then a request with no room for its answer */
 
+/* warstwa.c (0.14.0 step 1, ADR 0066): the application's layer over the base image, as the new root — 0 (also: no layer),
+ * -1 (logged: the machine ends — the application would not be there) */
+int warstwa_naloz(void);
+int dysk_o_id(const char *id, char *urz, size_t n); /* the virtio disk with that id ("/dev/vdX" into urz): 1, 0 none */
+
 /* przegladarka.c — the browser zone (0.10.0 step 2): the image has the compositor and the browser */
 int przegladarka_jest(void);
 void przegladarka(int ster);            /* returns when the machine should end */
@@ -43,7 +48,8 @@ void pamiec_liczniki(int ster);         /* "liczniki …" to the VMM (0.10.1 ste
 void pamiec_chron(pid_t glowny);        /* the browser's main process goes last */
 void pamiec_kolejnosc(uid_t uid, pid_t glowny); /* every other process of uid goes first */
 
-/* dysk.c — the disk of a zone that remembers (0.10.0 step 5): /dev/vdb, ext4 */
+/* dysk.c — the disk of a zone that remembers (0.10.0 step 5): the virtio disk "k1-strefa-dane" (0.14.0 step 1: by its
+ * id, not as /dev/vdb — a layer is another disk), ext4 */
 int dysk_montuj(const char *gdzie);     /* 0: mounted; -1: none (a zone that forgets) or it failed (logged) */
 void dysk_odmontuj(const char *gdzie);  /* synced and unmounted */
 int dysk_licznik(const char *gdzie);    /* the test zone: the counter of starts on the disk, +1; logged */

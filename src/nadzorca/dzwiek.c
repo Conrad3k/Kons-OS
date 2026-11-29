@@ -199,7 +199,7 @@ void dzwiek_okresowe(double t)
         gui_wyslano = dla_klienta(bateria_kanal, K1_DZW_KLIENT_GUI, K1_UID_GUI, 0);
     if (!ustawienia_wyslano)
         ustawienia_wyslano = dla_klienta(ustaw_kanal, K1_DZW_KLIENT_USTAWIENIA, K1_UID_USTAWIENIA, 0);
-    for (int nr = 1; nr <= K1_STREFY_MAKS; nr++) /* step 3: the VMMs of the zones with a window */
-        if (!strefa_wyslano[nr] && k1_strefa(nr)->okno && strefa_kanal[nr] >= 0)
+    for (int nr = 1; nr <= K1_STREFY_MAKS; nr++) /* step 3: the VMMs of the zones (0.14.0: whose row lets them play) */
+        if (!strefa_wyslano[nr] && k1_strefa_moze(k1_strefa(nr), K1_ZGODA_GLOSNIKI) && strefa_kanal[nr] >= 0)
             strefa_wyslano[nr] = dla_klienta(strefa_kanal[nr], K1_DZW_KLIENT_STREFA, k1_strefa(nr)->uid, nr);
 }

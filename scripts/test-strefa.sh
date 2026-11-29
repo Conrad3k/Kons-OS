@@ -767,7 +767,8 @@ q2.sprawdz("pulpit mówi, co zrobić: okienko „Strefa próbna nie może ruszy�
 q2.monitor("quit")
 qemu.wait()
 
-# ---- 0.10.9 step 4 (ADR 0050): the browser's zone image changed (one byte of its first block) ----
+# ---- 0.10.9 step 4 (ADR 0050): the browser's zone image changed (one byte of its first block) — since 0.14.0 step 1
+# (ADR 0066) the browser's layer; the base image is the good one ----
 zmieniony = f"{out}/strefa-obraz-zmieniony.img"
 with open(f"{repo}/build/wynik/strefa-przegladarka.img", "rb") as f, open(zmieniony, "wb") as g_:
     g_.write(f.read())
@@ -780,7 +781,8 @@ opis = (f"-drive if=none,id=znak,file={znak},format=raw,readonly=on -device virt
         "addr=0x1e")
 log3, mon3 = f"{out}/strefa-obraz.log", f"{out}/strefa-obraz.sock"
 qemu = subprocess.Popen([f"{repo}/scripts/uruchom-qemu.sh", "--obraz", f"{repo}/build/wynik/rdzen-test.squashfs",
-                         "--obraz-strefy", zmieniony, "--cmdline", cmdline, "--log", log3, "--monitor", mon3,
+                         "--obraz-strefy", f"{repo}/build/wynik/strefa-baza.img,{zmieniony}", "--cmdline", cmdline,
+                         "--log", log3, "--monitor", mon3,
                          "--czas", str(int(limit)), "--pamiec", "1024", "--qemu", opis] + emulacja)
 q3 = Maszyna(log3, mon3, out, limit, "strefa-obraz")
 q3.wyniki = q.wyniki
@@ -788,6 +790,8 @@ q3.sprawdz("NEGATYWNY: obraz strefy ze zmienionym bajtem — dm-verity go odrzuc
            q3.czekaj(r"K1-GUI: pulpit gotowy", czas=limit * 0.4) and
            q3.czekaj(r"K1-NADZORCA: obraz strefy przegladarka na dysku vd[a-z] jest zmieniony albo uszkodzony", czas=60) and
            q3.czekaj(r"K1-NADZORCA: obraz strefy przegladarka: nie znaleziono", czas=30))
+q3.sprawdz("…a dobry obraz bazowy obok niego nadzorca bierze (0.14.0 krok 1: baza i warstwa sprawdzane osobno)",
+           q3.czekaj(r"K1-NADZORCA: obraz strefy baza: dysk vd[a-z] \(\d+ MiB\), sprawdzony", czas=30))
 # Start again when its menu does not show (CI run 387: a click right after "pulpit gotowy" opened nothing)
 for _ in range(3):
     q3.klik(*q3.srodek(q3.czekaj_na_element("Pasek", "Start", czas=30) or {"x": 0, "y": 0, "w": 0, "h": 0}))

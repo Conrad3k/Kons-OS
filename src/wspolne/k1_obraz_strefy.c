@@ -42,9 +42,11 @@ int k1_obraz_strefy_czytaj(const char *t, size_t n, struct k1_obraz_strefy *o)
         return -1;
     memcpy(o->skrot, t, 64);
     p = t + 65;
-    if (liczba(&p, koniec, ' ', &o->bloki) != 0 || liczba(&p, koniec, '\n', &o->bajty) != 0 || p != koniec)
+    if (liczba(&p, koniec, ' ', &o->bloki) != 0 || liczba(&p, koniec, ' ', &o->bajty) != 0 ||
+        liczba(&p, koniec, '\n', &o->za) != 0 || p != koniec)
         return -1;
-    if (o->bloki == 0 || o->bajty > K1_OBRAZ_STREFY_MAKS || o->bajty % BLOK != 0 || o->bloki > o->bajty / BLOK)
+    if (o->bloki == 0 || o->bajty > K1_OBRAZ_STREFY_MAKS || o->bajty % BLOK != 0 || o->bloki > o->bajty / BLOK ||
+        o->za > K1_SLOT_MAKS || o->za % BLOK != 0)
         return -1;
     drzewo = o->bajty / BLOK - o->bloki;
     if (o->bloki > 1 && drzewo == 0) /* one data block is its own root hash; more need a tree */
@@ -54,9 +56,10 @@ int k1_obraz_strefy_czytaj(const char *t, size_t n, struct k1_obraz_strefy *o)
 
 int64_t k1_obraz_strefy_w_miejscu(const struct k1_obraz_strefy *o, uint64_t fat_bajty, uint64_t slot_bajty)
 {
+    uint64_t koniec = fat_bajty - o->za; /* where it ends: the images after it come first from the end */
     if (o->bajty == 0 || slot_bajty < K1_SLOT_MIN || slot_bajty > K1_SLOT_MAKS || fat_bajty > k1_slot_man_off(slot_bajty) ||
-        fat_bajty < o->bajty ||
-        fat_bajty - o->bajty < K1_OBRAZ_STREFY_FAT_MIN || (fat_bajty - o->bajty) % BLOK != 0)
+        o->za > fat_bajty || koniec < o->bajty ||
+        koniec - o->bajty < K1_OBRAZ_STREFY_FAT_MIN || (koniec - o->bajty) % BLOK != 0)
         return -1;
-    return (int64_t)(fat_bajty - o->bajty);
+    return (int64_t)(koniec - o->bajty);
 }

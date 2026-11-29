@@ -5,9 +5,11 @@
 #       tylko gdy ROBOT_NOWA_LINIA=1 (robot.yml: 7 dni spokoju po ostatnim wydaniu robota) i gdy porównanie konfiguracji
 #       (scripts/porownaj-jadro.sh, T19) nie ma pytań; suma z sha256sums.asc, którego podpis sprawdza gpg kluczami
 #       z jadro/klucze/ (T8) → jadro/wersja.env;
-#   (b) przeglądarka: scripts/odswiez-strefe.py (podpis InRelease Debiana) → strefy/przegladarka.txt;
+#   (b) przeglądarka: scripts/odswiez-strefe.py (podpis InRelease Debiana) → strefy/baza.txt (obraz bazowy stref, od
+#       0.14.0 krok 1) i strefy/przegladarka.txt (warstwa przeglądarki);
 #   (c) coś nowego → VERSION +1 PATCH, wpis w CHANGELOG.md ze znacznikiem robota (K1 pokazuje swoje stałe zdanie, D13).
-# Zmienia wyłącznie: jadro/wersja.env, strefy/przegladarka.txt, VERSION, CHANGELOG.md (robot.yml to sprawdza, T8).
+# Zmienia wyłącznie: jadro/wersja.env, strefy/baza.txt, strefy/przegladarka.txt, VERSION, CHANGELOG.md (robot.yml to
+# sprawdza, T8).
 # Wynik (dla robot.yml, także w $GITHUB_OUTPUT, gdy jest): co=nic|zmiana|pytanie, tytul=…, galaz=…, a przy „pytanie”
 # plik build/robot-pytanie.md (treść Issue: czego robot nie umie rozstrzygnąć sam). Kod ≠ 0: błąd źródła (zła suma,
 # zły podpis) — robot.yml zakłada Issue.
@@ -99,15 +101,17 @@ then
       echo "stabilną linię robi człowiek według jadro/README.md (porównanie konfiguracji, pełne testy)."; } > build/robot-pytanie.md
 fi
 
-# --- (b) the browser's packages ---
+# --- (b) the browser's packages: the base image's and the browser layer's tables (0.14.0 step 1) ---
+cp strefy/baza.txt "$T/baza.txt"
 cp strefy/przegladarka.txt "$T/przegladarka.txt"
 python3 -I scripts/odswiez-strefe.py >/dev/null
-if diff <(grep -v '^#' "$T/przegladarka.txt") <(grep -v '^#' strefy/przegladarka.txt) >/dev/null 2>&1; then
-    cp "$T/przegladarka.txt" strefy/przegladarka.txt # only the snapshot line moved: nothing new
+pakiety() { cat "$1/baza.txt" "$1/przegladarka.txt" | grep -v '^#' | LC_ALL=C sort; }
+if diff <(pakiety "$T") <(pakiety strefy) >/dev/null 2>&1; then
+    cp "$T/baza.txt" "$T/przegladarka.txt" strefy/ # only the snapshot lines moved: nothing new
 else
     FF=$(awk '$1 == "firefox-esr" { print $2 }' strefy/przegladarka.txt)
     FF_STARY=$(awk '$1 == "firefox-esr" { print $2 }' "$T/przegladarka.txt")
-    N=$(diff <(grep -v '^#' "$T/przegladarka.txt") <(grep -v '^#' strefy/przegladarka.txt) | grep -c '^>' || true)
+    N=$(diff <(pakiety "$T") <(pakiety strefy) | grep -c '^>' || true)
     ZMIANY="${ZMIANY:+$ZMIANY-}przegladarka"
     if [ "$FF" != "$FF_STARY" ]; then
         OPISY="${OPISY:+$OPISY

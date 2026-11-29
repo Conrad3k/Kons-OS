@@ -2,7 +2,8 @@
  * (STREFA_POLACZ on its fd 7) for a TCP connection to an address and port, or for a UDP socket to the DNS server the
  * router gave; we check the address against the network K1 has (k1_siec_dla_strefy, the owner's decision D3: the
  * internet and the router, not the rest of the home network), keep a limit, open the socket and give its descriptor
- * (STREFA_GNIAZDO) — or say why not (STREFA_ODMOWA). Sockets are opened only here (ADR 0039). The log has counts
+ * (STREFA_GNIAZDO) — or say why not (STREFA_ODMOWA). A zone whose row has no network permission (0.14.0 step 1, ADR 0066:
+ * neither K1_ZGODA_INTERNET nor _HOSTY) gets no socket at all, whatever its VMM asks. Sockets are opened only here (ADR 0039). The log has counts
  * only — never an address or a name (invariant 8). Part of nadzorca. */
 #include "nadzorca.h"
 
@@ -70,6 +71,8 @@ static int gniazdo(int nr, const struct k1_komunikat *k, int *fd)
         *fd = k1_strefa(nr)->okno ? -1 : akt_gniazdo();
         return *fd >= 0 ? 0 : K1_STREFA_ODM_BLAD;
     }
+    if (!k1_strefa_moze(k1_strefa(nr), K1_ZGODA_INTERNET | K1_ZGODA_HOSTY)) /* 0.14.0 step 1: its row decides */
+        return K1_STREFA_ODM_ZGODA;
     if (!siec_dla_stref(&nasz, &prefiks, &router, &dns) || (k->c == K1_STREFA_DNS && dns == 0))
         return K1_STREFA_ODM_SIEC;
     if (k->c == K1_STREFA_TCP && !k1_siec_dla_strefy((uint32_t)k->a, nasz, prefiks, router))

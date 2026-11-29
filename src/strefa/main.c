@@ -10,7 +10,8 @@
  *   fd 3 = the channel to ekran (role STREFA), fd 4 = /dev/kvm, fd 5 = the zone kernel, fd 6 = the zone image,
  *   fd 7 = the channel to nadzorca for the browser's connections (polaczenia.c; 0.10.0 step 2, ADR 0043 T9),
  *   fd 8, 9 = a zone that remembers: a channel to skarbiec and its empty disk (dane.c; 0.10.0 step 5) — or neither,
- *   fd 10 = a session with fast graphics on (0.10.9 step 6): the channel to its graphics broker (gpu_lacze.c) — or none
+ *   fd 10 = a session with fast graphics on (0.10.9 step 6): the channel to its graphics broker (gpu_lacze.c) — or none,
+ *   fd 11 = 0.14.0 step 1 (ADR 0066): the application's layer on the base image on fd 6 (blk.c) — or none
  *   (0.12.0 step 3: the channel to K1's sound service comes later on fd 7 — DZWIEK_KANAL, dzwiek.c)
  *   (fd 8, 9 then hold /dev/null when the zone forgets).
  * Trust boundary: the guest is hostile (strefa.h); ekran and nadzorca are trusted. The machine ends when the guest
@@ -81,6 +82,25 @@ static uint8_t *wczytaj_jadro(size_t *dl)
     return b;
 }
 
+/* 0.14.0 step 1 (ADR 0066): the layer on FD_WARSTWA — a file or a device of whole blocks; a placeholder (/dev/null, a
+ * character device) or nothing: no layer. A zone whose row has a layer and none came: -1 (it would start without its
+ * application). */
+static int warstwa(void)
+{
+    struct stat st;
+    off_t n = fstat(FD_WARSTWA, &st) == 0 && (S_ISREG(st.st_mode) || S_ISBLK(st.st_mode)) ? lseek(FD_WARSTWA, 0, SEEK_END)
+                                                                                         : -1;
+    if (n >= 4096 && n % 4096 == 0) {
+        mz.warstwa_sektory = (uint64_t)n / 512;
+        return 0;
+    }
+    if (mz.opis->baza[0] && mz.opis->obraz[0]) {
+        k1_log(TAG, "brak warstwy aplikacji (%s)", mz.opis->obraz);
+        return -1;
+    }
+    return 0;
+}
+
 /* The machine as its row says, with the zone kernel started from its first instruction. */
 static int przygotuj(void)
 {
@@ -95,6 +115,9 @@ static int przygotuj(void)
         return -1;
     }
     mz.obraz_sektory = (uint64_t)obraz / 512;
+    if (warstwa() != 0)
+        return -1;
+    blk_bezposrednio(); /* 0.14.0 step 1 (T3) */
     if (kvm_maszyna(mz.pamiec_mib, (int)mz.opis->procesory) != 0 || kvm_urzadzenia() != 0)
         return -1;
     kvm_linia_urzadzen(linia, sizeof linia);
