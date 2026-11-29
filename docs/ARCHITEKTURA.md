@@ -172,7 +172,7 @@ Szczegóły i tabela montowań: ADR 0004. Błędy: ADR 0005.
 
 ## Wersjonowanie
 SemVer od 0.1.0 w `VERSION`; tagi `k1-vX.Y.Z` zakłada CI po udanej budowie na `main`, gdy `VERSION` ma nową wersję
-(testy przeszły wcześniej na PR-ze; stare tagi `v0.1.x` to Kons-OS na Debianie, ADR 0001). Wydanie ma ISO, obraz USB,
+(testy przeszły wcześniej na PR-ze). Wydanie ma ISO, obraz USB,
 ogłoszenie i paczkę — K1 na dysku pobiera z niego nową wersję sam (ADR 0046). Wersje PATCH z poprawionym jądrem i
 pakietami przeglądarki wydaje robot (ADR 0047); MINOR i kroki planów — ludzie.
 

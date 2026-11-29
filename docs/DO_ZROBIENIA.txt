@@ -30,25 +30,25 @@ procesory i karty AMD, gładziki I2C, więcej kart Wi-Fi; nowy laptop testowy �
 wydaniu 0.14.0: „Korzystając ze skilla kons-dev, wykonaj Krok 1 z docs/PLAN-0.14.5.txt.”
 
 
-2. MAPA DROGI (ADR 0035, 0053; dawne numery etapów M w nawiasach)
-------------------------------------------------------------------
-    0.1–0.7  gotowe: start, ekran, klatki, pulpit, aplikacje, dane, instalator, bezpieczne aktualizacje (M0–M6)
-    0.8      Pliki — gotowe (0.8.0–0.8.7)                                          (natywna część M9, dawne M6)
-    0.9      Sieć — gotowe: 0.9.0 kabel, 0.9.1 Wi-Fi                              (M7)
+2. MAPA DROGI (ADR 0035, 0053, 0064)
+------------------------------------
+    0.1–0.7  gotowe: start, ekran, klatki, pulpit, aplikacje, dane, instalator, bezpieczne aktualizacje
+    0.8      Pliki — gotowe (0.8.0–0.8.7)
+    0.9      Sieć — gotowe: 0.9.0 kabel, 0.9.1 Wi-Fi
     0.10     Strefy — gotowe: 0.10.0 przeglądarka w strefie, 0.10.1 Balon, 0.10.2 Testy, 0.10.5 Aktualizacje przez sieć,
-             0.10.7 Wygląd, 0.10.9 Szybka grafika, 0.10.11 Szybsza grafika   (M8, z dawnym M11)
-    0.11     Pliki ze stref — gotowe: 0.11.0, poprawki 0.11.1–0.11.5, 0.11.8 Menu Start i górny pasek  (M9)
-    0.12     Dźwięk — gotowe: 0.12.0 (głośność, klawisze, słuchawki, dźwięk z przeglądarki)  (część dawnego M5.3)
+             0.10.7 Wygląd, 0.10.9 Szybka grafika, 0.10.11 Szybsza grafika
+    0.11     Pliki ze stref — gotowe: 0.11.0, poprawki 0.11.1–0.11.5, 0.11.8 Menu Start i górny pasek
+    0.12     Dźwięk — gotowe: 0.12.0 (głośność, klawisze, słuchawki, dźwięk z przeglądarki)
              0.12.3 Dźwięk wysokiej jakości — gotowe (korektor, czystszy tor, Kons Spatial Audio)
     0.13     Bezpieczny start — gotowe: 0.13.0 (łańcuch wydań, TPM, tryb ratunkowy, obraz wydania, dostęp fizyczny,
-             zaufany ekran K1, decyzje o jądrze)                                    (M10)
-             0.13.2 Filmy kartą — gotowe (karta rozpakowuje H.264 w przeglądarce; krok tematu 0.10 Strefy, ADR 0063)
+             zaufany ekran K1, decyzje o jądrze)
+             0.13.2 Filmy kartą — gotowe (karta rozpakowuje H.264 w przeglądarce; ADR 0063)
              0.13.5 Mikrofon — gotowe (mikrofon w K1 i w przeglądarce, znak; gładziki MacBooków, ładowanie; ADR 0065)
     0.14     Aplikacje — NASTĘPNA (docs/PLAN-0.14.0.txt, ADR 0064): Sklep w K1, obraz bazowy, Discord z rozmowami głosowymi
              0.14.5 Uniwersalizm — po 0.14.0 (docs/PLAN-0.14.5.txt): Instalator obok innych systemów i na innych dyskach,
              AMD (procesor, Radeon), gładziki I2C, karty Wi-Fi; laptop testowy ASUS ROG Zephyrus 14
-    0.15     Audyt → 1.0                                                           (M12)
-    Laptop   małe kroki po Twoich zgłoszeniach, w dowolnej wersji jako PATCH       (M5.3)
+    0.15     Audyt → 1.0
+    Laptop   małe kroki po Twoich zgłoszeniach, w dowolnej wersji jako PATCH
 Wersje: MINOR (0.9, 0.10…) = nowy temat z mapy; PATCH (0.9.1…) = kolejne kroki i poprawki w temacie. Od 0.10.5 wersje
 PATCH z poprawionym jądrem i pakietami przeglądarki wydaje też robot (ADR 0047), a K1 na dysku pobiera każde wydanie sam
 (ADR 0046) — pendrive tylko do nowych instalacji.
@@ -142,8 +142,7 @@ Zgłoszenia na GitHubie (Issues) — naprawiać w kroku, który dotyka tej czę�
 4. TESTY NA PRAWDZIWYM SPRZĘCIE (ThinkPad X230, Lenovo IdeaPad 110-15ISK; od 0.13.5 też Lenovo Y700 i MacBook)
 -----------------------------------------------------------------------------------------------------------
 Jedna lista, ułożona tematami; w nawiasie wersja, która to wprowadziła. Sprawdzasz na najnowszym wydaniu (dziś 0.13.5;
-aktualizacja: Ustawienia → Aktualizacje → „Sprawdź teraz”). Wydania do 0.8.1 — uznane za przetestowane (Twoja decyzja
-z 2026-11-11). Potwierdzone przez Ciebie: Wi-Fi (2026-11-14), pulpit z i915 na obu laptopach (2026-11-20), instalacja
+aktualizacja: Ustawienia → Aktualizacje → „Sprawdź teraz”). Potwierdzone przez Ciebie: Wi-Fi (2026-11-14), pulpit z i915 na obu laptopach (2026-11-20), instalacja
 0.10.9 od nowa (2026-11-20), przeglądarka i szybka grafika na IdeaPadzie (Speedometer, 2026-11-22), filmy kartą na
 IdeaPadzie (0.13.2: YouTube 1080p płynnie, laptop bierze 12,7 W — 2026-11-28).
 [!] Raz na każdym laptopie: wirtualizacja w BIOS-ie (README, punkt 8) — bez niej przeglądarka nie ruszy.
@@ -321,21 +320,17 @@ Uwagi i błędy: GitHub → Issues (etykiety „feedback”, „błąd”, „po
 ------------------------------------
 [!] Robot stoi od 2026-11-24 (Issue #216, #217): raz włącz Settings → Actions → General → Workflow permissions → „Allow
     GitHub Actions to create and approve pull requests” (docs/komponenty/robot.md) — bez tego nie wyda poprawek jądra.
-[x] 0.12.0 — decyzje D1–D6 podjęte (docs/archiwum/PLAN-0.12.0.txt, punkt 4).
-[x] 0.12.3 — decyzje D1–D7 podjęte (docs/archiwum/PLAN-0.12.3.txt, punkt 4).
-[x] 0.13.0 — decyzje D1–D8 podjęte (docs/archiwum/PLAN-0.13.0.txt, punkt 4).
 [!] Bezpieczny start na sprzęcie (z planu 0.13.0, „Działania”): Secure Boot włączony na X230 i IdeaPadzie (klucz K1 przez
     MokManagera — Instalator → „Secure Boot…”), TPM włączony w BIOS-ie (X230: Security → Security Chip → Active; IdeaPad:
     Intel PTT albo TPM); GitHub: logowanie dwuetapowe kluczem sprzętowym i „Watch → Releases” (powiadomienie o każdym
     wydaniu — w ciągu 20 minut możesz je zatrzymać, usuwając wydanie).
-[x] 0.13.2 — decyzje D1: A, D3: A podjęte, D2 z 0.10.9, D4 ze źródeł (docs/archiwum/PLAN-0.13.2.txt, punkt 4).
-[x] 0.13.5 — decyzje D1: A, D2: A, D3: A podjęte; D4 (pliki Intela dla mikrofonu cyfrowego) niepotrzebna, chyba że Twój
-    test pokaże, że mikrofonu nie ma w kodeku (docs/archiwum/PLAN-0.13.5.txt, punkt 4).
+[x] Decyzje zamkniętych wersji podjęte (punkt 4 każdego planu w docs/archiwum/); klucz podpisu dodany 2026-11-12.
+    0.13.5: D4 (pliki Intela dla mikrofonu cyfrowego) niepotrzebna, chyba że Twój test pokaże, że mikrofonu nie ma
+    w kodeku.
 [!] 0.10.5 — decyzje D4, D5, D7 i D10 weszły jako rekomendacje (kroki szły bez Ciebie) — do potwierdzenia albo zmiany:
     D4 K1 sprawdza sam po połączeniu i co 6 godzin, pobiera od razu, instaluje po „Zainstaluj”; D5 przez sieć aktualizuje
     się tylko K1 na dysku; D7 „Wróć do poprzedniej wersji” w Ustawieniach; D10 przegląd dokumentacji: powtórzenia →
-    odesłania, historia (ADR, CHANGELOG, archiwum) bez zmian.
-[x] Decyzje wersji 0.10.0–0.11.8 podjęte (punkt 4 każdego planu w docs/archiwum/); klucz podpisu dodany 2026-11-12.
+    odesłania (historię skrócił ADR 0067 na Twoją prośbę z 2026-11-29).
 
 Twoje ustalenia, które obowiązują (szczegóły w ADR-ach i docs/WYGLAD.md):
   - styl: minimalistyczno-ciepły (Claude/Anthropic); pulpit jak w Windows 11, pasek na dole, wyśrodkowany; na górze
@@ -360,6 +355,8 @@ Twoje ustalenia, które obowiązują (szczegóły w ADR-ach i docs/WYGLAD.md):
   - obce aplikacje tylko ze Sklepu K1 (bez pendrive'a); każda w swojej strefie, z ikoną w stylu K1, z pamięcią na start
     ustaloną dla niej osobno (Discord 500 MiB); robot może aktualizować obrazy aplikacji, ale jego błąd ich nie zatrzymuje
     wydań; zamkniętych aplikacji nie rozpowszechniamy — strefa pobiera je od producenta (2026-11-27, ADR 0064).
+  - dokumentacja pokazuje system takim, jaki jest: bez dawnej historii, z uzasadnieniami w ADR-ach (2026-11-29,
+    ADR 0067).
 
 
 6. TYMCZASOWE (zasada czytelności 3 — każde z terminem; przegląd przy porządkach każdej wersji MINOR)
@@ -372,13 +369,7 @@ Twoje ustalenia, które obowiązują (szczegóły w ADR-ach i docs/WYGLAD.md):
     [x] src/gui/gui.h (0.14.0 krok 1b) — powierzchnia dolnego paska liczona tylko na strefy z wydania: usunięte w kroku 2a
         (aplikacja ze Sklepu liczy się na pasku, nowe wzorce `pasek-dolny-*` po „OK” właściciela).
     [x] przegląd przy porządkach 0.13.5 (2026-11-28): w kodzie nie ma żadnego rozwiązania tymczasowego.
-    [x] przegląd przy porządkach 0.13.2 (2026-11-28): w kodzie nie ma żadnego rozwiązania tymczasowego.
-    [x] przegląd przy porządkach 0.13.0 (2026-11-27): GRUB w ISO i obrazie USB („tymczasowy do M10” = 0.13, ADR 0010) —
-        zamknięte decyzją: GRUB zostaje (ADR 0058 pkt 1; potrzebny do Secure Boot z kluczami Microsoftu, liczy starty
-        i prowadzi do trybu ratunkowego); w kodzie nie ma żadnego rozwiązania tymczasowego.
-    [x] przegląd przy porządkach 0.12.3 i 0.12.0 (2026-11-26): w kodzie nie ma żadnego rozwiązania tymczasowego (dźwięk
-        wszedł bez nich). Przegląd przed 0.12 (2026-11-22): termin GRUB-a przesunięty z 0.12 na 0.13 (ADR 0053). Wcześniejsze
-        przeglądy (0.7.5–0.11.0) i usunięte rozwiązania — CHANGELOG, „Porządki”.
+    Wcześniejsze przeglądy i usunięte rozwiązania — CHANGELOG, „Porządki”.
 
 
 7. OTWARTE DECYZJE TECHNICZNE (ADR — decyduje Claude, Ty dostajesz krótkie wyjaśnienie)

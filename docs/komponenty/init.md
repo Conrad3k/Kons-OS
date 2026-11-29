@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| **Status** | PRZETESTOWANE (M1) — `scripts/test-m1.sh`, scenariusze `start` i `testy-w-systemie` (sprawdzenia w systemie: `testy/system/t_system.c`) |
+| **Status** | PRZETESTOWANE (0.1) — `scripts/test-m1.sh`, scenariusze `start` i `testy-w-systemie` (sprawdzenia w systemie: `testy/system/t_system.c`) |
 | **Kod** | `src/init/main.c` (+ `src/wspolne/k1_log.c`) |
-| **Decyzje** | ADR 0004, ADR 0005; M4: `/dane_uzytkownika` z `mode=0711` (aplikacje wchodzą do własnego podkatalogu, ADR 0008) |
+| **Decyzje** | ADR 0004, ADR 0005; 0.4: `/dane_uzytkownika` z `mode=0711` (aplikacje wchodzą do własnego podkatalogu, ADR 0008) |
 
 ## Cel
 Pierwszy proces świata natywnego: montuje pseudo-systemy plików pod `/rdzen/jadro`, ustawia sysctl
-bezpieczeństwa, uruchamia nadzorcę (M3), zbiera osierocone procesy, obsługuje sygnały i kontrolowane
+bezpieczeństwa, uruchamia nadzorcę (0.3), zbiera osierocone procesy, obsługuje sygnały i kontrolowane
 zamknięcie. Celowo bez logiki aplikacyjnej, plików konfiguracyjnych i parsowania danych z zewnątrz.
 
 ## Granica zaufania
@@ -18,7 +18,7 @@ Awaria init = kernel panic, więc kod jest mały i nie przetwarza niezaufanych d
 
 ## Uprawnienia
 UID 0, wszystkie capabilities. Nadzorca też działa jako root, bez klatki (RYZYKA R23); usługi i aplikacje
-uruchamia już w klatkach (od M3, ADR 0007).
+uruchamia już w klatkach (od 0.3, ADR 0007).
 
 ## Wejścia i wyjścia
 - Wejście: sygnały (SIGCHLD, SIGTERM, SIGINT), statusy zakończenia procesów potomnych.
@@ -65,7 +65,7 @@ awarii: `SYSLOG_ACTION_CLEAR`, 0.13.0).
 ## Obsługa błędów
 Montowanie/sysctl/`fork` nieudane → `k1_awaria()` (ADR 0005; od 0.13.0 krok 4, ADR 0059 — ekran awarii: opis po polsku
 bez polskich liter w logu jądra, koniec PID 1 → panika jądra z tym opisem na ekranie, po 60 s ponowne uruchomienie; do
-0.12.3 — 5 s i wyłączenie). Zakończenie nadzorcy (M1) →
+0.12.3 — 5 s i wyłączenie). Zakończenie nadzorcy (0.1) →
 kontrolowane wyłączenie. SIGTERM → wyłączenie, SIGINT → restart, inne sygnały → wpis w logu.
 
 ## Wyłączanie (kolejność od 0.8.6)

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | PRZETESTOWANE (M1) — start w QEMU, testy `scripts/test-m1.sh` |
+| **Status** | PRZETESTOWANE (0.1) — start w QEMU, testy `scripts/test-m1.sh` |
 | **Wersja** | 7.3.5 — najnowsza linia stabilna, nie długoterminowa (`jadro/wersja.env`; od 0.10.5 krok 7, D14, T20 — wcześniej 6.18 LTS), decyzje: ADR 0003 |
 | **Pliki** | `jadro/k1.config` (fragment Kconfig), `jadro/cmdline` (testy), `jadro/cmdline-wydanie` (`k1.efi`, 0.13.0), `jadro/klucze/`, `scripts/zbuduj-jadro.sh`; zamknięte jądro: `jadro/k1-zamkniete.config`, `scripts/zbuduj-k1efi.sh`, klucz Secure Boot: `narzedzia/klucz_sb.py` (ADR 0022) |
 
@@ -48,7 +48,7 @@ Lista KSPP: `scripts/sprawdz-kspp.sh` (dane z kernel-hardening-checker v0.6.17.1
 | `CFI_CLANG` (w 7.x `CFI`), `UBSAN_LOCAL_BOUNDS` | wymagają Clanga do budowy jądra (budujemy GCC; ADR 0002/0003); Clang 18 zabrałby `KSTACK_ERASE` i `LATENT_ENTROPY` — kCFI w audycie 0.15, najpierw `CFI_PERMISSIVE` na laptopach (ADR 0062) |
 | `RANDSTRUCT_FULL`, `GCC_PLUGIN_RANDSTRUCT` | **nie** (ADR 0062): wydanie jest publiczne i powtarzalne — układ struktur zna każdy, kto ma `k1.efi` (z jawnego ziarna albo z samej binarki), a tajne ziarno zabrałoby sprawdzalną powtarzalność |
 | `HW_RANDOM_TPM` | TPM — 0.13 |
-| `INTEL_IOMMU_SVM` | wymaga dodatkowych podsystemów (SVA/PASID), niepotrzebnych w M1 |
+| `INTEL_IOMMU_SVM` | wymaga dodatkowych podsystemów (SVA/PASID), niepotrzebnych K1 |
 | `AMD_IOMMU_V2`, `DEBUG_CREDENTIALS`, `GCC_PLUGIN_STRUCTLEAK*`, `PAGE_POISONING_ZERO`, `PAGE_TABLE_ISOLATION`, `SLS`, `UBSAN_SANITIZE_ALL` | nazwy ze starszych wersji jądra; w 6.18 zastąpione (`MITIGATION_PAGE_TABLE_ISOLATION`, `MITIGATION_SLS`, `INIT_STACK_ALL_ZERO`, … — wszystkie włączone) albo usunięte |
 | `ARM64_*`, `ARM_*`, `SHADOW_CALL_STACK`, `KASAN_HW_TAGS`, `HIGHMEM*`, `X86_PAE` | inne architektury / 32-bit |
 | `RANDOM_KMALLOC_CACHES` | nazwa z 6.18; w 7.x ta sama ochrona to `KMALLOC_PARTITION_CACHES` z trybem `KMALLOC_PARTITION_RANDOM` — włączone (lista KSPP zna jeszcze starą nazwę) |
@@ -65,25 +65,25 @@ Pozostałe zalecenia KSPP dla x86_64 są spełnione (np. KASLR, `STACKPROTECTOR_
 lockdown, Yama, brak `IA32_EMULATION`, `LEGACY_TIOCSTI`, `LDISC_AUTOLOAD`, `BINFMT_MISC`, `PROC_KCORE`…).
 
 Wymuszone przez architekturę mimo naszego wyboru: `PERF_EVENTS` (x86 `select PERF_EVENTS`) —
-`perf_event_paranoid=2`, a od M3 seccomp usług.
+`perf_event_paranoid=2`, a od 0.3 seccomp usług.
 
 ## Uprawnienia, urządzenia
 - Sterowniki: PCI, ACPI (wyłączanie zasilania), virtio-blk, 8250 (port szeregowy), IOMMU, EFI stub;
-  od M2: DRM + `bochs` (karta QEMU stdvga, tylko KMS — bez fbdev/fbcon), evdev, i8042 + atkbd + psmouse
+  od 0.2: DRM + `bochs` (karta QEMU stdvga, tylko KMS — bez fbdev/fbcon), evdev, i8042 + atkbd + psmouse
   (bez mousedev; od 0.10.0 krok 4 z protokołami touchpadów Synaptics — X230 — Elantech i ALPS: dopiero w nich jądro
   podaje palce, więc działa przewijanie dwoma palcami i stuknięcia, `src/wejscie/touchpad.c`; bez wersji przez SMBus; od
   0.13.5 krok 3 gładziki Apple: `MOUSE_BCM5974` — wbudowany w starsze MacBooki (ok. 2008–2015, na USB w środku) i
-  `HID_MAGICMOUSE` — Magic Trackpad na kablu; oba podają palce jak touchpad; bez `hid-apple` i bez gładzików SPI); od M4: `simpledrm` (obraz z firmware), loop, CMOS RTC (od 0.9.0
+  `HID_MAGICMOUSE` — Magic Trackpad na kablu; oba podają palce jak touchpad; bez `hid-apple` i bez gładzików SPI); od 0.4: `simpledrm` (obraz z firmware), loop, CMOS RTC (od 0.9.0
   krok 8 z `/dev/rtc0` — tylko nadzorca zapisuje tam czas z internetu);
-  od M4.1: `vmwgfx` (VirtualBox VMSVGA, VMware) z `HYPERVISOR_GUEST` — bez PARAVIRT, KVM_GUEST, Xen
-  (ADR 0012); od M5a (ADR 0013): dyski SATA (AHCI) i NVMe, dyski SCSI (`sd`: SATA i pamięci USB),
+  od 0.5.0: `vmwgfx` (VirtualBox VMSVGA, VMware) z `HYPERVISOR_GUEST` — bez PARAVIRT, KVM_GUEST, Xen
+  (ADR 0012); od 0.5.2 (ADR 0013): dyski SATA (AHCI) i NVMe, dyski SCSI (`sd`: SATA i pamięci USB),
   tablice partycji tylko GPT, USB (xHCI, EHCI, OHCI), HID generic (klawiatury, myszy USB), mass
   storage — bez napędów CD, `sg`/bsg, `hidraw`/`hiddev`, UAS i sterowników producentów.
   Od 0.5.3 (ADR 0014): ACPI Embedded Controller, bateria i zasilacz (`power_supply`).
   Od 0.5.4: `MTRR` + `X86_PAT` — bez nich `ioremap_wc` (pamięć obrazu simpledrm) daje mapowanie bez
   buforowania zapisu i pulpit na X230 się zacinał. Skutek uboczny: `/proc/mtrr` (tylko root; usługi
   nie widzą `/proc` poza własnymi procesami i nie mają do niego dostępu w klatce).
-  Od 0.6.3 (M6b, ADR 0021): device-mapper z `DM_VERITY` (SHA-256) — obraz rdzenia sprawdzany przy starcie; od 0.7.0
+  Od 0.6.3 (ADR 0021): device-mapper z `DM_VERITY` (SHA-256) — obraz rdzenia sprawdzany przy starcie; od 0.7.0
   (ADR 0022): `EFIVAR_FS` (zmienne UEFI dla nadzorcy).
   Od 0.8.6 (audyt przed 0.9): **zarządzanie energią procesora** — `NO_HZ_IDLE` (bezczynny procesor bez przerwań
   zegara; wcześniej 250 na sekundę zawsze), `HIGH_RES_TIMERS` (`poll`/`nanosleep` dokładniejsze niż takt 4 ms:
@@ -223,7 +223,7 @@ Węzły `/dev/snd` otwiera tylko nadzorca i daje tylko usłudze dźwięku (`docs
 ## Wywołania systemowe usunięte z jądra (test: `t_syscalls`)
 `init_module`, `finit_module`, `kexec_load`, `kexec_file_load`, `io_uring_setup`, `bpf`,
 `userfaultfd`, `modify_ldt`, `iopl`, `ioperm` → `ENOSYS`. Gniazda `AF_INET6` → `EAFNOSUPPORT`; `AF_INET` (od 0.9.0) i UNIX
-są (UNIX od M3 — kanały między usługami, ADR 0007), a `socket` i `socketpair` blokuje seccomp każdej klatki (`t_proby`:
+są (UNIX od 0.3 — kanały między usługami, ADR 0007), a `socket` i `socketpair` blokuje seccomp każdej klatki (`t_proby`:
 `AF_INET`, `AF_PACKET`, `AF_NETLINK`) — gniazdo sieciowe otwiera tylko nadzorca (ADR 0039).
 
 ## Obsługa błędów
@@ -231,8 +231,8 @@ są (UNIX od M3 — kanały między usługami, ADR 0007), a `socket` i `socketpa
 
 ## Powierzchnia ataku (najważniejsze)
 Parser SquashFS (od 0.6.3 obraz sprawdzany przez dm-verity), wywołania systemowe dostępne dla procesów
-(zawężane przez seccomp od M3), sterowniki virtio, ACPI (dane z firmware), `perf_event_open`;
-od M5a: urządzenia USB podłączane z zewnątrz (deskryptory USB, raporty HID, komendy mass storage)
+(zawężane przez seccomp od 0.3), sterowniki virtio, ACPI (dane z firmware), `perf_event_open`;
+od 0.5.2: urządzenia USB podłączane z zewnątrz (deskryptory USB, raporty HID, komendy mass storage)
 i parser GPT obcych nośników (RYZYKA R33–R34); od 0.9.1: stos 802.11 (cfg80211, mac80211), sterowniki kart Wi-Fi
 i pliki producentów działające w karcie (RYZYKA R70–R72); od 0.9.0: stos IPv4 i sterowniki kart sieciowych — pakiety od każdego
 w tej samej sieci, przejściówki USB–Ethernet (RYZYKA R66, R67; test z zewnątrz `scripts/test-siec.sh`).

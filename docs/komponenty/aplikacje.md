@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | PRZETESTOWANE (M4, Zasoby i Ekran: M4.1) — `scripts/test-m4.sh`, testy w systemie (klatki, próby) |
+| **Status** | PRZETESTOWANE (0.4, Zasoby i Ekran: 0.5.0) — `scripts/test-m4.sh`, testy w systemie (klatki, próby) |
 | **Kod** | `src/aplikacje/*/main.c`, szkielet `src/przybornik/k1_aplikacja.c` |
 | **Decyzje** | ADR 0008; do 0.13 (Bezpieczny start, ADR 0053) aplikacje leżą w obrazie rdzenia (`/rdzen/aplikacje`), potem podpisane obrazy w `/aplikacje` |
 
@@ -224,7 +224,7 @@ Enter albo =, Backspace, Esc, % i klawiatura numeryczna. Silnik bez rysowania (`
 hoście `test_kalkulator`), okno w `main.c`. Bez dostępu do plików i sieci, bez kanałów od nadzorcy.
 
 ### Zasoby
-(M4.1, ADR 0012) — procesor (procent wszystkich rdzeni) i pamięć (użyta z całości)
+(0.5.0, ADR 0012) — procesor (procent wszystkich rdzeni) i pamięć (użyta z całości)
 całego systemu: liczba + wykres z ostatniej minuty (jedna seria, kolor akcentu, linia 2 px);
 tabela działających usług i aplikacji: procesor i pamięć każdej (z ich cgroup; od 0.8.2 najwyżej 14 wierszy,
 ostatni „… i jeszcze n” — okno mieści się na ekranie 1024 × 768); czas pracy systemu. Dane od

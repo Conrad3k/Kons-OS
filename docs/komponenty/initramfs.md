@@ -2,20 +2,20 @@
 
 | | |
 |---|---|
-| **Status** | PRZETESTOWANE (M1, M4, M6b) — `scripts/test-m1.sh`: start + 8 scenariuszy negatywnych; `scripts/test-m4.sh`: start z ISO (UEFI, BIOS) |
+| **Status** | PRZETESTOWANE (0.1, 0.4, 0.6.3) — `scripts/test-m1.sh`: start + 8 scenariuszy negatywnych; `scripts/test-m4.sh`: start z ISO (UEFI, BIOS) |
 | **Kod** | `src/initramfs/main.c`, `src/wspolne/k1_cmdline.c`, `src/wspolne/k1_log.c` |
-| **Decyzje** | ADR 0004 (start, układ plików), ADR 0005 (błędy krytyczne), ADR 0010 (obraz wbudowany w ISO), ADR 0021 (dm-verity, M6b); od 0.10.9 urządzenie loop i dm-verity zakłada wspólny kod `src/wspolne/k1_verity.c` (ten sam robi obraz przeglądarki w nadzorcy, ADR 0050) |
+| **Decyzje** | ADR 0004 (start, układ plików), ADR 0005 (błędy krytyczne), ADR 0010 (obraz wbudowany w ISO), ADR 0021 (dm-verity, 0.6.3); od 0.10.9 urządzenie loop i dm-verity zakłada wspólny kod `src/wspolne/k1_verity.c` (ten sam robi obraz przeglądarki w nadzorcy, ADR 0050) |
 
 ## Cel
 Jedno zadanie: znaleźć obraz rdzenia, zamontować go jako `/rdzen` w nowym, tylko-do-odczytu
-korzeniu i przekazać sterowanie do `/rdzen/init`. Od 0.6.3 (M6b) obraz jest najpierw w całości
+korzeniu i przekazać sterowanie do `/rdzen/init`. Od 0.6.3 obraz jest najpierw w całości
 sprawdzany przez dm-verity.
 
 ## Granica zaufania
 Działa jako PID 1 z pełnymi uprawnieniami roota, zanim cokolwiek innego wystartuje. Ufa jądru
 i własnemu kodowi (wbudowanemu w initramfs, od 0.7.0 podpisanemu w `k1.efi`). **Nie ufa**: linii poleceń
 (walidacja), urządzeniu blokowemu i jego zawartości (dm-verity ze skrótem z linii poleceń; skrót
-niepodpisany do M6d — RYZYKA R1).
+niepodpisany do 0.7.0 — RYZYKA R1).
 
 ## Uprawnienia
 UID 0, wszystkie capabilities (potrzebne: `CAP_SYS_ADMIN` do montowania i chroot, `CAP_SYS_BOOT`
