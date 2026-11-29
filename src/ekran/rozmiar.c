@@ -111,10 +111,14 @@ static void wczytaj(void)
     if (wczytane++ || ustawienia_fd() < 0)
         return;
     n = k1_skarb_czytaj(ustawienia_fd(), K1_OB_OKNA_STREF, &zapis, sizeof zapis, 1000, &tryb);
-    if (n != (int)sizeof zapis || memcmp(zapis.magia, MAGIA, 4) != 0) {
+    /* a record of a K1 with fewer zones (0.14.0 step 1b: 5 before the test application) is shorter: its rows stay, the
+     * new zones' rows are empty (the sessions keep their window size across the update) */
+    if (n < (int)(sizeof zapis.magia + 5 * sizeof zapis.o[0]) || n > (int)sizeof zapis ||
+        (n - (int)sizeof zapis.magia) % (int)sizeof zapis.o[0] != 0 || memcmp(zapis.magia, MAGIA, 4) != 0) {
         memset(&zapis, 0, sizeof zapis);
         return;
     }
+    memset((char *)&zapis + n, 0, sizeof zapis - (size_t)n);
     for (i = 0; i < K1_STREFY_MAKS; i++)
         if (!dobre(&zapis.o[i]))
             zapis.o[i] = (struct okno_sesji){ 0, 0, 0 };
