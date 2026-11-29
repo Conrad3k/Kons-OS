@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | PRZETESTOWANE (M5c na hoście, M5d w QEMU: dysk SATA i pendrive przez UEFI; 0.5.8: pendrive podłączony po starcie; 0.8.0: pliki i foldery — host i QEMU; 0.8.2: format 2 i przejście starych magazynów — host i QEMU; 0.10.0: bez formatu 1, dyski stref — host, w systemie i QEMU) |
+| **Status** | PRZETESTOWANE (0.5.6 na hoście i w QEMU: dysk SATA i pendrive przez UEFI; 0.5.8: pendrive podłączony po starcie; 0.8.0: pliki i foldery — host i QEMU; 0.8.2: format 2 i przejście starych magazynów — host i QEMU; 0.10.0: bez formatu 1, dyski stref — host, w systemie i QEMU) |
 | **Pliki** | `src/skarbiec/` w modułach (0.8.0, `skarbiec.h`): `main.c` (pętla, kanały, obiekty aplikacji), `obiekty.c` (obiekty według właściciela i nazwy: magazyn albo pamięć), `haslo.c` (odblokowanie, zmiana hasła, limit prób), `dokumenty.c` + `dok_drzewo.c`, `dok_kosz.c`, `dok_wczytaj.c` (pliki, foldery, Kosz; wspólne: `dok_wew.h`), `dok_kanal.c` (komunikaty `DOK_*`, tabela praw), `miejsce.c` (miejsce na pliki, powiększenie K1-DANE — 0.8.1), `przerwy.c` (praca w przerwach: kompaktowanie krokami — 0.8.2), `zalegle.c` (odpowiedzi, których pełny kanał klienta jeszcze nie przyjął — 0.9.0), `strefy.c` (dyski stref — 0.10.0 krok 5); format: `magazyn.{c,h}` (funkcje publiczne, indeks), `odcinki.c` i `spis.c` (format 2: odcinki, spis skarbca — 0.8.2, ADR 0036), `naglowek.c` (nagłówek i owinięty klucz; `magazyn_wew.h`); format 1 (`obszary.c`) i przejście na format 2 (`przejscie.c`) — usunięte w 0.10.0, `src/zewnetrzne/monocypher/`; wspólne: `src/wspolne/k1_memfd.*`, `k1_skarb_klient.*` (strona klienta), `k1_dokument.*` (wpis pliku, typy, foldery) |
 | **Decyzje** | ADR 0015 (format, szyfrowanie), ADR 0016 (obraz USB), ADR 0013 (partycja „K1-DANE”), ADR 0029 (pliki, foldery, Kosz), ADR 0034 (duże dane: indeks, limity, kompaktowanie, rezerwa), ADR 0033 (K1-DANE do końca pendrive'a, od 0.8.1 także z danymi), ADR 0036 (format 2: odcinki, spis, kompaktowanie po odcinku — 0.8.2) |
 
@@ -309,7 +309,7 @@ log „magazyn otwarty: n obiektów (format 2, t s)”; w QEMU magazyn z filmem 
 (`test-pendrive.sh`, ponowny start).
 
 ## Obsługa błędów
-Brak partycji, dwie partycje „K1-DANE”, obce dane, uszkodzony magazyn, magazyn z hasłem (do M5e) →
+Brak partycji, dwie partycje „K1-DANE”, obce dane, uszkodzony magazyn, magazyn z hasłem →
 dane tylko w pamięci, partycja nietknięta, wpis w logu. Awaria skarbca → nadzorca uruchamia go
 ponownie i restartuje ekran (klienci dostają nowe kanały).
 

@@ -14,8 +14,7 @@ statycznie z musl. Budowany skryptami w `scripts/`, testowany w QEMU, CI w GitHu
 - Mapa repo, konwencje, wersje: `docs/ARCHITEKTURA.md`. Testy: `docs/TESTY.md`. Wygląd: `docs/WYGLAD.md`.
   Pojęcia (jedno słowo = jedno znaczenie): `docs/SLOWNIK.md`.
 - Historia zmian: `CHANGELOG.md`; wersja: `VERSION` (SemVer, tagi `k1-vX.Y.Z`).
-- Stara dystrybucja Kons-OS (Debian): gałąź `archiwum/debian-0.1.2` — nie rozwijamy.
-- **Plan — jedno miejsce (ADR 0035):** co teraz, mapa drogi (0.9 Sieć, 0.10 Strefy… — wersje zamiast etapów M),
+- **Plan — jedno miejsce (ADR 0035):** co teraz, mapa drogi (wersje MINOR z tematami: 0.14 Aplikacje, 0.15 Audyt…),
   otwarte decyzje: `docs/DO_ZROBIENIA.txt`; kroki bieżącej wersji: jej plan `docs/PLAN-<wersja>.txt` (jeden krok =
   jeden czat = jeden PR, zakres zamrożony). Tu stanu nie powtarzamy.
 
@@ -30,10 +29,10 @@ statycznie z musl. Budowany skryptami w `scripts/`, testowany w QEMU, CI w GitHu
 ## Czytelność (decyzja właściciela, 2026-11-09)
 System ma być czytelny i intuicyjny od środka, także gdy rośnie. Części może być dużo (izolacja tego
 wymaga), ale każda jest mała, robi jedną rzecz i wygląda jak pozostałe.
-1. **Limity wielkości:** plik `.c` ≤ 600 wierszy, funkcja ≤ 80 wierszy (bez `src/zewnetrzne/`); od 0.9.0 pliki testów
+1. **Limity wielkości:** plik `.c` ≤ 600 wierszy, funkcja ≤ 80 wierszy (bez `src/zewnetrzne/`); pliki testów
    (`testy/**/*.c`) też ≤ 600 wierszy (bez limitu funkcji — długa lista sprawdzeń czyta się dobrze). Większe —
-   podziel; wyjątek tylko z komentarzem `/* k1: limit — <powód> */` i wpisem w opisie PR-a. Od 0.7.5
-   sprawdza to skrypt w testach.
+   podziel; wyjątek tylko z komentarzem `/* k1: limit — <powód> */` i wpisem w opisie PR-a. Sprawdza to
+   skrypt w testach.
 2. **Każda wersja MINOR kończy się porządkami:** co usunąć, scalić, uprościć — wynik w CHANGELOG
    („Porządki”). Małe dawki zamiast dużej akcji raz na kilka miesięcy.
 3. **Rozwiązania tymczasowe mają termin:** komentarz `/* k1: tymczasowe — usunąć w <wersja/etap> */`
@@ -43,7 +42,7 @@ wymaga), ale każda jest mała, robi jedną rzecz i wygląda jak pozostałe.
 5. **Nowe rzeczy jako wiersz w tabeli:** jak aplikacje (`K1_APLIKACJE`) — typy plików, strefy, kanały.
    Jeśli dodanie czegoś wymaga zmian w wielu miejscach, najpierw zrób z tego jedną tabelę.
 6. **Dokumenty nie mogą zostać w tyle:** każda usługa i aplikacja ma opis (`docs/komponenty/`), każdy
-   komunikat — wpis w dokumencie swojego kanału; od 0.7.5 sprawdza to test.
+   komunikat — wpis w dokumencie swojego kanału; sprawdza to test.
 7. **Dziel przed rozbudową:** zanim dodasz dużą funkcję do pliku blisko limitu, najpierw podziel go
    (osobny commit), potem dodawaj.
 
@@ -54,10 +53,10 @@ wymaga), ale każda jest mała, robi jedną rzecz i wygląda jak pozostałe.
 - Niezmienniki z `SKILL.md` (klatki usług, kanały, brak ścieżek dla aplikacji, dm-verity, podpisy) zmienia
   się tylko przez ADR.
 
-## Robot aktualizacji (od 0.10.5, ADR 0047)
+## Robot aktualizacji (ADR 0047)
 Trzeci „asystent”: `.github/workflows/robot.yml` (opis: `docs/komponenty/robot.md`). Raz dziennie wydaje sam wersje PATCH
 z poprawionym jądrem Linux i pakietami przeglądarki — zmienia tylko `jadro/wersja.env`, `strefy/baza.txt`, `strefy/przegladarka.txt`,
-`VERSION`, `CHANGELOG.md`, na gałęziach `robot/…`. Od wydania 0.10.5 w pełnym trybie (scala i wydaje sam).
+`VERSION`, `CHANGELOG.md`, na gałęziach `robot/…`. Działa w pełnym trybie (scala i wydaje sam).
 - Na start pracy sprawdź też otwarte PR-y robota (etykieta „robot”), Issue „robot” i ostatni bieg workflow „Robot”;
   Issue robota naprawiasz jak czerwone CI.
 - Przed scaleniem PR-a, który zmienia `VERSION`: zaktualizuj gałąź z `main` tuż przed scaleniem i sprawdź `VERSION` na

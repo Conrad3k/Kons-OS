@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | PRZETESTOWANE (M4; pulpit z ikonami 0.7.5) — `scripts/test-m4.sh` (klikanie, zrzuty), testy w systemie (klatka, próba, restart), `test_rozmieszczenie` + fuzzing |
+| **Status** | PRZETESTOWANE (0.4; pulpit z ikonami 0.7.5) — `scripts/test-m4.sh` (klikanie, zrzuty), testy w systemie (klatka, próba, restart), `test_rozmieszczenie` + fuzzing |
 | **Kod** | `src/gui/` (0.7.5: moduły opisane w `gui.h`): `main.c` (start, pętla, ułożenie paneli), `okna.c` (lista okien, uruchamianie i zamykanie aplikacji), `pasek_gorny.c` (górny pasek, ikona sieci — 0.9.0, okienka paska — 0.11.8), `bateria.c` (bateria na górnym pasku; od 0.11.8 krok 3 osobno, z okienkiem baterii), `pasek_dolny.c`, `menu_start.c`, `pulpit.c` (warstwa ikon), `zabezpieczenia.c` + `haslo.c` (ekran zabezpieczeń i formularz hasła — 0.13.0 krok 6, ADR 0061), `pliki.c` (Kosz i pliki folderu Pulpit, 0.8.0), `kontekst.c` (menu pod prawym przyciskiem), `wersja.c` (okienko „Nowa wersja K1 nie uruchomiła się”, 0.10.5), `przelacznik.c` (przełącznik okien — Alt+Tab, 0.10.5 krok 6), `aktualizacja.c` (okienko „Jest nowa wersja K1” i kropka przy Start, 0.10.5 krok 2 — `docs/komponenty/aktualizacja.md`), `zapis.c` (rozmieszczenie w skarbcu), `rozmieszczenie.c` (reguły, bez rysowania); przybornik `src/przybornik/`, czcionki `narzedzia/czcionki.c` |
 | **Decyzje** | ADR 0008 (pulpit), ADR 0009 (czcionki), ADR 0007 (klatka), ADR 0026 i 0028 (ikony, menu kontekstowe, rozmieszczenie); wygląd: `docs/WYGLAD.md` |
 
@@ -261,7 +261,7 @@ ekran do 4096×2160 w dwóch połowach, 0.7.5).
   „Kons Spatial Audio”): nadzorca uruchamia Ustawienia,
   wysyła im `USTAWIENIA_MIEJSCE` i pulpitowi `POKAZ_APL`.
 - Do ekranu (0.7.5): `ZAMKNIJ_OKNO` — „Zamknij okno” z paska; ekran prosi aplikację (`ZAMKNIJ`).
-- Zmiana rozdzielczości (M4.1): ekran wysyła ponownie `WITAJ` z nowym rozmiarem → gui zamyka menu,
+- Zmiana rozdzielczości (0.5.0): ekran wysyła ponownie `WITAJ` z nowym rozmiarem → gui zamyka menu,
   tworzy górny pasek na nową szerokość, przesuwa pozostałe panele i loguje nowe położenia.
 - Log: położenie przycisków, ikon i wierszy menu kontekstowego (dla testów: „pulpit gotowy”, „pasek
   zmieniony”, „ikony na pulpicie”, „menu kontekstowe”), uruchamiane aplikacje, zmiany rozmieszczenia. Bez treści.

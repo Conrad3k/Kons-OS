@@ -7,7 +7,7 @@ body:
     id: wersja
     attributes:
       label: Wersja
-      placeholder: "0.1.0 (z nazwy artefaktu k1-<wersja>-obraz)"
+      placeholder: "0.13.5 (z Ustawień → Informacje albo z nazwy artefaktu k1-<wersja>-obraz)"
     validations:
       required: true
   - type: dropdown

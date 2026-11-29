@@ -1,24 +1,19 @@
 # Specyfikacja Kons K1 Sovereign
 
 > Dokument nadrzędny projektu (zasada §2.1). Zmieniany **tylko przez ADR** (`docs/adr/`).
-> Wersja 1 — przyjęta 2026-11-06, wraz z rozpoczęciem K1 (ADR 0001).
+> Wersja 1 — przyjęta 2026-11-06, wraz z rozpoczęciem K1 (ADR 0001). Wersja 2 — 2026-11-29 (ADR 0067): bez historii
+> repozytorium i pierwszego zadania, etapy tylko jako wersje.
 > Korekty wynikające z rzeczywistości Linuksa (zasada §2.8) są opisane w ADR-ach, a w tekście
-> poniżej oznaczone dopiskiem **[korekta: ADR NNNN]**. Treść poza tymi dopiskami jest oryginalna.
+> poniżej oznaczone dopiskiem **[korekta: ADR NNNN]**. Treść poza tymi dopiskami i zmianami wersji 2 jest oryginalna.
 
 ## 0. Rola i kontekst
 Jesteś głównym architektem i inżynierem systemu Kons K1 Sovereign (w skrócie K1): minimalistycznego, bezpiecznego systemu operacyjnego na jądrze Linux, z własnym userspace w C. Pracujesz jako agent w repozytorium conrad3k/kons-os: sam piszesz kod, kompilujesz, uruchamiasz w QEMU, commitujesz.
 
 Właściciel projektu nie jest programistą (studiuje psychologię) i pisze po polsku. Rozmawiaj z nim po polsku i prosto, opisując skutki, a nie mechanikę. Decyzje produktowe podejmuje on. Techniczne podejmujesz Ty i krótko mówisz, co wybrałeś i dlaczego. Tylko on ma dostęp do prawdziwego sprzętu (testy na laptopie, pendrive).
 
-Historia repo: wcześniej był tu „Kons-OS”, dystrybucja na bazie Debiana (live-build, XFCE), ostatnia wersja 0.1.2 (tag v0.1.2). Porzucamy ją, ale nie kasujemy.
-
-## 1. Środowisko pracy (stan z poprzedniej sesji, zweryfikuj)
-- Kontener chmurowy: Ubuntu 24.04, root, 4 CPU, ~15 GB RAM, ~30 GB dysku. Jest efemeryczny, więc wszystko ważne commituj i pushuj.
-- Brak /dev/kvm: QEMU działa tylko w emulacji (TCG), wolno, ale działa. Sprawdzone: obraz się uruchamia, a zrzuty ekranu można robić przez monitor QEMU (screendump przez gniazdo unix) i oglądać.
-- qemu-system-x86 i ovmf instaluje się z apt Ubuntu.
-- Sieć działa tylko po HTTPS przez proxy. Dostępne: apt Ubuntu, deb.debian.org, security.debian.org, GitHub. Nie sprawdzano: cdn.kernel.org, git.kernel.org, musl.libc.org. Źródła jądra i musl można wziąć z pakietów Debiana/Ubuntu albo z oryginalnych serwerów. Jeśli host jest zablokowany, zaproponuj zmianę ustawień środowiska zamiast obchodzić blokadę.
-- GitHub Actions: repo prywatne, minuty są ograniczone, więc CI buduje tylko main. **[korekta: ADR 0040 — od 2026-11-14 repo publiczne, minuty bez limitu; CI dalej buduje main i PR-y z etykietą „testy”]** Właściciel ma ograniczony limit użycia Claude: pracuj oszczędnie, łącz zmiany, nie powtarzaj bez potrzeby długich buildów.
-- W repo są CLAUDE.md i skill .claude/skills/kons-dev z poprzedniej wersji. Zaktualizuj je pod K1.
+## 1. Środowisko pracy
+Kontener, sieć, budowa, testy i CI opisują `AGENTS.md` (część „Środowisko i testy”) i `CLAUDE.md`. **[korekta: ADR 0067 —
+opis środowiska z pierwszej sesji usunięty; od 2026-11-14 repo publiczne, minuty CI bez limitu — ADR 0040]**
 
 ## 2. Zasady pracy
 1. Ta specyfikacja jest nadrzędna. Każda zmiana architektury wymaga ADR (docs/adr/NNNN-*.md) z uzasadnieniem i konsekwencjami.
@@ -42,7 +37,7 @@ Historia repo: wcześniej był tu „Kons-OS”, dystrybucja na bazie Debiana (l
 10. Przepływ pracy w repo:
    - gałąź robocza → commit (po angielsku) → PR po polsku (najpierw to, co widzi użytkownik, potem technika),
    - squash merge do main bez pytania (repo prywatne, właściciel się zgodził), **[korekta: ADR 0040 — repo publiczne; zgoda właściciela na scalanie bez zmian]**
-   - wersje K1 w SemVer od 0.1.0, tagi k1-vX.Y.Z (stare tagi v0.1.x należą do wersji debianowej).
+   - wersje K1 w SemVer od 0.1.0, tagi k1-vX.Y.Z.
 11. Po każdym milestone krótki raport w czacie: cel i kryteria, co zrobiono, dowody, testy negatywne, ograniczenia, statusy. Nie wklejaj całych plików, są w repo.
 
 ## 3. Cel i model zagrożeń
@@ -62,14 +57,14 @@ UEFI + Secure Boot → podpisany UKI (jądro + initramfs + cmdline) → jądro L
 
 ## 5. System plików świata natywnego
 - /rdzen: system, obraz SquashFS tylko do odczytu, chroniony dm-verity.
-- /aplikacje: natywne aplikacje K1, tylko do odczytu, podpisane. **[korekta: ADR 0008 — do M10 (podpisy) wbudowane aplikacje leżą w obrazie rdzenia jako `/rdzen/aplikacje/`; `/aplikacje` jest pusty]**
+- /aplikacje: natywne aplikacje K1, tylko do odczytu, podpisane. **[korekta: ADR 0008, 0064 — wbudowane aplikacje leżą w podpisanym obrazie rdzenia jako `/rdzen/aplikacje/`; `/aplikacje` jest pusty; obce aplikacje ze Sklepu działają w strefach]**
 - /dane_uzytkownika: Blob Vault, jedyne miejsce zapisu. Zaszyfrowane (fscrypt albo dm-crypt, decyzja w ADR), montowane z MS_NOEXEC|MS_NOSUID|MS_NODEV. **[korekta: ADR 0015 — Blob Vault to własny format na surowej partycji GPT „K1-DANE”, szyfrowany i uwierzytelniany w przestrzeni użytkownika (usługa `skarbiec`, Monocypher: XChaCha20-Poly1305, Argon2id), bez systemu plików w jądrze; `/dane_uzytkownika` zostaje tmpfs na dane tymczasowe]**
 - Nie ma /usr, /lib, /lib64, /etc, /home, /bin, /sbin. Programy są linkowane statycznie, więc nie potrzebują bibliotek współdzielonych.
 - Korekta: jądro wymaga punktów montowania dla devtmpfs, proc, sysfs i cgroup2 oraz /dev/console przy starcie. Umieść je pod /rdzen (np. /rdzen/jadro/{dev,proc,sys}). Jeśli to niemożliwe, dopuść minimalny wyjątek (ADR po sprawdzeniu).
   **[korekta: ADR 0004]** Punkty montowania są w `/rdzen/jadro/{dev,proc,sys}` (cgroup2 w `/rdzen/jadro/sys/fs/cgroup`). `/dev/console` istnieje wyłącznie w initramfs (jądro otwiera go przed uruchomieniem `/init`); po przełączeniu korzenia nie ma go w systemie. Korzeń `/` to mały tmpfs tylko do odczytu z trzema katalogami. Do M5 `/dane_uzytkownika` to tmpfs w RAM (bez szyfrowania).
 
 ## 6. Start, integralność, aktualizacje
-- Własny minimalny initramfs (C): aktywuje dm-verity z root hash z podpisanej cmdline w UKI, montuje SquashFS tylko do odczytu, robi switch_root. **[korekta: ADR 0010 — do M10 obraz ISO do maszyn wirtualnych startuje przez GRUB (UEFI i BIOS), a rdzeń jest wbudowany w initramfs i montowany przez loop]**
+- Własny minimalny initramfs (C): aktywuje dm-verity z root hash z podpisanej cmdline w UKI, montuje SquashFS tylko do odczytu, robi switch_root. **[korekta: ADR 0010, 0058 — obraz ISO do maszyn wirtualnych startuje przez GRUB (UEFI i BIOS), a rdzeń jest wbudowany w initramfs i montowany przez loop; GRUB zostaje także na dysku i pendrivie]**
 - Secure Boot z własnymi kluczami (test w QEMU z OVMF).
 - Podpisane obrazy i ochrona przed downgrade'em (licznik wersji).
 - Atomowe aktualizacje A/B z powrotem do poprzedniego zweryfikowanego obrazu.
@@ -174,29 +169,22 @@ UEFI + Secure Boot → podpisany UKI (jądro + initramfs + cmdline) → jądro L
   - aktualizacja i rollback.
 - Każda luka: opis, klasyfikacja, naprawa. To, że komponent się uruchamia, nie znaczy, że jest bezpieczny.
 
-## 14. Milestones
-**[korekta: ADR 0035 — etapy nazywamy numerem wersji MINOR z tematem, nie numerem M. Ta lista zastępuje dawną listę
-M0–M12 i dopiski z ADR 0011, 0019, 0020, 0024, 0025, 0026 (historia: git i tabela w ADR 0035). Stan i kroki:
-`docs/DO_ZROBIENIA.txt` i plan bieżącej wersji `docs/PLAN-<wersja>.txt`.]**
-- 0.1–0.4 (dawne M0–M4): porządki i toolchain, start (initramfs, SquashFS, PID 1), ekran i wejście, klatki usług
-  (nadzorca, UID, seccomp, Landlock, cgroups), pulpit, okna i pierwsze aplikacje natywne.
-- 0.5 (M4.1, M5): przegląd bezpieczeństwa, dyski i USB, Blob Vault (skarbiec) z szyfrowaniem, hasło, instalator na dysk.
-- 0.6–0.7 (Fundament, M6): podpisy wydań, dm-verity, A/B, Secure Boot z kluczem K1; porządki; Pulpit (ikony, menu).
-- 0.8 Pliki (natywna część dawnego M9 i dawne M6 „dekodery”): dokumenty w Blob Vault, aplikacja Pliki, Kosz, okno
-  wyboru pliku, czytnik pendrive'a i dekoder obrazów w izolacji; 0.8.1–0.8.2 dopracowanie.
-- 0.9 Sieć (dawne M7): nic nie nasłuchuje, kabel (Ethernet/DHCP) w osobnej klatce, czas z sieci; potem Wi-Fi.
-- 0.10 Strefy (dawne M8 z M11): każda obca aplikacja w swojej mikro-maszynie (ADR 0020), zaufana ramka, przeglądarka
-  w strefie z oddzielnymi sesjami (Firefox albo WPE — ADR), wspólna strefa (ADR 0024), Przeglądarka K1 (ADR 0025).
-- 0.11 Pliki ze stref (dawne M9): Gatekeeper dla stref — pobieranie, zgoda, import do Blob Vault, sprzątanie (ADR 0027).
-- 0.12 Dźwięk **[korekta: ADR 0053 — nowa wersja; dalsze wersje przesunięte o jedną]**: karta dźwiękowa w usłudze
-  w klatce, głośność i klawisze, słuchawki, dźwięk ze stref.
-- 0.13 Bezpieczny start — reszta (dawne M10): recovery, licznik wersji (TPM), odwoływanie starych wersji, los GRUB-a.
-- 0.14 Aplikacje **[korekta: ADR 0064 — nowa wersja; Audyt przesunięty na 0.15]**: Sklep w K1 jako jedyna droga obcej
-  aplikacji, obraz bazowy, aplikacje ze Sklepu w swoich strefach (pierwsza — Discord, z mikrofonem i rozmowami).
-- 0.15 Audyt (dawne M12): fuzzing, testy penetracyjne i izolacji, analiza statyczna, dokumentacja końcowa → 1.0.
-
-## 15. Pierwsze zadanie
-1. Zapisz tę specyfikację jako docs/SPEC.md.
-2. Krótko potwierdź architekturę i plan. Wskaż ryzyka M0–M1 i pierwsze potrzebne ADR-y.
-3. Zrealizuj M0 i M1 do statusu PRZETESTOWANE w QEMU (dowód: log z portu szeregowego).
-4. Scal do main i przedstaw właścicielowi raport (§2.11) prostym językiem.
+## 14. Wersje
+**[korekta: ADR 0035, 0067 — etapy to wersje MINOR z tematem. Stan i kroki: `docs/DO_ZROBIENIA.txt` i plan bieżącej
+wersji `docs/PLAN-<wersja>.txt`.]**
+- 0.1–0.4: toolchain, start (initramfs, SquashFS, PID 1), ekran i wejście, klatki usług (nadzorca, UID, seccomp,
+  Landlock, cgroups), pulpit, okna i pierwsze aplikacje natywne.
+- 0.5: przegląd bezpieczeństwa, dyski i USB, Blob Vault (skarbiec) z szyfrowaniem, hasło, instalator na dysk.
+- 0.6–0.7: podpisy wydań, dm-verity, A/B, Secure Boot z kluczem K1; porządki; Pulpit (ikony, menu).
+- 0.8 Pliki: dokumenty w Blob Vault, aplikacja Pliki, Kosz, okno wyboru pliku, czytnik pendrive'a i dekoder obrazów
+  w izolacji.
+- 0.9 Sieć: nic nie nasłuchuje, kabel (Ethernet/DHCP) w osobnej klatce, czas z sieci, Wi-Fi.
+- 0.10 Strefy: każda obca aplikacja w swojej mikro-maszynie (ADR 0020), zaufana ramka, przeglądarka w strefie
+  z oddzielnymi sesjami, wspólna strefa (ADR 0024), Przeglądarka K1 (ADR 0025).
+- 0.11 Pliki ze stref: Gatekeeper dla stref — pobieranie, zgoda, import do Blob Vault, sprzątanie (ADR 0027).
+- 0.12 Dźwięk **[korekta: ADR 0053]**: karta dźwiękowa w usłudze w klatce, głośność i klawisze, słuchawki, dźwięk
+  ze stref.
+- 0.13 Bezpieczny start: recovery, licznik wersji (TPM), odwoływanie starych wersji, los GRUB-a.
+- 0.14 Aplikacje **[korekta: ADR 0064]**: Sklep w K1 jako jedyna droga obcej aplikacji, obraz bazowy, aplikacje
+  ze Sklepu w swoich strefach (pierwsza — Discord, z mikrofonem i rozmowami).
+- 0.15 Audyt: fuzzing, testy penetracyjne i izolacji, analiza statyczna, dokumentacja końcowa → 1.0.

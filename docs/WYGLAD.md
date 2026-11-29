@@ -6,18 +6,18 @@ Podgląd tapety bez QEMU: `make build/obj/podglad_grafiki && build/obj/podglad_g
 (PPM → PNG: `python3 -I scripts/ppm-na-png.py tlo.ppm tlo.png`).
 
 ## Ustalenia właściciela
-- 2026-11-06 (M2): nowa tapeta i logo; logo nawiązuje do **niezależności i bezpieczeństwa**; styl
+- 2026-11-06 (0.2): nowa tapeta i logo; logo nawiązuje do **niezależności i bezpieczeństwa**; styl
   jak **Claude Code** (ciemne, ciepłe tło, terakota, krem, prostota).
-- 2026-11-06 (przed M4): **główny pasek na dole, wyśrodkowany jak w Windows 11**; na górze dźwięk,
+- 2026-11-06 (przed 0.4): **główny pasek na dole, wyśrodkowany jak w Windows 11**; na górze dźwięk,
   (w przyszłości) bateria i zegar. Cały interfejs **minimalistyczno-ciepły, w stylu Claude Code
   i Anthropic**. Aplikacje: Zegar, Notatki, **Ustawienia**.
-- 2026-11-06 (M4, po zrzutach): tapeta **na wzór zdjęcia** właściciela (warstwy wygiętych
+- 2026-11-06 (0.4, po zrzutach): tapeta **na wzór zdjęcia** właściciela (warstwy wygiętych
   „wstęg”), może być w kolorach systemu, **kilka wariantów**; **logo zminimalizowane**, eleganckie.
 - 2026-11-06 (po pierwszym teście w VirtualBoxie): płaska tarcza „okropna — przebudować od zera”;
   z czterech kierunków (Pieczęć, Brama, Warstwy, Baszta) właściciel wybrał **C — Warstwy**.
   Rozmiary pulpitu: „bardzo fajne”.
 
-- 2026-11-07 (przed M5): ekran hasła przy starcie **„bardzo ładny, w stylu systemu — Claude'owy”**
+- 2026-11-07 (przed 0.5.7): ekran hasła przy starcie **„bardzo ładny, w stylu systemu — Claude'owy”**
   (tapeta, ciepłe kolory, Plex, znak K1); szkice do wyboru przed implementacją.
 
 - 2026-11-09 (plan 0.7.5/0.8.0, ADR 0026): pulpit **„jak w Windowsie, ale estetycznie, zgodnie ze
@@ -51,7 +51,7 @@ Podgląd tapety bez QEMU: `make build/obj/podglad_grafiki && build/obj/podglad_g
   Pilnuje tego `scripts/sprawdz-czytelnosc.py` (punkt 11: napisy okien K1; logi nie). Zdania pełne mają kropkę,
   krótkie napisy (nagłówki, przyciski, etykiety) nie.
 
-## Kierunek (M4)
+## Kierunek
 - **Charakter:** spokojny, rzeczowy, lekko ciepły.
 - **Świat:** papier i glina — kremowy papier okien, terakota, ciemny brąz wieczoru.
 - **Bogate miejsca:** tapeta (warstwy papieru) i tarcza Zegara; reszta interfejsu cicha: neutralne
@@ -71,10 +71,8 @@ Trzy arkusze papieru leżące jeden na drugim — ta sama myśl co tapeta: warst
 osobno. Ćwiartki koła wychodzące z prawego dolnego rogu zaokrąglonego kwadratu, w trzech odcieniach
 terakoty (`#B55C3E`, `#D97757`, `#E9A88B`), płasko, bez obrysu i poświaty. Rysowany w kodzie
 (`k1_rysuj_znak` w `src/grafika/k1_grafika.c`) w każdym rozmiarze; czytelny od 20 px.
-Wcześniej: tarcza z blankami i monogramem K1 (M2–0.4.1) — porzucona na prośbę właściciela.
-Szkice kierunków: `build/podglad/logo-kierunki.png` (generowane skryptem w sesji, nie w repo).
 
-## Tapety (od M4)
+## Tapety
 Warstwy długich, pochylonych arkuszy papieru: krawędź każdego schodzi z góry, zakręca i wychodzi
 w prawym dolnym rogu; tam, gdzie krawędź jest zwrócona do patrzącego, widać ciepło oświetloną
 ściankę i miękki cień na arkuszu niżej; powierzchnie odbijają „niebo” z delikatnymi chmurami. Krawędź jest matowa:
@@ -90,7 +88,7 @@ Wybór: **Ustawienia → Wygląd → Tapeta** (miniatury z tego samego kodu).
 | 3 | Świt | jasna: brzoskwinia i lawenda |
 | 4 | Las (0.7.6) | mech i szałwia na ciemnej sośnie, złote krawędzie |
 
-## Pulpit (M4)
+## Pulpit
 - **Górny pasek** (32 px, cała szerokość; od 0.11.8 krok 2 szkic A „Spokojny” — decyzja właściciela D3 z 2026-11-25):
   przyciemnienie tapety (czarny 59%) jak dotąd, kremowy tekst IBM Plex Sans 13. Z lewej znak K1 16 px (środek 24 px od
   krawędzi), za nim nazwa aktywnej aplikacji (Medium, od 40 px; albo „Kons K1”). Z prawej: godzina (Medium, krem) i 8 px
@@ -170,7 +168,7 @@ Wybór: **Ustawienia → Wygląd → Tapeta** (miniatury z tego samego kodu).
   „Na baterii”…); kreska; dwa wiersze — etykieta z lewej (Sans 13, tekst drugi), wartość z prawej (Medium 13): „Zostało” /
   „Do pełna” „ok. 3 h 20 min” (bez ładowania i rozładowywania: „Zasilacz” „podłączony”), „Pobór mocy” „9,4 W”; kreska;
   przycisk „Ustawienia baterii” (cichy, przez całą szerokość, 36 px). Szkic B (z wykresem z ostatniej godziny) odrzucony.
-- **Ekran hasła (M5e)** — wybrany szkic B „Zegar” (2026-11-07): tapeta (w szkicu Zmierzch) lekko
+- **Ekran hasła (0.5.7)** — wybrany szkic B „Zegar” (2026-11-07): tapeta (w szkicu Zmierzch) lekko
   przyciemniona (czarny 27%), w lewym górnym rogu znak K1 22 px + „Kons K1”, z lewej na wysokości
   połowy ekranu zegar Plex Serif Light 64 i data (Serif 24), na dole pośrodku przezroczyste pole hasła
   w kształcie pigułki 340×48 (krem 18% + obrys krem 47%) z kropkami i okrągłym przyciskiem ze strzałką
@@ -268,7 +266,7 @@ szczegółami po prawej, C — zdjęcie na całe okno z pływającym paskiem): n
   pochodzenie”, ucięta „…”, gdy za długa. Komunikat (np. „Tapeta ustawiona.”) — taka sama etykieta nad paskiem.
 - Bez zdjęcia / błąd / wczytywanie: ikona obrazu 48 px i jedno zdanie na środku ciemnego obszaru.
 
-## Zasoby (M4.1)
+## Zasoby
 Okno 560×520: „Procesor” i „Pamięć” — nazwa, liczba po prawej (Plex Sans Medium 15), pod spodem
 wykres z ostatniej minuty na karcie (`pole`, zaokrąglenie 8, włoskowaty obrys): jedna seria w kolorze
 akcentu (linia 2 px, delikatne wypełnienie pod nią), linia pomocnicza na 50%, najnowsza próbka przy
@@ -470,7 +468,7 @@ znak A**, okno 720 × 520 (D2) i Instalator tylko do instalacji (D3).
   „Nie” (ciche). Menu pliku: „Wyślij do” ze strzałką podmenu (sesje „Przeglądarka · Ogólna”…), w „Otwórz za pomocą” sesje
   pod kreską po aplikacjach K1.
 
-## Ustawienia → Ekran (M4.1; 0.10.7 krok 2)
+## Ustawienia → Ekran (0.10.7 krok 2)
 Rozdzielczości jako przyciski 152 × 36 **w rzędach po 3, od największej** (odstęp 12 i 8): wybrana — wypełnienie
 akcentem, pozostałe — `pole` z obrysem; zalecana (preferowana przez monitor/kartę) ma w przycisku mały dopisek
 „zalecana” (Plex Sans 13, `tekst2`). Na dole „Wybór obowiązuje do wyłączenia komputera.”. Przy jednym trybie (obraz

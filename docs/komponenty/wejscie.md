@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | PRZETESTOWANE (M2, M3) — `scripts/test-m4.sh` (mysz i klawiatura przez monitor QEMU; do 0.10.0 `test-m2.sh`), `scripts/test-m5.sh` (USB), klatka: testy w systemie. Kółko (0.10.0 krok 4): PRZETESTOWANE w QEMU (`test-pendrive.sh`, `test-strefa.sh`); touchpad: ZAIMPLEMENTOWANE, test na hoście (`test_touchpad`) — QEMU nie udaje touchpada, sprawdza właściciel na X230 i IdeaPadzie |
+| **Status** | PRZETESTOWANE (0.2, 0.3) — `scripts/test-m4.sh` (mysz i klawiatura przez monitor QEMU; do 0.10.0 `test-m2.sh`), `scripts/test-m5.sh` (USB), klatka: testy w systemie. Kółko (0.10.0 krok 4): PRZETESTOWANE w QEMU (`test-pendrive.sh`, `test-strefa.sh`); touchpad: ZAIMPLEMENTOWANE, test na hoście (`test_touchpad`) — QEMU nie udaje touchpada, sprawdza właściciel na X230 i IdeaPadzie |
 | **Kod** | `src/wejscie/main.c` (urządzenia, klawiatura, mysz, kółko), `src/wejscie/touchpad.c` (touchpad — czysty, bez wywołań systemu), protokół `src/wspolne/k1_zdarzenie.h` |
 | **Decyzje** | ADR 0006, ADR 0007 (klatka, kanał) |
 
@@ -43,7 +43,7 @@ Dane z urządzeń (jądro) są tłumaczone na komunikaty K1 z ograniczonymi zakr
 porcje ≤ 1024 px, akumulator ograniczony do ±100 000). Odbiorca i tak sprawdza każdy komunikat.
 
 ## Uprawnienia
-**M3 (ADR 0007):** UID/GID 100, bez capabilities, `NO_NEW_PRIVS`, seccomp (baza + `ioctl` tylko typu
+**0.3 (ADR 0007):** UID/GID 100, bez capabilities, `NO_NEW_PRIVS`, seccomp (baza + `ioctl` tylko typu
 `'E'`), Landlock bez żadnej ścieżki, cgroup `wejscie` (8 MiB, 1 proces). Urządzenia `event*` otwiera
 nadzorca i przekazuje jako fd 4, 5, … — wejscie samo niczego nie otwiera.
 
@@ -83,7 +83,7 @@ Hotplug przez nadzorcę: nowe urządzenie = ponowne uruchomienie `wejscie` z pe�
 zdarzeniu jądra); od 0.13.0 krok 5 (ADR 0060) urządzenie z USB podłączone po pierwszym pulpicie dostaje dopiero po
 „Pozwól” w okienku pulpitu — do tego czasu nadzorca go nie otwiera, więc `wejscie` nic od niego nie czyta (zgoda:
 `docs/komponenty/nadzorca.md`);
-odłączone urządzenie `wejscie` przestaje czytać (log „urządzenie odłączone”). Od M5a klawiatury
+odłączone urządzenie `wejscie` przestaje czytać (log „urządzenie odłączone”). Od 0.5.2 klawiatury
 i myszy USB (HID generic) — te same zdarzenia evdev co PS/2. Brak: pozycji bezwzględnej (tablet USB), touchpadów I2C-HID (nowsze laptopy — jądro K1 nie ma I2C-HID; X230 i
 IdeaPad 110 mają touchpad PS/2), bezwładności przewijania, przewijania trackpointem (środkowy przycisk + ruch);
-układ klawiatury liczy przybornik (M4).
+układ klawiatury liczy przybornik (0.4).
