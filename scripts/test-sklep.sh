@@ -19,7 +19,7 @@
 #   8. ponowna instalacja dobrego obrazu i start — działa (K1 żyje przez cały czas, bez zabronionych wywołań)
 #   9. w logu K1 żadnego adresu serwera (niezmiennik 8)
 # 0.14.0 krok 2a (ADR 0066 pkt 5): obraz instaluje się tylko, gdy nazywa go katalog Sklepu (k1-sklep.bin z serwera; wersja
-# deweloperska bierze go bez podpisu tylko w tym teście, z kluczem w CI — podpisany tym kluczem). Serwer podaje katalog:
+# deweloperska bierze go bez podpisu tylko w tym teście; robi go budowa — w CI podpisany kluczem wydań, jak ogłoszenie). Serwer podaje katalog:
 # za 1. razem zepsuty (NEGATYWNE: odrzucony, K1 próbuje znowu), potem dobry — z wpisem aplikacji próbnej i wpisem strefy,
 # której ten K1 nie ma (pominięty); nowy obraz czeka 20 minut zwłoki: serwer przesuwa wtedy swój Date o 25 minut, K1
 # sprawdza katalog jeszcze raz (w teście po 20 s) — dopiero wtedy instalacja (do tej pory prośba programu testowego jest
@@ -38,10 +38,9 @@ for f in "$OBRAZ" "$LINIA" "$K1_WYNIK/rdzen-test.squashfs" "$K1_WYNIK/strefa-baz
     [ -f "$f" ] || blad "brak $f — najpierw scripts/zbuduj.sh"
 done
 command -v openssl >/dev/null || blad "brak openssl (certyfikat serwera testowego)"
-[ -x "$K1_BUDOWA/obj/wydanie" ] || blad "brak $K1_BUDOWA/obj/wydanie — najpierw make"
-KATALOG=$TESTY/sklep-katalog.bin # 0.14.0 step 2a: the test application and zone 9 (no such row: skipped)
-"$K1_BUDOWA/obj/wydanie" sklep "$K1_WERSJA" "$K1_WYNIK/strefa-baza.skrot" "$(date +%s)" "$KATALOG" 6 "$LINIA" 9 "$LINIA" \
-    >/dev/null || blad "katalog Sklepu dla testu"
+# 0.14.0 step 2a: the catalog made at the build (zbuduj-obraz.sh) — signed with the release key when the build has it
+KATALOG=$K1_WYNIK/sklep-test.bin
+[ -f "$KATALOG" ] || blad "brak $KATALOG — najpierw scripts/zbuduj.sh"
 EMULACJA=--emulacja
 if [ -w /dev/kvm ] && grep -qsE '^(1|Y)$' /sys/module/kvm_intel/parameters/nested /sys/module/kvm_amd/parameters/nested; then
     EMULACJA=
