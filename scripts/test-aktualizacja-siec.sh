@@ -250,6 +250,7 @@ q3.monitor("quit")
 q.koniec(wylacz=False)
 PY
 
+serwer_8443 # the test server's port, one test at a time (wspolne.sh; 0.14.0 step 1b: test-sklep has one too)
 K1_TESTY_PY="$K1_REPO/testy/qemu" python3 -I "$K1_BUDOWA/aktualizacja.py" "$K1_REPO" "$TESTY" "$CZAS" "$CMDLINE" "$DYSK" "$ZNAK" \
     "$PACZKA" "$OGL" "$K1_WERSJA" $EMULACJA
 r=$?

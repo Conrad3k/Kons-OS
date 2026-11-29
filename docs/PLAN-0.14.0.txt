@@ -395,3 +395,12 @@ Krok 1b (2026-11-29, ADR 0066 pkt 4):
   - Nie w 1b (krok 2): część „Aplikacje” w Ustawieniach → Miejsce (L9; dziś obraz liczy się do „Strefy”), stan
     „zainstalowana” w nadzorcy dla menu Start (dziś zna go tylko VMM — linia w skarbcu), katalog i jego podpis.
   - Testy lokalne (kontener, bez KVM): test-sklep 17/17 (ok. 6 min), test-m1 12/12 (w systemie 304/304).
+  - CI przebieg 451 (PR #276): dwa błędy, oba nie z obrazu aplikacji — (1) test-aktualizacja-siec i test-sklep biegły naraz
+    i oba chciały port 8443 serwera testowego („Address already in use”): oba biorą teraz blokadę `serwer_8443`
+    (scripts/wspolne.sh), test-sklep idzie na końcu listy testy.sh; (2) wzorce `pasek-dolny-*` o 48 px szersze — powierzchnia
+    paska liczona na wszystkie strefy z oknem, więc urosła o aplikację próbną (pasek wygląda tak samo): do kroku 2 liczy
+    tylko strefy z wydania (wpis „Tymczasowe” w DO_ZROBIENIA), nowe wzorce z wyglądem Sklepu — po „OK” właściciela (D2).
+    Przy okazji: rozmiary okien sesji zapisane przez ekran (rekord na K1_STREFY_MAKS stref) — krótszy rekord starszego K1
+    jest teraz przyjmowany (inaczej po aktualizacji sesje zapomniałyby rozmiar okna).
+  - Lokalnie też test-strefa 113/113 (pierwszy przebieg w emulacji wyczerpał limit maszyny — gość spóźniał się z klawiszami
+    i rozmiarem; drugi przebieg bez zmian w kodzie: wszystko), test-wzorce — wszystko zgodne.
