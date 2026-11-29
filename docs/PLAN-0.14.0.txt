@@ -119,9 +119,8 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
 [x]  1b Aplikacje ze Sklepu od środka (punkty d–f): obraz      L3, L5           1a          T4             L        0066
         aplikacji w skarbcu, aplikacja próbna, test-sklep.sh — PR #276
         (krok 1 podzielony 2026-11-29 — plan na to pozwala; w nowym czacie: „wykonaj Krok 1b z docs/PLAN-0.14.0.txt”)
-[ ]  2a Sklep (punkty a, b, f; część „Aplikacje” w Miejscu):   L6, L7, L9       1           D1–D3, T5, T6  L        0066
-        katalog, okno, instalacja, usuwanie
-        [w toku: Claude, gałąź claude/admiring-sagan-x93hpk]
+[x]  2a Sklep (punkty a, b, f; część „Aplikacje” w Miejscu):   L6, L7, L9       1           D1–D3, T5, T6  L        0066
+        katalog, okno, instalacja, usuwanie — PR #277
 [ ]  2b Sklep (punkty c–e): aktualizacje obrazów w tle,         L8               2a          —              M        0066
         Ustawienia → Aplikacje, robot
         (krok 2 podzielony 2026-11-29 za zgodą właściciela; w nowym czacie: „wykonaj Krok 2b z docs/PLAN-0.14.0.txt”)
@@ -435,4 +434,7 @@ Krok 2a (2026-11-29, ADR 0066 pkt 5; decyzje właściciela D1: A, D2: B, D3: A):
   - Testy lokalne (kontener, bez KVM): test-sklep 24/24, test-m1 12/12 (w systemie 311/311), testy na hoście, fuzz_sklep
     (1 mln przebiegów), test-wzorce — po przyjęciu wzorców zgodne (pierwszy przebieg w emulacji przekroczył limit 1500 s
     maszyny — drugi z K1_TEST_CZAS=3600).
-
+  - CI przebieg 457 (PR #277): trzy testy — test-sklep czekał do limitu (CI buduje z kluczem wydań, a katalog testowy
+    robiony w kroku testów był niepodpisany: teraz robi go budowa, podpisany jak ogłoszenie), test-m5f (Ustawienia przez
+    3. wiersz menu Start — po dodaniu „Sklep” ten wiersz jest nad widoczną częścią przewiniętej listy: teraz z paska,
+    z ponowieniem), test-pendrive (część „Aplikacje” w Miejscu). Przebieg 461: budowa i wszystkie testy zaliczone.
