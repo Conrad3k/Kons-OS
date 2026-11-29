@@ -27,8 +27,8 @@ w osobnej „klatce”. System sprawdza przy starcie, czy nikt go nie podmienił
 | 0.8.1 Pliki — dopracowanie | dane nie giną (naprawa przy starcie, zły zegar), 16 384 pliki, szybki start, miejsce w Informacjach, stary pendrive powiększany przyciskiem, pliki do 4 GB | PRZETESTOWANE w QEMU (ADR 0033, 0034) |
 | 0.8.2 Pliki — dopracowanie, część 2 | skarbiec na duże dane (szybki start, prawie cały pendrive na pliki), pendrive z telefonu, duże zdjęcia, aplikacja Podgląd, „Otwórz za pomocą”, przeciąganie | PRZETESTOWANE w QEMU (ADR 0036, 0037) |
 | 0.9.0 Sieć — kabel | adres od routera, nic w K1 nie odpowiada z zewnątrz, ikona sieci, Ustawienia → Sieć, zegar z internetu | PRZETESTOWANE w QEMU (ADR 0038, 0039) |
-| 0.9.1 Sieć — Wi-Fi | Wi-Fi na laptopach (sterowniki z jądra, pliki od producentów kart), lista sieci, łączenie z hasłem i z siecią otwartą, zapamiętane sieci | PRZETESTOWANE w QEMU z udawanymi kartami (ADR 0041) i na laptopach właściciela (2026-11-14; IdeaPad: Qualcomm) |
-| 0.10.0 Strefy — przeglądarka | Firefox w osobnej mikro-maszynie (strefie) z własnym jądrem, zaufana ramka w kolorze sesji, sesje Ogólna / Bank / Prywatna, które pamiętają albo zapominają, przewijanie kółkiem i touchpadem | PRZETESTOWANE w QEMU z KVM (ADR 0042, 0043); na sprzęcie — lista w `docs/DO_ZROBIENIA.txt` |
+| 0.9.1 Sieć — WiFi | WiFi na laptopach (sterowniki z jądra, pliki od producentów kart), lista sieci, łączenie z hasłem i z siecią otwartą, zapamiętane sieci | PRZETESTOWANE w QEMU z udawanymi kartami (ADR 0041) i na laptopach właściciela (20261114; IdeaPad: Qualcomm) |
+| 0.10.0 Strefy — przeglądarka | Firefox w osobnej mikromaszynie (strefie) z własnym jądrem, zaufana ramka w kolorze sesji, sesje Ogólna / Bank / Prywatna, które pamiętają albo zapominają, przewijanie kółkiem i touchpadem | PRZETESTOWANE w QEMU z KVM (ADR 0042, 0043); na sprzęcie — lista w `docs/DO_ZROBIENIA.txt` |
 | 0.10.1 Strefy — balon | pamięć sesji według potrzeby (wolna wraca do K1), „Mało pamięci” i sesje w Zasobach, okienko „Którą sesję otworzyć?”, przeglądarka nie wysypuje się przy kartach, przewijanie po nowej karcie | PRZETESTOWANE w QEMU z KVM (ADR 0044); palce w Firefoksie — na stanowisku na hoście |
 | 0.10.2 Strefy — testy | „Uruchamiam…” aż do okna przeglądarki, okno znika od razu po zamknięciu (sesja zapisuje się w tle, także przy wyłączaniu), testy klikają po nazwach (opis ekranu), zrzuty wzorcowe okien K1 | PRZETESTOWANE w QEMU (ADR 0045); przeglądarka — na sprzęcie (lista w `docs/DO_ZROBIENIA.txt`) |
 | 0.10.5 Aktualizacje przez sieć | Ustawienia → Aktualizacje, K1 na dysku sam pobiera nową wersję z wydań na GitHubie i pyta przed instalacją, robot sam wydaje poprawki jądra i przeglądarki, zmiana rozmiaru i maksymalizacja okna przeglądarki, Alt+Tab, Przeglądarka na pasku i pulpicie, jądro Linux 7.3 | PRZETESTOWANE w QEMU (ADR 0046, 0047); na sprzęcie — lista w `docs/DO_ZROBIENIA.txt` |
@@ -42,17 +42,17 @@ w osobnej „klatce”. System sprawdza przy starcie, czy nikt go nie podmienił
 | 0.13 Bezpieczny start | nowa wersja trafia do laptopa 20 minut po wydaniu (czas na zatrzymanie, gdyby ktoś przejął GitHuba), ogłoszenie z terminem, TPM 2.0 — starsza wersja nie otworzy danych, cofnięte dane wykryte, tryb ratunkowy (Esc przy starcie: poprzednia wersja, raport na pendrive), obraz wydania bez portu szeregowego i z ekranem awarii, nowa klawiatura lub mysz z USB czeka na „Pozwól”, Ctrl+Alt+Del — ekran zabezpieczeń K1 i hasło tylko tam | PRZETESTOWANE w QEMU z KVM i swtpm (ADR 0056–0062); Secure Boot, TPM i Esc przy starcie — na sprzęcie |
 | 0.13.2 Filmy kartą | film w przeglądarce rozpakowuje karta graficzna (H.264; sesja z przełącznikiem „Szybka grafika i filmy”, strony dostają prośbę o H.264), każdą prośbę strefy sprawdza dekoder filmów K1; filmy H.264 grają w każdej sesji | PRZETESTOWANE w QEMU ze strefą próbną i dekoderem testowym, sterownik VA na hoście (ADR 0063); film na karcie Intela — na sprzęcie |
 | 0.13.5 Mikrofon | mikrofon wbudowany i w słuchawkach: Ustawienia → Dźwięk (poziom, wyciszenie, „Powiedz coś” z paskiem), przeglądarka tylko w sesji z przełącznikiem „Mikrofon”, znak „mikrofon włączony” rysowany przez K1 (kliknięcie wycisza); gładziki starszych MacBooków i Magic Trackpad na kablu, ikona ładowania także na laptopach, które go nie zgłaszają | PRZETESTOWANE w QEMU (drugi kodek z wejściem, ton testowy, strefa próbna z mikrofonem i bez; bateria ACPI z rosnącym ładunkiem; ADR 0065); mikrofon, gładzik MacBooka i ładowanie Y700 — na sprzęcie |
-| 0.14 Aplikacje | Sklep w K1 (jedyna droga obcej aplikacji), aplikacje ze Sklepu w osobnych strefach — pierwsza: Discord z rozmowami głosowymi (mikrofon z 0.13.5) | PLANOWANE (`docs/PLAN-0.14.0.txt`) |
+| 0.14 Aplikacje | Sklep w K1 (jedyna droga obcej aplikacji), aplikacje ze Sklepu w osobnych strefach — pierwsza: Discord z rozmowami głosowymi (mikrofon z 0.13.5) | PLANOWANE (`docs/PLAN0.14.0.txt`) |
 | 0.15 | audyt końcowy → 1.0 | PLANOWANE |
 
 Od 0.9 etapy to numery wersji (ADR 0035, 0053, 0064); wcześniejsze etapy M0–M6 zostały w tabeli jako historia.
-Plan - co teraz, co dalej i czego potrzeba od właściciela: [`docs/DO_ZROBIENIA.txt`](docs/DO_ZROBIENIA.txt). Zasady:
+Plan  co teraz, co dalej i czego potrzeba od właściciela: [`docs/DO_ZROBIENIA.txt`](docs/DO_ZROBIENIA.txt). Zasady:
 [`docs/SPEC.md`](docs/SPEC.md). Co się zmieniło: [`CHANGELOG.md`](CHANGELOG.md).
 
 **Co już jest (0.13.5):** K1 działa w maszynie wirtualnej i z pendrive'a na laptopach (ThinkPad X230, Lenovo IdeaPad
 110), a Instalator zapisuje go na dysk. Pulpit jak w Windows 11, w stylu K1: ikony na pulpicie (aplikacje, Kosz, Twoje
 pliki i foldery z folderu Pulpit), pasek na dole z menu Start i przypiętymi aplikacjami (Zegar, Notatki, Ustawienia, Zasoby,
-Kalkulator, Pliki, Przeglądarka; w menu Start też Instalator i Podgląd), pasek na górze (sieć, bateria — kliknięcie pokazuje czas i pobór
+Kalkulator, Pliki, Przeglądarka; w menu Start też Instalator i Podgląd), pasek na górze (sieć, bateria - kliknięcie pokazuje czas i pobór
 mocy, dźwięk, data i godzina), okna, Alt+Tab, menu pod prawym przyciskiem i polska klawiatura. **Pliki**: foldery jak w Windows (Pulpit,
 Dokumenty, Obrazy…), Kosz, przeciąganie i zaznaczanie wielu, „Otwórz za pomocą”, zdjęcia z pendrive'a z aparatu albo
 telefonu (FAT; tylko odczyt i import), **Podgląd** zdjęć (PNG, JPEG, GIF, BMP, WebP, do 100 Mpx), tapeta z własnego
@@ -62,22 +62,22 @@ zaszyfrowane na partycji K1-DANE (pendrive albo dysk po instalacji). **Sieć** k
 z internetu, lista sieci, hasło wpisane raz; z zewnątrz nic w K1 nie odpowiada. **Przeglądarka**: Firefox w osobnej
 mikro-maszynie (strefie) w zaufanej ramce K1, sesje Ogólna / Bank / Prywatna, okno o dowolnym rozmiarze, **szybka
 grafika** (strony rysuje karta, obraz idzie z karty na ekran bez kopiowania, każdą prośbę strefy sprawdza K1; IdeaPad
-i nowsze karty zintegrowane Intela do Meteor / Arrow Lake — na X230 karta nie oddziela pracy stref), od 0.13.2 **filmy
-kartą** (w tej samej sesji film H.264 rozpakowuje karta, nie procesor — przełącznik „Szybka grafika i filmy”), okno do krawędzi
+i nowsze karty zintegrowane Intela do Meteor / Arrow Lake - na X230 karta nie oddziela pracy stref), od 0.13.2 **filmy
+kartą** (w tej samej sesji film H.264 rozpakowuje karta, nie procesor - przełącznik „Szybka grafika i filmy”), okno do krawędzi
 i pełny ekran. **Pliki ze stref** (0.11.0): pobrane pliki w Plikach → Pobrane (za Twoją zgodą, z pochodzeniem),
 „Wyślij do” i „Otwórz za pomocą” sesji przeglądarki, zmieniony plik wraca tylko po „Zapisz”, przeciąganie plików między
-oknami (Ctrl — kopia) i na okno przeglądarki, schowek (Ctrl+C / Ctrl+V w Notatkach, polach K1 i przeglądarce).
-**Dźwięk** (0.12.0): głośnik na górnym pasku — głośność, wyciszenie, próba i lista „Grają teraz” (sesje przeglądarki,
+oknami (Ctrl - kopia) i na okno przeglądarki, schowek (Ctrl+C / Ctrl+V w Notatkach, polach K1 i przeglądarce).
+**Dźwięk** (0.12.0): głośnik na górnym pasku - głośność, wyciszenie, próba i lista „Grają teraz” (sesje przeglądarki,
 każda z własnym suwakiem); klawisze głośności laptopa z pigułką na ekranie; słuchawki przejmują dźwięk same; Ustawienia →
 Dźwięk; K1 pamięta głośność. Przeglądarka gra przez K1 (kartę dźwiękową ma tylko usługa dźwięku), a sesja, która gra, ma
-głośnik na pasku okna — kliknięcie ją wycisza. Od 0.12.3 dźwięk jest czystszy (bez „ziarna” przy cichym graniu, 24 bity,
+głośnik na pasku okna - kliknięcie ją wycisza. Od 0.12.3 dźwięk jest czystszy (bez „ziarna” przy cichym graniu, 24 bity,
 gdy karta je przyjmuje), Ustawienia → Dźwięk mają **korektor** (10 pasm, gotowe ustawienia, osobno głośniki i słuchawki)
-i **Kons Spatial Audio** — dźwięk przestrzenny: scena z góry, na której przeciągasz pasma (bas, środek, góra) wokół głowy,
+i **Kons Spatial Audio** - dźwięk przestrzenny: scena z góry, na której przeciągasz pasma (bas, środek, góra) wokół głowy,
 gotowe sceny (Kino, Koncert…), „Posłuchaj”; w słuchawkach naprawdę wokół głowy, na głośnikach szerszy dźwięk.
-**Mikrofon** (0.13.5): wbudowany albo w słuchawkach — Ustawienia → Dźwięk (poziom, „Wycisz”, „Powiedz coś” z paskiem);
+**Mikrofon** (0.13.5): wbudowany albo w słuchawkach - Ustawienia → Dźwięk (poziom, „Wycisz”, „Powiedz coś” z paskiem);
 słyszy go tylko to, czemu pozwolisz: Ustawienia i sesja przeglądarki z przełącznikiem „Mikrofon” (domyślnie wyłączony).
-Gdy coś słucha, K1 rysuje **znak „mikrofon włączony”** na górnym pasku i na pasku okna sesji — kliknięcie wycisza;
-przy ekranie zabezpieczeń mikrofon milczy. Rozmowy na stronach (Meet, Teams) — dopiero w 0.14. **Aktualizacje**: K1 na dysku sam sprawdza wydania na GitHubie, pobiera
+Gdy coś słucha, K1 rysuje **znak „mikrofon włączony”** na górnym pasku i na pasku okna sesji - kliknięcie wycisza;
+przy ekranie zabezpieczeń mikrofon milczy. Rozmowy na stronach (Meet, Teams) - dopiero w 0.14. **Aktualizacje**: K1 na dysku sam sprawdza wydania na GitHubie, pobiera
 nową wersję i pyta przed instalacją (Ustawienia → Aktualizacje). **Bezpieczny start** (0.13.0): nowa wersja czeka
 20 minut po wydaniu, starsza nie otworzy danych (TPM 2.0), **Ctrl+Alt+Del** zawsze otwiera ekran zabezpieczeń K1 (tam
 ustawiasz hasło — żadna strona go nie podrobi), nowa klawiatura albo mysz z USB czeka na „Pozwól”, a gdy K1 nie wstaje —
