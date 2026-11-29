@@ -412,3 +412,27 @@ Krok 1b (2026-11-29, ADR 0066 pkt 4):
   - Lokalnie też test-strefa 113/113 (pierwszy przebieg w emulacji wyczerpał limit maszyny — gość spóźniał się z klawiszami
     i rozmiarem; drugi przebieg bez zmian w kodzie: wszystko), test-wzorce — wszystko zgodne.
   - CI przebieg 455 na PR-ze #276: budowa i wszystkie testy zaliczone (test-sklep z KVM na końcu listy).
+Krok 2a (2026-11-29, ADR 0066 pkt 5; decyzje właściciela D1: A, D2: B, D3: A):
+  - Krok 2 podzielony na 2a (katalog, okno Sklepu, instalacja, usuwanie, część „Aplikacje” w Miejscu) i 2b (aktualizacje
+    obrazów w tle, Ustawienia → Aplikacje, robot) — za zgodą właściciela.
+  - T5: osobny plik k1-sklep.bin w każdym wydaniu (k1_sklep.h: wersja wydania z obrazami, skrót obrazu bazowego, linie
+    obrazów; podpis kluczem wydań, 7 dni, odświeża „Ogłoszenie dnia”); obrazy jako zasoby wydania
+    (download/k1-v<w>/k1-sklep-<obraz>.img — adres z wersji i nazwy z wiersza). Sprawdza program zapisujący (nowy tryb
+    K1_INST_SIEC_SKLEP), nadzorca (sklep_katalog.c) czyta tylko przyjęty katalog. Zwłoka obrazu 20 min w pamięci nadzorcy
+    (po restarcie niezainstalowany obraz czeka od nowa — trwałe „widziane” razem z aktualizacjami obrazów w 2b).
+  - T6: skrót obrazu bazowego w katalogu; inny niż baza tego K1 — „Potrzebna nowsza wersja K1”.
+  - Typy komunikatów (8 bitów) były wszystkie zajęte: Sklep używa STREFA_STAN z obiektem SKLEP / KATALOG i pola d
+    URUCHOM_STREFE (z danymi). Szersze pole typu — „Później” (zmiana formatu wszystkich kanałów), zapisane w ADR.
+  - Spis zainstalowanych: nadzorca raz po starcie czyta linię każdej aplikacji ze skarbca i tę linię daje VMM-owi — linia
+    .sklep z rdzenia obrazu testowego zniknęła; niezainstalowanej aplikacji nadzorca nie uruchamia (VMM nie startuje).
+  - Okno Sklepu: aplikacja 10 (profil 26 — FILMY 27, POSREDNIK 34), tylko menu Start; kafelek „Wkrótce” (tymczasowy do
+    kroku 3). gui: zainstalowana aplikacja w menu Start, po instalacji na pasku (raz), po usunięciu zdjęta z paska
+    i pulpitu. Rozwiązanie tymczasowe z 1b (powierzchnia paska tylko na strefy z wydania) usunięte.
+  - Błąd znaleziony testem: instalacja z okna Sklepu w teście szła do GitHuba (tryb testu brany tylko z prośby programu
+    testowego) — teraz także z dysku-znaku testu Sklepu.
+  - Wzorce: nowe sklep-jasny/-ciemny, menu Start z wierszem „Sklep”, pasek dolny i okna obok paska — przyjęte przez
+    właściciela (2026-11-29).
+  - Testy lokalne (kontener, bez KVM): test-sklep 24/24, test-m1 12/12 (w systemie 311/311), testy na hoście, fuzz_sklep
+    (1 mln przebiegów), test-wzorce — po przyjęciu wzorców zgodne (pierwszy przebieg w emulacji przekroczył limit 1500 s
+    maszyny — drugi z K1_TEST_CZAS=3600).
+

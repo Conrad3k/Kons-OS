@@ -385,9 +385,9 @@ static size_t oczekiwane_pliki(char (*p)[64], size_t maks)
 #define X_A(n_, apl_, profil_, uid_, program_, ...) if (n < maks) snprintf(p[n++], sizeof p[0], "/rdzen/aplikacje/%s", program_);
 #define X_Z(n_, nr_, profil_, uid_, obraz_, tytul_, sesja_, pamiec_, procesory_, kolor_, trwalosc_, ikona_, log_, menu_,   \
             okno_, grafika_, poch_, baza_, zgody_, zrodlo_, ...)                                                     \
-    if (n < maks && obraz_[0]) /* 0.14.0 step 1b: from the Sklep — the line of its image (the test core) */           \
-        snprintf(p[n++], sizeof p[0], "/rdzen/strefy/%s.%s", obraz_,                                                 \
-                 K1_OBRAZ_##zrodlo_ == K1_OBRAZ_SKLEP ? "sklep" : baza_[0] ? "skrot" : "img");                       \
+    /* 0.14.0 step 2a: an application from the Sklep has nothing in the core (its line: the signed catalog) */      \
+    if (n < maks && obraz_[0] && K1_OBRAZ_##zrodlo_ != K1_OBRAZ_SKLEP)                                              \
+        snprintf(p[n++], sizeof p[0], "/rdzen/strefy/%s.%s", obraz_, baza_[0] ? "skrot" : "img");                    \
     if (n < maks && baza_[0]) /* 0.14.0 step 1: the base image's line */                                             \
         snprintf(p[n++], sizeof p[0], "/rdzen/strefy/%s.skrot", baza_);
     /* several zones share one image (the browser's sessions, 0.10.0 step 2): each file once */
