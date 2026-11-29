@@ -25,6 +25,9 @@ Rozmowy na stronach (Meet, Teams) jeszcze nie — potrzebują UDP w Raptor Bridg
 Plan następnej: docs/PLAN-0.14.0.txt „Aplikacje” (ADR 0064: Sklep w K1, obraz bazowy, Discord z rozmowami głosowymi —
 mikrofon już z 0.13.5). Co wpisać w nowym czacie:
     „Korzystając ze skilla kons-dev, wykonaj Krok 1 z docs/PLAN-0.14.0.txt.”
+Po niej: docs/PLAN-0.14.5.txt „Uniwersalizm” (plan z 2026-11-29: instalacja obok innego systemu i na innych dyskach,
+procesory i karty AMD, gładziki I2C, więcej kart Wi-Fi; nowy laptop testowy — ASUS ROG Zephyrus 14). Zaczyna się po
+wydaniu 0.14.0: „Korzystając ze skilla kons-dev, wykonaj Krok 1 z docs/PLAN-0.14.5.txt.”
 
 
 2. MAPA DROGI (ADR 0035, 0053; dawne numery etapów M w nawiasach)
@@ -42,6 +45,8 @@ mikrofon już z 0.13.5). Co wpisać w nowym czacie:
              0.13.2 Filmy kartą — gotowe (karta rozpakowuje H.264 w przeglądarce; krok tematu 0.10 Strefy, ADR 0063)
              0.13.5 Mikrofon — gotowe (mikrofon w K1 i w przeglądarce, znak; gładziki MacBooków, ładowanie; ADR 0065)
     0.14     Aplikacje — NASTĘPNA (docs/PLAN-0.14.0.txt, ADR 0064): Sklep w K1, obraz bazowy, Discord z rozmowami głosowymi
+             0.14.5 Uniwersalizm — po 0.14.0 (docs/PLAN-0.14.5.txt): Instalator obok innych systemów i na innych dyskach,
+             AMD (procesor, Radeon), gładziki I2C, karty Wi-Fi; laptop testowy ASUS ROG Zephyrus 14
     0.15     Audyt → 1.0                                                           (M12)
     Laptop   małe kroki po Twoich zgłoszeniach, w dowolnej wersji jako PATCH       (M5.3)
 Wersje: MINOR (0.9, 0.10…) = nowy temat z mapy; PATCH (0.9.1…) = kolejne kroki i poprawki w temacie. Od 0.10.5 wersje
@@ -54,6 +59,9 @@ PATCH z poprawionym jądrem i pakietami przeglądarki wydaje też robot (ADR 004
 0.14 Aplikacje — plan: docs/PLAN-0.14.0.txt (stąd wziął: wspólny obraz bazowy, mikrofon — od 2026-11-28 w 0.13.5; Twoje decyzje z 2026-11-27 —
     tylko Sklep, bez pendrive'a; robot pomaga, nie warunkuje; pierwsza aplikacja Discord; pamięć na start przy każdej
     aplikacji, Discord 500 MiB — ADR 0064)
+
+0.14.5 Uniwersalizm — plan: docs/PLAN-0.14.5.txt (stąd wziął: I2C-HID z „Laptop”, karty AMD z „Później”; instalacja obok
+    innego systemu — korekta ADR 0018; Twoja prośba z 2026-11-29: „nauczymy K1 bycie dyskretnym”)
 
 0.15 Audyt → 1.0
     [ ] Sklep, katalog i obrazy aplikacji, program startowy Discorda, UDP w moście, mikrofon (ADR 0064)
@@ -71,7 +79,7 @@ PATCH z poprawionym jądrem i pakietami przeglądarki wydaje też robot (ADR 004
 
 Laptop (PATCH w dowolnej wersji, po Twoich zgłoszeniach)
     [ ] jasność ekranu i klawisze Fn (sterownik i915 jest od 0.10.9); tablet USB w maszynie wirtualnej (pozycja
-        bezwzględna); I2C-HID (touchpady nowszych laptopów). Klawisze głośności — od 0.12.0; jeśli na laptopie nie działają,
+        bezwzględna); I2C-HID (touchpady nowszych laptopów) — od 2026-11-29 w planie 0.14.5 (krok 4). Klawisze głośności — od 0.12.0; jeśli na laptopie nie działają,
         log wejścia powie, czy potrzeba sterownika platformy (thinkpad_acpi, ideapad-laptop).
     [ ] z planu 0.13.5: gładziki SPI nowszych MacBooków (applespi, od 2015/2016), Magic Trackpad przez Bluetooth, gesty
         trzema palcami; klawisz Fn i podświetlenie klawiatury MacBooka (hid-apple — gdy Twój test pokaże, że trzeba);
@@ -93,8 +101,8 @@ Później (bez wersji — wejdą do planu którejś wersji, gdy będą potrzebne
         255 numerów zajęte — przed następnym tematem z nowymi komunikatami)
     [ ] okno wyboru pliku K1 dla „Prześlij plik” na stronie (portal = D-Bus w strefie; ADR 0052 p. 14)
     [ ] obraz przeglądarki na ISO (ADR 0050): jądro K1 bez napędu CD, więc K1 z ISO nie ma przeglądarki
-    [ ] z planu 0.10.11: karty Intela ze sterownikiem xe (Lunar Lake i nowsze), Arc, AMD, NVIDIA; ekran składający pulpit
-        kartą; klatki na sekundę w Zasobach (docs/archiwum/PLAN-0.10.11.txt, punkt 6)
+    [ ] z planu 0.10.11: karty Intela ze sterownikiem xe (Lunar Lake i nowsze), Arc, NVIDIA (AMD — od 2026-11-29 w planie
+        0.14.5, kroki 3 i 5); ekran składający pulpit kartą; klatki na sekundę w Zasobach (docs/archiwum/PLAN-0.10.11.txt, punkt 6)
   Pliki:
     [ ] Przeglądarka PDF K1: PDF czyta jednorazowy proces w klatce, silnik — ADR
     [ ] przeciąganie na okno aplikacji K1 (np. plik na Notatki); obrazy i pliki w schowku, historia schowka; kopiowanie
@@ -335,7 +343,8 @@ Twoje ustalenia, które obowiązują (szczegóły w ADR-ach i docs/WYGLAD.md):
   - jedno konto na komputer; hasło opcjonalne (zapomniane = nowe konto, dane przepadają); bez hasła dane zaszyfrowane,
     ale bez ochrony przed kradzieżą nośnika;
   - X230 (8 GB) to maszyna testowa — szybka grafika i gry celują w nowszy sprzęt; dane na pendrivie albo, po
-    instalacji, na całym dysku (instalator może usuwać inne dane, ADR 0018);
+    instalacji, na całym dysku (instalator może usuwać inne dane, ADR 0018; od 0.14.5 także obok innego systemu — plan
+    0.14.5, kroki 1–2);
   - foldery jak w Windows (Pulpit, Dokumenty, Obrazy, Muzyka, Wideo, Pobrane); Kosz: 30 dni albo ręcznie;
   - najpierw pliki i izolacja, potem internet (ADR 0026); strefy: każda obca aplikacja w swojej mikro-maszynie,
     stała/jednorazowa, pełna izolacja/szybka grafika (ADR 0020); wspólna strefa na drobne aplikacje (ADR 0024);

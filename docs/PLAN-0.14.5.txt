@@ -1,0 +1,425 @@
+K1 — PLAN WERSJI 0.14.5 „UNIWERSALIZM” (kroki w temacie 0.14; nowy laptop testowy: ASUS ROG Zephyrus 14)
+==========================================================================================================
+
+Data: 2026-11-29 (porządek w planie: ADR 0035). Plan napisany na prośbę właściciela (rozmowa z 2026-11-29, w trakcie
+kroku 1 planu 0.14.0): „przygotuj plan na 0.14.5, czyli »Uniwersalizm« … planujemy dodać ROG Zephyrusa 14 jako komputer
+testowy, z Radeonem i procesorem AMD … wsparcie dla AMD CPU i GPU (nie tylko tego konkretnego), wsparcie dla większej
+ilości gładzików (gładzik Zephyrusa nie działa), sterowniki kart Wi-Fi, i przede wszystkim — co najważniejsze —
+wykrywanie przez instalator K1 partycji dysku i innych dysków, i instalowanie się na nich, nie ruszając reszty …
+nauczymy K1 bycie dyskretnym. Podziel na kroki, ale postaraj się robić tylko kroki o rozmiarze »L«”.
+Kolejność wersji: 0.14.0 „Aplikacje” (docs/PLAN-0.14.0.txt) → 0.14.5 — ten plan zaczyna się po wydaniu 0.14.0.
+Wersja stoi (w chwili pisania) na 0.13.5 + krok 1 planu 0.14.0 w toku. Sprzęt: ThinkPad X230 i IdeaPad 110-15ISK (oba
+Intel), od 0.13.5 także Lenovo Y700 i MacBook; K1 startuje na Zephyrusie z pendrive'a, ale gładzik nie działa.
+Ten plik jest SAMODZIELNY: cel, kroki, ich stan, luki (punkt 5) i decyzje (punkt 4). Mapa drogi: docs/DO_ZROBIENIA.txt.
+Plik jest planem, nie specyfikacją: każdy krok ze zmianą architektury ustala swój ADR (od 0070 — 0066–0069 rezerwuje plan
+0.14.0; numery w tabeli niżej są przewidywane, biorą je kroki po kolei).
+
+
+CEL WERSJI (jednym akapitem)
+----------------------------
+Po 0.14.5 K1 jest **dyskretny**: Instalator pokazuje wszystkie dyski komputera i to, co na nich jest („Windows, 412 GB”,
+„wolne miejsce, 120 GB”), i instaluje K1 **w wolnym miejscu obok innego systemu** albo na wybranym innym dysku — nie
+ruszając niczego poza miejscem, które wskazał właściciel (pilnuje tego jądro, nie tylko nasz kod). K1 dostaje swój
+**wpis startowy UEFI** „Kons K1”, więc wybiera się go z menu startowego komputera, a dotychczasowy system dalej startuje
+jak przedtem; K1 da się też z dysku **usunąć** (miejsce wraca do wolnego). K1 działa na komputerach z **procesorem
+i kartą graficzną AMD** (obraz, dwie karty w laptopie, usypianie karty, której nikt nie używa, dźwięk, szybka grafika
+w przeglądarce), obsługuje **gładziki na I2C** (prawie każdy laptop od ok. 2016 r., także Zephyrus) i **więcej kart
+Wi-Fi** (MediaTek MT7922/MT7925, Intel Wi-Fi 7, nowsze Realteki i Qualcommy). Wszystko jako wiersze w tabelach
+(generacje kart, pliki od producentów, rodziny Wi-Fi), nie wyjątki dla jednego laptopa.
+
+Kroki: PIĘĆ, każdy rozmiaru L (prośba właściciela: „tylko kroki o rozmiarze L, by nie było ich zbyt wiele”; wydanie jest
+częścią ostatniego kroku, jak w 0.13.5). 1 — Instalator widzi dyski i partycje, wpis startowy UEFI, spis sprzętu w raporcie.
+2 — Instalacja obok innego systemu (wolne miejsce, okno zapisu pilnowane przez jądro, usuwanie K1). 3 — Procesory i karty
+graficzne AMD (obraz, dwie karty, usypianie, dźwięk, strefy na AMD-V). 4 — Gładziki I2C i karty Wi-Fi. 5 — Szybka grafika
+na kartach AMD; porządki; wydanie 0.14.5.
+
+ZAKRES ZAMROŻONY (ADR 0035): poniższe kroki i nic więcej. Nowy pomysł: do docs/DO_ZROBIENIA.txt („Później”); wyjątek:
+błąd, przez który giną dane albo system nie startuje. Numery kroków się nie zmieniają; wydanie jest zawsze ostatnim
+krokiem (nowy krok bierze numer kroku z wydaniem, wydanie przesuwa się na koniec, póki się nie zaczęło); jeśli krok nie
+zmieści się w jednym czacie, dzieli się na 2a/2b … (wydanie w ostatniej części ostatniego kroku). Kroki są celowo duże
+(prośba właściciela) — dzielić tylko wtedy, gdy krok naprawdę nie zmieści się w jednym czacie.
+
+Oznaczenia:  [!] decyzja albo działanie właściciela   [ ] do zrobienia   [x] zrobione
+Statusy wiedzy: Z KODU (z czytania kodu K1, 2026-11-29, main po wydaniu 0.13.5), ZE ŹRÓDEŁ (z dokumentacji albo źródeł —
+z nazwą), POTWIERDZONE (próbą), NIEPEWNE (do sprawdzenia w kroku — nie zakładać).
+
+
+0. JAK PRACOWAĆ Z TYM PLANEM (właściciel i nowy czat)
+-----------------------------------------------------
+Jeden krok = jeden nowy czat = jeden PR scalony do main. Kolejność: 1, 2, 3, 4, 5. Krok 2 potrzebuje 1 (mapa dysku, wpis
+startowy). Kroki 3 i 4 nie zależą od 1–2 (można je zrobić wcześniej, jeśli Zephyrus przyjdzie przed krokiem 2), ale nigdy
+równolegle ze sobą ani z otwartym PR-em robota — oba zmieniają `jadro/k1.config` i `jadro/oprogramowanie-kart.txt`
+(AGENTS.md, „Robot aktualizacji”). Krok 5 potrzebuje 3 (sterownik amdgpu) i jest ostatni (wydanie).
+
+Właściciel: co wpisać w nowym czacie (podmień N):
+    „Korzystając ze skilla kons-dev, wykonaj Krok N z docs/PLAN-0.14.5.txt.”
+Decyzje [!] (punkt 4) czat zada na początku kroku; przy wyglądzie (okno Instalatora z mapą dysku) najpierw pokaże szkice.
+
+Nowy czat: przebieg każdego kroku:
+  1. Skill kons-dev (świeży main, gałąź claude/…, otwarte PR-y i Issue robota, ostatni run CI na main).
+  2. Przeczytaj CEL WERSJI, swój krok (punkt 3), jego luki (punkt 5) i decyzje (punkt 4), „Ustalenia z wykonania” kroków
+     wcześniejszych; zawsze ADR 0018 (instalator), 0021, 0022 (A/B, podpisy), 0033 (powiększanie K1-DANE), 0038 (pliki
+     startowe), 0041 (Wi-Fi, pliki od producentów), 0049, 0051 (szybka grafika, generacje kart), 0054 (dźwięk), 0058
+     (tryb ratunkowy, GRUB), 0060 (zgoda USB); docs/komponenty/instalator.md, jadro.md, wejscie.md; RYZYKA przy kroku.
+  3. Pierwszy commit: w tabeli z punktu 2 przy swoim kroku „[w toku: Claude, gałąź …]” (Codex: „Codex”).
+  4. „Dziel przed rozbudową”: plik blisko limitu 600 wierszy (sprawdź `wc -l` tego, czego dotykasz — Z KODU: instalator
+     `src/instalator/main.c` 469, `src/nadzorca/instalacja.c` 425, okno `src/aplikacje/instalacja/main.c` 391) — najpierw
+     podział, osobny commit.
+  5. Nowy format (mapa dysku, ścieżka urządzenia UEFI, tablica partycji obcego dysku) albo komunikat: przepis z SKILL
+     (sprawdzanie pole po polu, test na hoście, fuzzing, test negatywny w systemie, wpis w dokumencie kanału). Rodzaje
+     partycji, generacje kart, rodziny Wi-Fi, kontrolery gładzików — wiersze w tabelach (zasada 5).
+  6. Opcja jądra: przepis z SKILL („nie wymyślaj” — `build/zrodla/linux-*/**/Kconfig*`); każda linia z komentarzem;
+     plik od producenta = wiersz w `jadro/oprogramowanie-kart.txt` z sumą. Listy „świadomie nie chcemy”
+     (`jadro/k1-odrzucone.txt`) zmienia tylko człowiek — `CONFIG_PM` w kroku 3 tylko po decyzji D5.
+  7. Testy: lokalnie test-m1 i skrypty zmienianej części (docs/TESTY.md; instalator: `test-m5f`, `test-m6`; nowy
+     `scripts/test-obok.sh` od kroku 1); pełny komplet — CI na PR-ze (etykieta „testy”); scalasz przy zielonym. Czekaj
+     poleceniem, bez innych wywołań (CLAUDE.md). QEMU nie udaje kart AMD, gładzików I2C ani kart Wi-Fi poza hwsim —
+     sprawdza je właściciel na Zephyrusie (lista „co sprawdzić” w DO_ZROBIENIA, punkt 4); CI pilnuje, że reszta działa
+     jak przedtem (X230, IdeaPad, QEMU).
+  8. Dokumenty w tym samym PR-ze: ADR kroku, docs/komponenty/ (instalator, nadzorca, jadro, ekran, wejscie, siec, dzwiek,
+     posrednik, filmy), RYZYKA, SLOWNIK (mapa dysku, wolne miejsce, wpis startowy, okno zapisu…), TESTY, WYGLAD (okno
+     Instalatora). VERSION i CHANGELOG zmienia krok 5; kroki 1–4 opisują zmianę w opisie PR-a.
+  9. PR po polsku, squash z własnym opisem commita (bez „[skip ci]”); po scaleniu: w tabeli „[x] PR #n”, ustalenia
+     w swoim kroku. Raport dla właściciela: co się zmieniło dla niego, co sprawdzić na laptopie.
+
+Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
+  - Każdy scalony krok trafia do laptopów z najbliższym wydaniem robota — krok w main musi być gotowy dla użytkownika.
+    Kroki 1 i 2 zmieniają tylko instalację z pendrive'a (nie drogę aktualizacji) — robot może działać; krok 1, jeśli
+    wpis startowy zmienia pliki startowe na K1-EFI (T2), sprawdza aktualizację przez sieć ze starszej wersji
+    (`test-aktualizacja-siec`), bo pliki startowe wymienia aktualizacja (ADR 0038).
+  - Kroki 3 i 4 zmieniają jądro — nie równolegle z otwartym PR-em robota (taki PR możesz zamknąć, robot zrobi nowy jutro).
+    Większe jądro (amdgpu, pliki kart) — sprawdź, że `k1.efi` mieści się w miejscu A/B z zapasem (Z KODU: 768 MiB, k1.efi
+    ok. 20 MiB, obraz przeglądarki ok. 126 MiB) i że robot dalej porównuje opcje (`scripts/porownaj-jadro.sh` bez nowych
+    „PYTANIE” bez odpowiedzi).
+
+
+1. W SKRÓCIE (dla właściciela)
+------------------------------
+  - Krok 1: Instalator **widzi** dyski i partycje. Zamiast „ten dysk” pokazuje mapę: każdy dysk z paskiem, na pasku
+    partycje z nazwą po ludzku („Windows”, „Odzyskiwanie Windows”, „Linux”, „K1”, „wolne miejsce”) i rozmiarem; przy
+    dysku z innym systemem — wyraźnie, co zniknie, gdy wybierzesz „cały dysk”. K1 dostaje **swój wpis startowy UEFI**
+    „Kons K1” (dziś startuje tylko z domyślnej ścieżki dysku — na dysku z Windowsem albo na drugim dysku komputer by go
+    nie znalazł). Raport (Ustawienia → Informacje) dostaje **spis sprzętu** — z niego kroki 3 i 4 wiedzą, czego potrzebuje
+    Zephyrus. W tym kroku instalacja dalej zajmuje cały wybrany dysk — ale już dowolny z kilku, z pełną wiedzą, co na nim jest.
+  - Krok 2: **instalacja obok innego systemu**. Miejsce robisz w Windowsie (Zarządzanie dyskami → „Zmniejsz wolumin” — D4),
+    w Instalatorze klikasz „wolne miejsce” → K1 zajmuje tylko je (D3), dopisuje swoje dwie partycje do tablicy dysku
+    i niczego innego nie dotyka — jądro samo nie pozwoli Instalatorowi pisać poza tym miejscem. Pytanie, co ma startować
+    domyślnie (D1). „Usuń K1 z tego dysku” (z pendrive'a) — partycje K1 i wpis startowy znikają, miejsce wraca do wolnego.
+  - Krok 3: **AMD**. Procesory AMD (częstotliwość, temperatura, poprawki procesora), karty Radeon — obraz przez ich
+    sterownik (nie tylko obraz z firmware), laptop z dwiema kartami (zintegrowana + Radeon) wybiera właściwą do ekranu,
+    a nieużywana karta zasypia (D5 — inaczej Radeon grzeje i zjada baterię), dźwięk z głośników i słuchawek na AMD,
+    przeglądarka na procesorze AMD (wirtualizacja AMD-V na prawdziwym sprzęcie).
+  - Krok 4: **gładziki i Wi-Fi**. Gładziki podłączone przez I2C (Zephyrus i prawie każdy laptop od ok. 2016 r., Intel
+    i AMD) — ruch, dwa palce, stuknięcia, jak gładzik X230; klawisze laptopa ASUS (głośność, mikrofon). Karty Wi-Fi:
+    MediaTek MT7922 (Zephyrus) i MT7925, Intel Wi-Fi 7, nowsze Realteki, Qualcomm z laptopów AMD.
+  - Krok 5: **szybka grafika na Radeonie** (przeglądarka z kartą AMD, jak dziś z kartą Intela), filmy kartą AMD — jeśli
+    się zmieści (inaczej film gra procesorem, Zephyrus ma go w nadmiarze); porządki, lista „co sprawdzić” (Zephyrus,
+    X230, IdeaPad), wydanie 0.14.5.
+
+
+2. STAN KROKÓW (aktualizuje każdy czat: „[w toku: …]” w pierwszym commicie, „[x] PR #n” po scaleniu)
+--------------------------------------------------------------------------------------------------
+     Krok                                                      Luki (punkt 5)   Zależy od   Decyzje            Rozmiar  ADR
+[ ]  1  Instalator widzi dyski i partycje; wpis startowy        L1–L6            0.14.0      D2, T1, T2         L        0070
+        UEFI „Kons K1”; spis sprzętu w raporcie
+[ ]  2  Instalacja obok innego systemu: wolne miejsce, okno     L7–L11           1           D1, D3, D4, T3–T5  L        0071
+        zapisu pilnowane przez jądro, usuwanie K1
+[ ]  3  Procesory i karty graficzne AMD: obraz, dwie karty,     L12–L16          0.14.0      D5, D6, T6–T9      L        0072
+        usypianie karty, dźwięk, strefy na AMD-V
+[ ]  4  Gładziki I2C (Intel i AMD), klawisze ASUS; karty Wi-Fi   L17–L19          0.14.0      D6, T10, T11       L        0073
+        (MediaTek, Intel Wi-Fi 7, Realtek, Qualcomm)
+[ ]  5  Szybka grafika na kartach AMD (filmy kartą AMD — może);  L20–L22          3           T12, T13           L        0074
+        porządki; wydanie 0.14.5
+(ADR: 0070 to pierwszy wolny po planie 0.14.0 (0066–0069); kolejne numery biorą kroki po kolei — numer w tabeli jest
+przewidywany. ADR 0070 jest korektą ADR 0018 — „instalacja obok innego systemu” i „wpis w NVRAM” były tam odrzucone.)
+
+
+3. KROKI
+--------
+KROK 1: Instalator widzi dyski i partycje; wpis startowy UEFI           L · D2, T1, T2 · ADR 0070
+  a. Mapa dysku (T1): dla każdego dysku komputera (Z KODU: `src/nadzorca/dyski.c` — SATA, NVMe, virtio; pendrive'y osobno)
+     — tablica partycji (GPT; MBR tylko rozpoznany: „dysk w starym formacie — tylko cały dysk”), każda partycja z rodzajem
+     z tabeli rodzajów (GUID typu → „Windows”, „Odzyskiwanie Windows”, „partycja startowa EFI”, „zastrzeżona Microsoft”,
+     „Linux”, „macOS”, „K1-EFI”, „K1-DANE”, „nieznana”; zasada 5), rozmiarem i — tylko z pierwszych bajtów partycji —
+     znakiem „zaszyfrowana BitLockerem” (T5, krok 2 korzysta); **wolne miejsce** między partycjami (od 1 MiB, wyrównane
+     do MiB). Obcych danych nie czyta nadzorca (#234: dane z zewnątrz w usługach w klatkach): czyta je instalator w nowym
+     trybie „mapa”, z dyskami tylko do odczytu, i oddaje mapę w memfd. Parser czysty (`k1_gpt_czytaj` obok `k1_gpt_uklad`
+     w `src/instalator/gpt.c` albo nowy plik — limit), z testem na hoście (tablice z `sfdisk`: Windows 11 z odzyskiwaniem,
+     Ubuntu, dwa dyski, uszkodzona kopia główna, uszkodzona zapasowa, wpisy nakładające się, poza dyskiem, 4096 B sektor)
+     i fuzzingiem. Nazwy partycji z dysku to obcy tekst — w oknie najwyżej jako „nazwa z dysku”, nigdy w logu.
+  b. Okno Instalatora z mapą (D2 — szkice najpierw): lista dysków (nazwa po ludzku: „Dysk NVMe 1 TB”, „Dysk SATA 500 GB”;
+     dysk, z którego K1 wystartował — pendrive — nigdy na liście jako cel), pod każdym pasek partycji w kolorach rodzajów
+     (Windows, Linux, K1, wolne). W tym kroku wybierasz **dysk** (całość); dysk z innym systemem → okienko z listą tego,
+     co zniknie („Windows (412 GB, zaszyfrowany BitLockerem)…”) i przyciskiem „Usuń wszystko i zainstaluj” (nie domyślnym).
+     Dysk z K1 → jak dziś (aktualizacja, „Zainstaluj od nowa”). Opis ekranu (`k1_el`: dysk N, partycja N — nigdy nazwa
+     z dysku) i zrzuty wzorcowe (jasny, ciemny) — po „OK” właściciela (D3 planu 0.10.2).
+  c. Wpis startowy UEFI (T2): po instalacji nadzorca dopisuje zmienną `Boot####` „Kons K1” (ścieżka urządzenia: partycja
+     K1-EFI po GUID-zie z tablicy + plik shim) i wstawia ją do `BootOrder` (w tym kroku — na początek, jak dziś działa
+     ścieżka domyślna; krok 2 — według D1). Zapis przez efivarfs jak `MokNew` (Z KODU: `src/nadzorca/efi.c` montuje
+     efivarfs tylko na chwilę zapisu); ścieżka urządzenia i zmienna — czysty kod z testem (`efibootmgr -v` na hoście czyta
+     wynik). Firmware, które wpisów nie przyjmuje albo je kasuje (ADR 0018: ThinkPady — NIEPEWNE, czy dziś też) — ścieżka
+     domyślna `EFI/BOOT/BOOTX64.EFI` zostaje jak dziś, więc K1 na dysku tylko z K1 startuje i bez wpisu; Instalator mówi
+     wtedy „Wybierz K1 z menu startowego komputera (klawisz F12 / Esc / F8)”. Przy starcie z dysku nadzorca sprawdza,
+     czy wpis jest, i odtwarza go, gdy zniknął (np. po aktualizacji firmware) — bez zmiany kolejności, którą ustalił
+     właściciel. Aktualizacja przez sieć (ADR 0046) nie zmienia wpisu.
+  d. Spis sprzętu w raporcie (Ustawienia → Informacje i tryb ratunkowy, Z KODU: `src/nadzorca/raport.c`,
+     `src/instalator/raport.c`): urządzenia PCI (producent:model, klasa, sterownik albo „bez sterownika”), urządzenia
+     ACPI z identyfikatorami (gładziki I2C, wzmacniacze dźwięku), urządzenia wejścia, karty dźwięku i kodeki, nazwa modelu
+     z firmware (DMI) i mapa dysków (rodzaje i rozmiary, bez nazw z dysku). Tylko liczby i nazwy urządzeń — nic z danych
+     (niezmiennik 8). Po scaleniu kroku robot wyda go w ciągu dnia — właściciel zapisuje raport z Zephyrusa (D6).
+  e. Testy: host (`test_gpt` — czytanie, `test_efi_wpis` — ścieżka urządzenia; fuzzing obu), nowy `scripts/test-obok.sh`
+     (dysk z udawanym Windowsem z `sfdisk` — partycje EFI, MSR, dane z nagłówkiem NTFS i znakiem BitLockera, odzyskiwanie;
+     mapa w logu instalatora zgodna z tablicą; NEGATYWNE: dysk z tablicą uszkodzoną, nakładającą się — „tylko cały dysk”,
+     nazwa partycji ze znakami sterującymi — nie trafia do logu), drugi dysk w QEMU jako cel (instalacja na `vdb`,
+     `vda` nietknięty — suma przed i po), start z wpisu `Boot####` w OVMF (kopia `OVMF_VARS` maszyny testu — wpis
+     przeżywa restart), `test-m5f`, `test-m6`, `test-aktualizacja-siec` (aktualizacja ze starszej wersji nie gubi startu).
+  Dokumenty: ADR 0070 (korekta ADR 0018), instalator.md, nadzorca.md (efi, dyski), aplikacje.md (Instalator), WYGLAD,
+  SLOWNIK (mapa dysku, wolne miejsce, wpis startowy), TESTY (test-obok), RYZYKA (zapis zmiennych UEFI, obcy tekst z dysku).
+
+KROK 2: Instalacja obok innego systemu                                  L · D1, D3, D4, T3–T5 · ADR 0071
+  a. Wybór wolnego miejsca: w mapie z kroku 1 „wolne miejsce” jest do kliknięcia, gdy ma co najmniej minimum (D3;
+     Z KODU: K1-EFI na dysku 3 GiB — `K1_GPT_EFI_MIB` — plus K1-DANE, dziś najmniej 256 MiB); mniejsze — szare, z podpowiedzią
+     „Za mało miejsca: zrób więcej w Windowsie (Zarządzanie dyskami → Zmniejsz wolumin)”. Cudzych partycji K1 nie
+     zmniejsza ani nie przesuwa (D4). Dysk z tablicą MBR — tylko „cały dysk” (T4 planu: K1 startuje tylko z UEFI i GPT).
+  b. Okno zapisu (T3): nadzorca nie daje instalatorowi całego dysku, tylko urządzenie dm-linear złożone dokładnie
+     z tego, co instalator może zmienić: pierwszy MiB (tablica główna — tylko gdy żadna partycja w nim nie leży), wybrane
+     wolne miejsce, ostatnie sektory (tablica zapasowa). Zapis gdziekolwiek indziej jest niemożliwy — pilnuje jądro, nie
+     tylko nasz kod (nowa opcja `DM_LINEAR`; Z KODU: jest tylko `DM_VERITY`). Dodatkowo czysta funkcja sprawdza każdy zapis
+     przed `pwrite` (dwie warstwy). Test negatywny w systemie: instalator w klatce próbuje pisać poza oknem — błąd jądra.
+  c. Zapis (T4): K1-EFI do wolnego miejsca (jak dziś: kopia z pendrive'a, odczyt i porównanie, pliki startowe ze swoim
+     manifestem), zerowanie pierwszego MiB K1-DANE, na końcu tablica: dwa nowe wpisy (K1-EFI, K1-DANE) dopisane do
+     istniejącej tablicy, **wszystkie inne wpisy bajt w bajt**, najpierw kopia zapasowa, potem główna (przerwanie w środku
+     = jedna dobra kopia, którą firmware i Windows naprawiają drugą — NIEPEWNE dla firmware ASUS, sprawdzić w ADR); jądro
+     dowiaduje się o nowych partycjach przez `BLKPG_ADD_PARTITION` z nadzorcy (bez ponownego czytania całej tablicy).
+     Potem wpis startowy (krok 1c) w miejscu według D1. Przerwana instalacja: dysk bez nowych wpisów (K1 niewidoczny),
+     Windows nietknięty.
+  d. K1 na dysku dzielonym — reszta K1 (Z KODU do sprawdzenia przy każdej zmianie): rdzeń, skarbiec i aktualizacja
+     szukają K1-EFI i K1-DANE po nazwie i rodzaju **na dysku, z którego K1 wystartował** (dwa dyski z K1 albo pendrive
+     z K1 obok — bez pomyłki); aktualizacja, która dziś przy „innym układzie” instaluje od nowa (`K1_INST_BLAD_UKLAD`),
+     na dysku dzielonym pisze tylko w partycjach K1; powiększanie K1-DANE (ADR 0033, `k1_gpt_powieksz` — Z KODU: dziś
+     tylko do końca dysku i tylko bez partycji za nią) — także o wolne miejsce tuż za nią, nigdy dalej.
+  e. „Usuń K1 z tego dysku” (Instalator z pendrive'a, przy dysku z K1): okienko z ostrzeżeniem („Twoje pliki w K1
+     znikną”), potem: K1-DANE zamazany na początku (klucze skarbca — dane nie do odczytania), oba wpisy usunięte z tablicy
+     (inne bajt w bajt, przez okno zapisu), wpis `Boot####` usunięty z `BootOrder` i skasowany. Miejsce wraca jako wolne —
+     Windows może je wziąć z powrotem („Rozszerz wolumin”).
+  f. Rozpoznanie i ostrzeżenia (T5): Windows z BitLockerem / szyfrowaniem urządzenia (Windows 11 na nowych laptopach
+     — domyślnie) — przed instalacją okienko „Zapisz klucz odzyskiwania BitLockera, zanim zainstalujesz K1” (zmiana
+     kolejności startu albo tablicy może o niego poprosić — NIEPEWNE, które zmiany; sprawdzić w ADR); Windows z „szybkim
+     uruchamianiem” — K1 nie czyta NTFS, więc tylko informacja w README. Ten sam dysk drugi raz z tym samym K1 — tylko
+     aktualizacja (jeden K1 na dysk).
+  g. Testy: `test-obok.sh` — dysk z udawanym Windowsem (partycje wypełnione wzorem, sumy przed i po: **identyczne**),
+     instalacja w wolne miejsce, start K1 z wpisu, skarbiec na nowym K1-DANE, aktualizacja z pendrive'a i przez sieć na
+     dysku dzielonym, usunięcie K1 (tablica = tablica sprzed instalacji poza dwoma wpisami, sumy cudzych partycji
+     identyczne); NEGATYWNE: wolne miejsce za małe, przerwanie w trakcie zapisu tablicy (spowolniony dysk, jak `test-m5f`)
+     → Windows nietknięty i tablica poprawna, zapis poza oknem (test w systemie), dwa dyski z K1 — każdy startuje swój;
+     host: dopisywanie wpisów (`test_gpt`: CRC, kopie, wyrównanie, inne wpisy bez zmian; fuzzing); `test-m5f`, `test-m6`.
+  Dokumenty: ADR 0071, instalator.md, nadzorca.md, skarbiec.md (szukanie K1-DANE), README (instalacja obok Windowsa:
+  zrób miejsce, zapisz klucz BitLockera, menu startowe), SLOWNIK (okno zapisu), RYZYKA (dysk z innym systemem: pomyłka
+  = utrata cudzych danych — dwie warstwy ochrony, testy z sumami).
+
+KROK 3: Procesory i karty graficzne AMD                                 L · D5, D6, T6–T9 · ADR 0072
+  a. Procesor AMD: Z KODU — `jadro/k1.config` ma tylko część Intela wprost (`X86_INTEL_PSTATE`), `CPU_SUP_AMD` nie jest
+     wymieniony (przy `EXPERT=y` — NIEPEWNE, czy włączony: sprawdzić w `.config` wynikowym; wpisać wprost). Dochodzi:
+     częstotliwość (`X86_AMD_PSTATE`), temperatura (`SENSORS_K10TEMP`, jeśli Zasoby ją pokazują), poprawki procesora AMD
+     (`MITIGATION_*` dla Zen — `scripts/sprawdz-kspp.sh`), mikrokod procesora (T8 — Intel i AMD, wbudowany w jądro jak
+     pliki kart). Strefy na prawdziwym AMD-V: Z KODU — VMM sprawdzono w emulacji SVM (testy) i na VT-x (laptopy);
+     na Zen: liczba procesorów, x2APIC, zegar TSC-deadline, duże strony (NIEPEWNE — sprawdza właściciel: przeglądarka
+     startuje, Speedometer). W BIOS-ie Zephyrusa „SVM Mode” (README, punkt 8 — dopisać nazwę dla ASUS i AMD).
+  b. Karta AMD do obrazu (T6): sterownik `DRM_AMDGPU` z obrazem (Display Core) — przejmuje obraz od simpledrm jak i915;
+     pliki od producenta — wiersze w `jadro/oprogramowanie-kart.txt` według **tabeli generacji AMD** (jak tabela Intela
+     w docs/komponenty/jadro.md): zintegrowane Radeony od Raven (2018) po Strix Point, laptopowe RDNA 2 i 3 (Zephyrus
+     14: NIEPEWNE, która — raport z D6). Starsze karty (GCN do Polaris, sterownik radeon) — obraz z firmware, jak dziś.
+     Rozmiar `k1.efi` i pamięć, którą zajmują wbudowane pliki — zmierzyć (X230 też je nosi).
+  c. Dwie karty (T7): laptop z kartą zintegrowaną i Radeonem (albo Intelem i Radeonem) — Z KODU: `src/nadzorca/urzadzenia.c`
+     otwiera `dri/cardN` po kolei; ekran dostaje kartę, do której podłączony jest ekran laptopa (złącze eDP w stanie
+     „podłączone”), a nie pierwszą z brzegu; Zasoby pokazują obie (Z KODU: `karta_pomiar.c` zna tylko i915 — dochodzi
+     zajętość karty amdgpu z sysfs). Zephyrus z przełącznikiem „tylko Radeon” w BIOS-ie (MUX — NIEPEWNE dla modelu) —
+     wtedy ekran jest na Radeonie i to też ma działać.
+  d. Usypianie karty (D5): bez `CONFIG_PM` (Z KODU: na liście „świadomie nie chcemy”, ADR 0003) nieużywany Radeon
+     pracuje cały czas — ciepło i krótsza bateria. Po „tak” właściciela: `PM` tylko do usypiania urządzeń w czasie pracy
+     (bez usypiania i hibernacji całego komputera — te zostają wyłączone), najpierw pomiar poboru na X230 i IdeaPadzie
+     przed i po (Zasoby, raport) — PM zmienia też USB, i915, sieć i dźwięk (DO_ZROBIENIA: „usypianie kodeka dźwięku”).
+  e. Dźwięk na AMD (T9): kontroler HD Audio AMD (Z KODU: `SND_HDA_INTEL`; ZE ŹRÓDEŁ: zna kontrolery AMD — sprawdzić),
+     kodeki Realtek z laptopów ASUS (rodzina ALC269 — ALC285/289/294 — NIEPEWNE z raportu), dźwięk przez HDMI karty AMD.
+     Wzmacniacze głośników Cirrus CS35L41 (część laptopów ASUS — bez nich głośniki milczą) i mikrofon cyfrowy przez ACP
+     AMD (częsty w laptopach AMD; Z KODU: `SND_SOC` wyłączone) — tylko jeśli raport je pokaże; jeśli to za dużo na ten
+     krok — „Później”, z jasnym zdaniem w README („na Zephyrusie głośniki / mikrofon wbudowany jeszcze nie”).
+  f. Testy: QEMU nie udaje kart AMD — CI pilnuje, że K1 dalej startuje wszędzie (wszystkie testy z obrazem, `test-wzorce`
+     bez zmian, `test-dzwiek`), czysty wybór karty (`test_karta_ekranu`: dwie karty, ekran na drugiej, żadna podłączona),
+     `sprawdz-kspp.sh`, sumy plików kart; strefy z KVM w CI (runner bywa AMD — NIEPEWNE, zapisać w ustaleniach, na czym
+     biegł). Zephyrus — właściciel (lista w DO_ZROBIENIA, punkt 4: pulpit kartą AMD, Zasoby, bateria w spoczynku, dźwięk,
+     przeglądarka).
+  Dokumenty: ADR 0072, jadro.md (tabela generacji AMD, procesor AMD, PM), ekran.md (dwie karty), dzwiek.md, nadzorca.md,
+  README (BIOS: SVM Mode; „Co już jest”: AMD), RYZYKA (amdgpu — duży sterownik i pliki od producenta; PM).
+
+KROK 4: Gładziki I2C i karty Wi-Fi                                      L · D6, T10, T11 · ADR 0073
+  a. Gładziki I2C (T10): Z KODU — K1 zna gładziki PS/2 (Synaptics, Elantech, ALPS) i Apple na USB (bcm5974, Magic
+     Trackpad); nie ma I2C-HID (DO_ZROBIENIA, „Laptop”). Dochodzi: `I2C_HID_ACPI`, `HID_MULTITOUCH` (gładziki „precision”
+     Windowsa), kontrolery I2C — Intel LPSS (Skylake i nowsze; z ich sterownikami GPIO `PINCTRL_*` generacji Intela — tabela
+     w jadro.md) i AMD (`I2C_DESIGNWARE_PLATFORM`, `PINCTRL_AMD` — bez GPIO gładzik nie dostaje przerwań). Tryb gładzika K1
+     (Z KODU: `src/wejscie/touchpad.c` — rozpoznanie po cechach, nie po modelu) bierze go sam; sprawdzić: przycisk w płycie
+     (prawy dolny róg = prawy przycisk), stuknięcia, przewijanie naturalne (D8). Zgoda USB (ADR 0060): Z KODU —
+     `k1_urz_na_usb` patrzy na szynę w ścieżce, więc gładzik I2C jest wbudowany i nie pyta (test).
+  b. Klawisze laptopa ASUS: Z KODU — wewnętrzna klawiatura ROG to urządzenie USB obecne od startu (nie pyta o zgodę);
+     klawisze Fn (głośność, mikrofon, jasność) przez `HID_ASUS` i/lub sterownik platformy `ASUS_NB_WMI` (NIEPEWNE — log
+     wejścia na sprzęcie); jasność ekranu — tylko gdy działa od razu (reszta — „Laptop” w DO_ZROBIENIA).
+  c. Karty Wi-Fi (T11): rodziny jako wiersze (`jadro/k1.config` + `jadro/oprogramowanie-kart.txt`): MediaTek MT7922
+     (Zephyrus; Z KODU: sterownik `MT7921E` jest, plików MT7922 nie ma) i MT7925 (`MT7925E`), Intel Wi-Fi 7 BE200/BE201
+     (`IWLMLD`), Realtek rtw89 8852AE/8852CE/8851BE/8922AE (rtw88 i 8852BE są), Qualcomm ath11k (WCN6855 — częsty w laptopach
+     AMD) i ath12k (WCN7850) — te dwa potrzebują magistrali MHI i QRTR (więcej kodu jądra — T11: czy warto w tym kroku),
+     Broadcom brcmfmac (MacBooki od 2015 — NIEPEWNE, które modele; BCM4360 ma tylko sterownik zamknięty — nie). Nadzorca
+     (Z KODU: `wifi*.c`, nl80211) i siec — nowe karty mogą zgłaszać inne cechy (skanowanie, pasma); sieci 6 GHz wymagają
+     WPA3 (SAE), którego K1 jeszcze nie ma — karta działa w 2,4 i 5 GHz (DO_ZROBIENIA, „Wi-Fi”).
+  d. Testy: QEMU nie udaje I2C-HID ani tych kart — host: `test_touchpad` z zapisem zdarzeń gładzika „precision” (jak
+     daje hid-multitouch: ABS_MT_*, BTN_TOOL_*, INPUT_PROP_BUTTONPAD), `test_urz_wejscia` (gładzik I2C = wbudowany),
+     sumy plików kart; `test-wifi` (hwsim) i `test-m5` bez zmian. Zephyrus i inne laptopy — właściciel (gładzik, klawisze,
+     Wi-Fi: połączenie, prędkość, po restarcie samo).
+  Dokumenty: ADR 0073 (albo dopisek do ADR 0041 i ADR kroku 3, jeśli nic nie zmienia architektury), wejscie.md, jadro.md
+  (kontrolery I2C, rodziny Wi-Fi), siec.md, README (lista kart), RYZYKA (pliki od producentów — więcej kodu w kartach).
+
+KROK 5: Szybka grafika na kartach AMD; porządki; wydanie 0.14.5         L · T12, T13 · ADR 0074
+  a. Pośrednik grafiki dla amdgpu (T12): Z KODU — nadzorca daje węzeł render tylko karty i915 (`src/nadzorca/karta.c`),
+     pośrednik zna polecenia i915 (`K1_POSR_IOCTLE`, `K1_POSR_PROSBY`, warunki izolacji w `src/posrednik/karta.c`: pełne
+     PPGTT, softpin, płoty). Dochodzi: tabela sterowników (i915, amdgpu — zasada 5) z ich listą poleceń i warunkami izolacji
+     (amdgpu: osobna przestrzeń adresów karty dla każdego procesu — ZE ŹRÓDEŁ do potwierdzenia), wzór protokołu — native
+     context amdgpu z virglrenderera (`src/drm/amdgpu`, wzór, nie biblioteka), Mesa strefy z radeonsi i jej stroną native
+     context (NIEPEWNE: od której wersji Mesy; `scripts/zbuduj-mese.sh`, `src/zewnetrzne/mesa/zrodla.txt`). Przełącznik
+     „Szybka grafika” w Ustawieniach → Przeglądarka działa na Radeonie; laptop z dwiema kartami — strefa dostaje kartę
+     mocniejszą (T7). Korekta ADR 0049 (dziś „tylko i915”). Parsery czyste, test, fuzzing (`fuzz_posrednik` dla amdgpu).
+  b. Filmy kartą AMD (T13, „może” — jak strona strefy w 0.10.9): dekoder filmów zna dziś tylko i965 (VA-API, Intel);
+     dla AMD trzeba sterownika VA z Mesy (radeonsi) w świecie natywnym — największa obca biblioteka w K1. Jeśli to za
+     dużo na krok — „Później”: film na Radeonie gra procesorem (procesor Zephyrusa ma zapas).
+  c. Testy: host (`test_posrednik`, `fuzz_posrednik` dla poleceń amdgpu), `test-posrednik` z silnikiem testowym (bez
+     zmian dla i915), `test-wzorce`, pełny komplet w CI; Radeon — właściciel (Speedometer w Ogólnej z przełącznikiem
+     i bez, YouTube, Zasoby).
+  d. Porządki (zasada 2 — ta wersja nie jest MINOR, więc bez obowiązku, ale małą dawką: przegląd „Tymczasowe”), README
+     (tabela sprzętu: Zephyrus, „Co już jest”: instalacja obok Windowsa, AMD, gładziki I2C, Wi-Fi), lista „co sprawdzić”
+     w docs/DO_ZROBIENIA.txt punkt 4 (Zephyrus: instalacja obok Windowsa — **najpierw kopia ważnych plików i klucz
+     BitLockera**, start obu systemów, pulpit, gładzik, Wi-Fi, dźwięk, bateria, przeglądarka z kartą; X230 i IdeaPad: nic
+     się nie zepsuło), AGENTS.md (sprzęt testowy właściciela: Zephyrus), skill kons-dev (sprzęt, mapa kodu), plan do
+     docs/archiwum/, CHANGELOG z „Opis w K1:”, VERSION 0.14.5 (jeśli robot zajął numer — następny wolny).
+
+
+4. DECYZJE
+----------
+Podjęte przez właściciela (2026-11-29, rozmowa): wersja 0.14.5 „Uniwersalizm” po 0.14.0; nowy laptop testowy ASUS ROG
+Zephyrus 14 (AMD, Radeon); wsparcie ogólne, „nie tylko tego konkretnego”; najważniejsze — instalacja obok innych systemów
+i na innych dyskach bez ruszania reszty; kroki tylko rozmiaru L.
+[!] D1 (krok 2) Co startuje domyślnie, gdy na dysku jest inny system: A — Instalator pyta jednym przełącznikiem
+    „Uruchamiaj K1 domyślnie”, wyłączonym (rekomendacja: dyskretnie — Windows startuje jak przedtem, K1 wybierasz z menu
+    startowego komputera, a przełącznik jest dla tych, którzy chcą inaczej); B — zawsze K1 pierwszy; C — zawsze
+    dotychczasowy system, bez pytania.
+[!] D2 (krok 1) Wygląd okna Instalatora z mapą dysku — szkice do wyboru (paski partycji, kolory rodzajów, okienko „co
+    zniknie”).
+[!] D3 (krok 2) Ile miejsca K1 bierze: A — całe wybrane wolne miejsce, najmniej 16 GiB (rekomendacja: 3 GiB to system
+    i miejsce na aktualizacje, reszta na Twoje pliki; ile dać — decydujesz w Windowsie, robiąc miejsce); B — suwak
+    w Instalatorze (reszta zostaje wolna).
+[!] D4 (krok 2) Zmniejszanie Windowsa: A — K1 nigdy nie zmienia cudzych partycji, miejsce robisz w Windowsie
+    (rekomendacja: Windows sam wie, jak bezpiecznie przesunąć swoje pliki, BitLocker i hibernację; K1 nie musi czytać NTFS);
+    B — K1 sam zmniejsza partycję Windowsa (duże ryzyko utraty danych, dużo obcego kodu — odradzam).
+[!] D5 (krok 3) Usypianie urządzeń w czasie pracy (`CONFIG_PM` jest na liście „świadomie nie chcemy”, którą zmieniasz
+    tylko Ty): A — tak, tylko usypianie urządzeń (karta AMD, potem kodek dźwięku), bez usypiania całego komputera, po
+    pomiarze na X230 i IdeaPadzie (rekomendacja: bez tego Radeon Zephyrusa grzeje się i zjada baterię nawet na pulpicie);
+    B — nie (Radeon pracuje cały czas).
+[!] D6 (kroki 3–4, działanie) Gdy Zephyrus przyjdzie: dokładny model z naklejki pod spodem (np. „GA402RK”) i — po
+    scaleniu kroku 1 i wydaniu robota — raport z K1 uruchomionego z pendrive'a (Ustawienia → Informacje → „Zapisz raport
+    na pendrive”); w BIOS-ie: „SVM Mode” włączony; Secure Boot jak na innych laptopach (punkt 5 DO_ZROBIENIA).
+
+Decyzje techniczne (ADR — decyduje czat kroku, Ty dostajesz krótkie wyjaśnienie):
+  T1 (krok 1) Kto czyta obce tablice partycji: instalator w trybie „mapa” w klatce, dyski tylko do odczytu (#234), czy
+     nadzorca; jak mapa wraca (memfd, układ stały); rodzaje partycji — tabela GUID-ów.
+  T2 (krok 1) Wpis startowy UEFI: ścieżka urządzenia (HD po GUID-zie partycji + plik), który plik (shim z `EFI/BOOT`, czy
+     kopia w `EFI/K1` — shim startowany z `EFI/BOOT` szuka programu „fallback”; Z KODU: K1-EFI go nie ma — NIEPEWNE, czy
+     to coś zmienia), zapis `Boot####`/`BootOrder` przez efivarfs (NIEPEWNE: atrybut „niezmienny” efivarfs dla zmiennych
+     spoza listy jądra), co gdy firmware wpis kasuje.
+  T3 (krok 2) Okno zapisu: dm-linear z trzech części (pierwszy MiB, wolne miejsce, ostatnie sektory) jako jedyne
+     urządzenie instalatora + sprawdzanie w kodzie; co, gdy cudza partycja leży w pierwszym MiB.
+  T4 (krok 2) Kolejność zapisu tablicy (zapasowa, potem główna), odświeżenie w jądrze (`BLKPG_ADD_PARTITION`), MBR —
+     tylko cały dysk.
+  T5 (krok 2) Rozpoznanie cudzych systemów i ostrzeżenia: znak BitLockera z nagłówka partycji, czy zmiana `BootOrder`
+     albo tablicy może wywołać prośbę o klucz odzyskiwania (ZE ŹRÓDEŁ: dokumentacja Microsoftu o rejestrach TPM BitLockera
+     — sprawdzić), jeden K1 na dysk.
+  T6 (krok 3) Tabela generacji AMD: od której karty sterownik amdgpu (z obrazem), które pliki od producenta (bloki IP
+     każdej generacji), ile to waży w `k1.efi` i w pamięci.
+  T7 (kroki 3, 5) Dwie karty: ekran — karta z podłączonym ekranem wbudowanym; szybka grafika i filmy — karta mocniejsza
+     (ta sama reguła na laptopie z Intelem i Radeonem).
+  T8 (krok 3) Mikrokod procesora (Intel i AMD) wbudowany w jądro: tabela plików jak pliki kart, czy później z robotem.
+  T9 (krok 3) Dźwięk w laptopach AMD: wzmacniacze CS35L41 i mikrofon przez ACP — w tym kroku czy „Później” (po raporcie).
+  T10 (krok 4) Kontrolery I2C i GPIO: które generacje Intela (`PINCTRL_*`) i AMD; `HID_MULTITOUCH` w trybie „precision”.
+  T11 (krok 4) Rodziny Wi-Fi: które w tym kroku; ath11k/ath12k z MHI i QRTR (więcej kodu jądra) — warto czy „Później”.
+  T12 (krok 5) Pośrednik dla amdgpu: lista poleceń, warunki izolacji, Mesa strefy z native context amdgpu.
+  T13 (krok 5) Filmy kartą AMD: sterownik VA z Mesy w świecie natywnym teraz czy „Później”.
+
+
+5. LUKI (co dziś brakuje — Z KODU, 2026-11-29, chyba że napisano inaczej)
+-------------------------------------------------------------------------
+Krok 1:
+  L1 ADR 0018 odrzucił „instalację obok innego systemu” i „wpis rozruchowy w NVRAM (znane problemy firmware ThinkPadów)” —
+     instalacja to cały dysk (`k1_gpt_uklad`: K1-EFI od 1 MiB, 3 GiB, K1-DANE do końca), start z dysku tylko przez
+     ścieżkę domyślną `EFI/BOOT/BOOTX64.EFI`.
+  L2 Nadzorca (`dyski.c`) zna dyski i partycje K1 po nazwie (PARTNAME K1-EFI / K1-DANE); cudzych partycji, ich rodzajów
+     i wolnego miejsca nie zna; okno Instalatora nie wie, co zniknie.
+  L3 Instalator dostaje cały dysk do zapisu (fd 5), zeruje pierwszy i ostatni MiB i pisze tablicę od nowa.
+  L4 Na dysku z Windowsem (jego partycja EFI pierwsza) albo na drugim dysku firmware uruchomi Windows, nie K1.
+  L5 Raport nie ma spisu sprzętu (urządzeń PCI, ACPI, modelu) — NIEPEWNE, czy coś z tego daje log jądra w raporcie.
+  L6 `src/instalator/main.c` 469 wierszy, `src/nadzorca/instalacja.c` 425 — blisko limitu.
+Krok 2:
+  L7 Brak dopisywania partycji do istniejącej tablicy; `k1_gpt_powieksz` tylko do końca dysku i tylko bez partycji za
+     K1-DANE (odmawia — dobrze, zostaje jako ochrona).
+  L8 Aktualizacja przy innym układzie K1-EFI instaluje od nowa (`K1_INST_BLAD_UKLAD`) — na dysku dzielonym tylko w partycjach K1.
+  L9 Brak usuwania K1 z dysku.
+  L10 Jądro ma `DM_VERITY`, nie ma `DM_LINEAR` (okno zapisu).
+  L11 Rdzeń, skarbiec i aktualizacja szukają partycji K1 po nazwie — NIEPEWNE, czy wszędzie tylko na dysku startu (dwa
+     dyski z K1, pendrive z K1 obok K1 na dysku).
+Krok 3:
+  L12 Jądro: karty i915, bochs, simpledrm, vmwgfx; bez amdgpu; częstotliwość tylko `X86_INTEL_PSTATE`; bez mikrokodu;
+     `CONFIG_PM` na liście „świadomie nie chcemy”.
+  L13 Nadzorca: węzeł render, dekoder filmów, pośrednik i pomiar karty (`karta.c`, `filmy.c`, `posrednik.c`,
+     `karta_pomiar.c`) — tylko i915; `urzadzenia.c` otwiera `dri/cardN` po kolei (dwie karty — NIEPEWNE, którą dostaje ekran).
+  L14 Dźwięk: kodeki Realtek ALC269 i Conexant; `SND_SOC` wyłączone (mikrofony cyfrowe AMD ACP, wzmacniacze CS35L41 — brak).
+  L15 Strefy na prawdziwym AMD-V nie sprawdzone (testy — emulacja SVM, laptopy — VT-x).
+  L16 README i jadro.md opisują tylko sprzęt Intela (tabela generacji, BIOS: VT-x).
+Krok 4:
+  L17 Gładziki: PS/2 (Synaptics, Elantech, ALPS), Apple USB (bcm5974, Magic Trackpad); bez I2C-HID, hid-multitouch,
+     kontrolerów I2C i GPIO.
+  L18 Wi-Fi: iwlwifi DVM i MVM, ath9k, ath10k, rtlwifi, rtw88 (4 karty), rtw89 8852BE, MT7921E (pliki tylko MT7961);
+     bez MT7922 (pliki), MT7925, Intel Wi-Fi 7, ath11k/ath12k, brcmfmac.
+  L19 Klawisze laptopa: tylko to, co daje zwykły HID i PS/2 (bez sterowników platformy ASUS).
+Krok 5:
+  L20 Pośrednik grafiki i dekoder filmów — tylko i915 / i965 (ADR 0049).
+  L21 Mesa strefy budowana pod kartę Intela (native context i915) — NIEPEWNE, czy ma stronę amdgpu.
+  L22 README, „co sprawdzić”, CHANGELOG, sprzęt testowy w AGENTS.md i skillu.
+
+
+6. NIE W TEJ WERSJI (→ „Później” w docs/DO_ZROBIENIA.txt)
+---------------------------------------------------------
+  - Zmniejszanie partycji Windowsa przez K1 (D4 „A”); instalacja na dysku z tablicą MBR obok innego systemu; start
+    z BIOS-u (CSM).
+  - K1 w menu GRUB-a obok Windowsa (start Windowsa z menu K1) — K1 wybiera się z menu startowego komputera.
+  - Karty NVIDIA (nouveau / nova), karty Intela ze sterownikiem xe (Lunar Lake i nowsze), Intel Arc; ekran składający
+    pulpit kartą (DO_ZROBIENIA, z planu 0.10.11).
+  - Usypianie całego komputera (uśpienie, hibernacja); profile wentylatorów i trybów ASUS (Armoury Crate),
+    podświetlenie klawiatury RGB, ekran 120/165 Hz z wyborem w Ustawieniach (jeśli nie działa od razu).
+  - Bluetooth, WPA3 i sieci 6 GHz, Wi-Fi na USB (DO_ZROBIENIA, „Wi-Fi”); kamera.
+  - Gładziki SPI nowszych MacBooków, gesty trzema palcami (z planu 0.13.5).
+
+
+7. RYZYKA (wiersze w docs/RYZYKA.md — zmienia krok, który je dotyka)
+-------------------------------------------------------------------
+  - Kroki 1–2: dysk z innym systemem — błąd w instalatorze = utrata cudzych danych (Windows, pliki właściciela).
+    Ochrona: obce tablice czyta kod w klatce, zapis tylko przez okno zapisu (jądro), drugie sprawdzenie w kodzie, testy
+    z sumami cudzych partycji przed i po, przerwanie w środku zostawia poprawną tablicę; README: „najpierw kopia ważnych
+    plików i klucz BitLockera”.
+  - Krok 1: zapis zmiennych UEFI — błędne firmware potrafi źle znieść zapis NVRAM (ADR 0018); tylko jedna zmienna
+    i `BootOrder`, przy błędzie — ścieżka domyślna jak dziś.
+  - Kroki 3–4: amdgpu to jeden z największych sterowników jądra, a pliki od producentów (karty AMD, Wi-Fi) działają w
+    kartach i ich kodu nie widać (jak dziś pliki Intela, RYZYKA); więcej sterowników = więcej kodu jądra osiągalnego
+    z zewnątrz (Wi-Fi) — to samo, co dla dzisiejszych kart, tylko więcej rodzin. `CONFIG_PM` (D5) zmienia zachowanie USB,
+    i915, sieci i dźwięku — pomiar i testy przed i po.
+  - Krok 5: pośrednik grafiki dla drugiej rodziny kart — druga lista poleceń ze strefy do jądra (R100: węższe listy,
+    limity — Audyt 0.15).
+
+
+USTALENIA Z WYKONANIA (dopisuje czat po każdym kroku)
+-----------------------------------------------------
+(brak — plan napisany 2026-11-29, przed krokiem 1)
