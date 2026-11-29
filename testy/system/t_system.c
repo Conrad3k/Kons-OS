@@ -354,7 +354,7 @@ void t_init_unkillable(void)
           "pid 1 = %s", comm);
 }
 
-static char *inventory[32];
+static char *inventory[64]; /* 0.14.0 step 1b: 33 files in the test core */
 static size_t inventory_n;
 static int setuid_found;
 
