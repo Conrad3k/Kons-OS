@@ -34,15 +34,15 @@
     /* 0.12.0 step 1 (ADR 0054): sound — the only process with the sound card; its clients get a channel from nadzorca  \
      * (nadzorca/dzwiek.c). Profile 24: the next free one before the zones' film decoders and brokers (they own no data   \
      * in skarbiec, so theirs moved by one: FILMY 25, POSREDNIK 31; 0.14.0 step 1b: the test application's zone took 25 —
-     * FILMY 26, POSREDNIK 33). */                                                \
+     * FILMY 26, POSREDNIK 33; step 2a: the Sklep window took 26 — FILMY 27, POSREDNIK 34). */                                                \
     X(DZWIEK, 24, 111, "dzwiek", "Dźwięk (karta dźwiękowa)", PRZY_STARCIE, BRAK, (KANAL_DZWIEKU))                    \
     /* 0.10.9 step 2 (ADR 0049 pkt 2, 3): the film decoder — this row: nadzorca's question at boot, what the card      \
      * decodes (then it ends); the decoder of each zone follows from the zone's row (K1_PROFIL_FILMY_<ZONE>, below) */ \
-    X(FILMY, 26, 109, "filmy", "Dekoder filmów (karta graficzna)", NA_PROSBE, BRAK, ())                            \
+    X(FILMY, 27, 109, "filmy", "Dekoder filmów (karta graficzna)", NA_PROSBE, BRAK, ())                            \
     /* 0.10.9 step 5 (ADR 0049 pkt 7): the graphics broker — this row: nadzorca's question at boot, whether the card    \
      * can serve fast graphics (then it ends); the broker of each zone follows from the zone's row, as for FILMY. Its    \
      * profile comes right after those of the zones' film decoders (k1_uslugi.c checks it). */                        \
-    X(POSREDNIK, 33, 110, "posrednik", "Pośrednik grafiki (karta graficzna)", NA_PROSBE, BRAK, ())
+    X(POSREDNIK, 34, 110, "posrednik", "Pośrednik grafiki (karta graficzna)", NA_PROSBE, BRAK, ())
 
 /* The native applications: one line each — everything else (UIDs, profiles, the Start menu, window names,
  * Zasoby, the sandbox profile, the image contents, the tests) follows from it.
@@ -68,7 +68,10 @@
     X(WYBOR, 8, 14, 207, "wybor", "K1-WYBOR", "Wybór pliku", "Okno, w którym wybierasz plik dla aplikacji", FOLDER, -1, \
       (KANAL_SKARBCA))                                                                                          \
     X(PODGLAD, 9, 17, 208, "podglad", "K1-PODGLAD", "Podgląd", "Zdjęcia i obrazy", OBRAZ, 0,                    \
-      (KANAL_SKARBCA, KANAL_PLIKU, KANAL_DEKODERA))
+      (KANAL_SKARBCA, KANAL_PLIKU, KANAL_DEKODERA))                                                             \
+    /* 0.14.0 step 2a (ADR 0066 pkt 5; the owner's D1: A — its own window): the applications from the Sklep, install and \
+     * remove; what it knows comes from nadzorca (sklep_okno.c) — never a path, never the catalog's bytes */          \
+    X(SKLEP, 10, 26, 209, "sklep", "K1-SKLEP", "Sklep", "Aplikacje w osobnych maszynach", SKLEP, 0, (KANAL_SKLEPU))
 
 /* 0.14.0 step 1 (ADR 0066, T1): what a zone may use — one line each; a zone's row ORs the bits it has (its column
  * `zgody`). Only the row decides: an image (from the release or, from step 2, from the Sklep) never brings permissions.
@@ -126,7 +129,7 @@ enum k1_zgoda { K1_ZGODY(K1_X_ZGODA) };
     X(POBIERANIE, 5, 23, 304, "", "Pobieranie aktualizacji", "", 384, 1, 0x8D8A84, JEDNORAZOWA, AKTUALIZACJE, 0, "", \
       0, 0, "ze strefy pobierania", "baza", K1_ZGODA_HOSTY, WYDANIE, "")                                        \
     X(APLIKACJA_PROBNA, 6, 25, 305, "aplikacja-probna", "Aplikacja próbna", "", 128, 1, 0x6A8D8A, JEDNORAZOWA, EKRAN, \
-      1, "", 1, 0, "z aplikacji próbnej", "baza", 0, SKLEP, "Strefa próbna jako aplikacja ze Sklepu (tylko testy)")
+      1, "Aplikacja ze Sklepu do testów", 1, 0, "z aplikacji próbnej", "baza", 0, SKLEP, "Strefa próbna jako aplikacja ze Sklepu (tylko testy)")
 
 /* 0.10.9 step 2 (ADR 0049 pkt 2): the film decoder of each zone — derived from the zone's row: its own UID
  * (K1_UID_FILMY_STREF + the zone's number) and profile (K1_PROFIL_FILMY + the number: its sandbox KLATKA_FILMY, its own

@@ -25,6 +25,7 @@ static int sukces[OKIEN];            /* a finished job of this window: it may as
 static int zadanie = -1;             /* the window whose job runs (progress and result go to it); ZADANIE_SIEC: */
 #define ZADANIE_SIEC (-2)            /* 0.10.5 step 2b: an update through the network (aktualizacja.c) */
 #define ZADANIE_RAPORT (-3)          /* 0.13.0 step 3: the rescue mode's report onto a USB stick (ratunek.c) */
+#define ZADANIE_SKLEP (-4)           /* 0.14.0 step 2a: the Sklep's catalog checked (sklep_katalog.c) */
 
 struct usluga *instalator(void)
 {
@@ -248,6 +249,34 @@ int inst_siec(int tryb, int zrodlo, int ogl, int test)
     return 0;
 }
 
+/* 0.14.0 step 2a (ADR 0066 pkt 5): the writing program in mode SKLEP for sklep_katalog.c — fd 4 `zrodlo` (the catalog from
+ * the download zone), fd 5 /dev/null (no disk), fd 6 `wynik` (an empty memfd: the time and the catalog checked). */
+int inst_sklep(int zrodlo, int wynik, int test)
+{
+    struct k1_komunikat k;
+    int fds[4], para[2], tak = 1, i;
+    if (instalator()->pid > 0)
+        return K1_INST_BLAD_TRWA;
+    if (k1_kanal_utworz(para) != 0 || setsockopt(para[1], SOL_SOCKET, SO_PASSCRED, &tak, sizeof tak) != 0)
+        return K1_INST_BLAD_ARG;
+    fds[0] = para[0], fds[1] = zrodlo, fds[2] = zero, fds[3] = wynik;
+    inst_tryb = K1_INST_SIEC_SKLEP;
+    inst_wynik_wyslany = 0;
+    i = uruchom(instalator(), &profile[K1_PROFIL_INSTALATOR], fds, 4) > 0;
+    close(fds[0]);
+    if (!i) {
+        close(para[1]);
+        return K1_INST_BLAD_ARG;
+    }
+    if (inst_ster >= 0)
+        close(inst_ster);
+    inst_ster = para[1];
+    zadanie = ZADANIE_SKLEP;
+    k = k1_komunikat_nowy(K1_KOM_INST_ZADANIE, 0, K1_INST_SIEC_SKLEP, 512, test, 0, 0);
+    k1_kanal_wyslij(inst_ster, &k, sizeof k, -1);
+    return 0;
+}
+
 /* 0.13.0 step 3 (ADR 0058): the writing program with the report (nadzorca raport.c) — fd 4 the report (`fd_raport`, `dl`
  * bytes), fd 5 the first USB stick that is not K1's, whole and exclusively (instalator raport.c writes one file in its
  * FAT). The result to `okno` (step 4: Ustawienia → Informacje), okno < 0: to the rescue mode.
@@ -384,7 +413,12 @@ void obsluz_zapis(void)
             k1_log(TAG, "odrzucono komunikat od instalatora");
             continue;
         }
-        if (zadanie == ZADANIE_RAPORT) { /* 0.13.0 step 3: ratunek.c */
+        if (zadanie == ZADANIE_SKLEP) { /* 0.14.0 step 2a: sklep_katalog.c (its progress is nobody's) */
+            if (k.typ == K1_KOM_INST_GOTOWE) {
+                inst_wynik_wyslany = 1;
+                sklep_katalog_wynik(k.a);
+            }
+        } else if (zadanie == ZADANIE_RAPORT) { /* 0.13.0 step 3: ratunek.c */
             if (k.typ == K1_KOM_INST_GOTOWE) {
                 inst_wynik_wyslany = 1;
                 ratunek_raport_wynik(k.a, k.b);
@@ -416,6 +450,8 @@ void inst_koniec(void)
     if (!inst_wynik_wyslany && zadanie == ZADANIE_SIEC) {
         struct k1_komunikat k = k1_komunikat_nowy(K1_KOM_INST_GOTOWE, 0, K1_INST_BLAD_PRZERWANE, 0, 0, 0, 0);
         akt_od_zapisu(&k);
+    } else if (!inst_wynik_wyslany && zadanie == ZADANIE_SKLEP) {
+        sklep_katalog_wynik(K1_INST_BLAD_PRZERWANE);
     } else if (!inst_wynik_wyslany && zadanie == ZADANIE_RAPORT) {
         ratunek_raport_wynik(K1_INST_BLAD_PRZERWANE, 0);
     } else if (!inst_wynik_wyslany) {

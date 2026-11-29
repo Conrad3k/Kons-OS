@@ -29,9 +29,18 @@ static int32_t chwyt_y = -1, chwyt_przes; /* the scroll bar dragged from (its y,
 static int aplikacja_wiersza(int r)
 {
     for (int a = 1; a <= POZYCJE_MAKS; a++)
-        if ((a <= K1_APL_MAKS ? aplikacje[a].domyslna >= 0 : aplikacje[a].strefa_w_menu) && --r == 0)
+        if ((a <= K1_APL_MAKS ? aplikacje[a].domyslna >= 0 : menu_strefy(a)) && --r == 0)
             return a;
     return 0;
+}
+
+/* Rows of the list now (0.14.0 step 2a: an application from the Sklep has one only while installed; MENU_APL: at most). */
+static int wierszy(void)
+{
+    int n = 0;
+    while (n < MENU_APL && aplikacja_wiersza(n + 1) != 0)
+        n++;
+    return n;
 }
 
 /* The panel inside the surface (the surface fits the tallest menu; a lower one stands at its bottom, over the bar). */
@@ -40,7 +49,7 @@ static int32_t panel_wys(void) { return MENU_NAGL + lista_wys() + 8 + MENU_STOPK
 static int32_t panel_y(void) { return MARG + MENU_WYS - panel_wys(); }
 static int32_t lista_y(void) { return panel_y() + MENU_NAGL; }
 static int32_t stopka_y(void) { return lista_y() + lista_wys() + 8; }
-static int32_t przes_maks(void) { return MENU_APL > menu_widac ? (MENU_APL - menu_widac) * MENU_WIERSZ : 0; }
+static int32_t przes_maks(void) { return wierszy() > menu_widac ? (wierszy() - menu_widac) * MENU_WIERSZ : 0; }
 
 void menu_dopasuj(int32_t wys_ekranu)
 {
@@ -55,7 +64,7 @@ void menu_dopasuj(int32_t wys_ekranu)
 static void kciuk(int32_t *y, int32_t *h)
 {
     int32_t tor = lista_wys() - 8;
-    *h = tor * menu_widac / MENU_APL;
+    *h = tor * menu_widac / (wierszy() > 0 ? wierszy() : 1);
     *h = *h < 24 ? 24 : *h;
     *y = 4 + (przes_maks() > 0 ? (tor - *h) * przes / przes_maks() : 0);
 }
@@ -89,7 +98,7 @@ static void rysuj_liste(struct k1_obraz *o, const struct k1_motyw *m)
     struct k1_obraz l = k1_wycinek(o, MARG, lista_y(), MENU_SZER, lista_wys());
     uint32_t tlo = l.szer > 0 ? l.px[l.szer / 2] : 0; /* the panel's flat background, before any row */
     int32_t ky, kh;
-    for (int i = 1; i <= MENU_APL; i++) {
+    for (int i = 1; i <= wierszy(); i++) {
         int a = aplikacja_wiersza(i);
         int32_t y = (i - 1) * MENU_WIERSZ - przes, od = y < 0 ? 0 : y, h = MENU_WIERSZ - 4;
         int32_t widac = (y + h > lista_wys() ? lista_wys() : y + h) - od;
@@ -181,7 +190,7 @@ void pokaz_menu(int tak)
     k1_log(TAG, "menu Start otwarte (pierwszy wiersz %d,%d co %d; Wyłącz %d,%d; Zablokuj %d,%d; lista %d–%d, widać %d z %d, "
            "przesunięcie %d)", menu_x + MARG + MENU_SZER / 2, menu_y + lista_y() - przes + MENU_WIERSZ / 2 - 2, MENU_WIERSZ,
            menu_x + wyl, sy, wyg < 0 ? -1 : menu_x + wyg, wyg < 0 ? -1 : sy, menu_y + lista_y(),
-           menu_y + lista_y() + lista_wys(), menu_widac, MENU_APL, przes);
+           menu_y + lista_y() + lista_wys(), menu_widac, wierszy(), przes);
 }
 
 /* What is under (x, y) in menu coordinates: an item, a footer button, 0 the scroll bar, -1 nothing. */

@@ -51,7 +51,8 @@ KOMUNIKAT := src/wspolne/k1_komunikat.c src/wspolne/k1_kom_ekran.c src/wspolne/k
 # Services (M3): protocol, channels, sandbox.
 USLUGI  := src/wspolne/k1_uslugi.c $(KOMUNIKAT) src/wspolne/k1_kanal.c src/wspolne/k1_klatka.c src/wspolne/k1_memfd.c \
            src/wspolne/k1_skarb_klient.c src/wspolne/k1_odbior.c src/wspolne/k1_bat_arch.c \
-           $(DOK_C) src/wspolne/k1_pendrive.c src/wspolne/k1_ogloszenie.c
+           $(DOK_C) src/wspolne/k1_pendrive.c src/wspolne/k1_ogloszenie.c \
+           src/wspolne/k1_sklep.c src/wspolne/k1_obraz_strefy.c # 0.14.0 step 2a: the Sklep's catalog (nadzorca, Sklep, instalator)
 # Blob Vault (M5c, ADR 0015): format + Monocypher (src/zewnetrzne, docs/ZALEZNOSCI.md). Monocypher is
 # compiled as is; on the host (ASan build) -Wconversion warns about its code, so only there it is off.
 MONOCYPHER := src/zewnetrzne/monocypher/monocypher.c
@@ -105,11 +106,12 @@ $(OBJ)/podpisz: narzedzia/podpisz.c narzedzia/klucz.c narzedzia/klucz.h $(MANIFE
 # 0.10.5 step 2 (ADR 0046): the release announcement and the update package — formats in src/wspolne/, the tool that
 # makes both at build time (narzedzia/wydanie.c; the signature in k1_ogloszenie_podpis.c)
 OGLOSZENIE := src/wspolne/k1_ogloszenie.c
-PACZKA     := src/wspolne/k1_paczka.c src/wspolne/k1_ogloszenie_podpis.c src/wspolne/k1_sha256.c \
+SKLEP      := src/wspolne/k1_sklep.c src/wspolne/k1_obraz_strefy.c # 0.14.0 step 2a: the Sklep's catalog (k1_sklep.h)
+PACZKA     := src/wspolne/k1_paczka.c src/wspolne/k1_ogloszenie_podpis.c src/wspolne/k1_sklep_podpis.c src/wspolne/k1_sha256.c \
               src/wspolne/k1_stopka.c # + $(OGLOSZENIE) (in USLUGI); k1_stopka: 0.13.0, ADR 0056 — the footer of the download zone
 $(OBJ)/wydanie: narzedzia/wydanie.c narzedzia/klucz.c narzedzia/klucz.h $(PACZKA) $(MANIFEST) $(NAGL) | $(OBJ)
 	$(CC_HOST) -std=c11 -O2 -D_GNU_SOURCE -Wall -Wextra -Werror -Isrc/wspolne -Isrc/zewnetrzne/monocypher \
-		-o $@ narzedzia/wydanie.c narzedzia/klucz.c $(PACZKA) $(OGLOSZENIE) $(MANIFEST)
+		-o $@ narzedzia/wydanie.c narzedzia/klucz.c $(PACZKA) $(OGLOSZENIE) $(SKLEP) $(MANIFEST)
 
 # regenerated on every build, replaced only when it changed (the key may differ between builds)
 $(GEN)/k1_klucz.h: $(OBJ)/podpisz FORCE | $(GEN)
@@ -141,7 +143,7 @@ $(BIN)/init: src/init/main.c $(WSPOLNE) $(NAGL) | $(BIN)
 # test; pure parts with host tests: bateria, dyski, uevent.
 NADZORCA := $(sort $(wildcard src/nadzorca/*.c))
 # 0.10.9 step 4 (ADR 0050): the zone images outside the core (obraz_strefy.c)
-OBRAZ_STREFY := src/wspolne/k1_obraz_strefy.c src/wspolne/k1_obraz_strefy.h src/wspolne/k1_verity.c src/wspolne/k1_verity.h
+OBRAZ_STREFY := src/wspolne/k1_obraz_strefy.h src/wspolne/k1_verity.c src/wspolne/k1_verity.h # k1_obraz_strefy.c: USLUGI
 # 0.8.0 step 5: nadzorca grows an empty K1-DANE to the end of the stick with the installer's GPT code (powieksz.c)
 $(BIN)/nadzorca: $(NADZORCA) $(wildcard src/nadzorca/*.h) $(OBRAZ_STREFY) src/wspolne/k1_karta_pomiar.c src/wspolne/k1_nl.c src/wspolne/k1_nl.h src/instalator/gpt.c src/instalator/gpt.h $(EFI) $(GEN)/sb/k1_sb_cert.h src/wspolne/k1_sha256.c src/wspolne/k1_sha1.c src/wspolne/k1_dzwiek.c src/wspolne/k1_tpm.c src/wspolne/k1_urz_wejscia.c src/wspolne/k1_urz_wejscia.h $(WSPOLNE) $(USLUGI) $(NAGL) | $(BIN)
 	$(CC_K1) $(CFLAGS_K1) -DK1_CZAS_BUDOWY=$(CZAS_BUDOWY) -Isrc/zewnetrzne/monocypher -Isrc/instalator -I$(GEN)/sb -o $@ $(NADZORCA) src/instalator/gpt.c $(EFI) \
@@ -213,7 +215,7 @@ $(BIN)/siec: $(SIEC) $(wildcard src/siec/*.h) src/wspolne/k1_sha1.c src/wspolne/
 # fuzzing: fuzz_virtq), its window drawn with a part of przybornik; gosc — /init of the test zone's image (it runs inside
 # the machine, not in K1; our flags all the same)
 STREFA := $(sort $(wildcard src/strefa/*.c)) src/wspolne/k1_pomiar.c src/wspolne/k1_dzwiek.c \
-          src/wspolne/k1_sha256.c src/wspolne/k1_obraz_strefy.c # 0.14.0 step 1b: the layer from skarbiec (warstwa_skarb.c)
+          src/wspolne/k1_sha256.c # 0.14.0 step 1b: the layer from skarbiec (warstwa_skarb.c); k1_obraz_strefy.c: USLUGI
 STREFA_PRZYB := src/przybornik/k1_rysuj.c src/przybornik/k1_ikony.c src/przybornik/k1_okno.c src/przybornik/k1_klient.c src/przybornik/k1_opis_klient.c src/grafika/k1_grafika.c \
                 $(GEN)/k1_czcionki_dane.c
 $(BIN)/strefa: $(STREFA) $(wildcard src/strefa/*.h) $(STREFA_PRZYB) $(WSPOLNE) $(USLUGI) $(NAGL) $(NAGL_P) | $(BIN)
@@ -507,6 +509,11 @@ $(OBJ)/test_ogloszenie: testy/host/test_ogloszenie.c $(OGLOSZENIE) src/wspolne/k
 		testy/host/zgodnosc/ogloszenie_0123.c $(OGLOSZENIE) \
 		src/wspolne/k1_ogloszenie_podpis.c src/wspolne/k1_manifest.c $(MONOCYPHER)
 
+# 0.14.0 step 2a: the Sklep's catalog and its signature, the waiting of an image
+$(OBJ)/test_sklep: testy/host/test_sklep.c $(SKLEP) src/wspolne/k1_sklep_podpis.c $(OGLOSZENIE) $(MANIFEST) $(NAGL) testy/host/k1_test_host.h | $(OBJ)
+	$(CC_HOST) $(CFLAGS_HOST) -Wno-conversion -Isrc/zewnetrzne/monocypher -o $@ testy/host/test_sklep.c $(SKLEP) \
+		src/wspolne/k1_sklep_podpis.c src/wspolne/k1_manifest.c $(MONOCYPHER)
+
 $(OBJ)/test_paczka: testy/host/test_paczka.c src/wspolne/k1_paczka.c $(MANIFEST) $(NAGL) testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -Wno-conversion -Isrc/zewnetrzne/monocypher -o $@ testy/host/test_paczka.c src/wspolne/k1_paczka.c $(MANIFEST)
 
@@ -518,7 +525,7 @@ $(OBJ)/test_siec_instalatora: testy/host/test_siec_instalatora.c src/instalator/
 		src/instalator/start.c $(wildcard src/instalator/*.h) $(PACZKA) $(EFI) $(FAT32) $(OBJ)/klucz-testu/k1_klucz.h $(NAGL) | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -Wno-conversion -Isrc/instalator -Isrc/zewnetrzne/monocypher -I$(OBJ)/klucz-testu -o $@ \
 		testy/host/test_siec_instalatora.c src/instalator/siec.c src/instalator/siec_instaluj.c src/instalator/start.c \
-		$(PACZKA) $(OGLOSZENIE) $(EFI) $(FAT32) $(KOMUNIKAT) $(DOK_C) src/wspolne/k1_kanal.c src/wspolne/k1_log.c
+		$(PACZKA) $(OGLOSZENIE) $(SKLEP) $(EFI) $(FAT32) $(KOMUNIKAT) $(DOK_C) src/wspolne/k1_kanal.c src/wspolne/k1_log.c
 
 $(OBJ)/test_efi: testy/host/test_efi.c $(EFI) $(NAGL) testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -Wno-conversion -Isrc/zewnetrzne/monocypher -o $@ testy/host/test_efi.c $(EFI)
@@ -593,7 +600,7 @@ $(addprefix $(OBJ)/,test_bat_arch test_bateria test_cmdline test_efi test_instal
 # took most of test-m1's time); `-O` keeps the output of each one together. The slow ones come first, so they start
 # first. A plain test (no arguments, no files): its name in TESTY_HOST. One that needs files: its own rule below,
 # named host-<name>, and the name in TESTY_HOST_PLIKI.
-TESTY_HOST := test_gpu_most test_va_strefy test_ogloszenie test_paczka test_odcinki test_odcinki_pelny test_dokumenty test_indeks test_wpa test_krypto test_virtio \
+TESTY_HOST := test_gpu_most test_va_strefy test_ogloszenie test_sklep test_paczka test_odcinki test_odcinki_pelny test_dokumenty test_indeks test_wpa test_krypto test_virtio \
 	test_strefa_start test_wifi_polacz test_wifi test_siec test_czas test_zalegle test_skarb_zalegle test_notatki \
 	test_rozmieszczenie test_kalkulator test_podglad test_manifest test_efi test_sha256 test_bat_arch test_odbior \
 	test_uevent test_cmdline test_log test_bateria test_zdarzenie test_komunikat test_przybornik test_menu \
@@ -663,7 +670,7 @@ host-podglad_grafiki: $(OBJ)/podglad_grafiki
 # inputs up to FUZZ_DL_<name> bytes. A new one: its .c file and these two lines.
 FUZZ := cmdline zdarzenie komunikat magazyn uevent bat_arch manifest uklad rozmieszczenie dokument fat pendrive dekoder fat32 dhcp sntp wifi eapol virtq \
         lacznik balon opis ogloszenie paczka vsock filmy posrednik gpu_most pliki_strefy schowek dzwiek mikrofon virtio_dzwiek korektor przestrzen stopka tpm raport \
-        va_strefy drzewo
+        va_strefy drzewo sklep
 FUZZ_ZR_cmdline   := src/wspolne/k1_cmdline.c
 FUZZ_DL_cmdline   := 8192
 FUZZ_ZR_zdarzenie := src/wspolne/k1_zdarzenie.c
@@ -680,6 +687,8 @@ FUZZ_ZR_bat_arch  := src/wspolne/k1_bat_arch.c
 FUZZ_DL_bat_arch  := 9000
 FUZZ_ZR_ogloszenie := $(OGLOSZENIE) src/wspolne/k1_ogloszenie_podpis.c src/wspolne/k1_manifest.c $(MONOCYPHER)
 FUZZ_DL_ogloszenie := 8300
+FUZZ_ZR_sklep     := $(SKLEP) src/wspolne/k1_sklep_podpis.c src/wspolne/k1_manifest.c $(MONOCYPHER)
+FUZZ_DL_sklep     := 2300
 FUZZ_ZR_stopka    := src/wspolne/k1_stopka.c
 FUZZ_DL_stopka    := 64
 FUZZ_ZR_tpm       := src/wspolne/k1_tpm.c

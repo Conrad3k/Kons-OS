@@ -86,6 +86,7 @@ enum k1_ikona {
     K1_IK_GLOSNIK_WYCISZONY, /* the speaker with a × (muted, or the volume 0) */
     K1_IK_MIKROFON,          /* 0.13.5 step 1 (D2: A): a microphone on its stand — the sign "mikrofon włączony" */
     K1_IK_MIKROFON_WYCISZONY, /* the microphone crossed out (muted) */
+    K1_IK_SKLEP,             /* 0.14.0 step 2a: a bag — the Sklep */
 };
 void k1_ikona(struct k1_obraz *o, enum k1_ikona ik, float x, float y, float rozmiar, uint32_t kolor);
 

@@ -13,6 +13,13 @@
  *   wydanie odswiez WE CZAS WYJSCIE              0.13.0 ("Ogłoszenie dnia", .github/workflows/ogloszenie.yml): the
  *                                               announcement of format 2 in WE, signed by this very key, signed again
  *                                               at CZAS (never earlier than it was) — nothing else changes
+ *   wydanie sklep WERSJA BAZA CZAS WYJSCIE [NR LINIA]…
+ *                                               0.14.0 step 2a (ADR 0066 pkt 5): the Sklep's catalog (k1_sklep.h) of
+ *                                               release WERSJA ("0.14.0"), its base image's hash line BAZA (the
+ *                                               core's baza.skrot), signed at CZAS; for each application its zone's
+ *                                               number NR and the file LINIA with its image's line (strefa-*.img.linia)
+ *   wydanie odswiez-sklep WE CZAS WYJSCIE        the catalog in WE, signed by this very key, signed again at CZAS (the
+ *                                               daily workflow, as odswiez)
  *
  * Every text is checked as K1 checks it (k1_ogl_tekst_dobry): what K1 would refuse is not signed. The key:
  * K1_KLUCZ_PODPISU (klucz.c); without it the announcement is unsigned (a developer build — K1 takes it only in the
@@ -27,6 +34,8 @@
 #include "k1_ogloszenie.h"
 #include "k1_ogloszenie_podpis.h"
 #include "k1_paczka.h"
+#include "k1_sklep.h"
+#include "k1_sklep_podpis.h"
 #include "k1_sha256.h"
 #include "k1_stopka.h"
 #include "klucz.h"
@@ -275,8 +284,117 @@ static int odswiez(const char *plik, const char *czas, const char *wyjscie)
     return r;
 }
 
+/* 0.14.0 step 2a: the catalog `s` signed (with the key, if there is one) into `wyjscie`. */
+static int zapisz_sklep(struct k1_sklep *s, int jest, const uint8_t tajny[64], const uint8_t pub[32], const char *wyjscie)
+{
+    static uint8_t b[K1_SKLEP_BAJTY_MAKS];
+    static struct k1_sklep r;
+    size_t dl = k1_sklep_zbuduj(s, b, sizeof b);
+    FILE *wy;
+    if (dl == 0) {
+        fprintf(stderr, "wydanie sklep: katalog niezgodny z zasadami (numery stref rosnąco, linie obrazów)\n");
+        return 1;
+    }
+    k1_sklep_podpisz(b, dl, jest ? tajny : NULL);
+    if (k1_sklep_czytaj(b, dl + 64, &r) != 0 || (jest && k1_sklep_sprawdz_podpis(b, dl + 64, pub) != 0))
+        return 1;
+    wy = fopen(wyjscie, "wb");
+    if (wy == NULL || fwrite(b, 1, dl + 64, wy) != dl + 64 || fclose(wy) != 0) {
+        fprintf(stderr, "wydanie: zapis %s nieudany\n", wyjscie);
+        return 1;
+    }
+    printf("%s: katalog Sklepu %u.%u.%u (%u aplikacji, %zu B), %s\n", wyjscie, s->wersja >> 16, s->wersja >> 8 & 255,
+           s->wersja & 255, s->n, dl + 64, jest ? "podpisany" : "BEZ podpisu");
+    return 0;
+}
+
+/* the first `n` bytes of a file into `b` (NUL ended); their number, or 0 */
+static size_t plik_tekst(const char *plik, char *b, size_t n)
+{
+    FILE *we = fopen(plik, "rb");
+    size_t r = we != NULL ? fread(b, 1, n - 1, we) : 0;
+    if (we != NULL)
+        fclose(we);
+    b[r] = '\0';
+    return r;
+}
+
+static int sklep(int argc, char **argv)
+{
+    static struct k1_sklep s;
+    char baza[160];
+    unsigned a, b, c;
+    uint8_t tajny[64], pub[32];
+    int i, jest, r;
+    memset(&s, 0, sizeof s);
+    if (sscanf(argv[2], "%u.%u.%u", &a, &b, &c) != 3 || a > 255 || b > 255 || c > 255 || plik_tekst(argv[3], baza, sizeof baza) < 64) {
+        fprintf(stderr, "wydanie sklep: wersja albo linia obrazu bazowego nie do odczytania\n");
+        return 1;
+    }
+    s.wersja = a << 16 | b << 8 | c;
+    for (i = 0; i < 32; i++) {
+        unsigned x;
+        if (sscanf(baza + 2 * i, "%2x", &x) != 1)
+            return 1;
+        s.baza[i] = (uint8_t)x;
+    }
+    if (!k1_sklep_ta_sama_baza(baza, s.baza)) {
+        fprintf(stderr, "wydanie sklep: skrót obrazu bazowego to nie 64 małe cyfry szesnastkowe\n");
+        return 1;
+    }
+    s.podpisano = strtoull(argv[4], NULL, 10);
+    for (i = 6; i + 1 < argc && s.n < K1_SKLEP_MAKS; i += 2) {
+        struct k1_sklep_wpis *w = &s.w[s.n++];
+        w->nr = (uint32_t)strtoul(argv[i], NULL, 10);
+        w->dl = (uint32_t)plik_tekst(argv[i + 1], w->linia, sizeof w->linia);
+    }
+    if (i < argc) {
+        fprintf(stderr, "wydanie sklep: za dużo aplikacji albo numer bez linii\n");
+        return 1;
+    }
+    jest = klucze(tajny, pub);
+    if (jest)
+        k1_klucz_id(pub, s.klucz_id);
+    r = zapisz_sklep(&s, jest, tajny, pub, argv[5]);
+    crypto_wipe(tajny, sizeof tajny);
+    return r;
+}
+
+/* the catalog signed again at `czas` — as odswiez: only one this key signed, never earlier */
+static int odswiez_sklep(const char *plik, const char *czas, const char *wyjscie)
+{
+    static uint8_t b[K1_SKLEP_BAJTY_MAKS + 1];
+    static struct k1_sklep s;
+    uint8_t tajny[64], pub[32];
+    uint64_t c = strtoull(czas, NULL, 10);
+    FILE *we = fopen(plik, "rb");
+    size_t n = we != NULL ? fread(b, 1, sizeof b, we) : 0;
+    int r;
+    if (we != NULL)
+        fclose(we);
+    if (!klucze(tajny, pub)) {
+        fprintf(stderr, "wydanie odswiez-sklep: bez klucza wydania (K1_KLUCZ_PODPISU) nic nie podpisuję\n");
+        return 1;
+    }
+    if (n == 0 || n > K1_SKLEP_BAJTY_MAKS || k1_sklep_czytaj(b, n, &s) != 0 || k1_sklep_sprawdz_podpis(b, n, pub) != 0 ||
+        c < s.podpisano || c < K1_STOPKA_OD) {
+        fprintf(stderr, "wydanie odswiez-sklep: %s nie jest katalogiem podpisanym tym kluczem albo czas jest wcześniejszy\n",
+                plik);
+        crypto_wipe(tajny, sizeof tajny);
+        return 1;
+    }
+    s.podpisano = c;
+    r = zapisz_sklep(&s, 1, tajny, pub, wyjscie);
+    crypto_wipe(tajny, sizeof tajny);
+    return r;
+}
+
 int main(int argc, char **argv)
 {
+    if (argc >= 6 && argc % 2 == 0 && strcmp(argv[1], "sklep") == 0)
+        return sklep(argc, argv);
+    if (argc == 5 && strcmp(argv[1], "odswiez-sklep") == 0)
+        return odswiez_sklep(argv[2], argv[3], argv[4]);
     if (argc == 4 && strcmp(argv[1], "paczka") == 0)
         return paczka(argv[2], argv[3]);
     if ((argc == 7 || (argc == 8 && strcmp(argv[7], "nowa-linia") == 0)) && strcmp(argv[1], "ogloszenie") == 0)
@@ -284,6 +402,6 @@ int main(int argc, char **argv)
     if (argc == 5 && strcmp(argv[1], "odswiez") == 0)
         return odswiez(argv[2], argv[3], argv[4]);
     fprintf(stderr, "użycie: wydanie paczka ESP WYJSCIE | ogloszenie PACZKA OPISY CZAS WYJSCIE WYJSCIE2 [nowa-linia] | "
-                    "odswiez WE CZAS WYJSCIE\n");
+                    "odswiez WE CZAS WYJSCIE | sklep WERSJA BAZA CZAS WYJSCIE [NR LINIA]… | odswiez-sklep WE CZAS WYJSCIE\n");
     return 2;
 }

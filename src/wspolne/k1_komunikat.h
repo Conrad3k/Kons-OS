@@ -569,9 +569,18 @@ enum k1_komunikat_typ {
     /* 0.10.0 (ADR 0042): the zones — gui (and the test program) → nadzorca, nadzorca → gui (fd 5) */
     K1_KOM_URUCHOM_STREFE = 163, /* obiekt=0, a=zone 1..K1_STREFY_MAKS, b=the guest's test mode 0..K1_STREFA_TRYB_MAKS
                                   * (src/strefa/gosc/gosc.h; not 0: the test program only), c=0 start it — or (0.14.0
-                                  * step 1b, the test program only, a zone from the Sklep, b=0) K1_STREFA_INSTALUJ /
-                                  * K1_STREFA_USUN its image (nadzorca's sklep.c; TEST_WYNIK when done), d=e=0 */
-    K1_KOM_STREFA_STAN = 164,    /* obiekt=0, a=zone, b=K1_STREFA_* why it did not start or ended, c..e=0 (gui says it) */
+                                  * step 1b, the test program — 0.14.0 step 2a also the Sklep window (its fd 4) —, a zone
+                                  * from the Sklep, b=0) K1_STREFA_INSTALUJ / K1_STREFA_USUN its image (nadzorca's
+                                  * sklep.c; the test program: TEST_WYNIK when done), d=1 (USUN only, 0.14.0 step 2a, the
+                                  * owner's D3: A) delete the application's data too (its disk in skarbiec), e=0 */
+    K1_KOM_STREFA_STAN = 164,    /* obiekt=0, a=zone, b=K1_STREFA_* why it did not start or ended, c..e=0 (gui says it);
+                                  * 0.14.0 step 2a (the 8-bit types are all taken — one type, told apart by obiekt):
+                                  * obiekt=K1_STREFA_STAN_SKLEP — nadzorca → the Sklep window (fd 4) and gui: a=a zone from
+                                  * the Sklep, b=K1_SKLEP_* its state, c=MiB of its image (0..1024), d=while it downloads
+                                  * the percent 0..100, while it waits (K1_SKLEP_CZEKA) the minutes left 0..20, else 0,
+                                  * e=K1_SKLEP_BL_* what went wrong with its last job (0: nothing); obiekt=
+                                  * K1_STREFA_STAN_KATALOG — nadzorca → the Sklep window: a=K1_SKLEP_KAT_* the catalog,
+                                  * b=1 K1 has a network, c..e=0 */
     /* 0.10.0 step 5: the sessions as the user set them (nadzorca keeps them: strefy_ust.c) — nadzorca → gui (fd 5),
      * Ustawienia (fd 4) and ekran (its control channel, K1_KIER_STEROWANIE); after STREFA_NAZWA of every zone */
     K1_KOM_STREFY_STAN = 170,    /* obiekt=0, a=bit nr-1: zone nr remembers (STALA), b=1 the computer has virtualization,
@@ -790,6 +799,22 @@ enum { K1_STREFA_BEZ_WIRTUALIZACJI = 1, K1_STREFA_ZA_MALO_PAMIECI = 2, K1_STREFA
  * did not match the tree: the VMM ended it, nadzorca deleted the image */
 #define K1_STREFA_STAN_MAKS 9
 enum { K1_STREFA_INSTALUJ = 1, K1_STREFA_USUN = 2 }; /* URUCHOM_STREFE c (the test program, 0.14.0 step 1b) */
+/* 0.14.0 step 2a (ADR 0066 pkt 5): STREFA_STAN obiekt; an application's state in the Sklep (b) — BRAK: not in the
+ * catalog and not installed (the Sklep does not show it), CZEKA: in the catalog, its image waits K1_OGL_ZWLOKA after K1
+ * first saw it, DO_INSTALACJI, INNA_BAZA: the catalog's image needs another base image (a newer K1), POBIERA, ZAINSTALOWANA,
+ * USUWA; what went wrong (e) — MIEJSCE: no room in skarbiec, POBIERANIE: the download did not end well, OBRAZ: its image
+ * was wrong (deleted); the catalog (a) — NIE_MA: not checked yet, SPRAWDZA, DOBRY, STARY: signed too long ago, BLAD:
+ * the download or the signature */
+#define K1_STREFA_STAN_SKLEP 1
+#define K1_STREFA_STAN_KATALOG 2
+enum { K1_SKLEP_BRAK = 0, K1_SKLEP_CZEKA = 1, K1_SKLEP_DO_INSTALACJI = 2, K1_SKLEP_INNA_BAZA = 3, K1_SKLEP_POBIERA = 4,
+       K1_SKLEP_ZAINSTALOWANA = 5, K1_SKLEP_USUWA = 6 };
+#define K1_SKLEP_STAN_MAKS 6
+enum { K1_SKLEP_BL_MIEJSCE = 1, K1_SKLEP_BL_POBIERANIE = 2, K1_SKLEP_BL_OBRAZ = 3 };
+#define K1_SKLEP_BL_MAKS 3
+enum { K1_SKLEP_KAT_NIE_MA = 0, K1_SKLEP_KAT_SPRAWDZA = 1, K1_SKLEP_KAT_DOBRY = 2, K1_SKLEP_KAT_STARY = 3,
+       K1_SKLEP_KAT_BLAD = 4 };
+#define K1_SKLEP_KAT_MAKS 4
 #define K1_STREFA_KONIEC_OD K1_STREFA_KONIEC_PAMIEC /* b >= this: the zone ended (not: did not start) */
 /* The guest's test modes (URUCHOM_STREFE b; the test image only, gosc/gosc.h): 1..4 hostile guests (a broken queue —
  * gosc/zlosliwy.c), 5 an honest one that counts its starts on the disk; 0.10.1 step 2 (ADR 0044): 6..8 hostile to the
@@ -951,7 +976,11 @@ enum { K1_INST_SIEC_STAN = 3, K1_INST_SIEC_POBIERZ = 4, K1_INST_SIEC_ZAINSTALUJ 
  * 1..K1_RAPORT_BAJTY (fd 4: a memfd); fd 5: the whole stick; INST_GOTOWE b = the file's number (0: K1RAPORT.TXT,
  * 1..9: K1RAPORn.TXT) */
 #define K1_INST_RAPORT 7
-#define K1_INST_TRYB_MAKS 7
+/* 0.14.0 step 2a (ADR 0066 pkt 5): the Sklep's catalog from the download zone (fd 4) checked — signature, freshness by the
+ * HTTPS server's time; fd 6: a memfd that gets the server's time (u64) and the catalog's bytes (nadzorca sklep_katalog.c);
+ * fd 5: /dev/null (no disk); INST_ZADANIE c = 1 in the test of the Sklep (a developer build takes it unsigned) */
+#define K1_INST_SIEC_SKLEP 8
+#define K1_INST_TRYB_MAKS 8
 #define K1_RAPORT_BAJTY 65536
 /* INST_SIEC d: what the writing program found */
 #define K1_SIEC_FL_NOWA_LINIA 1  /* the version waiting or to download has a new line of the Linux kernel (T3) */

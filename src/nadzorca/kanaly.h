@@ -27,5 +27,7 @@
 #define KANAL_DO_SIECI { KN_SIEC, NULL, NULL, NULL }
 /* 0.12.0 step 1: the sound service — the card's nodes, its clients' channels (dzwiek.c; one way) */
 #define KANAL_DZWIEKU { KN_DO, &dzwiek_kanal, NULL, dzwiek_nowy_kanal }
+/* 0.14.0 step 2a: the Sklep window — the applications' states in, install and remove out (sklep_okno.c) */
+#define KANAL_SKLEPU { KN_OD, &sklep_kanal, NULL, sklep_nowy_kanal }
 
 #endif

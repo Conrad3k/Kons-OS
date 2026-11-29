@@ -6,6 +6,7 @@
  *         else /dev/null
  *   fd 5  the K1-EFI partition of the disk K1 runs from (read and written; the data partition is never ours)
  *   fd 6  STAN: an empty memfd for the announcement to show (Ustawienia, gui); POBIERZ: the announcement STAN accepted
+ *         0.14.0 step 2a, SKLEP: an empty memfd for the server's time (u64) and the catalog checked (k1_sklep.h)
  * Only this program reads what came from the network; nothing it reads changes what starts before "Zainstaluj". */
 #ifndef K1_INST_SIEC_H
 #define K1_INST_SIEC_H
