@@ -198,30 +198,33 @@ static void t_pobieranie(void)
     memset(&c, 0, sizeof c);
     c.port = 443;
     strcpy(c.nazwa, "github.com");
-    EXPECT(lacznik_cel(&c, 1, 0) == CEL_SIEC);
+    EXPECT(lacznik_cel(&c, K1_ZGODA_HOSTY, 0) == CEL_SIEC);
     strcpy(c.nazwa, "Objects.GitHubUserContent.com");
-    EXPECT(lacznik_cel(&c, 1, 0) == CEL_SIEC);
+    EXPECT(lacznik_cel(&c, K1_ZGODA_HOSTY, 0) == CEL_SIEC);
     strcpy(c.nazwa, "release-assets.githubusercontent.com");
-    EXPECT(lacznik_cel(&c, 1, 0) == CEL_SIEC);
+    EXPECT(lacznik_cel(&c, K1_ZGODA_HOSTY, 0) == CEL_SIEC);
     strcpy(c.nazwa, "github.com.zly.example"); /* NEGATIVE: not on the list */
-    EXPECT(lacznik_cel(&c, 1, 0) == CEL_ODMOWA);
+    EXPECT(lacznik_cel(&c, K1_ZGODA_HOSTY, 0) == CEL_ODMOWA);
     strcpy(c.nazwa, "evil-github.com");
-    EXPECT(lacznik_cel(&c, 1, 0) == CEL_ODMOWA);
+    EXPECT(lacznik_cel(&c, K1_ZGODA_HOSTY, 0) == CEL_ODMOWA);
     strcpy(c.nazwa, "github.com");
     c.port = 80; /* the right host, another port */
-    EXPECT(lacznik_cel(&c, 1, 0) == CEL_ODMOWA);
-    EXPECT(lacznik_cel(&c, 0, 0) == CEL_SIEC); /* the browser: everything (nadzorca checks D3) */
+    EXPECT(lacznik_cel(&c, K1_ZGODA_HOSTY, 0) == CEL_ODMOWA);
+    EXPECT(lacznik_cel(&c, K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI, 0) == CEL_SIEC); /* the browser: everything (nadzorca: D3) */
+    EXPECT(lacznik_cel(&c, 0, 0) == CEL_ODMOWA); /* NEGATIVE (0.14.0 step 1): a zone without the network */
+    EXPECT(lacznik_cel(&c, K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON, 0) == CEL_ODMOWA);
     strcpy(c.nazwa, "pobrane.k1");
     c.port = 1;
-    EXPECT(lacznik_cel(&c, 1, 0) == CEL_POBRANE);
-    EXPECT(lacznik_cel(&c, 0, 0) == CEL_SIEC); /* a browser's zone: an ordinary name (no such host) */
+    EXPECT(lacznik_cel(&c, K1_ZGODA_HOSTY, 0) == CEL_POBRANE);
+    EXPECT(lacznik_cel(&c, K1_ZGODA_INTERNET, 0) == CEL_SIEC); /* a browser's zone: an ordinary name (no such host) */
+    EXPECT(lacznik_cel(&c, 0, 1) == CEL_ODMOWA);         /* …a zone without the network: not even K1's name */
     c.port = 2;
-    EXPECT(lacznik_cel(&c, 1, 0) == CEL_ODMOWA);
+    EXPECT(lacznik_cel(&c, K1_ZGODA_HOSTY, 0) == CEL_ODMOWA);
     c.nazwa[0] = '\0';
     c.adres = IP(10, 0, 2, 2);
     c.port = 8443;
-    EXPECT(lacznik_cel(&c, 1, 0) == CEL_ODMOWA); /* NEGATIVE: an address given as numbers */
-    EXPECT(lacznik_cel(&c, 1, 1) == CEL_SIEC);   /* …in the test of updates only */
+    EXPECT(lacznik_cel(&c, K1_ZGODA_HOSTY, 0) == CEL_ODMOWA); /* NEGATIVE: an address given as numbers */
+    EXPECT(lacznik_cel(&c, K1_ZGODA_HOSTY, 1) == CEL_SIEC);   /* …in the test of updates only */
     EXPECT(lacznik_cel_dobry("latest/download/k1-ogloszenie.bin"));
     EXPECT(lacznik_cel_dobry("latest/download/k1-ogloszenie2.bin")); /* 0.13.0 (ADR 0056) */
     EXPECT(lacznik_cel_dobry("download/k1-v0.10.6/k1-0.10.6.k1a"));

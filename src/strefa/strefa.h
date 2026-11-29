@@ -26,12 +26,14 @@
 #define FD_EKRAN 3   /* the channel to ekran, role STREFA */
 #define FD_KVM 4     /* /dev/kvm */
 #define FD_JADRO 5   /* the zone kernel, read only */
-#define FD_OBRAZ 6   /* the zone image (SquashFS), read only */
+#define FD_OBRAZ 6   /* the zone image (SquashFS), read only — since 0.14.0 step 1 the base image when it has a layer */
 /* fd 7: the channel to nadzorca for the browser's connections (polaczenia.h) */
 #define FD_SKARB 8   /* 0.10.0 step 5: a zone that remembers — a channel to skarbiec (the owner: the zone's profile) */
 #define FD_WZOR 9    /* …and its empty disk (/rdzen/strefy/dysk.img), read only; a zone that forgets: neither */
 #define FD_POSREDNIK 10 /* 0.10.9 step 6: a session with fast graphics on — the channel to its graphics broker; else none
                          * (fd 8, 9 are then placeholders when the zone forgets: dane.c sees no disk) */
+#define FD_WARSTWA 11 /* 0.14.0 step 1 (ADR 0066): the application's own layer on the base image (the browser's), read
+                       * only — or none (fd 8..10 then placeholders as above); the guest lays it over the base */
 
 /* The devices of every zone: one row each (readability rule 5) — its MMIO window is MMIO_BAZA + i × MMIO_ROZMIAR and
  * its interrupt line PRZERWANIE_PIERWSZE + i, in this order; the command line of the guest names them in this order
@@ -46,7 +48,8 @@
     X(VSOCK, vsock_ops)   \
     X(DANE, dane_ops)     \
     X(BALON, balon_ops)   \
-    X(DZWIEK, dzwiek_ops) /* 0.12.0 step 3: virtio-snd (dzwiek.c) */
+    X(DZWIEK, dzwiek_ops) /* 0.12.0 step 3: virtio-snd (dzwiek.c) */ \
+    X(WARSTWA, warstwa_ops) /* 0.14.0 step 1: the application's layer (blk.c) — only when there is one */
 #define X_URZ(n, ops) URZ_##n,
 enum { K1_URZADZENIA(X_URZ) URZ_LICZBA };
 #undef X_URZ
@@ -79,6 +82,7 @@ struct maszyna {
     int irqfd[URZ_LICZBA];
     int budzik;                          /* eventfd: wakes the main thread (the end, a picture, a message) */
     uint64_t obraz_sektory;              /* the zone image (FD_OBRAZ) in 512-byte sectors */
+    uint64_t warstwa_sektory;            /* 0.14.0 step 1: its layer (FD_WARSTWA), 0: none */
     int mikrofon;                        /* 0.13.5 step 2 (argv[5]): the guest may hear the microphone — its card has an input */
     int tryb;                            /* the guest's test mode (argv[2], gosc/gosc.h): 0 none; 1..4 a hostile guest
                                           * drives slot LOSOWOSC itself (3, 4: virtio-blk there); 5: an honest one that
@@ -189,7 +193,8 @@ void balon_stan(struct balon_stan *s);                       /* vsock.c: the las
 int dane_start(void);   /* dane.c: the disk (fd 8, 9 — or none) and its thread; 0, or -1 */
 void dane_koniec(void); /* its thread ends, the dirty pieces are saved (at most 20 s), the numbers to the log */
 extern const struct mmio_ops blk_ops, konsola_ops, rng_ops, klawiatura_ops, mysz_ops, gpu_ops, vsock_ops, dane_ops,
-    balon_ops, dzwiek_ops;
+    balon_ops, dzwiek_ops, warstwa_ops;
+void blk_bezposrednio(void); /* blk.c (0.14.0 step 1, T3): the images read past K1's page cache where they can */
 
 /* dzwiek.c (0.12.0 step 3, ADR 0054 T5): the guest's sound card and the channel to K1's sound service (from nadzorca on
  * fd 7: DZWIEK_KANAL; the main thread) */

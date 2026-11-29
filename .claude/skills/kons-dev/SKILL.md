@@ -63,8 +63,12 @@ firmware UEFI → shim (Microsoft) → GRUB (Canonical) → k1.efi z miejsca A a
 ```
 Testy QEMU startują też `bzImage` + `initramfs.cpio` (tylko `test-m1`). Obraz przeglądarki (0.10.9 krok 4, ADR 0050) nie
 jest w rdzeniu: leży w miejscu A/B zaraz za k1.efi (na końcu obrazu miejsca, manifest go obejmuje), w rdzeniu tylko jego
-skrót; nadzorca zakłada dm-verity i daje go VMM-owi (fd 6). W testach z rdzeniem na `/dev/vda` — drugi dysk virtio
-(`uruchom-qemu.sh --obraz-strefy`). ISO nie ma obrazu przeglądarki (jądro bez napędu CD). ISO/USB mają GRUB-a — zostaje (ADR 0058; „tymczasowy do 0.13” z ADR 0010 zamknięty).
+skrót; nadzorca zakłada dm-verity i daje go VMM-owi (fd 6). Od 0.14.0 krok 1 (ADR 0066) to dwa obrazy: **obraz bazowy**
+(`strefy/baza.txt` + nasze programy; fd 6, `/dev/vda`) i **warstwa aplikacji** (`strefy/przegladarka.txt`; fd 11,
+`k1-strefa-warstwa`), które `gosc` (`gosc/warstwa.c`) składa overlayfs-em; kolumny `baza` i `zgody` (`K1_ZGODY`: internet,
+hosty, głośniki, mikrofon) w wierszu `K1_STREFY`; obrazy czytane z pominięciem pamięci podręcznej K1 (loop
+`LO_FLAGS_DIRECT_IO`, VMM `O_DIRECT`). W testach z rdzeniem na `/dev/vda` — dyski virtio od 0x1b
+(`uruchom-qemu.sh --obraz-strefy PLIK[,PLIK…]`). ISO nie ma obrazu przeglądarki (jądro bez napędu CD). ISO/USB mają GRUB-a — zostaje (ADR 0058; „tymczasowy do 0.13” z ADR 0010 zamknięty).
 
 **System plików po starcie** (ADR 0004): `/` — tmpfs tylko do odczytu z trzema katalogami: `rdzen`
 (SquashFS ro, nosuid, nodev; w nim `init`, `system/`, `aplikacje/`, `jadro/{dev,proc,sys}`), `aplikacje`

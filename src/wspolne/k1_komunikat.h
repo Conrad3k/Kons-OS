@@ -828,8 +828,9 @@ enum { K1_STREFA_TCP = 0, K1_STREFA_DNS = 1, K1_STREFA_POBRANE = 2 /* 0.10.5: th
 enum { K1_STREFA_ODM_ADRES = 1,  /* not allowed (D3: the home network) */
        K1_STREFA_ODM_SIEC = 2,   /* K1 has no network (or no DNS server from the router) */
        K1_STREFA_ODM_LIMIT = 3,  /* too many connections in a short time */
-       K1_STREFA_ODM_BLAD = 4 }; /* the socket could not be opened */
-#define K1_STREFA_ODM_MAKS 4
+       K1_STREFA_ODM_BLAD = 4,   /* the socket could not be opened */
+       K1_STREFA_ODM_ZGODA = 5 }; /* 0.14.0 step 1 (ADR 0066): the zone's row gives it no network (K1_ZGODA_*) */
+#define K1_STREFA_ODM_MAKS 5
 /* 0.10.0 step 5: the sessions (STREFA_NAZWA, STREFA_WYCZYSZCZONO a) */
 #define K1_STREFA_NAZWA_MAKS 20 /* bytes of a session's name, UTF-8, zero padded */
 enum { K1_STREFA_WYCZ_OK = 0, K1_STREFA_WYCZ_DZIALA = 1 /* it runs: close it first */, K1_STREFA_WYCZ_BLAD = 2 };

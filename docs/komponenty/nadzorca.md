@@ -181,6 +181,11 @@ wyjścia albo 128 + sygnał); `URUCHOM` jak od gui. W obrazie produkcyjnym tego 
   uruchamia z VMM-em pośrednika grafiki tej strefy (`posrednik_dla_strefy`) i daje VMM-owi jego kanał na fd 10 (fd 8, 9
   — `/dev/null`, gdy strefa zapomina) oraz `K1_POSR_PAMIEC` więcej pamięci (bufory karty zmapowane w VMM-ie);
   program testowy — strefa próbna w trybach 16 i 17 z silnikiem testowym („pamięć karty”: rzadki memfd od nadzorcy).
+- Obraz bazowy i zgody (0.14.0 krok 1, ADR 0066): wiersz z bazą i warstwą (przeglądarka) — `strefy.c` daje VMM-owi bazę
+  na fd 6 i warstwę na fd 11 (obie z `obraz_strefy.c`: każdy obraz z miejsca A/B pod dm-verity, loop z
+  `LO_FLAGS_DIRECT_IO`), miejsca przed fd 11 — `/dev/null`; brak któregoś — `K1_STREFA_BRAK_OBRAZU`. Zgody wiersza
+  (`K1_ZGODY`): gniazdo (`strefy_siec.c`) tylko z `INTERNET` albo `HOSTY` (inaczej `K1_STREFA_ODM_ZGODA`), kanał usługi
+  dźwięku (`dzwiek.c`) tylko z `GLOSNIKI`, mikrofon (`strefa_mikrofon`) tylko z `MIKROFON`.
 - Dekoder (0.8.0 krok 4, ADR 0032, `dekoder.c`): na `DEKODER` od klienta z tabeli klientów (0.8.2: Pliki — ten sam
   fd 6 co pendrive; Podgląd — jego fd 6, `podglad_kanal`, tylko `DEKODER`, nadawca UID 208; ADR 0037) — nowy proces `dekoder` w klatce (fd 3: kanał do klienta, obie strony z `SO_PASSCRED`; argument: numer
   aplikacji klienta), drugi koniec klientowi w `DEKODER_KANAL`. Jeden obraz na proces, jeden proces naraz, najwyżej

@@ -33,9 +33,11 @@ nigdy K1.
    bez czytania ich. Łączy się bez czekania (od 0.10.5 krok 5).
 3. VMM (`vsock.c`) przyjmuje połączenie w jednym ze 128 miejsc (`polaczenia.c`), każde z kredytem 64 KiB w obie strony.
 4. Łącznik (`lacznik.c`) czyta SOCKS5: tylko CONNECT, adres IPv4 albo nazwa. Nazwę zamienia na adres sam (DNS, rekord A)
-   przez gniazdo UDP od nadzorcy do serwera DNS z DHCP. Strefa pobierania: tylko nazwy z `K1_HOSTY_POBIERANIA` na porcie 443
-   (`lacznik_cel`); `pobrane.k1:1` — koniec pary do programu zapisującego (`K1_STREFA_POBRANE`).
-5. VMM prosi nadzorcę (`STREFA_POLACZ` na fd 7) o gniazdo TCP do adresu i portu. Nadzorca sprawdza **regułę D3** (internet
+   przez gniazdo UDP od nadzorcy do serwera DNS z DHCP. Co wolno, mówią **zgody wiersza strefy** (od 0.14.0 krok 1, ADR 0066;
+   `lacznik_cel`): `INTERNET` — każda nazwa i adres; `HOSTY` (strefa pobierania) — tylko nazwy z `K1_HOSTY_POBIERANIA` na
+   porcie 443 i `pobrane.k1:1` — koniec pary do programu zapisującego (`K1_STREFA_POBRANE`); bez żadnej — nic (SOCKS 2).
+5. VMM prosi nadzorcę (`STREFA_POLACZ` na fd 7) o gniazdo TCP do adresu i portu. Nadzorca sprawdza najpierw zgodę wiersza
+   (bez `INTERNET` i `HOSTY` — `K1_STREFA_ODM_ZGODA`, także dla DNS), potem **regułę D3** (internet
    i router — nigdy reszta sieci domowej, pętla zwrotna, adresy specjalne), limit 400 połączeń na 10 s, otwiera gniazdo
    (nieblokujące `connect`) i oddaje deskryptor (`STREFA_GNIAZDO`) albo powód odmowy (`STREFA_ODMOWA`).
 6. Gdy połączenie TCP dojdzie, łącznik odpowiada SOCKS5 „0” i od tej chwili tylko przenosi bajty: od gościa do gniazda
@@ -63,7 +65,7 @@ VMM nie otwiera gniazd (klatka: `shutdown`, `getsockopt SO_ERROR` — nic więce
 | vsock port 3 (0.11.0 kroki 2, 3, ADR 0052) | gość ↔ VMM | **port plików**, nie część mostu: jedno połączenie agenta strefy, ramki `k1_pliki_strefy.h` (zgłoszenie pliku, bajty po zgodzie, wynik; od kroku 3 też plik z K1 do „Z K1” i jego zmieniona wersja; od kroku 4 `UPUSC` — pliki upuszczone na okno; od kroku 5 schowek: `KOPIA`, `WKLEJ`, `WKLEJONE`), kredyt 64 KiB (`K1_PS_BUFOR`) — `strefa.md`, „Droga plików” |
 | `STREFA_POLACZ` | VMM → nadzorca (fd 7) | obiekt = miejsce 1…128; TCP: a = adres, b = port, c = `K1_STREFA_TCP`; DNS: c = `K1_STREFA_DNS`; pobieranie: c = `K1_STREFA_POBRANE` |
 | `STREFA_GNIAZDO` | nadzorca → VMM (+ deskryptor) | obiekt = miejsce, a = rodzaj (TCP, DNS, POBRANE) |
-| `STREFA_ODMOWA` | nadzorca → VMM | obiekt = miejsce, a = `K1_STREFA_ODM_*` (adres poza D3 → SOCKS 2, brak sieci → 3, limit, błąd → 1) |
+| `STREFA_ODMOWA` | nadzorca → VMM | obiekt = miejsce, a = `K1_STREFA_ODM_*` (adres poza D3 → SOCKS 2, brak sieci → 3, limit, błąd → 1; od 0.14.0 krok 1 brak zgody na sieć w wierszu strefy → 2) |
 
 Pełne pola z zakresami — `docs/komponenty/strefa.md` („Komunikaty”).
 

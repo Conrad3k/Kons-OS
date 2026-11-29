@@ -8,7 +8,9 @@
  *   the owner (its disk's pieces) and the zone's empty disk (/rdzen/strefy/dysk.img, read only) — else neither;
  *   fd 10 = 0.10.9 step 6: a session with fast graphics on, on a card that can (posrednik.c) — the channel to the zone's
  *   graphics broker (fd 8, 9 then /dev/null when it forgets); its VMM may take K1_POSR_PAMIEC more (the card's buffers
- *   it maps). The test program's modes K1_STREFA_TRYB_GRAFIKA*: a broker with the test engine.
+ *   it maps). The test program's modes K1_STREFA_TRYB_GRAFIKA*: a broker with the test engine;
+ *   fd 11 = 0.14.0 step 1 (ADR 0066): a row with a base image and its own layer (the browser) — fd 6 is then the base
+ *   image, fd 11 the layer (both under dm-verity from the slot); the places before it get /dev/null.
  * One machine per row at a time (one that is closing: strefy_zamyk.c). Without virtualization (no /dev/kvm: the processor has none, or it is off in the
  * BIOS), without the zone's image or without enough free memory gui is told why (STREFA_STAN) and nothing starts.
  * The VMM's end is an ordinary end of a service started on request (uslugi.c): no restart. When the user did not
@@ -60,7 +62,8 @@ static int jest_pamiec(const struct k1_strefa_opis *z)
     return wolne >= (long long)((uint64_t)z->pamiec_mib << 20) + (long long)ZAPAS_PAMIECI;
 }
 
-/* Opens what the VMM gets (fd[1..3]: kvm, kernel, image); 0, or the K1_STREFA_* reason. */
+/* Opens what the VMM gets (fd[1..3]: kvm, kernel, image; fd[8]: the layer — 0.14.0 step 1, ADR 0066: the base image on
+ * fd 6 and the application's own layer on fd 11 when the row has both); 0, or the K1_STREFA_* reason. */
 static int otworz(const struct k1_strefa_opis *z, int *fd)
 {
     fd[1] = open(DEV "/kvm", O_RDWR | O_CLOEXEC);
@@ -69,8 +72,10 @@ static int otworz(const struct k1_strefa_opis *z, int *fd)
         return K1_STREFA_BEZ_WIRTUALIZACJI;
     }
     fd[2] = open(STREFY "/jadro", O_RDONLY | O_CLOEXEC);
-    fd[3] = obraz_strefy_otworz(z->obraz); /* 0.10.9 step 4: from the slot of this build (obraz_strefy.c) */
-    if (fd[2] < 0 || fd[3] < 0) {
+    fd[3] = obraz_strefy_otworz(z->baza[0] ? z->baza : z->obraz); /* 0.10.9 step 4: from the slot of this build */
+    if (z->baza[0] && z->obraz[0])
+        fd[8] = obraz_strefy_otworz(z->obraz);
+    if (fd[2] < 0 || fd[3] < 0 || (z->baza[0] && z->obraz[0] && fd[8] < 0)) {
         k1_log(TAG, "strefa %d: brak jądra strefy albo jej obrazu", z->nr);
         return K1_STREFA_BRAK_OBRAZU;
     }
@@ -129,7 +134,7 @@ void strefa_uruchom(int nr, int tryb, int z_testu)
 {
     const struct k1_strefa_opis *z = k1_strefa(nr);
     struct usluga *u = z != NULL ? usluga_profilu(z->profil) : NULL;
-    int fd[8] = { -1, -1, -1, -1, -1, -1, -1, -1 }, powod, i, d, test_grafiki, test_filmow;
+    int fd[9] = { -1, -1, -1, -1, -1, -1, -1, -1, -1 }, powod, i, d, n, test_grafiki, test_filmow;
     struct k1_profil p;
     uint32_t granica;
     if (u == NULL)
@@ -153,7 +158,8 @@ void strefa_uruchom(int nr, int tryb, int z_testu)
         snprintf(u->argument4, sizeof u->argument4, "%s", z->okno ? sesja_nazwa(nr) : cel_pobierania); /* D1; ADR 0046 */
         /* 0.13.5 step 2 (ADR 0065, T5): may its pages hear the microphone — the session's switch (the test zone: its mode);
          * the VMM shows its guest an input only then, the sound service lets it hear only then (DZWIEK_KLIENT d) */
-        strefa_mikrofon[nr] = z_testu ? tryb == K1_STREFA_TRYB_MIKROFON : z->okno && sesja_mikrofon(nr);
+        strefa_mikrofon[nr] = k1_strefa_moze(z, K1_ZGODA_MIKROFON) && /* 0.14.0 step 1: only with its row's permission */
+                              (z_testu ? tryb == K1_STREFA_TRYB_MIKROFON : z->okno && sesja_mikrofon(nr));
         snprintf(u->argument5, sizeof u->argument5, "%d", strefa_mikrofon[nr]);
         d = dysk(z, fd);
         test_filmow = z_testu && (tryb == K1_STREFA_TRYB_FILMY || tryb == K1_STREFA_TRYB_FILMY_ZLE); /* 0.13.2 step 3 */
@@ -161,13 +167,14 @@ void strefa_uruchom(int nr, int tryb, int z_testu)
         if (test_grafiki || (z->okno && sesja_grafika(nr) && posrednik_karta_umie())) /* 0.10.9 step 6 */
             fd[7] = posrednik_dla_strefy(nr, test_grafiki ? 2 : 0); /* 2: the test engine for the VMM */
         filmy_strefa_start(nr, fd[7] >= 0, test_filmow); /* 0.13.2 step 3: the VMM may ask for its film decoder */
-        if (fd[7] >= 0) {
-            if (d == 0)
-                fd[5] = dup(zero), fd[6] = dup(zero), d = -2; /* places of the disk: none (dane.c sees /dev/null) */
+        if (fd[7] >= 0)
             p.pamiec += K1_POSR_PAMIEC + K1_KF_PAMIEC_VMM; /* 0.13.2 step 3: + the film contexts (k1_filmy.h) */
-        }
+        n = fd[8] >= 0 ? 9 : fd[7] >= 0 ? 8 : 5 + d; /* the last descriptor it gets: the layer, the broker, the disk */
+        for (i = 5; i < n; i++)
+            if (fd[i] < 0)
+                fd[i] = dup(zero); /* the places before it: none (dane.c, gpu_lacze.c see /dev/null) */
         zdarzenia_start(nr);
-        if (fd[0] >= 0 && fd[4] >= 0 && uruchom(u, &p, fd, fd[7] >= 0 ? 8 : 5 + d) > 0 &&
+        if (fd[0] >= 0 && fd[4] >= 0 && uruchom(u, &p, fd, n) > 0 &&
             (strefa_pamiec_start(nr, granica, z->pamiec_mib, !z_testu || tryb == K1_STREFA_TRYB_ROZDZIELACZ), 1))
             k1_log(TAG, "strefa %d (%s): pid %d, uid %d, pamięć %u MiB na start, granica %u MiB, procesory %u, %s%s%s%s", nr,
                    z->tytul, (int)u->pid, z->uid, z->pamiec_mib, granica, z->procesory,
@@ -178,7 +185,7 @@ void strefa_uruchom(int nr, int tryb, int z_testu)
     } else {
         zglos(nr, powod);
     }
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < 9; i++)
         if (fd[i] >= 0)
             close(fd[i]);
 }

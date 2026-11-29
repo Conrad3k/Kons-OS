@@ -189,7 +189,8 @@ void kvm_linia_urzadzen(char *buf, size_t n)
     buf[0] = '\0';
     for (i = 0; i < URZ_LICZBA && p < n; i++)
         if (i != zlosliwy_slot() && /* a hostile test guest drives that one itself */
-            (mz.opis->okno || (i != URZ_EKRAN && i != URZ_KLAWIATURA && i != URZ_MYSZ))) /* no window: none of these */
+            (mz.opis->okno || (i != URZ_EKRAN && i != URZ_KLAWIATURA && i != URZ_MYSZ)) && /* no window: none of these */
+            (i != URZ_WARSTWA || mz.warstwa_sektory > 0)) /* 0.14.0 step 1: no layer, no device */
             p += (size_t)snprintf(buf + p, n - p, "%svirtio_mmio.device=4K@0x%llx:%d", p ? " " : "",
                               (unsigned long long)(MMIO_BAZA + (uint64_t)i * MMIO_ROZMIAR), PRZERWANIE_PIERWSZE + i);
 }

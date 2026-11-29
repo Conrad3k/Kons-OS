@@ -66,7 +66,7 @@ jobs:
         run: |
           stop() { echo "$1"; echo "stop=1" >> "$GITHUB_OUTPUT"; exit 0; }
           for n in $(gh pr list --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("robot/") | not) | .number'); do
-            if gh pr diff "$n" --name-only | grep -qxE 'VERSION|jadro/wersja.env|strefy/przegladarka.txt'; then
+            if gh pr diff "$n" --name-only | grep -qxE 'VERSION|jadro/wersja.env|strefy/baza.txt|strefy/przegladarka.txt'; then
               stop "czekam na wydanie ludzi (PR #$n zmienia VERSION, jądro albo pakiety strefy)"
             fi
           done
@@ -122,7 +122,7 @@ jobs:
       - name: Tylko pliki z listy (T8)
         if: steps.co.outputs.co == 'zmiana' || steps.co.outputs.co == 'pytanie-i-zmiana'
         run: |
-          inne=$(git status --porcelain | awk '{print $2}' | grep -vxE 'jadro/wersja.env|strefy/przegladarka.txt|VERSION|CHANGELOG.md' || true)
+          inne=$(git status --porcelain | awk '{print $2}' | grep -vxE 'jadro/wersja.env|strefy/baza.txt|strefy/przegladarka.txt|VERSION|CHANGELOG.md' || true)
           if [ -n "$inne" ]; then echo "robot zmienił pliki spoza listy: $inne"; exit 1; fi
 
       - name: PR robota

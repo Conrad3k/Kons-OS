@@ -277,8 +277,8 @@ static void socks(struct polaczenie *p)
             zamknij(p, -w);
             return;
         }
-        w = lacznik_cel(&p->cel, !mz.opis->okno, mz.tryb == K1_STREFA_TRYB_AKTUALIZACJA);
-        if (w == CEL_ODMOWA) { /* 0.10.5 step 2: the download zone, a host not on its list */
+        w = lacznik_cel(&p->cel, mz.opis->zgody, mz.tryb == K1_STREFA_TRYB_AKTUALIZACJA);
+        if (w == CEL_ODMOWA) { /* the download zone, a host not on its list (0.10.5); a zone without the network (0.14.0) */
             l_poza_lista++;
             zamknij(p, SOCKS_NIE_WOLNO);
             return;
@@ -412,7 +412,8 @@ static void od_nadzorcy(void)
         } else if (k.typ == K1_KOM_STREFA_GNIAZDO && p->stan == NADZORCA) {
             p->fd = fd, p->stan = LACZENIE;
         } else if (k.typ == K1_KOM_STREFA_ODMOWA) {
-            static const int kod[] = { SOCKS_BLAD, SOCKS_NIE_WOLNO, SOCKS_BRAK_SIECI, SOCKS_BLAD, SOCKS_BLAD };
+            static const int kod[K1_STREFA_ODM_MAKS + 1] = { SOCKS_BLAD, SOCKS_NIE_WOLNO, SOCKS_BRAK_SIECI, SOCKS_BLAD,
+                                                             SOCKS_BLAD, SOCKS_NIE_WOLNO /* ZGODA, 0.14.0 */ };
             if (fd >= 0)
                 close(fd);
             if (dns_prosba && p->stan != NADZORCA) { /* the DNS socket was refused: every name waiting fails */

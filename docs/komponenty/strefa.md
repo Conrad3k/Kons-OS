@@ -29,7 +29,7 @@ Kody klawiszy nigdy nie trafiają do logu: gosc loguje tylko liczniki.
 | | |
 |---|---|
 | UID | z wiersza (strefa próbna: 300), bez grup i capabilities, `NoNewPrivs`, Landlock bez ścieżek |
-| deskryptory od nadzorcy | 3: kanał do ekranu (rola `STREFA`, numer strefy), 4: `/dev/kvm`, 5: jądro strefy (tylko odczyt), 6: obraz strefy (tylko odczyt), 7: kanał do nadzorcy — połączenia przeglądarki (0.10.0 krok 2); 8, 9 (krok 5, tylko sesja, która pamięta): kanał do skarbca (właściciel = profil wiersza strefy) i pusty dysk strefy `/rdzen/strefy/dysk.img` (tylko odczyt) |
+| deskryptory od nadzorcy | 3: kanał do ekranu (rola `STREFA`, numer strefy), 4: `/dev/kvm`, 5: jądro strefy (tylko odczyt), 6: obraz strefy (tylko odczyt), 7: kanał do nadzorcy — połączenia przeglądarki (0.10.0 krok 2); 8, 9 (krok 5, tylko sesja, która pamięta): kanał do skarbca (właściciel = profil wiersza strefy) i pusty dysk strefy `/rdzen/strefy/dysk.img` (tylko odczyt); 10: pośrednik grafiki (0.10.9 krok 6); 11 (0.14.0 krok 1, ADR 0066): warstwa aplikacji na obrazie bazowym z fd 6 (tylko odczyt) — miejsca przed nią dostają wtedy `/dev/null` |
 | seccomp (poza bazą) | `ioctl` tylko typu KVM (0xAE; od 0.11.2 też `KVM_IOEVENTFD` — powiadomienia kolejek, `KVM_CHECK_EXTENSION` — ile procesorów ma komputer), `memfd_create`, `ftruncate`, `eventfd2`, `futex`, `getrandom`, `pread64`, `clone` tylko z `CLONE_THREAD`; od kroku 2: `shutdown`, `getsockopt` tylko `SO_ERROR` (gniazda od nadzorcy; VMM nie otwiera gniazd); od 0.10.1 krok 2: `fallocate` tylko z `PUNCH_HOLE \| KEEP_SIZE` (balon oddaje strony K1, ADR 0044 T2) |
 | cgroup | pamięć gościa (od 0.10.1 krok 2: jej górna granica — ADR 0044 T4, stała przez całe życie strefy) + 184 MiB (od kroku 5: + pamięć podręczna dysku 16 MiB i bufor prośby 4 MiB); `pids.max` = 1 + procesory + 1 (stróż) + 1 (wątek dysku, krok 5) + 1 (wątek mostu szybkiej grafiki, 0.10.9 krok 6) + 1 (wątek powiadomień, 0.11.2) + 1 (zadanie KVM w procesie maszyny); deskryptorów o 36 więcej (eventfd na kolejkę każdego urządzenia, 0.11.2); z pośrednikiem grafiki pamięć + `K1_POSR_PAMIEC` (bufory karty zmapowane w VMM-ie) |
 | `RLIMIT_FSIZE` | pamięć gościa (memfd jej pamięci; od 0.10.1 krok 2 — górna granica) |
@@ -114,7 +114,8 @@ Kody klawiszy nigdy nie trafiają do logu: gosc loguje tylko liczniki.
 ## Urządzenia virtio-mmio (`K1_URZADZENIA`, okno 4 KiB od 0xd0000000, linia przerwania od 5)
 | Urządzenie | Kolejki | Co robi | Co kończy maszynę |
 |---|---|---|---|
-| obraz (blk) | 1 | odczyt z obrazu strefy (`pread`), `VIRTIO_BLK_F_RO`, `SEG_MAX` | zapis do obrazu, odczyt > 4 MiB, prośba bez nagłówka |
+| obraz (blk) | 1 | odczyt z obrazu strefy (`pread`), `VIRTIO_BLK_F_RO`, `SEG_MAX`; od 0.14.0 krok 1 (ADR 0066 T3) `BLK_SIZE` 4 KiB i odczyt z `O_DIRECT` przez wyrównany bufor (z pominięciem pamięci podręcznej K1; plik, który tego nie umie — jak dotąd) | zapis do obrazu, odczyt > 4 MiB, prośba bez nagłówka |
+| warstwa (blk, 0.14.0 krok 1) | 1 | to samo dla warstwy aplikacji (fd 11, identyfikator `k1-strefa-warstwa`); urządzenia nie ma, gdy strefa nie ma warstwy | jak obraz |
 | konsola | 2 | wiersze gościa do logu (strefa próbna) albo licznik | — |
 | losowość (rng) | 1 | `getrandom` do 4 KiB na prośbę | — |
 | klawiatura, wskaźnik (input) | 2 + 2 | zdarzenia `EV_KEY`, `EV_ABS` (0…32767), `EV_SYN` z ekranu; od 0.10.0 krok 4 wskaźnik z kółkiem: `REL_WHEEL`, `REL_HWHEEL` i `*_HI_RES` (1/120 ząbka) z `PRZEWIN` — z kółka oba, z touchpada tylko `*_HI_RES`; bez wolnego bufora — zdarzenie przepada (licznik) | — |
@@ -236,6 +237,16 @@ prostokąty kopiowane do wolnej połówki powierzchni (nieprzezroczyste). Klawis
 także bez fokusu: VMM ustawia najpierw położenie wskaźnika (gość przewija to, co jest pod nim), potem kółko. Ramkę — pasek tytułu nad obrazem i obwódkę (krok 3, szkic A; od 0.10.7 w kolorach okna K1, kolor strefy w kropce i linii pod paskiem — ADR 0048) —
 rysuje ekran (`docs/komponenty/ekran.md`); wysokość obrazu jest o pasek (`K1_STREFA_TYTUL`) mniejsza.
 
+## Obraz bazowy i warstwa aplikacji, zgody (0.14.0 krok 1, ADR 0066)
+Wiersz `K1_STREFY` ma kolumny `baza` i `zgody`. Strefa z bazą dostaje **obraz bazowy** na fd 6 (`/dev/vda`, jej korzeń:
+biblioteki wspólne dla aplikacji i nasze programy — `strefy/baza.txt`) i swoją **warstwę aplikacji** na fd 11 (drugie
+urządzenie blk, `k1-strefa-warstwa`); `gosc` (`gosc/warstwa.c`) najpierw składa je overlayfs-em tylko do odczytu w jeden
+korzeń (warstwa nad bazą) i dopiero potem robi resztę. Bez bazy — jeden obraz jak dotąd (strefa próbna); baza bez warstwy
+— strefa pobierania. **Zgody** (`K1_ZGODY`): `INTERNET` i `HOSTY` (łącznik: `lacznik_cel` po zgodach — bez żadnej nic
+nie wychodzi, nadzorca odmawia gniazda z `K1_STREFA_ODM_ZGODA`), `GLOSNIKI` (nadzorca daje kanał usługi dźwięku tylko
+wtedy, usługa drugi raz to sprawdza), `MIKROFON` (wejście karty tylko z tą zgodą i przełącznikiem sesji). VMM i gość nie
+mogą sobie zgody dodać — decyduje wiersz w kodzie K1.
+
 ## Przeglądarka (0.10.0 krok 2, ADR 0043)
 Wiersze `K1_STREFY` „Ogólna” (szałwia, w menu Start jako „Przeglądarka”), „Bank” (łupek), „Prywatna” (wrzos): obraz
 przeglądarki — od 0.10.9 krok 4 poza rdzeniem (ADR 0050): w miejscu A/B zaraz za k1.efi, z drzewem dm-verity; w rdzeniu
@@ -243,7 +254,7 @@ tylko jego skrót `/rdzen/strefy/przegladarka.skrot`; nadzorca (`obraz_strefy.c`
 urządzenie jako fd 6 (VMM bierze rozmiar przez `lseek`); w testach QEMU z rdzeniem na `/dev/vda` obraz to drugi dysk
 virtio (`scripts/uruchom-qemu.sh`, `--obraz-strefy`); 1536 MiB na start (od 0.10.1 górna granica: pamięć komputera minus rezerwa K1, balon —
 ADR 0044), wszystkie procesory komputera do `K1_STREFA_PROCESORY_MAKS` = 254 (0.11.3; 0.11.2: 4, do 0.11.1: 2; w emulacji QEMU — 1, i od 0.10.5 krok 7 gość z `highres=off`: jądro strefy 7.x odracza przestawianie zegara (`HRTIMER_REARM_DEFERRED`) i pod emulowanym SVM bezczynny gość widział klawisz po minucie; z KVM na prawdziwym procesorze bez zmian); Ogólna i Bank pamiętają (krok 5), Prywatna zapomina.
-- **Obraz** (`scripts/zbuduj-strefe.sh`): pakiety Debiana 13 z tabeli `strefy/przegladarka.txt` (wersje i sumy;
+- **Obraz** (`scripts/zbuduj-strefe.sh`; od 0.14.0 krok 1 obraz bazowy `strefy/baza.txt` + warstwa `strefy/przegladarka.txt`, oba w miejscu A/B — ADR 0066): pakiety Debiana 13 z tabel (wersje i sumy;
   odświeżenie `scripts/odswiez-strefe.py` — podpisy Debiana sprawdzane kluczami z `strefy/klucze/`), rozpakowane bez
   skryptów pakietów, bez powłoki; nasze: `/init` (`gosc`), `/usr/lib/k1/kompozytor`, `/usr/lib/k1/przekaznik`, mapa
   klawiatury (`strefy/klawiatura-pl.xkb`), ustawienia Firefoksa (`strefy/przegladarka/k1.js`, `policies.json`) i GTK
@@ -423,7 +434,7 @@ Popupów gui o tej strefie nie ma (nadzorca `zglos` ją pomija). Cała droga: `d
 | `STREFA_FOKUS` (0.10.1 krok 3) | gui → nadzorca (fd 4) | obiekt 0, a = strefa, której okno ma fokus 0…`K1_STREFY_MAKS` (0: żadna), reszta 0; tylko od gui (UID), podpowiedź dla rozdzielacza i `oom_score_adj` |
 | `STREFA_PRZYDZIAL` (0.10.1 krok 3) | nadzorca → Zasoby (fd 4, co sekundę), gui (fd 5, tuż przed `MALO_PAMIECI`) | obiekt = działająca strefa, a = ile używa (pamięć gościa w K1), b = ile może dostać (górna granica minus cel balonu), MiB 0…`K1_STREFA_PAMIEC_MAKS`; c = 1 jej okno ma fokus; d = e = 0 |
 | `MALO_PAMIECI` (0.10.1 krok 3) | nadzorca → gui (fd 5) | obiekt 0, a = ile K1 ma wolnej pamięci (MiB, 0…`K1_PAMIEC_MAKS_MIB`), b = bit nr−1: strefa nr w okienku (tylko bity stref, nie 0), reszta 0 |
-| `STREFA_ODMOWA` | nadzorca → VMM | obiekt = połączenie (0: dekoder filmów odmówiony, 0.13.2), a = `K1_STREFA_ODM_*` (adres poza D3, brak sieci albo DNS, limit, błąd gniazda), reszta 0 |
+| `STREFA_ODMOWA` | nadzorca → VMM | obiekt = połączenie (0: dekoder filmów odmówiony, 0.13.2), a = `K1_STREFA_ODM_*` (adres poza D3, brak sieci albo DNS, limit, błąd gniazda; od 0.14.0 krok 1 `ZGODA` = 5 — wiersz strefy nie daje jej sieci), reszta 0 |
 | `URUCHOM_STREFE` | gui → nadzorca (fd 4); program testowy → nadzorca | `a` strefa 1…`K1_STREFY_MAKS`, `b` tryb gościa testowego 0…`K1_STREFA_TRYB_MAKS` (≠ 0 tylko od programu testowego; gui — odrzucone; 10 od 0.10.1 krok 3: zwykły gość, którego balonem rządzi rozdzielacz; 11 od 0.10.2 krok 1: gość z „oknem” jak przeglądarka — „etap start”, pierwszy obraz od razu, „etap okno” 8 s później, zamyka się 6 s), reszta 0; prośba o strefę, która **zamyka się** w tle (0.10.2, D2): nadzorca otwiera ją sam, gdy stara maszyna skończy |
 | `STREFA_STAN` | nadzorca → gui (fd 5) | `a` strefa, `b` powód: nie ruszyła — `K1_STREFA_BEZ_WIRTUALIZACJI`, `_ZA_MALO_PAMIECI`, `_BRAK_OBRAZU`; zamknęła się sama (krok 3) — `K1_STREFA_KONIEC_PAMIEC` (pamięć strefy), `_PAMIEC_K1` (pamięć komputera), `_AWARIA`, `_BLAD`; od 0.10.1 krok 1 `_LIMIT` (8: strefa zużyła całą pamięć, którą K1 jej daje — limit klatki) (1…`K1_STREFA_STAN_MAKS`); reszta 0 |
 | `KLIENT` (rola `STREFA`) | nadzorca → ekran | `b` = numer strefy (1…`K1_STREFY_MAKS`) |

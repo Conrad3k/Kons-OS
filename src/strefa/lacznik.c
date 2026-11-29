@@ -253,11 +253,13 @@ static int nazwy_rowne(const char *a, const char *b) /* names: case does not mat
     return *a == *b;
 }
 
-int lacznik_cel(const struct socks_cel *c, int pobieranie, int test)
+int lacznik_cel(const struct socks_cel *c, unsigned zgody, int test)
 {
 #define X_HOST(h) || (nazwy_rowne(c->nazwa, h) && c->port == 443)
-    if (!pobieranie)
+    if (zgody & K1_ZGODA_INTERNET)
         return CEL_SIEC;
+    if (!(zgody & K1_ZGODA_HOSTY)) /* 0.14.0 step 1: a zone without the network */
+        return CEL_ODMOWA;
     if (c->nazwa[0] != '\0' && nazwy_rowne(c->nazwa, LACZNIK_POBRANE))
         return c->port == 1 ? CEL_POBRANE : CEL_ODMOWA;
     if (c->nazwa[0] == '\0')

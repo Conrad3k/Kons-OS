@@ -1,4 +1,4 @@
-/* K1 gosc — the disk of a zone that remembers (0.10.0 step 5, ADR 0042 T11): the second virtio-blk disk (/dev/vdb) of
+/* K1 gosc — the disk of a zone that remembers (0.10.0 step 5, ADR 0042 T11): the virtio-blk disk "k1-strefa-dane" (/dev/vdb) of
  * the VMM, an ext4 made at K1's build (the zone needs no mkfs). A zone that forgets has the disk too, with 0 sectors:
  * nothing to mount, its data stays in memory. A journal: a machine that ended without unmounting (K1 switched off, a
  * crash) is repaired by the kernel at the next mount. In the test zone (gosc's own mode) a counter of starts on it shows
@@ -18,12 +18,11 @@
 
 #include "gosc.h"
 
-#define DYSK "/dev/vdb"
-
 int dysk_montuj(const char *gdzie)
 {
     uint64_t bajty = 0;
-    int fd = open(DYSK, O_RDONLY | O_CLOEXEC);
+    char dysk[32] = "";
+    int fd = dysk_o_id("k1-strefa-dane", dysk, sizeof dysk) ? open(dysk, O_RDONLY | O_CLOEXEC) : -1;
     if (fd < 0 || ioctl(fd, (int)BLKGETSIZE64, &bajty) != 0)
         bajty = 0;
     if (fd >= 0)
@@ -32,7 +31,7 @@ int dysk_montuj(const char *gdzie)
         loguj("dysk: brak — sesja zapomina po zamknięciu");
         return -1;
     }
-    if (mount(DYSK, gdzie, "ext4", MS_NOSUID | MS_NODEV | MS_NOEXEC | MS_NOATIME, "errors=remount-ro") != 0) {
+    if (mount(dysk, gdzie, "ext4", MS_NOSUID | MS_NODEV | MS_NOEXEC | MS_NOATIME, "errors=remount-ro") != 0) {
         loguj("dysk: montowanie nieudane (%s) — dane tylko w pamięci", strerror(errno));
         return -1;
     }

@@ -54,9 +54,10 @@ przygotuj_rdzen() { # $1 = katalog docelowy
     install -m 0555 "$K1_BUDOWA/bin/init" "$1/init"
     for p in nadzorca strefa $(sh "$K1_REPO/scripts/uslugi-systemu.sh"); do install -m 0555 "$K1_BUDOWA/bin/$p" "$1/system/$p"; done
     # 0.10.0 (ADR 0042 T5): the zone kernel — data for the VMM (read, never executed by K1); since 0.10.9 step 4 (ADR 0050)
-    # only the browser image's line (root hash, sizes): the image itself lies in the system slot, nadzorca finds it
+    # only the browser image's line (root hash, sizes): the image itself lies in the system slot, nadzorca finds it;
+    # since 0.14.0 step 1 (ADR 0066) the lines of the base image and of the browser's layer
     install -m 0444 "$K1_WYNIK/strefa-jadro" "$1/strefy/jadro"
-    install -m 0444 "$K1_WYNIK/strefa-przegladarka.skrot" "$1/strefy/przegladarka.skrot"
+    for n in $K1_OBRAZY_STREF; do install -m 0444 "$K1_WYNIK/strefa-$n.skrot" "$1/strefy/$n.skrot"; done # 0.14.0 step 1
     cp --sparse=always "$K1_WYNIK/strefa-dysk.img" "$1/strefy/dysk.img" && chmod 0444 "$1/strefy/dysk.img"
     # Built-in native applications (M4); signed application images come with M10 (/aplikacje).
     for d in "$K1_REPO"/src/aplikacje/*/; do p=$(basename "$d"); install -m 0555 "$K1_BUDOWA/bin/$p" "$1/aplikacje/$p"; done

@@ -11,13 +11,13 @@ i wydania; drugi raz od kroku 4 planu 0.10.9, który zmienił to, co niesie aktu
 |---|---|---|---|
 | jądro Linux — ta sama linia | `www.kernel.org/releases.json` (stable, longterm) | `sha256sums.asc` podpisany kluczem z `jadro/klucze/` | `jadro/wersja.env` |
 | jądro — nowsza linia długoterminowa | jw., `longterm`, po 7 dniach spokoju | jw. + `scripts/porownaj-jadro.sh` (T19) | `jadro/wersja.env` |
-| pakiety przeglądarki (Firefox ESR, biblioteki, curl) | Debian 13 (trixie, -updates, -security) | `InRelease` kluczami z `strefy/klucze/` (`scripts/odswiez-strefe.py`) | `strefy/przegladarka.txt` |
+| pakiety przeglądarki (Firefox ESR, biblioteki, curl) | Debian 13 (trixie, -updates, -security) | `InRelease` kluczami z `strefy/klucze/` (`scripts/odswiez-strefe.py`) | `strefy/baza.txt` (obraz bazowy stref, od 0.14.0 krok 1 — ADR 0066), `strefy/przegladarka.txt` (warstwa przeglądarki) |
 
 Przy zmianie robot podbija `VERSION` (tylko PATCH) i dopisuje wpis w `CHANGELOG.md` ze znacznikiem `<!-- k1: poprawki -->`
 (K1 pokazuje swoje zdanie „Ta aktualizacja zawiera istotne poprawki dotyczące bezpieczeństwa i jakości.”).
 
 ## Czego nie rusza
-- **Pliki:** wszystko poza `jadro/wersja.env`, `strefy/przegladarka.txt`, `VERSION`, `CHANGELOG.md` — workflow przerywa
+- **Pliki:** wszystko poza `jadro/wersja.env`, `strefy/baza.txt`, `strefy/przegladarka.txt`, `VERSION`, `CHANGELOG.md` — workflow przerywa
   przy każdym innym pliku. W szczególności: kod, skrypty, `jadro/k1.config`, `jadro/strefa.config`, listy odrzuconych opcji,
   workflow.
 - **Wersje:** nigdy MINOR ani MAJOR.

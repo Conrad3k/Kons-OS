@@ -29,7 +29,8 @@ włączony”, którego strefa nie podrobi ani nie ukryje). Discorda nie rozpows
 pobiera go z discord.com przy starcie, gdy jest nowsza wersja, więc działa bez robota. Wspólny obraz bazowy sprawia, że
 każda następna aplikacja to mała warstwa, a nie kolejny cały system.
 
-Kroki: PIĘĆ. 1 — aplikacje ze Sklepu od środka (wiersz aplikacji, obraz bazowy, obraz aplikacji na K1-DANE). 2 — Sklep
+Kroki: PIĘĆ (krok 1 w dwóch częściach: 1a, 1b). 1 — aplikacje ze Sklepu od środka (wiersz aplikacji, obraz
+bazowy, obraz aplikacji na K1-DANE). 2 — Sklep
 (okno, katalog, instalacja, usuwanie, aktualizacje obrazów, Ustawienia → Aplikacje, robot). 3 — Discord (obraz, program
 startowy z pobieraniem, Electron w naszym kompozytorze, 500 MiB, ikona). 4 — rozmowy głosowe (mikrofon w K1, UDP w Raptor
 Bridge). 5 — porządki i wydanie.
@@ -113,8 +114,11 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
 2. STAN KROKÓW (aktualizuje każdy czat: „[w toku: …]” w pierwszym commicie, „[x] PR #n” po scaleniu)
 --------------------------------------------------------------------------------------------------
      Krok                                                      Luki (punkt 5)   Zależy od   Decyzje        Rozmiar  ADR
-[ ]  1  Aplikacje ze Sklepu od środka: wiersz aplikacji,       L1–L5            0.13.2      T1–T4          L        0065
-        obraz bazowy, obraz aplikacji na K1-DANE
+[x]  1a Aplikacje ze Sklepu od środka (punkty a–c): wiersz     L1, L2, L4       0.13.2      T1–T3          L        0066
+        i zgody, obraz bazowy z warstwą przeglądarki, bez podwójnej pamięci podręcznej — PR #275
+[ ]  1b Aplikacje ze Sklepu od środka (punkty d–f): obraz      L3, L5           1a          T4             L        0066
+        aplikacji w skarbcu, aplikacja próbna, test-sklep.sh
+        (krok 1 podzielony 2026-11-29 — plan na to pozwala; w nowym czacie: „wykonaj Krok 1b z docs/PLAN-0.14.0.txt”)
 [ ]  2  Sklep: okno, katalog, instalacja, usuwanie,            L6–L9            1           D1–D3, T5, T6  L        0066
         aktualizacje obrazów, Ustawienia → Aplikacje, robot
 [ ]  3  Discord: obraz, program startowy z pobieraniem,        L10–L13          2           D4, T7–T9      L        0067
@@ -339,4 +343,34 @@ Krok 5:
 
 USTALENIA Z WYKONANIA (dopisuje czat po każdym kroku)
 -----------------------------------------------------
-(brak — plan napisany 2026-11-27, przed krokiem 1)
+Krok 1a (2026-11-29, ADR 0066):
+  - T1: wiersz aplikacji = wiersz K1_STREFY z kolumnami `baza` i `zgody` (tabela K1_ZGODY: INTERNET, HOSTY, GLOSNIKI,
+    MIKROFON). Zgodę sprawdza nadzorca (gniazdo — K1_STREFA_ODM_ZGODA, kanał dźwięku, mikrofon) i drugi raz łącznik VMM-a
+    (lacznik_cel po zgodach) i usługa dźwięku. Kolumny „skąd obraz” i „opis do Sklepu” — w 1b, z pierwszym wierszem Sklepu.
+  - T2: overlayfs w jądrze strefy (OVERLAY_FS, bez REDIRECT_ALWAYS_FOLLOW); gosc/warstwa.c: warstwa (dysk
+    „k1-strefa-warstwa”, fd 11 VMM-a) na /warstwa, overlay lowerdir=/warstwa:/ na /korzen, nowy korzeń. Tabele:
+    strefy/baza.txt (128 pakietów, 38 MiB z drzewem) i strefy/przegladarka.txt (5 pakietów: Firefox, pl, libvpx, libevent,
+    NSPR — 97 MiB); pierwszy podział — te same pakiety i wersje co jedna tabela przed nim. Oba w miejscu A/B (baza, potem
+    warstwa); wiersz skrótu ma czwartą liczbę (bajty obrazów za nim). Sprawdzone też bez K1: jądro strefy w QEMU microvm
+    z oboma dyskami — Firefox z warstwy startuje na bazie.
+  - T3 (pomiar na hoście, ADR 0066): dziś każdy odczytany blok obrazu był w pamięci K1 dwa razy (+271 MiB na 134 MiB
+    obrazu) i trzeci raz w gościu; z loop LO_FLAGS_DIRECT_IO i O_DIRECT w VMM-ie: +1 MiB. Pomiaru z prawdziwym Firefoksem
+    w Zasobach nie ma (CI i kontener go nie uruchamiają) — właściciel: „pamięć K1” w Zasobach z otwartą przeglądarką.
+  - Robot: robot.yml stoi, póki otwarty PR człowieka zmienia strefy/baza.txt albo strefy/przegladarka.txt — wyłączać go
+    nie trzeba było.
+  - Dla 1b (wskazówki, Z KODU 2026-11-29): warstwa przychodzi do VMM-a na fd 11 i jest urządzeniem WARSTWA (blk.c,
+    struct dysk_ro) — dla obrazu ze Sklepu potrzebny drugi rodzaj źródła tego urządzenia: kawałki ze skarbca (jak dysk
+    strefy: dane.c, fd 8, obiekty K1_OB_DYSK + kawałek po 64 KiB, src/skarbiec/strefy.c — strefy_wolno) i sprawdzanie
+    drzewa dm-verity w VMM-ie (ten sam format co budowa: veritysetup --no-superblock, sól K1_VERITY_SOL, bloki 4 KiB —
+    jeden format obrazu wszędzie; czysty kod z testem i fuzzingiem). Kto pisze kawałki obrazu: tylko nadzorca (VMM —
+    tylko czyta; skarbiec musi to rozróżnić). Nowa strefa (aplikacja próbna, numer 6) przesuwa profile pochodne:
+    k1_uslugi.c wymaga FILMY + STREFY_MAKS + 1 == POSREDNIK i POSREDNIK + STREFY_MAKS == MAKS — nowy profil strefy
+    (właściciel danych, nigdy się nie zmienia) bierze 25, FILMY i POSREDNIK (nie mają danych) przesuwają się. Zgody 0
+    dla aplikacji próbnej dadzą testy negatywne sieci (K1_STREFA_ODM_ZGODA) i dźwięku.
+  - Testy lokalne (kontener, bez KVM): test-m1 12/12, test-strefa 113/113, test-aktualizacja-siec 31/31 — oba za drugim
+    razem; pierwsze przebiegi: gość trybu 11 „potrójny błąd” w emulacji i pobieranie paczki stanęło w połowie (bez śladu
+    w kodzie K1, za drugim razem przeszły).
+  - CI przebieg 445: test-dzwiek bez tonu testowego w mikrofonie (#272 — ten sam błąd był przed tym krokiem): program
+    testowy wysłał prośbę i od razu zamknął kanał, usługa dźwięku nigdy nie powiedziała „ton testowy włączony”, choć
+    jej proces był ten sam. Program testowy trzyma teraz kanał otwarty i ponawia prośbę (najwyżej raz na sekundę), póki
+    Ustawienia pokazują „Powiedz coś” (t_mikrofon.c).

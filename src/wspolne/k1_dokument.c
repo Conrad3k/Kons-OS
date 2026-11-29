@@ -208,7 +208,7 @@ const char *k1_typ_nazwa(int typ)
 
 /* 0.11.0 step 2 (D3: A): the origin of a zone — the row's "skąd" and its session's name as K1 gives it. */
 #define X_POCH_STREFY(n, nr_, profil, uid, obraz, tytul, sesja, pamiec, procesory, kolor, trwalosc, ikona, log, menu, okno, \
-                      grafika, skad)                                                                                     \
+                      grafika, skad, ...)                                                                                \
     [nr_] = sizeof(sesja) > 1 ? skad " · " sesja : skad,
 static const char *const poch_stref[K1_STREFY_MAKS + 1] = { K1_STREFY(X_POCH_STREFY) };
 #undef X_POCH_STREFY

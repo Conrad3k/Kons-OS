@@ -18,8 +18,10 @@
 enum { K1_VERITY_LOOP = 1, K1_VERITY_DM = 2, K1_VERITY_WEZEL = 3 };
 
 /* A read-only loop device over `plik` from byte `od`, `bajty` long (0: to its end); it frees itself when its last user
- * closes it (LO_FLAGS_AUTOCLEAR). Its path into `out`; returns its open fd, or -K1_VERITY_* (errno set). */
-int k1_loop_podlacz(const char *dev, int plik, uint64_t od, uint64_t bajty, char *out, size_t n);
+ * closes it (LO_FLAGS_AUTOCLEAR). `bezposrednio` 1 (0.14.0 step 1, ADR 0066 T3: the zone images): it reads `plik`
+ * past the page cache (LO_FLAGS_DIRECT_IO — where it cannot, the kernel leaves it out by itself). Its path into `out`;
+ * returns its open fd, or -K1_VERITY_* (errno set). */
+int k1_loop_podlacz(const char *dev, int plik, uint64_t od, uint64_t bajty, int bezposrednio, char *out, size_t n);
 
 /* The dm-verity device `nazwa` over the block device `urz` (`bloki` data blocks, the tree right after them), read
  * only, active. Its path ("<dev>/dm-N") into `out`. 0, or -K1_VERITY_* (errno set). */

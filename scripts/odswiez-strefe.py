@@ -1,27 +1,36 @@
 #!/usr/bin/env python3
-# Odświeża tabelę pakietów obrazu strefy przeglądarki (0.10.0 krok 2, ADR 0043): strefy/przegladarka.txt.
+# Odświeża tabele pakietów obrazów stref (0.10.0 krok 2, ADR 0043; od 0.14.0 krok 1, ADR 0066 — dwie tabele):
+#   strefy/baza.txt         — obraz bazowy: biblioteki, których potrzebuje każda aplikacja w strefie (GTK, dźwięk,
+#                             czcionki, curl i certyfikaty dla strefy pobierania, libdrm/libva dla naszej Mesy i FFmpeg);
+#   strefy/przegladarka.txt — warstwa przeglądarki: Firefox i to, czego z jego zależności nie ma w bazie.
 #
 #   python3 -I scripts/odswiez-strefe.py            — najnowsze wersje z Debiana 13 (trixie, -updates, -security)
 #
 # Łańcuch zaufania: InRelease każdej gałęzi sprawdza gpgv kluczami Debiana 13 z repo (strefy/klucze/debian-trixie.gpg,
 # skąd są — strefy/README.md); spis pakietów (Packages.xz) — sumą SHA-256 z podpisanego InRelease; każdy pakiet — sumą
-# z tabeli (scripts/zbuduj-strefe.sh). Zależności: pierwsza możliwa z alternatyw, bez wersji (bierzemy najnowsze).
+# z tabeli (scripts/zbuduj-strefe.sh). Zależności: pierwsza możliwa z alternatyw, bez wersji (bierzemy najnowsze);
+# zależność, która jest już w obrazie bazowym, nie trafia do warstwy (warstwa leży na bazie: gosc/warstwa.c).
 # Wynik zmienia się tylko, gdy Debian wyda nowe wersje — wtedy nowa wersja K1 (PATCH, poprawki przeglądarki).
 import lzma, os, re, subprocess, sys, tempfile, time, urllib.request, hashlib
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KLUCZE = os.path.join(REPO, "strefy", "klucze", "debian-trixie.gpg")
-TABELA = os.path.join(REPO, "strefy", "przegladarka.txt")
-# (archiwum, adres, gałąź) — późniejsza gałąź wygrywa (poprawki bezpieczeństwa nad zwykłymi)
 GALEZIE = [("debian", "https://deb.debian.org/debian", "trixie"),
            ("debian", "https://deb.debian.org/debian", "trixie-updates"),
            ("debian-security", "https://security.debian.org/debian-security", "trixie-security")]
-# Co ma być w obrazie: przeglądarka, jej polski interfejs, dane lokalizacji C.UTF-8 (libc-bin); od 0.10.5 (ADR 0046)
-# curl i zaufane certyfikaty — strefa pobierania aktualizacji (ten sam obraz, inny program startowy: gosc/pobieranie.c);
-# od 0.10.9 krok 6 libdrm2 — dla naszej Mesy (szybka grafika: scripts/zbuduj-mese.sh; sama Mesa nie jest z Debiana);
-# od 0.13.2 krok 2 libva2 i libva-drm2 — dla naszego FFmpeg (filmy H.264: scripts/zbuduj-ffmpeg.sh, ADR 0063 pkt 7).
-KORZENIE = ["firefox-esr", "firefox-esr-l10n-pl", "libc-bin", "curl", "ca-certificates", "libdrm2", "libva2",
-            "libva-drm2"]
+# Obrazy w kolejności: najpierw baza, potem warstwy na niej. (nazwa, korzenie, opis w nagłówku tabeli)
+# Baza: dane lokalizacji C.UTF-8 (libc-bin); od 0.10.5 (ADR 0046) curl i zaufane certyfikaty — strefa pobierania
+# aktualizacji (sama baza, inny program startowy: gosc/pobieranie.c); od 0.10.9 krok 6 libdrm2 — dla naszej Mesy (szybka
+# grafika: scripts/zbuduj-mese.sh; sama Mesa nie jest z Debiana); od 0.13.2 krok 2 libva2 i libva-drm2 — dla naszego
+# FFmpeg i sterownika VA strefy (ADR 0063); od 0.14.0 krok 1 (ADR 0066) to, czego okno aplikacji GTK potrzebuje od
+# systemu (GTK 3, dźwięk ALSA, D-Bus jako biblioteka, X11/XCB dla GTK, fontconfig z czcionkami).
+# Przeglądarka: Firefox ESR i jego polski interfejs.
+OBRAZY = [("baza", ["libc-bin", "curl", "ca-certificates", "libdrm2", "libva2", "libva-drm2", "libgtk-3-0t64",
+                    "libasound2t64", "libdbus-1-3", "libx11-xcb1", "libxcb-shm0", "libxcomposite1", "libxdamage1",
+                    "libxext6", "libxfixes3", "libxrandr2", "fontconfig"],
+           "obrazu bazowego stref (0.14.0 krok 1, ADR 0066)"),
+          ("przegladarka", ["firefox-esr", "firefox-esr-l10n-pl"],
+           "warstwy przeglądarki na obrazie bazowym (0.10.0 krok 2, ADR 0043; warstwa od 0.14.0 krok 1, ADR 0066)")]
 # Czego nie bierzemy, choć pakiety tego chcą: demony i narzędzia systemu (w strefie nie ma init-u Debiana ani
 # instalatora pakietów), powłoka i narzędzia, które jej używają (S14: strefa bez powłoki).
 POMIN = {"debconf", "dpkg", "perl-base", "systemd", "systemd-sysv", "dbus", "dbus-user-session", "dbus-bin",
@@ -79,17 +88,18 @@ def wpisy(tekst, archiwum):
             yield p
 
 
-def rozwiaz(pakiety):
+def rozwiaz(pakiety, korzenie, juz):
+    """The packages `korzenie` need, without those `juz` (an image below) has."""
     dostarcza = {}
     for n, p in pakiety.items():
         for d in p.get("Provides", "").split(","):
             d = d.strip().split(" ")[0]
             if d:
                 dostarcza.setdefault(d, []).append(n)
-    wybrane, kolejka = {}, list(KORZENIE)
+    wybrane, kolejka = {}, list(korzenie)
     while kolejka:
         n = kolejka.pop(0)
-        if n in wybrane or n in POMIN:
+        if n in wybrane or n in POMIN or n in juz:
             continue
         wybrane[n] = pakiety[n]
         for alt in (pakiety[n].get("Pre-Depends", "") + "," + pakiety[n].get("Depends", "")).split(","):
@@ -101,7 +111,7 @@ def rozwiaz(pakiety):
                 if a in POMIN:
                     wybor = ""
                     break
-                if a in wybrane or a in pakiety:
+                if a in wybrane or a in juz or a in pakiety:
                     wybor = a
                     break
                 if a in dostarcza:
@@ -119,17 +129,21 @@ def main():
     for archiwum, adres, galaz in GALEZIE:
         for p in wpisy(spis(adres, galaz), archiwum):
             pakiety[p["Package"]] = p
-    wybrane = rozwiaz(pakiety)
     chwila = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-    with open(TABELA, "w", encoding="utf-8") as t:
-        t.write("# Pakiety Debiana 13 obrazu strefy przeglądarki (0.10.0 krok 2, ADR 0043). Nie edytuj ręcznie:\n"
-                "# python3 -I scripts/odswiez-strefe.py. Budowa: scripts/zbuduj-strefe.sh (suma każdego pliku).\n"
-                f"# migawka {chwila} (zapasowe źródło: snapshot.debian.org/archive/<archiwum>/{chwila}/)\n"
-                "# pakiet wersja archiwum sha256 plik\n")
-        for n in sorted(wybrane):
-            p = wybrane[n]
-            t.write(f"{n} {p['Version']} {p['_archiwum']} {p['SHA256']} {p['Filename']}\n")
-    print(f"{len(wybrane)} pakietów, {sum(int(p['Size']) for p in wybrane.values()) >> 20} MiB → {TABELA}")
+    juz = {}
+    for nazwa, korzenie, opis in OBRAZY:
+        wybrane = rozwiaz(pakiety, korzenie, juz)
+        tabela = os.path.join(REPO, "strefy", f"{nazwa}.txt")
+        with open(tabela, "w", encoding="utf-8") as t:
+            t.write(f"# Pakiety Debiana 13 {opis}. Nie edytuj ręcznie:\n"
+                    "# python3 -I scripts/odswiez-strefe.py. Budowa: scripts/zbuduj-strefe.sh (suma każdego pliku).\n"
+                    f"# migawka {chwila} (zapasowe źródło: snapshot.debian.org/archive/<archiwum>/{chwila}/)\n"
+                    "# pakiet wersja archiwum sha256 plik\n")
+            for n in sorted(wybrane):
+                p = wybrane[n]
+                t.write(f"{n} {p['Version']} {p['_archiwum']} {p['SHA256']} {p['Filename']}\n")
+        print(f"{nazwa}: {len(wybrane)} pakietów, {sum(int(p['Size']) for p in wybrane.values()) >> 20} MiB → {tabela}")
+        juz.update(wybrane)
 
 
 if __name__ == "__main__":

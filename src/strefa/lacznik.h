@@ -53,7 +53,9 @@ int dns_odpowiedz(const uint8_t *b, size_t n, uint16_t id, const char *nazwa, ui
 #define LACZNIK_POBRANE "pobrane.k1"
 #define LACZNIK_CEL_MAKS K1_STREFA_CEL_MAKS
 enum { CEL_ODMOWA = -1, CEL_SIEC = 0, CEL_POBRANE = 1 };
-int lacznik_cel(const struct socks_cel *c, int pobieranie, int test);
+/* 0.14.0 step 1 (ADR 0066): by the zone's permissions (K1_ZGODA_* of its row) — INTERNET: every name and address;
+ * HOSTY: the list above and LACZNIK_POBRANE; neither: nothing at all (CEL_ODMOWA). */
+int lacznik_cel(const struct socks_cel *c, unsigned zgody, int test);
 /* What the download zone downloads, as nadzorca gives it: 1..LACZNIK_CEL_MAKS bytes of a-z, 0-9, ".", "-", "/", no "..",
  * not starting with "/". */
 int lacznik_cel_dobry(const char *s);
