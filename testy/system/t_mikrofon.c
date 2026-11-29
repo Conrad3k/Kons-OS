@@ -9,6 +9,7 @@
 
 #include "k1_dzwiek.h"
 #include "k1_opis.h"
+#include "k1_teraz.h"
 
 /* The microphone in the next STAN within `ms` (after `m` was sent): 1 and *mik. */
 static int stan_mikrofonu(int fd, struct k1_dzw_mik *mik, int ms)
@@ -122,25 +123,34 @@ void t_mikrofon(void)
 
 /* scripts/test-dzwiek.sh: once Ustawienia → Dźwięk shows "Powiedz coś", the test tone goes into the microphone (QEMU's
  * card records silence) — the script then sees the bar move. The tone lives in the service's process: a new one (the
- * service restarted, e.g. killed by the test earlier) gets it again — CI once recorded without it. */
+ * service restarted, e.g. killed by the test earlier) gets it again — CI once recorded without it. 0.14.0 step 1 (#272):
+ * CI recorded once more without it although the service's process was the same and the channel was not lost: the
+ * request was sent and the channel closed at once, and the service never said "ton testowy włączony". So the channel
+ * stays open while that process lives, and the request goes again (at most once a second) as long as "Powiedz coś" is
+ * on the screen — the tone on is the same state however often it is asked. */
 void t_mikrofon_opis(const struct k1_opis_el *el, int n)
 {
-    static long dla; /* the sound service's process that has the tone */
+    static long dla; /* the sound service's process the channel goes to */
+    static int fd = -1;
+    static double ostatnio;
     long pid;
-    int fd;
     for (int i = 0; i < n; i++)
         if (strncmp(el[i].nazwa, "Powiedz coś", sizeof el[i].nazwa) == 0) {
             pid = find_process("dzwiek");
-            if (pid <= 0 || pid == dla)
+            if (pid <= 0 || (pid == dla && k1_teraz() - ostatnio < 1.0))
                 return;
-            dla = pid;
-            fd = t_dzw_kanal(0, 0);
+            if (pid != dla || fd < 0) {
+                if (fd >= 0)
+                    close(fd);
+                fd = t_dzw_kanal(0, 0);
+            }
             if (fd >= 0)
                 t_dzw_wyslij(fd, k1_komunikat_nowy(K1_KOM_DZWIEK_MIKROFON, 0, K1_DZW_MIK_TESTOWY, 1, 0, 0, 0), -1);
-            k1_log(TAG, "mikrofon: ton testowy %s (usługa dźwięku: pid %ld)",
-                   fd >= 0 && !stracil(fd, 1) ? "włączony" : "NIE włączony", pid);
-            if (fd >= 0)
-                close(fd);
+            if (pid != dla)
+                k1_log(TAG, "mikrofon: ton testowy %s (usługa dźwięku: pid %ld)", fd >= 0 ? "włączony" : "NIE włączony",
+                       pid);
+            dla = pid;
+            ostatnio = k1_teraz();
             return;
         }
 }

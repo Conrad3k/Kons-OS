@@ -370,3 +370,7 @@ Krok 1a (2026-11-29, ADR 0066):
   - Testy lokalne (kontener, bez KVM): test-m1 12/12, test-strefa 113/113, test-aktualizacja-siec 31/31 — oba za drugim
     razem; pierwsze przebiegi: gość trybu 11 „potrójny błąd” w emulacji i pobieranie paczki stanęło w połowie (bez śladu
     w kodzie K1, za drugim razem przeszły).
+  - CI przebieg 445: test-dzwiek bez tonu testowego w mikrofonie (#272 — ten sam błąd był przed tym krokiem): program
+    testowy wysłał prośbę i od razu zamknął kanał, usługa dźwięku nigdy nie powiedziała „ton testowy włączony”, choć
+    jej proces był ten sam. Program testowy trzyma teraz kanał otwarty i ponawia prośbę (najwyżej raz na sekundę), póki
+    Ustawienia pokazują „Powiedz coś” (t_mikrofon.c).
