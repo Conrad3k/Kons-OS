@@ -47,13 +47,13 @@ bazowym), a to, który obraz jest właściwy, mówi **katalog Sklepu** — podpi
   nadzorca, więc aplikacja startuje także bez sieci. Zanim spis jest gotowy, nadzorca nie mówi gui ani oknu nic o stanie.
 - **Otwórz:** okno Sklepu prosi `URUCHOM_STREFE` c = 0 — tylko dla zainstalowanej aplikacji ze Sklepu.
 
-## Stan aplikacji (`STREFA_STAN`, obiekt `K1_STREFA_STAN_SKLEP`)
+## Stan aplikacji (`SKLEP_STAN`)
 Do okna Sklepu (fd 4) i do gui (fd 5), gdy się zmienia: `BRAK` (nie ma w katalogu i nie jest zainstalowana — okno jej nie
 pokazuje), `CZEKA` (d = minuty zwłoki), `DO_INSTALACJI`, `INNA_BAZA`, `POBIERA` (d = procent), `ZAINSTALOWANA`, `USUWA`;
-c = MiB obrazu; e = co poszło źle ostatnio (`MIEJSCE`, `POBIERANIE`, `OBRAZ`). Stan katalogu (obiekt
-`K1_STREFA_STAN_KATALOG`, tylko do okna): `NIE_MA`, `SPRAWDZA`, `DOBRY`, `STARY`, `BLAD`; b = 1 — K1 ma sieć.
-Typy komunikatów (8 bitów) są wszystkie zajęte — Sklep używa istniejących (`STREFA_STAN` z obiektem ≠ 0,
-`URUCHOM_STREFE` z polem d).
+c = MiB obrazu; e = co poszło źle ostatnio (`MIEJSCE`, `POBIERANIE`, `OBRAZ`). Stan katalogu (`SKLEP_KATALOG`,
+tylko do okna): `NIE_MA`, `SPRAWDZA`, `DOBRY`, `STARY`, `BLAD`; b = 1 — K1 ma sieć.
+Pierwsze typy komunikatów ponad 255 (od wersji 2 komunikatu typ ma 16 bitów — zmiana zaraz po kroku 2a); `URUCHOM_STREFE`
+z polem d (z danymi) zostaje.
 
 ## Granica zaufania
 - Katalog i obraz to bajty z sieci. Katalog sprawdza program zapisujący w swojej klatce (podpis, format, świeżość), obraz —

@@ -374,8 +374,7 @@ z wiersza aplikacji w K1), „Nie ma dostępu do”, „Pamięć na start”, �
 „Usunąć aplikację …?” z polem **„Usuń też dane aplikacji”** (logowanie i ustawienia — dysk strefy w skarbcu), domyślnie
 odznaczonym (D3: A — po ponownej instalacji jesteś dalej zalogowany); Esc albo kliknięcie obok = Anuluj. Póki K1 nie ma
 żadnej aplikacji ze Sklepu z wydania, ostatni kafelek to „Wkrótce” („Wkrótce: Discord”; tymczasowe do kroku 3).
-Okno nie widzi katalogu, obrazu, adresu ani ścieżki: wszystko wie od nadzorcy (fd 4, `KANAL_SKLEPU`: `STREFA_STAN`
-z obiektem `K1_STREFA_STAN_SKLEP` — stan aplikacji, `K1_STREFA_STAN_KATALOG` — stan katalogu) i prosi tylko o trzy
+Okno nie widzi katalogu, obrazu, adresu ani ścieżki: wszystko wie od nadzorcy (fd 4, `KANAL_SKLEPU`: `SKLEP_STAN` — stan aplikacji, `SKLEP_KATALOG` — stan katalogu) i prosi tylko o trzy
 rzeczy po kliknięciu (`URUCHOM_STREFE` c = `INSTALUJ` / `USUN`, d = 1 — z danymi; c = 0 — „Otwórz”, tylko zainstalowaną
 aplikację ze Sklepu). Zainstalowana aplikacja jest w menu Start i — po instalacji — na dolnym pasku (D2; odpina się jak
 każda), usunięta znika z paska i pulpitu (gui `sklep.c`). Jak to działa pod spodem: `docs/komponenty/sklep.md`. Moduły:

@@ -104,7 +104,7 @@ void rysuj_gora(void);
 void rysuj_okienko_paska(void);
 void odbierz_od_nadzorcy(void); /* fd 5: battery, session, network, zones, updates from nadzorca */
 void strefa_stan(const struct k1_komunikat *m); /* fd 5 (0.10.0): a zone did not start — the window that says why */
-/* sklep.c (0.14.0 step 2a): the applications from the Sklep — STREFA_STAN obiekt K1_STREFA_STAN_SKLEP from fd 5 */
+/* sklep.c (0.14.0 step 2a): the applications from the Sklep — SKLEP_STAN from fd 5 */
 void sklep_stan(const struct k1_komunikat *m);
 int sklep_w_menu(int nr); /* 1: zone nr's Start-menu line shows (a zone of the release; an installed application) */
 /* fd 5 (0.10.0 step 5): the sessions as the user set them — their names (Start menu, the zone's window on the bar) */

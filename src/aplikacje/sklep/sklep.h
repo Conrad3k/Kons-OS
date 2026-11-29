@@ -14,7 +14,7 @@
 
 extern struct k1_apl apl;
 
-/* What nadzorca said of each application from the Sklep (STREFA_STAN obiekt K1_STREFA_STAN_SKLEP) and of the catalog. */
+/* What nadzorca said of each application from the Sklep (SKLEP_STAN) and of the catalog. */
 struct sklep_stan {
     int znany;               /* a state came */
     int32_t stan, mib, d, blad;

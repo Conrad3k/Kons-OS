@@ -12,8 +12,8 @@ struct k1_komunikat k1_komunikat_nowy(enum k1_komunikat_typ typ, uint32_t obiekt
     struct k1_komunikat k;
     memset(&k, 0, sizeof k);
     k.wersja = K1_KOMUNIKAT_WERSJA;
-    k.typ = (uint8_t)typ;
-    k.dlugosc = sizeof k;
+    k.typ = (uint16_t)typ;
+    k.dlugosc = (uint8_t)sizeof k;
     k.obiekt = obiekt;
     k.a = a;
     k.b = b;
@@ -47,7 +47,7 @@ int k1_komunikat_sprawdz(const void *buf, size_t len, enum k1_kanal_kierunek kie
     return 0;
 }
 
-int k1_komunikat_z_deskryptorem(uint8_t typ, enum k1_kanal_kierunek kierunek)
+int k1_komunikat_z_deskryptorem(uint16_t typ, enum k1_kanal_kierunek kierunek)
 {
     return (typ == K1_KOM_KLIENT && kierunek == K1_KIER_STEROWANIE) ||
            (typ == K1_KOM_POWIERZCHNIA && kierunek == K1_KIER_DO_EKRANU) ||

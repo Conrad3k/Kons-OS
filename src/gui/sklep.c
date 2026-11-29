@@ -1,6 +1,5 @@
 /* K1 gui — the applications from the Sklep on the desktop (0.14.0 step 2a, the owner's D2: B — "też na pasku, ale da się
- * ją odpiąć; w menu Start też — jak każda aplikacja"). nadzorca tells us each one's state (fd 5: STREFA_STAN obiekt
- * K1_STREFA_STAN_SKLEP, after it read what skarbiec holds — sklep_okno.c): its Start-menu line shows only while it is
+ * ją odpiąć; w menu Start też — jak każda aplikacja"). nadzorca tells us each one's state (fd 5: SKLEP_STAN, after it read what skarbiec holds — sklep_okno.c): its Start-menu line shows only while it is
  * installed; when an install ends it goes onto the bar (once — the user unpins it like any other); when it is gone, off
  * the bar and the desktop. Part of gui (gui.h). */
 #include "gui.h"
