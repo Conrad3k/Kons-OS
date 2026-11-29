@@ -113,8 +113,11 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
 2. STAN KROKÓW (aktualizuje każdy czat: „[w toku: …]” w pierwszym commicie, „[x] PR #n” po scaleniu)
 --------------------------------------------------------------------------------------------------
      Krok                                                      Luki (punkt 5)   Zależy od   Decyzje        Rozmiar  ADR
-[ ]  1  Aplikacje ze Sklepu od środka: wiersz aplikacji,       L1–L5            0.13.2      T1–T4          L        0065
+[ ]  1  Aplikacje ze Sklepu od środka: wiersz aplikacji,       L1–L5            0.13.2      T1–T4          L        0066
         obraz bazowy, obraz aplikacji na K1-DANE
+        [w toku: Claude, gałąź claude/affectionate-goodall-zrrujx] — podzielony (2026-11-29): 1a = punkty a–c (wiersz
+        i zgody, obraz bazowy z warstwą przeglądarki, bez podwójnej pamięci podręcznej); 1b = punkty d–f (obraz aplikacji
+        w skarbcu, aplikacja próbna, test-sklep.sh)
 [ ]  2  Sklep: okno, katalog, instalacja, usuwanie,            L6–L9            1           D1–D3, T5, T6  L        0066
         aktualizacje obrazów, Ustawienia → Aplikacje, robot
 [ ]  3  Discord: obraz, program startowy z pobieraniem,        L10–L13          2           D4, T7–T9      L        0067
