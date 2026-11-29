@@ -204,7 +204,7 @@ wyjścia albo 128 + sygnał); `URUCHOM` jak od gui. W obrazie produkcyjnym tego 
   `strefa_dane_usun`) i program testowy (`URUCHOM_STREFE` c, `TEST_WYNIK` na końcu, -2: nie ruszyło).
 - Katalog Sklepu (0.14.0 krok 2a, ADR 0066 pkt 5, `sklep_katalog.c`): strefa pobierania + program zapisujący w trybie
   `K1_INST_SIEC_SKLEP` (`inst_sklep`), zwłoka obrazu, zgodność z obrazem bazowym, stan aplikacji (`sklep_stan`) do okna
-  Sklepu i gui (`sklep_okno.c`, `STREFA_STAN` z obiektem `K1_STREFA_STAN_SKLEP` / `_KATALOG`).
+  Sklepu i gui (`sklep_okno.c`, `SKLEP_STAN`, `SKLEP_KATALOG`).
 - Dekoder (0.8.0 krok 4, ADR 0032, `dekoder.c`): na `DEKODER` od klienta z tabeli klientów (0.8.2: Pliki — ten sam
   fd 6 co pendrive; Podgląd — jego fd 6, `podglad_kanal`, tylko `DEKODER`, nadawca UID 208; ADR 0037) — nowy proces `dekoder` w klatce (fd 3: kanał do klienta, obie strony z `SO_PASSCRED`; argument: numer
   aplikacji klienta), drugi koniec klientowi w `DEKODER_KANAL`. Jeden obraz na proces, jeden proces naraz, najwyżej

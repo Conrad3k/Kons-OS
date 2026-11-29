@@ -421,7 +421,8 @@ Krok 2a (2026-11-29, ADR 0066 pkt 5; decyzje właściciela D1: A, D2: B, D3: A):
     (po restarcie niezainstalowany obraz czeka od nowa — trwałe „widziane” razem z aktualizacjami obrazów w 2b).
   - T6: skrót obrazu bazowego w katalogu; inny niż baza tego K1 — „Potrzebna nowsza wersja K1”.
   - Typy komunikatów (8 bitów) były wszystkie zajęte: Sklep używa STREFA_STAN z obiektem SKLEP / KATALOG i pola d
-    URUCHOM_STREFE (z danymi). Szersze pole typu — „Później” (zmiana formatu wszystkich kanałów), zapisane w ADR.
+    URUCHOM_STREFE (z danymi). Zaraz po scaleniu 2a, osobnym PR-em (decyzja właściciela 2026-11-29, przygotowanie do 2b
+    i kroku 4): komunikat w wersji 2 — typ 16 bitów, Sklep na własnych typach SKLEP_STAN i SKLEP_KATALOG.
   - Spis zainstalowanych: nadzorca raz po starcie czyta linię każdej aplikacji ze skarbca i tę linię daje VMM-owi — linia
     .sklep z rdzenia obrazu testowego zniknęła; niezainstalowanej aplikacji nadzorca nie uruchamia (VMM nie startuje).
   - Okno Sklepu: aplikacja 10 (profil 26 — FILMY 27, POSREDNIK 34), tylko menu Start; kafelek „Wkrótce” (tymczasowy do

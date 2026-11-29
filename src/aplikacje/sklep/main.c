@@ -1,8 +1,8 @@
 /* K1 Sklep — native application (0.14.0 step 2a, ADR 0066 pkt 5; the owner's D1: A — its own window, D2: B, D3: A):
  * the applications from the Sklep — each a row of K1_STREFY in K1's own code (its name, colour, icon, permissions,
  * memory: k1_uslugi.h), only its image comes from the network. The window shows what nadzorca says of each (fd 4,
- * KANAL_SKLEPU: STREFA_STAN obiekt K1_STREFA_STAN_SKLEP — not in the catalog, waiting, to install, needs a newer K1,
- * downloading, installed, removing; obiekt K1_STREFA_STAN_KATALOG — the catalog) and asks for two things on the user's
+ * KANAL_SKLEPU: SKLEP_STAN — not in the catalog, waiting, to install, needs a newer K1, downloading, installed,
+ * removing; SKLEP_KATALOG — the catalog) and asks for two things on the user's
  * click (URUCHOM_STREFE c = INSTALUJ / USUN, d = 1: the data too; c = 0: open it). It never sees the catalog's bytes,
  * an image, an address or a path; installing, checking and removing are nadzorca's (sklep.c, sklep_katalog.c).
  * Sandbox: UID 209, the base of the applications. Documentation: docs/komponenty/aplikacje.md, docs/komponenty/sklep.md. */
@@ -47,11 +47,11 @@ static void odbierz(void)
             break;
         if (w == K1_ODB_KONIEC)
             k1_koniec(TAG, "nadzorca zamknął kanał");
-        if (w != K1_ODB_JEST || k.typ != K1_KOM_STREFA_STAN || k.obiekt == 0)
+        if (w != K1_ODB_JEST || (k.typ != K1_KOM_SKLEP_STAN && k.typ != K1_KOM_SKLEP_KATALOG))
             continue;
-        if (k.obiekt == K1_STREFA_STAN_KATALOG) {
+        if (k.typ == K1_KOM_SKLEP_KATALOG) {
             katalog = k.a, siec = k.b;
-        } else { /* K1_STREFA_STAN_SKLEP: a zone from the Sklep (checked) */
+        } else { /* a zone from the Sklep (checked) */
             struct sklep_stan *s = &stany[k.a];
             if (s->stan != k.b || !s->znany)
                 k1_log(TAG, "aplikacja %d: stan %d", (int)k.a, (int)k.b);

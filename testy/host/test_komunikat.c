@@ -23,7 +23,9 @@ static void naglowek(void)
     unsigned char big[40];
     EXPECT(ok(k, K1_KIER_STEROWANIE));
     EXPECT(zle(k, K1_KIER_DO_EKRANU)); /* type belongs to another direction */
-    k.wersja = 2;
+    k.wersja = 1; /* NEGATIVE: version 1 (8-bit types, until 0.14.0 before step 2b) */
+    EXPECT(zle(k, K1_KIER_STEROWANIE));
+    k.wersja = K1_KOMUNIKAT_WERSJA + 1;
     EXPECT(zle(k, K1_KIER_STEROWANIE));
     k.wersja = K1_KOMUNIKAT_WERSJA;
     k.dlugosc = 33;
@@ -40,8 +42,25 @@ static void naglowek(void)
     EXPECT(k1_komunikat_sprawdz(big + 1, sizeof k, K1_KIER_STEROWANIE, &out) == -1); /* unaligned, garbage */
     k.typ = 0;
     EXPECT(zle(k, K1_KIER_STEROWANIE));
-    k.typ = 255;
+    k.typ = K1_KOM_TYP_MAKS + 1;
     EXPECT(zle(k, K1_KIER_STEROWANIE));
+    k.typ = 0xffff;
+    EXPECT(zle(k, K1_KIER_STEROWANIE));
+    k.typ = K1_KOM_KLIENT | 0x100; /* the high byte counts: not KLIENT */
+    EXPECT(zle(k, K1_KIER_STEROWANIE));
+    {
+        /* version 2's bytes: version, length 32, the type little-endian at 2; a message of version 1 (version, type,
+         * length 32 as 16 bits) is refused */
+        struct k1_komunikat s = K(K1_KOM_SKLEP_KATALOG, 0, K1_SKLEP_KAT_DOBRY, 1, 0, 0, 0);
+        unsigned char b[32];
+        memcpy(b, &s, sizeof b);
+        EXPECT(b[0] == K1_KOMUNIKAT_WERSJA && b[1] == 32 && b[2] == (K1_KOM_SKLEP_KATALOG & 0xff) &&
+               b[3] == K1_KOM_SKLEP_KATALOG >> 8);
+        EXPECT(k1_komunikat_sprawdz(b, sizeof b, K1_KIER_OD_NADZORCY, &out) == 0 && out.typ == K1_KOM_SKLEP_KATALOG);
+        memcpy(b, &k, sizeof b);
+        b[0] = 1, b[1] = K1_KOM_KLIENT, b[2] = 32, b[3] = 0;
+        EXPECT(k1_komunikat_sprawdz(b, sizeof b, K1_KIER_STEROWANIE, &out) == -1);
+    }
 }
 
 static void klient(void)

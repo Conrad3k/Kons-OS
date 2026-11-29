@@ -24,7 +24,10 @@
 #include "k1_siec.h"
 #include "k1_wifi.h"
 
-#define K1_KOMUNIKAT_WERSJA 1
+/* 2 (0.14.0, before step 2b): the type takes 16 bits — 255 types of 8 bits were all used; the length 8 bits (always 32).
+ * Messages never leave one running K1 (every program of one image, built together; none is stored): no version 1 is
+ * read anywhere, a message of version 1 is refused like any other wrong one. */
+#define K1_KOMUNIKAT_WERSJA 2
 
 /* Channel directions: a type is valid in exactly one of them. */
 enum k1_kanal_kierunek {
@@ -574,14 +577,7 @@ enum k1_komunikat_typ {
                                   * from the Sklep, b=0) K1_STREFA_INSTALUJ / K1_STREFA_USUN its image (nadzorca's
                                   * sklep.c; the test program: TEST_WYNIK when done), d=1 (USUN only, 0.14.0 step 2a, the
                                   * owner's D3: A) delete the application's data too (its disk in skarbiec), e=0 */
-    K1_KOM_STREFA_STAN = 164,    /* obiekt=0, a=zone, b=K1_STREFA_* why it did not start or ended, c..e=0 (gui says it);
-                                  * 0.14.0 step 2a (the 8-bit types are all taken — one type, told apart by obiekt):
-                                  * obiekt=K1_STREFA_STAN_SKLEP — nadzorca → the Sklep window (fd 4) and gui: a=a zone from
-                                  * the Sklep, b=K1_SKLEP_* its state, c=MiB of its image (0..1024), d=while it downloads
-                                  * the percent 0..100, while it waits (K1_SKLEP_CZEKA) the minutes left 0..20, else 0,
-                                  * e=K1_SKLEP_BL_* what went wrong with its last job (0: nothing); obiekt=
-                                  * K1_STREFA_STAN_KATALOG — nadzorca → the Sklep window: a=K1_SKLEP_KAT_* the catalog,
-                                  * b=1 K1 has a network, c..e=0 */
+    K1_KOM_STREFA_STAN = 164,    /* obiekt=0, a=zone, b=K1_STREFA_* why it did not start or ended, c..e=0 (gui says it) */
     /* 0.10.0 step 5: the sessions as the user set them (nadzorca keeps them: strefy_ust.c) — nadzorca → gui (fd 5),
      * Ustawienia (fd 4) and ekran (its control channel, K1_KIER_STEROWANIE); after STREFA_NAZWA of every zone */
     K1_KOM_STREFY_STAN = 170,    /* obiekt=0, a=bit nr-1: zone nr remembers (STALA), b=1 the computer has virtualization,
@@ -730,7 +726,16 @@ enum k1_komunikat_typ {
     /* Ustawienia → nadzorca (fd 4) */
     K1_KOM_STREFA_GRAFIKA = 221,   /* obiekt=zone, a=1 on / 0 off (from its next start), b=which switch K1_PRZEL_* (0.13.5
                                     * step 2: 0 fast graphics and films, 1 the microphone), c..e=0 */
+    /* Since version 2 of the message (16-bit types) new types take the numbers from 256 on. */
+    /* 0.14.0 step 2a (ADR 0066 pkt 5): the Sklep — nadzorca → the Sklep window (its fd 4) and gui (fd 5), K1_KIER_OD_NADZORCY
+     * (until the 16-bit types: STREFA_STAN with obiekt 1 and 2) */
+    K1_KOM_SKLEP_STAN = 256,       /* obiekt=0, a=a zone from the Sklep, b=K1_SKLEP_* its state, c=MiB of its image (0..1024),
+                                    * d=while it downloads the percent 0..100, while it waits (K1_SKLEP_CZEKA) the minutes
+                                    * left 0..20, else 0, e=K1_SKLEP_BL_* what went wrong with its last job (0: nothing) */
+    K1_KOM_SKLEP_KATALOG = 257,    /* to the Sklep window only: obiekt=0, a=K1_SKLEP_KAT_* the catalog, b=1 K1 has a network,
+                                    * c..e=0 */
 };
+#define K1_KOM_TYP_MAKS K1_KOM_SKLEP_KATALOG /* the highest type in use (the checks: test_komunikat) */
 
 /* What happened to the connection (SIEC_WIFI_ZDARZENIE a). */
 enum k1_wifi_zdarzenie {
@@ -800,14 +805,12 @@ enum { K1_STREFA_BEZ_WIRTUALIZACJI = 1, K1_STREFA_ZA_MALO_PAMIECI = 2, K1_STREFA
  * did not match the tree: the VMM ended it, nadzorca deleted the image */
 #define K1_STREFA_STAN_MAKS 9
 enum { K1_STREFA_INSTALUJ = 1, K1_STREFA_USUN = 2 }; /* URUCHOM_STREFE c (the test program, 0.14.0 step 1b) */
-/* 0.14.0 step 2a (ADR 0066 pkt 5): STREFA_STAN obiekt; an application's state in the Sklep (b) — BRAK: not in the
+/* 0.14.0 step 2a (ADR 0066 pkt 5): an application's state in the Sklep (SKLEP_STAN b) — BRAK: not in the
  * catalog and not installed (the Sklep does not show it), CZEKA: in the catalog, its image waits K1_OGL_ZWLOKA after K1
  * first saw it, DO_INSTALACJI, INNA_BAZA: the catalog's image needs another base image (a newer K1), POBIERA, ZAINSTALOWANA,
  * USUWA; what went wrong (e) — MIEJSCE: no room in skarbiec, POBIERANIE: the download did not end well, OBRAZ: its image
- * was wrong (deleted); the catalog (a) — NIE_MA: not checked yet, SPRAWDZA, DOBRY, STARY: signed too long ago, BLAD:
- * the download or the signature */
-#define K1_STREFA_STAN_SKLEP 1
-#define K1_STREFA_STAN_KATALOG 2
+ * was wrong (deleted); the catalog (SKLEP_KATALOG a) — NIE_MA: not checked yet, SPRAWDZA, DOBRY, STARY: signed too long
+ * ago, BLAD: the download or the signature */
 enum { K1_SKLEP_BRAK = 0, K1_SKLEP_CZEKA = 1, K1_SKLEP_DO_INSTALACJI = 2, K1_SKLEP_INNA_BAZA = 3, K1_SKLEP_POBIERA = 4,
        K1_SKLEP_ZAINSTALOWANA = 5, K1_SKLEP_USUWA = 6 };
 #define K1_SKLEP_STAN_MAKS 6
@@ -1094,14 +1097,15 @@ enum { K1_PRZEL_GRAFIKA = 0, K1_PRZEL_MIKROFON = 1 };
 
 struct k1_komunikat {
     uint8_t wersja;   /* K1_KOMUNIKAT_WERSJA */
-    uint8_t typ;      /* enum k1_komunikat_typ */
-    uint16_t dlugosc; /* sizeof(struct k1_komunikat) = 32 */
+    uint8_t dlugosc;  /* sizeof(struct k1_komunikat) = 32 */
+    uint16_t typ;     /* enum k1_komunikat_typ: 1..K1_KOM_TYP_MAKS (version 2: 16 bits) */
     uint32_t obiekt;
     int32_t a, b, c, d, e;
     uint32_t zarezerwowane; /* must be 0 */
 };
 
 _Static_assert(sizeof(struct k1_komunikat) == 32, "k1_komunikat: unexpected size/padding");
+_Static_assert(offsetof(struct k1_komunikat, typ) == 2, "k1_komunikat: unexpected layout");
 _Static_assert(offsetof(struct k1_komunikat, obiekt) == 4, "k1_komunikat: unexpected layout");
 _Static_assert(offsetof(struct k1_komunikat, a) == 8, "k1_komunikat: unexpected layout");
 _Static_assert(offsetof(struct k1_komunikat, zarezerwowane) == 28, "k1_komunikat: unexpected layout");
@@ -1142,7 +1146,7 @@ int k1_komunikat_sprawdz(const void *buf, size_t len, enum k1_kanal_kierunek kie
 
 /* Whether a message type carries exactly one file descriptor (SCM_RIGHTS). Types not listed
  * carry none; receivers reject (and close) descriptors attached to any other message. */
-int k1_komunikat_z_deskryptorem(uint8_t typ, enum k1_kanal_kierunek kierunek);
+int k1_komunikat_z_deskryptorem(uint16_t typ, enum k1_kanal_kierunek kierunek);
 /* 1 for a request about files a client sends to skarbiec (K1_KOM_DOK_SPIS..OPROZNIJ, OTWORZ..WYBRANO, KAWALEK, KONIEC). */
 int k1_kom_dok_prosba(int typ);
 

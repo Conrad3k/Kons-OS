@@ -137,9 +137,11 @@ razy, a pamięć K1 liczy się do klatki strefy, która czytała pierwsza.
      aplikacja startuje też bez sieci; linia `.sklep` w rdzeniu obrazu testowego (krok 1b) zniknęła.
    - **Okno Sklepu** — aplikacja K1 `sklep` (numer 10, profil 26, UID 209; `FILMY` 27, `POSREDNIK` 34), kanał
      `KANAL_SKLEPU`: od nadzorcy stan każdej aplikacji i katalogu, do nadzorcy tylko „Zainstaluj”, „Usuń” (z danymi albo
-     bez) i „Otwórz” — nigdy katalog, obraz, adres ani ścieżka. Typy komunikatów (8 bitów) są wszystkie zajęte: Sklep
-     używa `STREFA_STAN` z obiektem `K1_STREFA_STAN_SKLEP` / `_KATALOG` i pola d `URUCHOM_STREFE` (z danymi); nowy typ
-     wymagałby szerszego pola typu — zmiana formatu wszystkich kanałów, nie w tym kroku. Stan idzie też do gui: menu
+     bez) i „Otwórz” — nigdy katalog, obraz, adres ani ścieżka. Typy komunikatów (8 bitów) były wszystkie zajęte: w kroku 2a Sklep
+     używał `STREFA_STAN` z obiektem 1 / 2; zaraz po nim (decyzja właściciela 2026-11-29) komunikat dostał wersję 2 —
+     **typ ma 16 bitów** (wersja 1 B, długość 1 B, typ 2 B; nadal 32 B, `k1_komunikat.h`) i Sklep ma własne typy
+     `SKLEP_STAN` (256) i `SKLEP_KATALOG` (257). Komunikaty nie wychodzą poza jeden działający K1 (wszystkie programy
+     z jednego obrazu, nic ich nie zapisuje), więc wersja 1 nigdzie nie jest potrzebna — odbiorca ją odrzuca. Stan idzie też do gui: menu
      Start pokazuje aplikację ze Sklepu tylko zainstalowaną, po instalacji przypina ją do paska (raz), po usunięciu
      zdejmuje z paska i pulpitu.
    - **Ustawienia → Miejsce:** obrazy aplikacji to osobna część „Aplikacje” (`K1_CZESC_APLIKACJE`), już nie „Strefy”.

@@ -1,6 +1,5 @@
 /* K1 nadzorca — the Sklep window's channel (0.14.0 step 2a, ADR 0066 pkt 5; KANAL_SKLEPU, the window's fd 4). nadzorca
- * tells the window the catalog's state and each application's (STREFA_STAN with obiekt K1_STREFA_STAN_KATALOG /
- * K1_STREFA_STAN_SKLEP — the 8-bit types are all taken) and takes its two requests: URUCHOM_STREFE c = INSTALUJ / USUN
+ * tells the window the catalog's state and each application's (SKLEP_KATALOG, SKLEP_STAN) and takes its two requests: URUCHOM_STREFE c = INSTALUJ / USUN
  * (d = 1: the application's data too — the owner's D3: A). The applications' states go to gui too (its fd 5, the channel
  * of the battery): the Start menu and the bar show what is installed (the owner's D2). Each state is sent when it
  * changes; a new channel (the window opened, gui restarted) gets them all. Part of nadzorca. */
@@ -32,7 +31,7 @@ static void stan(int nr)
     if (k1_strefa(nr)->zrodlo != K1_OBRAZ_SKLEP || !sklep_spis_gotowy()) /* not before we know what is installed */
         return;
     st = sklep_stan(nr, &mib, &d);
-    k = k1_komunikat_nowy(K1_KOM_STREFA_STAN, K1_STREFA_STAN_SKLEP, nr, st, mib, d, sklep_apl[nr].blad);
+    k = k1_komunikat_nowy(K1_KOM_SKLEP_STAN, 0, nr, st, mib, d, sklep_apl[nr].blad);
     wyslij(sklep_kanal, &do_okna[nr], &k);
     wyslij(gui(), &do_gui[nr], &k);
 }
@@ -41,8 +40,7 @@ void sklep_okno_katalog(void)
 {
     uint32_t a, r, d;
     int p, siec = siec_dla_stref(&a, &p, &r, &d);
-    struct k1_komunikat k = k1_komunikat_nowy(K1_KOM_STREFA_STAN, K1_STREFA_STAN_KATALOG, sklep_katalog_stan, siec != 0, 0,
-                                              0, 0);
+    struct k1_komunikat k = k1_komunikat_nowy(K1_KOM_SKLEP_KATALOG, 0, sklep_katalog_stan, siec != 0, 0, 0, 0);
     wyslij(sklep_kanal, &katalog, &k);
 }
 

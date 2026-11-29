@@ -75,8 +75,8 @@ nadzorca usuwa obraz; test `scripts/test-sklep.sh`. Od 0.14.0 krok 2a (ADR 0066 
 **katalog Sklepu** `k1-sklep.bin` (`k1_sklep.h`: wersja wydania z obrazami, skrót obrazu bazowego, linie obrazów; podpis jak
 ogłoszenie, 7 dni, odświeża „Ogłoszenie dnia”) — sprawdza program zapisujący (tryb `K1_INST_SIEC_SKLEP`), nadzorca
 `sklep_katalog.c` (zwłoka obrazu 20 min, inna baza) instaluje tylko potwierdzony obraz; spis zainstalowanych raz po starcie;
-**okno Sklepu** (aplikacja 10, `KANAL_SKLEPU`, szkic B „Kafelki”), gui `sklep.c` (menu Start, pasek); typy komunikatów
-(8 bitów) są wszystkie zajęte — nowy komunikat = nowe znaczenie istniejącego typu po polu `obiekt` (jak `STREFA_STAN`). W testach z rdzeniem na `/dev/vda` — dyski virtio od 0x1b
+**okno Sklepu** (aplikacja 10, `KANAL_SKLEPU`, szkic B „Kafelki”), gui `sklep.c` (menu Start, pasek; `SKLEP_STAN`,
+`SKLEP_KATALOG`). Od wersji 2 komunikatu (zaraz po kroku 2a) **typ ma 16 bitów** — nowe typy od 256 (`K1_KOM_TYP_MAKS`). W testach z rdzeniem na `/dev/vda` — dyski virtio od 0x1b
 (`uruchom-qemu.sh --obraz-strefy PLIK[,PLIK…]`). ISO nie ma obrazu przeglądarki (jądro bez napędu CD). ISO/USB mają GRUB-a — zostaje (ADR 0058; „tymczasowy do 0.13” z ADR 0010 zamknięty).
 
 **System plików po starcie** (ADR 0004): `/` — tmpfs tylko do odczytu z trzema katalogami: `rdzen`
@@ -262,7 +262,8 @@ Ctrl/Shift przy kliknięciu: `apl.mody` (ekran podaje je w `WSKAZNIK` e, 0.8.2).
 5. `docs/komponenty/<nazwa>.md` (sprawdza `sprawdz-czytelnosc.py`), wiersz w tabeli `docs/komponenty/nadzorca.md`, ADR
    jeśli zmienia architekturę, `docs/RYZYKA.md`, słownik.
 
-**Nowy komunikat albo kanał:** typ w `k1_komunikat.h` z kierunkiem i zakresami pól, sprawdzanie w pliku swojej grupy
+**Nowy komunikat albo kanał:** typ w `k1_komunikat.h` z kierunkiem i zakresami pól (następny wolny numer od 256 —
+podnieś `K1_KOM_TYP_MAKS`; nie dokładaj znaczeń istniejącym typom po polu `obiekt`), sprawdzanie w pliku swojej grupy
 `src/wspolne/k1_kom_<kanał>.c` (nowa grupa — nowy plik i jedno wywołanie w `sprawdz_typ`, `k1_komunikat.c`); dla nowego formatu —
 nagłówek w `src/wspolne/` ze stałym układem (`_Static_assert` na rozmiar i przesunięcia), sprawdzanie bez
 założeń o wyrównaniu (`memcpy`), test `testy/host/test_*.c` (ASan/UBSan), fuzzing `testy/host/fuzz_*.c`

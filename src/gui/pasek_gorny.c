@@ -96,11 +96,11 @@ void odbierz_od_nadzorcy(void)
             gora.brudna = 1;
             continue;
         }
-        if (w == K1_ODB_JEST && m.typ == K1_KOM_STREFA_STAN && m.obiekt == K1_STREFA_STAN_SKLEP) { /* 0.14.0 step 2a */
+        if (w == K1_ODB_JEST && m.typ == K1_KOM_SKLEP_STAN) { /* 0.14.0 step 2a */
             sklep_stan(&m);
             continue;
         }
-        if (w == K1_ODB_JEST && m.typ == K1_KOM_STREFA_STAN && m.obiekt == 0) { /* 0.10.0: a zone did not start */
+        if (w == K1_ODB_JEST && m.typ == K1_KOM_STREFA_STAN) { /* 0.10.0: a zone did not start */
             strefa_stan(&m);
             continue;
         }

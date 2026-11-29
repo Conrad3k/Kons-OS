@@ -38,15 +38,11 @@ static int klient(const struct k1_komunikat *k)
     return k->b == 0;
 }
 
-/* STREFA_STAN: why a zone did not start (obiekt 0); 0.14.0 step 2a — an application in the Sklep, the catalog. */
-static int strefa_stan(const struct k1_komunikat *k)
+/* SKLEP_STAN (0.14.0 step 2a): an application in the Sklep. */
+static int sklep_stan(const struct k1_komunikat *k)
 {
-    if (k->obiekt == K1_STREFA_STAN_SKLEP)
-        return k1_strefa_ze_sklepu(k->a) && w(k->b, 0, K1_SKLEP_STAN_MAKS) && w(k->c, 0, 1024) &&
-               w(k->d, 0, k->b == K1_SKLEP_POBIERA ? 100 : k->b == K1_SKLEP_CZEKA ? 20 : 0) && w(k->e, 0, K1_SKLEP_BL_MAKS);
-    if (k->obiekt == K1_STREFA_STAN_KATALOG)
-        return w(k->a, 0, K1_SKLEP_KAT_MAKS) && w(k->b, 0, 1) && zera(k, 2);
-    return k->obiekt == 0 && w(k->a, 1, K1_STREFY_MAKS) && w(k->b, 1, K1_STREFA_STAN_MAKS) && zera(k, 2);
+    return k->obiekt == 0 && k1_strefa_ze_sklepu(k->a) && w(k->b, 0, K1_SKLEP_STAN_MAKS) && w(k->c, 0, 1024) &&
+           w(k->d, 0, k->b == K1_SKLEP_POBIERA ? 100 : k->b == K1_SKLEP_CZEKA ? 20 : 0) && w(k->e, 0, K1_SKLEP_BL_MAKS);
 }
 
 /* INST_ZADANIE c: 0.10.5 a test of a network update (0/1); 0.13.0 step 3 the report's bytes. */
@@ -244,7 +240,12 @@ int k1_kom_sprawdz_nadzorca(const struct k1_komunikat *k, enum k1_kanal_kierunek
                (k->c == 0 || (k->b == 0 && k1_strefa_ze_sklepu(k->a))) && w(k->d, 0, k->c == K1_STREFA_USUN) &&
                zera(k, 4);
     case K1_KOM_STREFA_STAN:
-        return kier == K1_KIER_OD_NADZORCY && strefa_stan(k);
+        return kier == K1_KIER_OD_NADZORCY && k->obiekt == 0 && w(k->a, 1, K1_STREFY_MAKS) &&
+               w(k->b, 1, K1_STREFA_STAN_MAKS) && zera(k, 2);
+    case K1_KOM_SKLEP_STAN: /* 0.14.0 step 2a */
+        return kier == K1_KIER_OD_NADZORCY && sklep_stan(k);
+    case K1_KOM_SKLEP_KATALOG:
+        return kier == K1_KIER_OD_NADZORCY && k->obiekt == 0 && w(k->a, 0, K1_SKLEP_KAT_MAKS) && w(k->b, 0, 1) && zera(k, 2);
     case K1_KOM_BATERIA_ARCH:
         return kier == K1_KIER_OD_NADZORCY && k->obiekt == 0 && w(k->a, 8, 8 + K1_BAT_ARCH_SESJE * 8 + K1_BAT_ARCH_PROBKI) &&
                w(k->b, 0, K1_BAT_ARCH_SESJE) && zera(k, 2);
