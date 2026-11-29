@@ -1,7 +1,7 @@
 # K1 Glina — motyw Claude Code w stylu Kons K1
 
 Wygląd aplikacji Claude (komputer i telefon) według `docs/WYGLAD.md`. To nie jest część systemu K1: nie trafia do obrazu,
-nie buduje go `make` i nie testuje CI.
+nie buduje go `make` i nie testuje CI. To jedynie zmiana wyglądu czatów w Claude Code.
 
 - **Kolory motywów okien K1:** kremowy papier za dnia (`#FAF9F6`, tekst `#1F1E1C`), ciepła noc wieczorem (`#262523`,
   tekst `#EEEBE5`), akcent terakota (`#BC5A37` / `#D97757`).
