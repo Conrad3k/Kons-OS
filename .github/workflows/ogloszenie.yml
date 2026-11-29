@@ -47,4 +47,9 @@ jobs:
           fi
           build/obj/wydanie odswiez build/ogl/we/k1-ogloszenie2.bin "$(date -u +%s)" build/ogl/wy/k1-ogloszenie2.bin
           gh release upload "$TAG" build/ogl/wy/k1-ogloszenie2.bin --clobber
+          # 0.14.0 krok 2a (ADR 0066 pkt 5): katalog Sklepu tak samo (wydanie sprzed 0.14 go nie ma)
+          if gh release download "$TAG" -p k1-sklep.bin -D build/ogl/we; then
+            build/obj/wydanie odswiez-sklep build/ogl/we/k1-sklep.bin "$(date -u +%s)" build/ogl/wy/k1-sklep.bin
+            gh release upload "$TAG" build/ogl/wy/k1-sklep.bin --clobber
+          fi
           echo "### Ogłoszenie dnia: $TAG podpisane $(date -u '+%Y-%m-%d %H:%M') UTC" >> "$GITHUB_STEP_SUMMARY"

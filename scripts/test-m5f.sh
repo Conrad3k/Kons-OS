@@ -51,13 +51,18 @@ def koniec():
     q.koniec()
 
 def aktualizacje(g):
-    """0.10.5 step 1: Ustawienia → Aktualizacje from the Start menu (3rd row, section 11); (window x, y, state line)."""
-    klik(int(g.group(1)), int(g.group(2)))
-    m = czekaj(r"menu Start otwarte \(pierwszy wiersz (\d+),(\d+) co (\d+)", czas=20)
-    if not m:
-        return None
-    klik(int(m.group(1)), int(m.group(2)) + 2 * int(m.group(3)))
-    o = czekaj(r"K1-EKRAN: okno (\d+) \(ustawienia\) (\d+)x(\d+) w (\d+),(\d+)", czas=30)
+    """0.10.5 step 1: Ustawienia → Aktualizacje — Ustawienia from the bottom bar (its 3rd application; 0.14.0 step 2a: no
+    longer the Start menu's 3rd row — the menu opens at the end of its list, and with the row "Sklep" that row is above
+    what it shows), section 11; (window x, y, state line). A click the cursor did not reach (a USB device that appears
+    meanwhile takes QEMU's moves for a moment: run "starsza") is tried again, up to three times."""
+    okno = r"K1-EKRAN: okno (\d+) \(ustawienia\) (\d+)x(\d+) w (\d+),(\d+)"
+    o = None
+    for _ in range(3):
+        n = q.ile(okno)
+        klik(int(g.group(3)) + 2 * int(g.group(5)), int(g.group(4)))
+        o = czekaj(okno, od=n, czas=20)
+        if o:
+            break
     sk = czekaj(r"K1-USTAWIENIA: układ: sekcje od (\d+),(\d+) co (\d+)", czas=30)
     if not (o and sk):
         return None

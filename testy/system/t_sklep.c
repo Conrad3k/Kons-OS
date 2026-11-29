@@ -3,15 +3,25 @@
  * and the test server on its "router", which gives the test application's image — good on the 1st and 5th request,
  * cut short on the 2nd, with a changed data block on the 3rd, with a changed hash block on the 4th. This program asks
  * nadzorca (URUCHOM_STREFE c) to install and delete it and starts it (TRYB_SKLEP); each step's result goes to the log,
- * the script reads it and what nadzorca, the VMM and the guest said. */
+ * the script reads it and what nadzorca, the VMM and the guest said. 0.14.0 step 2a: the server gives the Sklep's catalog
+ * too — nadzorca installs only an image the catalog names and confirms after its waiting: until then the request is not
+ * started (-2) and we ask again. At the end the Sklep window opens and the screen's description goes to the log (as
+ * t_opis): the script clicks the window by names. */
 #include "k1_test.h"
 
 #define APL K1_STREFA_APLIKACJA_PROBNA
 #define INSTALACJA_S 1500 /* the download zone in the emulation: its boot is most of it */
 
+#define KATALOG_S 1800 /* the catalog: two downloads (a waiting of 20 s in the test between) */
+
 static int instaluj(const char *opis)
 {
-    int r = zapytaj(k1_komunikat_nowy(K1_KOM_URUCHOM_STREFE, 0, APL, 0, K1_STREFA_INSTALUJ, 0, 0), NULL, INSTALACJA_S);
+    int r = -2;
+    for (int i = 0; i < KATALOG_S / 3 && r == -2; i++) { /* -2: not started — the catalog not confirmed yet */
+        r = zapytaj(k1_komunikat_nowy(K1_KOM_URUCHOM_STREFE, 0, APL, 0, K1_STREFA_INSTALUJ, 0, 0), NULL, INSTALACJA_S);
+        if (r == -2)
+            msleep(3000);
+    }
     czekaj_strefa(0, 120); /* the download zone ends after the file */
     k1_log(TAG, "sklep: instalacja (%s): %s", opis, r == 0 ? "zainstalowana" : "nieudana");
     return r;
@@ -73,6 +83,6 @@ int t_sklep_scenariusz(void)
     instaluj("dobry obraz znowu");
     uruchom("zainstalowana znowu");
     k1_log(TAG, "sklep: koniec scenariusza");
-    for (;;)
-        pause();
+    zapytaj(k1_komunikat_nowy(K1_KOM_URUCHOM, 0, K1_APL_SKLEP, 0, 0, 0, 0), NULL, 10); /* step 2a: the window */
+    return t_opis_scenariusz(); /* the screen's description: the script clicks by names */
 }

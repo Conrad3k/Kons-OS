@@ -15,6 +15,13 @@ int rozm_aplikacja(uint32_t klucz)
     [nr] = sizeof(menu) > 1,
 static const int8_t w_menu[K1_STREFY_MAKS + 1] = { K1_STREFY(X_MENU) };
 #undef X_MENU
+/* …of the release: on the bar and the desktop at the first start (0.14.0 step 2a: an application from the Sklep — only
+ * when it is installed, gui's sklep.c) */
+#define X_DOMYSLNA(n, nr, profil, uid, obraz, tytul, sesja, pamiec, procesory, kolor, trwalosc, ikona, log, menu, okno,  \
+                   grafika, poch, baza, zgody, zrodlo, opis)                                                           \
+    [nr] = sizeof(menu) > 1 && K1_OBRAZ_##zrodlo == K1_OBRAZ_WYDANIE,
+static const int8_t domyslna[K1_STREFY_MAKS + 1] = { K1_STREFY(X_DOMYSLNA) };
+#undef X_DOMYSLNA
 
 int rozm_strefa(uint32_t klucz)
 {
@@ -43,7 +50,7 @@ void rozm_domyslne(struct rozmieszczenie *r, const int *domyslne, int wierszy)
     memset(r, 0, sizeof *r);
     r->ikony[r->n_ikon++].klucz = ROZM_KOSZ;
     for (uint32_t k = 1; k <= ROZM_STREFA + K1_STREFY_MAKS; k = k == K1_APL_MAKS ? ROZM_STREFA + 1 : k + 1)
-        if (rozm_aplikacja(k) ? domyslne[k] > 0 : rozm_strefa(k) != 0) { /* -1: a window of K1 itself (never there) */
+        if (rozm_aplikacja(k) ? domyslne[k] > 0 : rozm_strefa(k) != 0 && domyslna[rozm_strefa(k)]) { /* -1: K1's own */
             r->pasek[r->n_pasek++] = k;
             r->ikony[r->n_ikon++].klucz = k;
         }

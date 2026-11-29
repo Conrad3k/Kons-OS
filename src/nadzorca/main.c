@@ -154,6 +154,8 @@ static void okresowe(void)
     akt_ustawienie_okresowe(); /* 0.10.5 step 2b: updates through the network */
     akt_okresowe(t);
     sklep_okresowe(t); /* 0.14.0 step 1b */
+    sklep_katalog_okresowe(t); /* 0.14.0 step 2a: the Sklep's catalog, what is installed */
+    sklep_okno_okresowe();
     if (zasoby_kanal >= 0 && t >= nastepny_raport) {
         raport_zasobow();
         nastepny_raport = t + 1.0;
@@ -186,6 +188,7 @@ int main(void)
             { &do_skarb, obsluz_do_skarb },        /* step 3: files to the zones, their changed versions */
             { &sklep_czytaj, obsluz_sklep_pobrane }, /* 0.14.0 step 1b: an application's image from the download zone */
             { &sklep_skarb, obsluz_sklep_skarb },    /* …written into skarbiec */
+            { &sklep_kanal, obsluz_sklep_okno },     /* 0.14.0 step 2a: the Sklep window */
 #define X_KANAL_STREFY(n, nr, ...) { &strefa_kanal[nr], obsluz_strefe_##n },
             K1_STREFY(X_KANAL_STREFY) /* 0.10.0 step 2: each zone's connections (strefy_siec.c) */
 #undef X_KANAL_STREFY

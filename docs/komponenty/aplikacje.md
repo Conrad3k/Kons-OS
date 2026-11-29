@@ -362,6 +362,27 @@ hoście (`make build/obj/pomiar_podgladu`, zdjęcie 1600 × 1600, -O2): klatka d
 do bitu, `test_przybornik`; zyskuje każde okno). Log po każdym ruchu (najwyżej raz na ruch): „ruch: klatek n w t ms,
 najdłuższa x ms, ostra y ms”.
 
+### Sklep
+(0.14.0 krok 2a, ADR 0066 pkt 5, `src/aplikacje/sklep/`, UID 209, profil 26) — **aplikacje ze Sklepu**: obce aplikacje,
+każda w swojej strefie (Discord od kroku 3). Okno 720 × 520, wygląd: szkic B „Kafelki” (decyzja właściciela D2,
+`docs/WYGLAD.md`): z lewej tytuł „Sklep” i kafelki aplikacji (ikona w kolorze aplikacji, nazwa, rozmiar obrazu), z prawej
+szczegóły wybranej — ikona, nazwa, „ok. N MB na dysku”, co można teraz zrobić (**„Zainstaluj”**; „Do instalacji za N min”
+— zwłoka nowego obrazu; „Potrzebna nowsza wersja K1”; „Pobieram… N %” z paskiem; **„Otwórz”** i **„Usuń”**; „Usuwam…”),
+co poszło źle (brak miejsca, pobieranie, uszkodzony obraz), opis, „Ma dostęp do” (słowa z tabeli `K1_ZGODY` — tylko zgody
+z wiersza aplikacji w K1), „Nie ma dostępu do”, „Pamięć na start”, „Po zamknięciu”. Pod kafelkami — stan katalogu
+(„Sprawdzam Sklep…”, „Bez internetu. Sklep sprawdzę później.”, „Nie udało się sprawdzić Sklepu.”). **„Usuń”** pyta
+„Usunąć aplikację …?” z polem **„Usuń też dane aplikacji”** (logowanie i ustawienia — dysk strefy w skarbcu), domyślnie
+odznaczonym (D3: A — po ponownej instalacji jesteś dalej zalogowany); Esc albo kliknięcie obok = Anuluj. Póki K1 nie ma
+żadnej aplikacji ze Sklepu z wydania, ostatni kafelek to „Wkrótce” („Wkrótce: Discord”; tymczasowe do kroku 3).
+Okno nie widzi katalogu, obrazu, adresu ani ścieżki: wszystko wie od nadzorcy (fd 4, `KANAL_SKLEPU`: `STREFA_STAN`
+z obiektem `K1_STREFA_STAN_SKLEP` — stan aplikacji, `K1_STREFA_STAN_KATALOG` — stan katalogu) i prosi tylko o trzy
+rzeczy po kliknięciu (`URUCHOM_STREFE` c = `INSTALUJ` / `USUN`, d = 1 — z danymi; c = 0 — „Otwórz”, tylko zainstalowaną
+aplikację ze Sklepu). Zainstalowana aplikacja jest w menu Start i — po instalacji — na dolnym pasku (D2; odpina się jak
+każda), usunięta znika z paska i pulpitu (gui `sklep.c`). Jak to działa pod spodem: `docs/komponenty/sklep.md`. Moduły:
+`main.c` (stan od nadzorcy, mysz, klawisze), `widok.c` (jedyny układ: kafelki, szczegóły, okienko pytania). W menu Start
+(nie na pasku przy pierwszym starcie). Opis ekranu: kafelki (`K1_EL_KAFELEK`, nazwa aplikacji z wiersza), przyciski,
+pole „Usuń też dane aplikacji”; postęp pobierania — miejsce zmienne.
+
 ## Granica zaufania
 Klienci ekranu w roli **aplikacja**: tylko własne okna. Ustawienia jako jedyna mogą zmieniać
 ustawienia (ekran sprawdza rolę i UID) — poza domyślną aplikacją typu pliku, którą od 0.8.2 zmieniają też Pliki

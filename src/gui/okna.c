@@ -25,7 +25,8 @@ int strefa_pozycji(int apl)
 
 int menu_strefy(int apl)
 {
-    return apl > POZYCJA_MENU_STREFY(0) && apl <= POZYCJE_MAKS && aplikacje[apl].strefa_w_menu;
+    return apl > POZYCJA_MENU_STREFY(0) && apl <= POZYCJE_MAKS && aplikacje[apl].strefa_w_menu &&
+           sklep_w_menu(strefa_pozycji(apl)); /* 0.14.0 step 2a: an application from the Sklep — while installed */
 }
 
 uint32_t klucz_pozycji(int apl)

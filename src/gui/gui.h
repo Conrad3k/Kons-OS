@@ -104,6 +104,9 @@ void rysuj_gora(void);
 void rysuj_okienko_paska(void);
 void odbierz_od_nadzorcy(void); /* fd 5: battery, session, network, zones, updates from nadzorca */
 void strefa_stan(const struct k1_komunikat *m); /* fd 5 (0.10.0): a zone did not start — the window that says why */
+/* sklep.c (0.14.0 step 2a): the applications from the Sklep — STREFA_STAN obiekt K1_STREFA_STAN_SKLEP from fd 5 */
+void sklep_stan(const struct k1_komunikat *m);
+int sklep_w_menu(int nr); /* 1: zone nr's Start-menu line shows (a zone of the release; an installed application) */
 /* fd 5 (0.10.0 step 5): the sessions as the user set them — their names (Start menu, the zone's window on the bar) */
 void strefy_sesje(const struct k1_komunikat *m);
 const char *nazwa_sesji(int nr); /* the session's name of zone nr ("" for a zone without one) */
@@ -170,13 +173,12 @@ void bateria_okienko_wskaznik(const struct k1_komunikat *m); /* coordinates of t
 #define DOK_PAD 8
 #define DOK_WYS (EL + 2 * DOK_PAD)
 /* the widest bar: every application, pinned or running (the surface; the bar itself is centred in it) — zones with a
- * window only (the download zone of 0.10.5 never has one on the bar), and only those of the release: k1: tymczasowe —
- * usunąć w 0.14.0 krok 2 (the Sklep's bar — D2, with new reference images the owner accepts: the surface, and so the
- * images of test-wzorce, would grow by an item for each application from the Sklep; until then one more than fits is
- * left off the bar — zbierz) */
+ * window only (the download zone of 0.10.5 never has one on the bar); 0.14.0 step 2a (the owner's D2: B): an application
+ * from the Sklep twice — its pinned line and its running window (the temporary of step 1b, release zones only, is gone;
+ * one more than fits is still left off the bar — zbierz) */
 #define X_DOK_STREFA(n_, nr_, profil_, uid_, obraz_, tytul_, sesja_, pamiec_, procesory_, kolor_, trwalosc_, ikona_, log_, \
                      menu_, okno_, grafika_, poch_, baza_, zgody_, zrodlo_, ...)                                       \
-    +((okno_) && K1_OBRAZ_##zrodlo_ == K1_OBRAZ_WYDANIE)
+    +((okno_) ? (K1_OBRAZ_##zrodlo_ == K1_OBRAZ_SKLEP ? 2 : 1) : 0)
 enum { DOK_ELEMENTY = K1_APL_MAKS + 0 K1_STREFY(X_DOK_STREFA) }; /* items after Start the surface has room for */
 #define DOK_SZER (DOK_PAD + EL + 13 + DOK_ELEMENTY * (EL + ODST) + 9 + DOK_PAD)
 void rysuj_dok(void);

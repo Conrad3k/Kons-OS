@@ -53,8 +53,8 @@ void obsluz_test(void)
         uruchom_aplikacje(k.a);
         odpowiedz_testowi(0, -1);
     } else if (k.typ == K1_KOM_URUCHOM_STREFE && k.c != 0) { /* 0.14.0 step 1b: an image of the Sklep — the answer when done */
-        if (sklep_prosba(k.a, k.c, 1) != 0)
-            odpowiedz_testowi(-1, -1);
+        if (sklep_prosba(k.a, k.c, 1, k.d) != 0)
+            odpowiedz_testowi(-2, -1); /* 0.14.0 step 2a: -2 = not started (the catalog not ready yet, busy) */
     } else if (k.typ == K1_KOM_URUCHOM_STREFE) { /* 0.10.0: also a hostile guest (b: its test mode) */
         strefa_uruchom(k.a, k.b, 1);
         odpowiedz_testowi(0, -1);

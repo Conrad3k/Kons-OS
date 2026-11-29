@@ -119,8 +119,11 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
 [x]  1b Aplikacje ze Sklepu od środka (punkty d–f): obraz      L3, L5           1a          T4             L        0066
         aplikacji w skarbcu, aplikacja próbna, test-sklep.sh — PR #276
         (krok 1 podzielony 2026-11-29 — plan na to pozwala; w nowym czacie: „wykonaj Krok 1b z docs/PLAN-0.14.0.txt”)
-[ ]  2  Sklep: okno, katalog, instalacja, usuwanie,            L6–L9            1           D1–D3, T5, T6  L        0066
-        aktualizacje obrazów, Ustawienia → Aplikacje, robot
+[x]  2a Sklep (punkty a, b, f; część „Aplikacje” w Miejscu):   L6, L7, L9       1           D1–D3, T5, T6  L        0066
+        katalog, okno, instalacja, usuwanie — PR #277
+[ ]  2b Sklep (punkty c–e): aktualizacje obrazów w tle,         L8               2a          —              M        0066
+        Ustawienia → Aplikacje, robot
+        (krok 2 podzielony 2026-11-29 za zgodą właściciela; w nowym czacie: „wykonaj Krok 2b z docs/PLAN-0.14.0.txt”)
 [ ]  3  Discord: obraz, program startowy z pobieraniem,        L10–L13          2           D4, T7–T9      L        0067
         Electron w kompozytorze strefy, 500 MiB, ikona
 [ ]  4  Rozmowy głosowe: zgoda „mikrofon” aplikacji (mikrofon   L14–L16          3, 0.13.5   D5, T11        M–L      0068
@@ -263,11 +266,14 @@ KROK 5: Porządki; wydanie 0.14.0                                        S–M
 Podjęte przez właściciela (2026-11-27, ADR 0064): 0.14 Aplikacje przed Audytem (0.15); tylko Sklep, bez wgrywania
 z pendrive'a; robot pomaga, ale jego błąd przy aplikacji nie zatrzymuje wydań; pierwsza aplikacja — Discord; pamięć na
 start przy każdej aplikacji osobno, Discord — 500 MiB.
-[!] D1 (krok 2) Gdzie jest Sklep: A — osobne okno „Sklep” w menu Start (rekomendacja: łatwo znaleźć, jedna rola);
+Podjęte 2026-11-29 (krok 2a, szkice z hosta w obu motywach): D1: A (osobne okno „Sklep” w menu Start); D2: B „Kafelki”
+(kafelki z lewej, szczegóły wybranej z prawej) — zainstalowana aplikacja trafia do menu Start i na dolny pasek, skąd da
+się ją odpiąć jak każdą; D3: A (pytanie „Usuń też dane aplikacji”, domyślnie odznaczone).
+[x] D1 (krok 2) Gdzie jest Sklep: A — osobne okno „Sklep” w menu Start (rekomendacja: łatwo znaleźć, jedna rola);
     B — część Ustawień (Ustawienia → Aplikacje → „Dodaj”). Nazwa okna — „Sklep” (z rozmowy), chyba że wolisz inną.
-[!] D2 (krok 2) Wygląd Sklepu — szkice do wyboru; czy zainstalowana aplikacja trafia też na dolny pasek (rekomendacja:
+[x] D2 (krok 2) Wygląd Sklepu — szkice do wyboru; czy zainstalowana aplikacja trafia też na dolny pasek (rekomendacja:
     tylko do menu Start, przypinasz sam — jak dziś aplikacje K1 poza pierwszym startem).
-[!] D3 (krok 2) „Usuń” a dane aplikacji (logowanie, ustawienia): A — pytanie „Usunąć też dane aplikacji?” z domyślnym
+[x] D3 (krok 2) „Usuń” a dane aplikacji (logowanie, ustawienia): A — pytanie „Usunąć też dane aplikacji?” z domyślnym
     „Zostaw” (rekomendacja: po ponownej instalacji jesteś dalej zalogowany); B — zawsze usuwa wszystko.
 [!] D4 (krok 3) Ikona Discorda — szkice do wyboru.
 [!] D5 (krok 4) Mikrofon: A — tylko aplikacje, które mają zgodę w swoim wierszu, na start: Discord (rekomendacja);
@@ -405,3 +411,30 @@ Krok 1b (2026-11-29, ADR 0066 pkt 4):
   - Lokalnie też test-strefa 113/113 (pierwszy przebieg w emulacji wyczerpał limit maszyny — gość spóźniał się z klawiszami
     i rozmiarem; drugi przebieg bez zmian w kodzie: wszystko), test-wzorce — wszystko zgodne.
   - CI przebieg 455 na PR-ze #276: budowa i wszystkie testy zaliczone (test-sklep z KVM na końcu listy).
+Krok 2a (2026-11-29, ADR 0066 pkt 5; decyzje właściciela D1: A, D2: B, D3: A):
+  - Krok 2 podzielony na 2a (katalog, okno Sklepu, instalacja, usuwanie, część „Aplikacje” w Miejscu) i 2b (aktualizacje
+    obrazów w tle, Ustawienia → Aplikacje, robot) — za zgodą właściciela.
+  - T5: osobny plik k1-sklep.bin w każdym wydaniu (k1_sklep.h: wersja wydania z obrazami, skrót obrazu bazowego, linie
+    obrazów; podpis kluczem wydań, 7 dni, odświeża „Ogłoszenie dnia”); obrazy jako zasoby wydania
+    (download/k1-v<w>/k1-sklep-<obraz>.img — adres z wersji i nazwy z wiersza). Sprawdza program zapisujący (nowy tryb
+    K1_INST_SIEC_SKLEP), nadzorca (sklep_katalog.c) czyta tylko przyjęty katalog. Zwłoka obrazu 20 min w pamięci nadzorcy
+    (po restarcie niezainstalowany obraz czeka od nowa — trwałe „widziane” razem z aktualizacjami obrazów w 2b).
+  - T6: skrót obrazu bazowego w katalogu; inny niż baza tego K1 — „Potrzebna nowsza wersja K1”.
+  - Typy komunikatów (8 bitów) były wszystkie zajęte: Sklep używa STREFA_STAN z obiektem SKLEP / KATALOG i pola d
+    URUCHOM_STREFE (z danymi). Szersze pole typu — „Później” (zmiana formatu wszystkich kanałów), zapisane w ADR.
+  - Spis zainstalowanych: nadzorca raz po starcie czyta linię każdej aplikacji ze skarbca i tę linię daje VMM-owi — linia
+    .sklep z rdzenia obrazu testowego zniknęła; niezainstalowanej aplikacji nadzorca nie uruchamia (VMM nie startuje).
+  - Okno Sklepu: aplikacja 10 (profil 26 — FILMY 27, POSREDNIK 34), tylko menu Start; kafelek „Wkrótce” (tymczasowy do
+    kroku 3). gui: zainstalowana aplikacja w menu Start, po instalacji na pasku (raz), po usunięciu zdjęta z paska
+    i pulpitu. Rozwiązanie tymczasowe z 1b (powierzchnia paska tylko na strefy z wydania) usunięte.
+  - Błąd znaleziony testem: instalacja z okna Sklepu w teście szła do GitHuba (tryb testu brany tylko z prośby programu
+    testowego) — teraz także z dysku-znaku testu Sklepu.
+  - Wzorce: nowe sklep-jasny/-ciemny, menu Start z wierszem „Sklep”, pasek dolny i okna obok paska — przyjęte przez
+    właściciela (2026-11-29).
+  - Testy lokalne (kontener, bez KVM): test-sklep 24/24, test-m1 12/12 (w systemie 311/311), testy na hoście, fuzz_sklep
+    (1 mln przebiegów), test-wzorce — po przyjęciu wzorców zgodne (pierwszy przebieg w emulacji przekroczył limit 1500 s
+    maszyny — drugi z K1_TEST_CZAS=3600).
+  - CI przebieg 457 (PR #277): trzy testy — test-sklep czekał do limitu (CI buduje z kluczem wydań, a katalog testowy
+    robiony w kroku testów był niepodpisany: teraz robi go budowa, podpisany jak ogłoszenie), test-m5f (Ustawienia przez
+    3. wiersz menu Start — po dodaniu „Sklep” ten wiersz jest nad widoczną częścią przewiniętej listy: teraz z paska,
+    z ponowieniem), test-pendrive (część „Aplikacje” w Miejscu). Przebieg 461: budowa i wszystkie testy zaliczone.

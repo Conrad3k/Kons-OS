@@ -77,9 +77,21 @@ void strefy_wyczysc(int wl)
 uint64_t strefy_bajty(uint32_t *kawalki)
 {
     uint64_t b = 0;
+    uint32_t obrazy = 0;
     *kawalki = 0;
     for (int p = 1; p <= K1_PROFIL_MAKS; p++)
         if (k1_profil_strefy(p))
-            b += ob_bajty(p, kawalki);
+            b += ob_bajty(p, kawalki) - ob_bajty_zakres(p, K1_OB_OBRAZ, K1_OB_OBRAZ_SKROT, &obrazy);
+    *kawalki -= obrazy;
+    return b;
+}
+
+uint64_t aplikacje_bajty(uint32_t *kawalki)
+{
+    uint64_t b = 0;
+    *kawalki = 0;
+    for (int p = 1; p <= K1_PROFIL_MAKS; p++)
+        if (k1_profil_strefy(p))
+            b += ob_bajty_zakres(p, K1_OB_OBRAZ, K1_OB_OBRAZ_SKROT, kawalki);
     return b;
 }

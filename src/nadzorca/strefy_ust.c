@@ -194,6 +194,11 @@ static void wyczysc(int nr, int kto)
     }
 }
 
+void strefa_dane_usun(int nr)
+{
+    wyczysc(nr, 3); /* 3: the Sklep — nobody waits for the answer (sesje_wyczyszczono sends it only to Ustawienia's 1) */
+}
+
 void sesje_prosba(const struct k1_komunikat *k, int z_testu)
 {
     int nr = (int)k->obiekt; /* 1..K1_STREFY_MAKS: checked by k1_komunikat_sprawdz */

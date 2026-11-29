@@ -86,6 +86,12 @@ w `src/instalator/siec.c` i `siec_instaluj.c`. Program zapisujący to jedyne mie
 - Test: `test_siec_instalatora` (obrazy K1-EFI z mtools, `testy/host/obrazy_paczki.sh`, klucz testowy) — cała droga
   i 15 przypadków negatywnych.
 
+**Katalog Sklepu (0.14.0 krok 2a, ADR 0066 pkt 5):** tryb `K1_INST_SIEC_SKLEP` — fd 4 katalog `k1-sklep.bin` ze strefy
+pobierania (ze stopką), fd 5 `/dev/null` (bez dysku), fd 6 pusty memfd. Sprawdza format (`k1_sklep.h`), podpis kluczem
+wydań (wersja deweloperska: bez podpisu, tylko w teście Sklepu) i świeżość według czasu serwera HTTPS (7 dni); przyjęty
+— do memfd czas serwera (8 B) i bajty katalogu. Wynik `INST_GOTOWE` a: 0, `K1_INST_BLAD_ZRODLO` (zły format, niepełne
+pobieranie), `_PODPIS`, `_STARSZA` (za stary). Opis całości: `docs/komponenty/sklep.md`.
+
 ## Raport trybu ratunkowego (0.13.0 krok 3, ADR 0058)
 Tryb `K1_INST_RAPORT` (`INST_ZADANIE` a = 7, c = bajty raportu 1…64 KiB; prosi tylko nadzorca w trybie ratunkowym): fd 4 —
 memfd z raportem, fd 5 — cały pierwszy pendrive bez K1 (`O_EXCL`). `raport.c`: wolumin FAT16/FAT32 znajduje czytnik FAT

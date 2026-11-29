@@ -178,6 +178,9 @@ python3 -I "$K1_REPO/scripts/opisy-wersji.py" "$K1_REPO/CHANGELOG.md" "$K1_WERSJ
 NOWA_LINIA=; python3 -I "$K1_REPO/scripts/opisy-wersji.py" --nowa-linia "$K1_REPO/CHANGELOG.md" "$K1_WERSJA" && NOWA_LINIA=nowa-linia
 "$WYDANIE" paczka "$ESP" "$PACZKA" || blad "paczka aktualizacji"
 "$WYDANIE" ogloszenie "$PACZKA" "$USB/opisy.txt" "$SOURCE_DATE_EPOCH" "$OGL" "$OGL2" $NOWA_LINIA || blad "ogłoszenie wydania"
+# 0.14.0 step 2a (ADR 0066 pkt 5): the catalog of the Sklep — this release's base image; no application of the Sklep has a
+# release image yet (step 3: Discord's layer, its number and the line of k1-sklep-<obraz>.img here)
+"$WYDANIE" sklep "$K1_WERSJA" "$K1_WYNIK/strefa-baza.skrot" "$SOURCE_DATE_EPOCH" "$K1_WYNIK/k1-sklep.bin" || blad "katalog Sklepu"
 fi
 
 # The disk: GPT with fixed GUIDs, the EFI partition copied in, K1-DANE left as zeros.

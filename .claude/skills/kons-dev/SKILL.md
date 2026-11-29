@@ -71,7 +71,12 @@ hosty, głośniki, mikrofon) w wierszu `K1_STREFY`; obrazy czytane z pominięcie
 `zrodlo` = `SKLEP`; dziś tylko aplikacja próbna, strefa 6, obraz testowy): jej warstwa w skarbcu (kawałki `K1_OB_OBRAZ + i`
 i linia `K1_OB_OBRAZ_SKROT`; pisze tylko kanał obrazu nadzorcy — `sklep.c`, strefą pobierania), VMM dostaje fd 11 = kanał
 do skarbca, fd 12 = linię obrazu od K1 i sprawdza drzewo dm-verity sam (`drzewo.c`, `warstwa_skarb.c`); zły blok → kod 9,
-nadzorca usuwa obraz; test `scripts/test-sklep.sh`. W testach z rdzeniem na `/dev/vda` — dyski virtio od 0x1b
+nadzorca usuwa obraz; test `scripts/test-sklep.sh`. Od 0.14.0 krok 2a (ADR 0066 pkt 5, `docs/komponenty/sklep.md`)
+**katalog Sklepu** `k1-sklep.bin` (`k1_sklep.h`: wersja wydania z obrazami, skrót obrazu bazowego, linie obrazów; podpis jak
+ogłoszenie, 7 dni, odświeża „Ogłoszenie dnia”) — sprawdza program zapisujący (tryb `K1_INST_SIEC_SKLEP`), nadzorca
+`sklep_katalog.c` (zwłoka obrazu 20 min, inna baza) instaluje tylko potwierdzony obraz; spis zainstalowanych raz po starcie;
+**okno Sklepu** (aplikacja 10, `KANAL_SKLEPU`, szkic B „Kafelki”), gui `sklep.c` (menu Start, pasek); typy komunikatów
+(8 bitów) są wszystkie zajęte — nowy komunikat = nowe znaczenie istniejącego typu po polu `obiekt` (jak `STREFA_STAN`). W testach z rdzeniem na `/dev/vda` — dyski virtio od 0x1b
 (`uruchom-qemu.sh --obraz-strefy PLIK[,PLIK…]`). ISO nie ma obrazu przeglądarki (jądro bez napędu CD). ISO/USB mają GRUB-a — zostaje (ADR 0058; „tymczasowy do 0.13” z ADR 0010 zamknięty).
 
 **System plików po starcie** (ADR 0004): `/` — tmpfs tylko do odczytu z trzema katalogami: `rdzen`

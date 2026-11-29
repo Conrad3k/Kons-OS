@@ -1,6 +1,7 @@
 # 0066. Obraz bazowy, warstwa aplikacji i zgody w wierszu strefy
 
-- Status: Przyjęty; wdrożony (plan 0.14.0: krok 1a — punkty 1–3, T1–T3; krok 1b — punkt 4, T4, obraz aplikacji w skarbcu)
+- Status: Przyjęty; wdrożony (plan 0.14.0: krok 1a — punkty 1–3, T1–T3; krok 1b — punkt 4, T4, obraz aplikacji w skarbcu;
+  krok 2a — punkt 5, T5, T6, katalog i okno Sklepu)
 - Data: 2026-11-29
 - Dotyczy: ADR 0064 (aplikacje ze Sklepu: pkt 3 — wiersz w kodzie K1, pkt 8 — obraz bazowy), ADR 0050 (obraz przeglądarki
   w miejscu A/B), ADR 0042 (VMM strefy, urządzenia virtio), ADR 0043 (przeglądarka w strefie, łącznik), ADR 0046 (strefa
@@ -108,6 +109,42 @@ razy, a pamięć K1 liczy się do klatki strefy, która czytała pierwsza.
    - Pierwszy wiersz ze Sklepu: **aplikacja próbna** (strefa 6, tylko obraz testowy, bez żadnej zgody: test-sklep sprawdza,
      że nie ma sieci i dźwięku). Nowy profil strefy (właściciel danych) wziął 25 — profile dekoderów filmów i pośredników
      (bez danych) przesunęły się: `FILMY` 26, `POSREDNIK` 33.
+5. **T5, T6 (krok 2a) — katalog Sklepu i okno Sklepu** (decyzje właściciela 2026-11-29: D1: A — osobne okno „Sklep” w menu
+   Start; D2: B — szkic „Kafelki”, zainstalowana aplikacja w menu Start i na dolnym pasku, do odpięcia; D3: A — „Usuń”
+   pyta „Usuń też dane aplikacji”, domyślnie odznaczone):
+   - **T5: osobny plik `k1-sklep.bin`** w każdym wydaniu, obok ogłoszenia (`k1_sklep.h`): wersja wydania z obrazami,
+     skrót obrazu bazowego, czas podpisu, po 128 B na aplikację — numer strefy i **linia obrazu**; podpis kluczem wydań.
+     Nie część ogłoszenia: ogłoszenie formatu 1 nie może się zmienić (K1 do 0.12.x), a formatu 2 czyta program
+     zapisujący przy każdej aktualizacji — katalog zmienia się z innego powodu (obrazy aplikacji) i niesie inne pola.
+     **Obrazy leżą jako zasoby wydania na GitHubie** (`k1-sklep-<obraz>.img`, limit 2 GiB na plik, obraz najwyżej 1 GiB):
+     adres K1 składa z wersji z katalogu i nazwy obrazu z wiersza (`download/k1-v<w>/k1-sklep-<obraz>.img`), więc hosty
+     strefy pobierania (`K1_HOSTY_POBIERANIA`) bez zmian i żaden tekst z sieci nie trafia do adresu.
+   - **Ta sama droga co ogłoszenie formatu 2 (ADR 0056):** pobiera strefa pobierania (`latest/download/k1-sklep.bin`),
+     sprawdza program zapisujący w swojej klatce — nowy tryb `K1_INST_SIEC_SKLEP` (fd 4 katalog ze stopką strefy, fd 5
+     `/dev/null` — bez dysku, fd 6 memfd: czas serwera i przyjęty katalog): podpis kluczem wydań (wersja deweloperska —
+     bez podpisu tylko w teście Sklepu), format, świeżość (7 dni od podpisu według czasu serwera HTTPS). „Ogłoszenie
+     dnia” podpisuje go co dzień od nowa (`wydanie odswiez-sklep`). **Zwłoka obrazu:** obraz, który K1 widzi pierwszy raz,
+     czeka 20 minut; dopiero następny katalog, który wciąż go ma, pozwala go zainstalować (`k1_sklep_zwloka`, czysta).
+     Co K1 widział, nadzorca trzyma w pamięci — po restarcie niezainstalowany obraz czeka od nowa (rzadkie; trwałe
+     „widziane” przyjdzie z aktualizacjami obrazów, krok 2b). Nadzorca czyta tylko katalog przyjęty przez program
+     zapisujący, tym samym parserem (fuzzing). Sprawdza: 60 s po sieci i co 6 h, przy otwarciu okna (gdy ostatnio ponad
+     10 min temu), po zwłoce; po nieudanym — za 10 min.
+   - **T6: zgodność z obrazem bazowym** — w katalogu skrót główny bazy, do której zbudowano obrazy; inny niż baza tego K1
+     (`/rdzen/strefy/baza.skrot`) — aplikacja czeka na aktualizację K1 („Potrzebna nowsza wersja K1”). Bez nowych numerów:
+     skrót jednoznacznie nazywa bazę.
+   - **Zainstalowane po starcie:** nadzorca czyta raz ze skarbca linię każdej aplikacji ze Sklepu (spis, kanałem obrazu)
+     i tę linię daje VMM-owi (fd 12) — przyszła z podpisanego katalogu przy instalacji i pisze ją tylko nadzorca, więc
+     aplikacja startuje też bez sieci; linia `.sklep` w rdzeniu obrazu testowego (krok 1b) zniknęła.
+   - **Okno Sklepu** — aplikacja K1 `sklep` (numer 10, profil 26, UID 209; `FILMY` 27, `POSREDNIK` 34), kanał
+     `KANAL_SKLEPU`: od nadzorcy stan każdej aplikacji i katalogu, do nadzorcy tylko „Zainstaluj”, „Usuń” (z danymi albo
+     bez) i „Otwórz” — nigdy katalog, obraz, adres ani ścieżka. Typy komunikatów (8 bitów) są wszystkie zajęte: Sklep
+     używa `STREFA_STAN` z obiektem `K1_STREFA_STAN_SKLEP` / `_KATALOG` i pola d `URUCHOM_STREFE` (z danymi); nowy typ
+     wymagałby szerszego pola typu — zmiana formatu wszystkich kanałów, nie w tym kroku. Stan idzie też do gui: menu
+     Start pokazuje aplikację ze Sklepu tylko zainstalowaną, po instalacji przypina ją do paska (raz), po usunięciu
+     zdejmuje z paska i pulpitu.
+   - **Ustawienia → Miejsce:** obrazy aplikacji to osobna część „Aplikacje” (`K1_CZESC_APLIKACJE`), już nie „Strefy”.
+   - W kroku 2b: aktualizacje obrazów w tle (stary obraz do pierwszego udanego startu nowego), Ustawienia → Aplikacje,
+     robot dla obrazów aplikacji.
 
 ## Konsekwencje
 - Robot (ADR 0047) odświeża obie tabele (`scripts/robot.sh`) i może zmieniać `strefy/baza.txt`; lista plików robota
@@ -118,6 +155,9 @@ razy, a pamięć K1 liczy się do klatki strefy, która czytała pierwsza.
   przyjęta.
 - Stanowisko (`scripts/stanowisko.sh`) dalej ma oba drzewa razem: `build/strefa-przegladarka`.
 - (krok 1b) Obraz aplikacji ze Sklepu zajmuje miejsce w skarbcu (limit skarbca: 65 536 kawałków po 1 MiB — ADR 0034;
-  najwyżej 1 GiB na aplikację); w Ustawieniach → Miejsce liczy się dziś do „Strefy”, osobna część „Aplikacje” — krok 2.
+  najwyżej 1 GiB na aplikację); w Ustawieniach → Miejsce od kroku 2a osobna część „Aplikacje”.
   Drugi start aplikacji czyta obraz znowu ze skarbca (deszyfrowanie i drzewo — koszt procesora przy starcie, nie pamięci).
   Test: `scripts/test-sklep.sh` (instalacja, start, usunięcie, obraz obcięty, zmieniony blok danych i drzewa).
+- (krok 2a) Każde wydanie ma `k1-sklep.bin` (do kroku 3 bez aplikacji); „Ogłoszenie dnia” odświeża go jak ogłoszenie.
+  Aplikacja ze Sklepu jest gotowa do instalacji najwcześniej 20 minut po tym, jak K1 pierwszy raz zobaczył jej obraz.
+  Opis: `docs/komponenty/sklep.md`; testy: `test_sklep`, `fuzz_sklep`, `test-sklep.sh` (katalog, zwłoka, okno Sklepu).

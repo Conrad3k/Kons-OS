@@ -15,6 +15,7 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "k1_bajty.h"
 #include "k1_kanal.h"
 #include "k1_klucz.h"
 #include "k1_io.h"
@@ -22,6 +23,7 @@
 #include "k1_log.h"
 #include "k1_ogloszenie_podpis.h"
 #include "k1_paczka.h"
+#include "k1_sklep_podpis.h"
 #include "k1_sha256.h"
 #include "k1_stopka.h"
 #include "monocypher.h"
@@ -403,6 +405,36 @@ static int pobierz(int test)
     return 0;
 }
 
+/* 0.14.0 step 2a (ADR 0066 pkt 5): the Sklep's catalog from the zone — signed by the release key (a developer build: only
+ * in the test), fresh by the server's time; the time and the bytes into the memfd (fd 6) for nadzorca. */
+static int sklep(int test)
+{
+    static uint8_t b[K1_SKLEP_BAJTY_MAKS + K1_STOPKA];
+    static struct k1_sklep s;
+    uint64_t https, teraz;
+    uint8_t t[8];
+    ssize_t n = odbierz(b, sizeof b), m = n < 0 ? -1 : bez_stopki(b, n, &https);
+    if (m <= 0 || k1_sklep_czytaj(b, (size_t)m, &s) != 0) {
+        k1_log(TAG, "katalog Sklepu: %s — nie biorę go", m < 0 ? "pobieranie niepełne" : "zły format");
+        return K1_INST_BLAD_ZRODLO;
+    }
+    if (K1_KLUCZ_JEST ? k1_sklep_sprawdz_podpis(b, (size_t)m, k1_klucz_publiczny) != 0 : !test) {
+        k1_log(TAG, "katalog Sklepu: %zd B, ODRZUCONY (podpis)", m);
+        return K1_INST_BLAD_PODPIS;
+    }
+    teraz = teraz_wg(https);
+    if (!k1_sklep_swiezy(&s, teraz)) {
+        k1_log(TAG, "katalog Sklepu: podpisany %llu dni temu — za stary (termin %u dni)",
+               (unsigned long long)((teraz - s.podpisano) / 86400u), K1_OGL_WAZNE / 86400u);
+        return K1_INST_BLAD_STARSZA;
+    }
+    k1_z64(t, teraz);
+    if (write(FD_OGL, t, sizeof t) != (ssize_t)sizeof t || write(FD_OGL, b, (size_t)m) != m)
+        return K1_INST_BLAD_ARG;
+    k1_log(TAG, "katalog Sklepu: %zd B, %u aplikacji, podpis i format poprawne", m, s.n);
+    return 0;
+}
+
 int siec_zadanie(int tryb, int test, int *nowy)
 {
     struct siec_dysk d;
@@ -413,6 +445,8 @@ int siec_zadanie(int tryb, int test, int *nowy)
         return stan(test);
     case K1_INST_SIEC_POBIERZ:
         return pobierz(test);
+    case K1_INST_SIEC_SKLEP:
+        return sklep(test);
     case K1_INST_SIEC_ZAINSTALUJ:
     case K1_INST_SIEC_WROC:
         r = dysk(&d);

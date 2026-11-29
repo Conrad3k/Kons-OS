@@ -194,6 +194,7 @@ void od_nowa_zwolnione(void); /* skarbiec's SKARB_ZWOLNIONO */
 void od_nowa_krok(double t);  /* from the main loop */
 int od_nowa_bez_danych(void); /* 1: no K1-DANE for skarbiec any more */
 int inst_siec(int tryb, int zrodlo, int ogl, int test); /* the writing program for updates through the network */
+int inst_sklep(int zrodlo, int wynik, int test); /* 0.14.0 step 2a: the writing program checks the Sklep's catalog */
 
 /* aktualizacja.c, aktualizacja_ust.c — updates through the network (0.10.5 step 2b, ADR 0046) */
 void akt_okresowe(double t);
@@ -209,14 +210,46 @@ void akt_ustawienie_okresowe(void);
 
 /* sklep.c — the images of the applications from the Sklep in skarbiec (0.14.0 step 1b, ADR 0066 pkt 4) */
 extern int sklep_czytaj, sklep_skarb; /* the download's socket while we take bytes; the image channel (main.c polls) */
-int sklep_prosba(int nr, int praca, int z_testu); /* K1_STREFA_INSTALUJ / _USUN zone nr's image: 0 started, -1 refused */
-int sklep_linia(int nr);       /* a sealed memfd with the line of zone nr's image K1 vouches for (its VMM's fd 12), -1 */
+/* K1_STREFA_INSTALUJ / _USUN zone nr's image (z_danymi: its disk in skarbiec too — 0.14.0 step 2a, D3): 0 started,
+ * -1 refused */
+int sklep_prosba(int nr, int praca, int z_testu, int z_danymi);
+int sklep_linia(int nr);       /* a sealed memfd with the line of zone nr's installed image (its VMM's fd 12), -1 */
+int sklep_zajety(void);        /* 1: a job runs (also the reading of what is installed) */
+int sklep_spis_gotowy(void);   /* 1: what is installed is known (sklep_spis) */
+int sklep_praca(int nr);       /* K1_STREFA_INSTALUJ / _USUN while zone nr's job runs, else 0 */
+void sklep_spis(void);         /* once after the start: the installed lines from skarbiec (step 2a) */
 int sklep_gniazdo(void);       /* the download zone asks for its end (once): the fd, or -1 */
 void sklep_strefa_koniec(void); /* the download zone ended */
 void sklep_obraz_zly(int nr);  /* zone nr's VMM said its image is wrong: it is deleted */
 void obsluz_sklep_pobrane(void);
 void obsluz_sklep_skarb(void);
 void sklep_okresowe(double t);
+/* sklep_katalog.c — the Sklep's catalog and what K1 knows of each application from the Sklep (0.14.0 step 2a) */
+#include "k1_obraz_strefy.h"
+struct sklep_apl {
+    char linia[161]; /* the installed image's line ("": not installed) — sklep.c */
+    int blad;        /* K1_SKLEP_BL_* of its last job */
+    int procent;     /* while its image downloads */
+};
+extern struct sklep_apl sklep_apl[K1_STREFY_MAKS + 1];
+extern int sklep_katalog_stan; /* K1_SKLEP_KAT_* */
+extern int sklep_test;         /* the test of the Sklep (disk "k1-test-sklep"; -1: not looked yet) */
+int sklep_stan(int nr, int32_t *mib, int32_t *d); /* K1_SKLEP_* of zone nr; its image's MiB, the percent / minutes */
+/* The line to install for zone nr — the catalog's, confirmed, for this base, from a recent catalog: its length (into t,
+ * NUL ended; its release in *wersja), or 0. */
+size_t sklep_katalog_linia(int nr, char *t, size_t n, struct k1_obraz_strefy *o, uint32_t *wersja);
+int sklep_katalog_gniazdo(void);       /* the download zone's end for the catalog (once), or -1 */
+void sklep_katalog_strefa_koniec(void);
+void sklep_katalog_wynik(int32_t r);   /* the writing program's result of mode SKLEP (instalacja.c) */
+void sklep_katalog_teraz(void);        /* the Sklep window opened: a check unless a recent one */
+void sklep_katalog_okresowe(double t);
+/* sklep_okno.c — the Sklep window's channel (0.14.0 step 2a) */
+extern int sklep_kanal;
+void sklep_nowy_kanal(void);
+void obsluz_sklep_okno(void);
+void sklep_okno_katalog(void);
+void sklep_okno_wszystko(void); /* what changed, to the window and gui */
+void sklep_okno_okresowe(void);
 
 /* pendrive.c — Pliki's requests and the USB stick (0.8.0 step 3, ADR 0031) */
 extern int pen_kanal;
@@ -258,6 +291,7 @@ void sesje_okresowe(void);        /* every loop: read them, send what changed */
 void sesje_nowy_kanal(int kto); /* a new channel of gui (0), Ustawienia (1) or Zasoby (2): send everything again */
 void sesje_prosba(const struct k1_komunikat *k, int z_testu); /* STREFA_TRWALOSC / _NAZWA / _WYCZYSC / _GRAFIKA */
 void sesje_wyczyszczono(const struct k1_komunikat *k);        /* skarbiec's SKARB_WYCZYSZCZONO */
+void strefa_dane_usun(int nr); /* 0.14.0 step 2a: an application removed with its data — its disk in skarbiec */
 int do_ekranu_fd(void);           /* uslugi.c: our end of ekran's control channel (-1: none) */
 extern int strefa_kanal[K1_STREFY_MAKS + 1];
 int strefa_kanal_nowy(int nr);  /* a new channel for zone nr: the VMM's end (fd), or -1 */
