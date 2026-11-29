@@ -119,8 +119,12 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
 [x]  1b Aplikacje ze Sklepu od środka (punkty d–f): obraz      L3, L5           1a          T4             L        0066
         aplikacji w skarbcu, aplikacja próbna, test-sklep.sh — PR #276
         (krok 1 podzielony 2026-11-29 — plan na to pozwala; w nowym czacie: „wykonaj Krok 1b z docs/PLAN-0.14.0.txt”)
-[ ]  2  Sklep: okno, katalog, instalacja, usuwanie,            L6–L9            1           D1–D3, T5, T6  L        0066
-        aktualizacje obrazów, Ustawienia → Aplikacje, robot
+[ ]  2a Sklep (punkty a, b, f; część „Aplikacje” w Miejscu):   L6, L7, L9       1           D1–D3, T5, T6  L        0066
+        katalog, okno, instalacja, usuwanie
+        [w toku: Claude, gałąź claude/admiring-sagan-x93hpk]
+[ ]  2b Sklep (punkty c–e): aktualizacje obrazów w tle,         L8               2a          —              M        0066
+        Ustawienia → Aplikacje, robot
+        (krok 2 podzielony 2026-11-29 za zgodą właściciela; w nowym czacie: „wykonaj Krok 2b z docs/PLAN-0.14.0.txt”)
 [ ]  3  Discord: obraz, program startowy z pobieraniem,        L10–L13          2           D4, T7–T9      L        0067
         Electron w kompozytorze strefy, 500 MiB, ikona
 [ ]  4  Rozmowy głosowe: zgoda „mikrofon” aplikacji (mikrofon   L14–L16          3, 0.13.5   D5, T11        M–L      0068
@@ -263,11 +267,14 @@ KROK 5: Porządki; wydanie 0.14.0                                        S–M
 Podjęte przez właściciela (2026-11-27, ADR 0064): 0.14 Aplikacje przed Audytem (0.15); tylko Sklep, bez wgrywania
 z pendrive'a; robot pomaga, ale jego błąd przy aplikacji nie zatrzymuje wydań; pierwsza aplikacja — Discord; pamięć na
 start przy każdej aplikacji osobno, Discord — 500 MiB.
-[!] D1 (krok 2) Gdzie jest Sklep: A — osobne okno „Sklep” w menu Start (rekomendacja: łatwo znaleźć, jedna rola);
+Podjęte 2026-11-29 (krok 2a, szkice z hosta w obu motywach): D1: A (osobne okno „Sklep” w menu Start); D2: B „Kafelki”
+(kafelki z lewej, szczegóły wybranej z prawej) — zainstalowana aplikacja trafia do menu Start i na dolny pasek, skąd da
+się ją odpiąć jak każdą; D3: A (pytanie „Usuń też dane aplikacji”, domyślnie odznaczone).
+[x] D1 (krok 2) Gdzie jest Sklep: A — osobne okno „Sklep” w menu Start (rekomendacja: łatwo znaleźć, jedna rola);
     B — część Ustawień (Ustawienia → Aplikacje → „Dodaj”). Nazwa okna — „Sklep” (z rozmowy), chyba że wolisz inną.
-[!] D2 (krok 2) Wygląd Sklepu — szkice do wyboru; czy zainstalowana aplikacja trafia też na dolny pasek (rekomendacja:
+[x] D2 (krok 2) Wygląd Sklepu — szkice do wyboru; czy zainstalowana aplikacja trafia też na dolny pasek (rekomendacja:
     tylko do menu Start, przypinasz sam — jak dziś aplikacje K1 poza pierwszym startem).
-[!] D3 (krok 2) „Usuń” a dane aplikacji (logowanie, ustawienia): A — pytanie „Usunąć też dane aplikacji?” z domyślnym
+[x] D3 (krok 2) „Usuń” a dane aplikacji (logowanie, ustawienia): A — pytanie „Usunąć też dane aplikacji?” z domyślnym
     „Zostaw” (rekomendacja: po ponownej instalacji jesteś dalej zalogowany); B — zawsze usuwa wszystko.
 [!] D4 (krok 3) Ikona Discorda — szkice do wyboru.
 [!] D5 (krok 4) Mikrofon: A — tylko aplikacje, które mają zgodę w swoim wierszu, na start: Discord (rekomendacja);
