@@ -7,9 +7,28 @@ nie buduje go `make` i nie testuje CI.
   tekst `#EEEBE5`), akcent terakota (`#BC5A37` / `#D97757`).
 - **Kolory znaczeń z K1:** szałwia (sukces), piasek (ostrzeżenie), wrzos, czerwień gliny — także dla zmian w git i kodu.
 - **Tło:** tapeta „Glina” — warstwy papieru w terakocie schodzące w prawy dolny róg; chmury płyną bardzo wolno.
+  Tapeta dopasowuje się do kształtu ekranu (niżej: „Różne ekrany”).
 - **Wiadomości jak okna K1:** zaokrąglenie 12, włoskowaty obrys, miękki cień; nagłówki szeryfowe (jak Plex Serif).
 
 Terminal i edytory motywów nie rysują.
+
+## Różne ekrany
+
+Tapeta to jeden obraz wektorowy, ostry w każdej rozdzielczości. Obraz jest przycinany od prawego dolnego rogu, więc warstwy
+papieru zawsze schodzą w róg ekranu — także tam, gdzie aplikacja nie rozpoznaje kształtu okna. Kształt okna wybiera układ:
+
+| Okno (szerokość : wysokość) | Przykład | Warstwy |
+|---|---|---|
+| węższe niż 3 : 4 | telefon w pionie, tablet w pionie | wąski pas przy prawej krawędzi |
+| 3 : 4 do 6 : 5 | okno ustawione w pionie, kwadratowe, połowa ekranu | pas na ok. jedną trzecią szerokości |
+| 6 : 5 do 2 : 1 | laptop (X230: 1366 × 768), monitor 16 : 9 i 16 : 10, tablet w poziomie | jak w tapecie K1 |
+| szersze niż 2 : 1 | monitor ultraszeroki, telefon w poziomie | węższe, żeby nie wchodziły pod tekst |
+
+Chmury w każdym układzie leżą w widocznej części nieba. Aplikacja na telefonie może pokazać tapetę bez ruchu chmur; osoby
+z włączonym „ograniczeniem ruchu” widzą ją nieruchomą, już ułożoną.
+
+Nowy kształt okna = wiersz w tabeli `BY_QUERY` w `hooks/scene.ts` (zakres proporcji, proporcje, do których rysujemy, jak
+daleko sięgają warstwy).
 
 ## Jak włączyć
 
@@ -37,7 +56,7 @@ claude plugin install k1-glina --marketplace Conrad3k/Kons-OS
 | `hooks/hooks.json` | wskazuje moduł `register.tsx` |
 | `hooks/register.tsx` | przy starcie sesji ustawia motyw; rysuje tło |
 | `hooks/palette.ts` | kolory K1 → paleta aplikacji (`makeColors`) i kolory wiadomości |
-| `hooks/scene.ts` | tapeta „Glina” jako SVG (jasna i ciemna) |
+| `hooks/scene.ts` | tapeta „Glina” jako SVG (jasna i ciemna; układy dla różnych kształtów okna) |
 | `hooks/make-colors.js`, `.d.ts` | pomocnik z Claude Code — nie edytować; przy nowej wersji Claude Code skopiować na nowo |
 
 Zmiana kolorów: `hooks/palette.ts`, potem `claude plugin validate narzedzia/claude-motyw`. Kolory K1 zmienia się najpierw
