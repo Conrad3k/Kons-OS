@@ -167,6 +167,7 @@ enum etap_startu etap_startu(void);
 extern int skarb_bez_dysku;
 extern char skarb_dane[32];
 int kanal_do_skarbca(int wlasciciel, int uid);
+int kanal_do_skarbca_obrazu(int profil); /* 0.14.0 step 1b: nadzorca's channel that writes a zone's image */
 void szukaj_pozno(void);
 void zamknij_sesje(void);
 void obsluz_skarbiec(void);
@@ -205,6 +206,17 @@ void akt_ustawienie(int wlaczone); /* "Sprawdzaj sam" as read from skarbiec */
 int akt_ustawienie_wczytane(void);
 void akt_zapisz_ustawienie(int wlaczone);
 void akt_ustawienie_okresowe(void);
+
+/* sklep.c — the images of the applications from the Sklep in skarbiec (0.14.0 step 1b, ADR 0066 pkt 4) */
+extern int sklep_czytaj, sklep_skarb; /* the download's socket while we take bytes; the image channel (main.c polls) */
+int sklep_prosba(int nr, int praca, int z_testu); /* K1_STREFA_INSTALUJ / _USUN zone nr's image: 0 started, -1 refused */
+int sklep_linia(int nr);       /* a sealed memfd with the line of zone nr's image K1 vouches for (its VMM's fd 12), -1 */
+int sklep_gniazdo(void);       /* the download zone asks for its end (once): the fd, or -1 */
+void sklep_strefa_koniec(void); /* the download zone ended */
+void sklep_obraz_zly(int nr);  /* zone nr's VMM said its image is wrong: it is deleted */
+void obsluz_sklep_pobrane(void);
+void obsluz_sklep_skarb(void);
+void sklep_okresowe(double t);
 
 /* pendrive.c — Pliki's requests and the USB stick (0.8.0 step 3, ADR 0031) */
 extern int pen_kanal;

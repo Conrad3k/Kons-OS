@@ -10,7 +10,9 @@
  *   graphics broker (fd 8, 9 then /dev/null when it forgets); its VMM may take K1_POSR_PAMIEC more (the card's buffers
  *   it maps). The test program's modes K1_STREFA_TRYB_GRAFIKA*: a broker with the test engine;
  *   fd 11 = 0.14.0 step 1 (ADR 0066): a row with a base image and its own layer (the browser) — fd 6 is then the base
- *   image, fd 11 the layer (both under dm-verity from the slot); the places before it get /dev/null.
+ *   image, fd 11 the layer (both under dm-verity from the slot); the places before it get /dev/null;
+ *   0.14.0 step 1b (ADR 0066 pkt 4): an application from the Sklep — fd 11 a channel to skarbiec (its layer's pieces,
+ *   read only) and fd 12 the line of its image K1 vouches for (sklep.c).
  * One machine per row at a time (one that is closing: strefy_zamyk.c). Without virtualization (no /dev/kvm: the processor has none, or it is off in the
  * BIOS), without the zone's image or without enough free memory gui is told why (STREFA_STAN) and nothing starts.
  * The VMM's end is an ordinary end of a service started on request (uslugi.c): no restart. When the user did not
@@ -73,8 +75,18 @@ static int otworz(const struct k1_strefa_opis *z, int *fd)
     }
     fd[2] = open(STREFY "/jadro", O_RDONLY | O_CLOEXEC);
     fd[3] = obraz_strefy_otworz(z->baza[0] ? z->baza : z->obraz); /* 0.10.9 step 4: from the slot of this build */
-    if (z->baza[0] && z->obraz[0])
+    if (z->baza[0] && z->obraz[0] && z->zrodlo == K1_OBRAZ_SKLEP) {
+        /* 0.14.0 step 1b (ADR 0066 pkt 4): an application from the Sklep — its layer in skarbiec (the VMM reads, never
+         * writes it) and the line of its image this K1 vouches for (none while it is being installed) */
+        fd[8] = kanal_do_skarbca(z->profil, z->uid);
+        fd[9] = sklep_linia(z->nr);
+        if (fd[8] < 0 || fd[9] < 0) {
+            k1_log(TAG, "strefa %d: aplikacja nie jest zainstalowana (albo skarbiec nie działa)", z->nr);
+            return K1_STREFA_BRAK_OBRAZU;
+        }
+    } else if (z->baza[0] && z->obraz[0]) {
         fd[8] = obraz_strefy_otworz(z->obraz);
+    }
     if (fd[2] < 0 || fd[3] < 0 || (z->baza[0] && z->obraz[0] && fd[8] < 0)) {
         k1_log(TAG, "strefa %d: brak jądra strefy albo jej obrazu", z->nr);
         return K1_STREFA_BRAK_OBRAZU;
@@ -134,7 +146,7 @@ void strefa_uruchom(int nr, int tryb, int z_testu)
 {
     const struct k1_strefa_opis *z = k1_strefa(nr);
     struct usluga *u = z != NULL ? usluga_profilu(z->profil) : NULL;
-    int fd[9] = { -1, -1, -1, -1, -1, -1, -1, -1, -1 }, powod, i, d, n, test_grafiki, test_filmow;
+    int fd[10] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, powod, i, d, n, test_grafiki, test_filmow, grafika;
     struct k1_profil p;
     uint32_t granica;
     if (u == NULL)
@@ -169,7 +181,11 @@ void strefa_uruchom(int nr, int tryb, int z_testu)
         filmy_strefa_start(nr, fd[7] >= 0, test_filmow); /* 0.13.2 step 3: the VMM may ask for its film decoder */
         if (fd[7] >= 0)
             p.pamiec += K1_POSR_PAMIEC + K1_KF_PAMIEC_VMM; /* 0.13.2 step 3: + the film contexts (k1_filmy.h) */
-        n = fd[8] >= 0 ? 9 : fd[7] >= 0 ? 8 : 5 + d; /* the last descriptor it gets: the layer, the broker, the disk */
+        if (z->zrodlo == K1_OBRAZ_SKLEP)
+            p.pamiec += 16u << 20; /* 0.14.0 step 1b: its layer's tree (up to 8 MiB) and pieces (warstwa_skarb.c) */
+        /* the last descriptor it gets: the line of its image, the layer, the broker, the disk */
+        grafika = fd[7] >= 0; /* before the places are filled with /dev/null (the log said so for every layer) */
+        n = fd[9] >= 0 ? 10 : fd[8] >= 0 ? 9 : fd[7] >= 0 ? 8 : 5 + d;
         for (i = 5; i < n; i++)
             if (fd[i] < 0)
                 fd[i] = dup(zero); /* the places before it: none (dane.c, gpu_lacze.c see /dev/null) */
@@ -178,14 +194,14 @@ void strefa_uruchom(int nr, int tryb, int z_testu)
             (strefa_pamiec_start(nr, granica, z->pamiec_mib, !z_testu || tryb == K1_STREFA_TRYB_ROZDZIELACZ), 1))
             k1_log(TAG, "strefa %d (%s): pid %d, uid %d, pamięć %u MiB na start, granica %u MiB, procesory %u, %s%s%s%s", nr,
                    z->tytul, (int)u->pid, z->uid, z->pamiec_mib, granica, z->procesory,
-                   d > 0 ? "pamięta (dysk w skarbcu)" : "zapomina po zamknięciu", fd[7] >= 0 ? ", szybka grafika" : "",
+                   d > 0 ? "pamięta (dysk w skarbcu)" : "zapomina po zamknięciu", grafika ? ", szybka grafika" : "",
                    strefa_mikrofon[nr] ? ", mikrofon" : "", tryb ? ", gość testowy" : "");
         else
             k1_log(TAG, "strefa %d: uruchomienie nieudane", nr), strefa_kanal_koniec(nr), posrednik_strefa_koniec(nr);
     } else {
         zglos(nr, powod);
     }
-    for (i = 0; i < 9; i++)
+    for (i = 0; i < 10; i++)
         if (fd[i] >= 0)
             close(fd[i]);
 }
@@ -210,7 +226,7 @@ void strefa_koniec(int nr, int status, int cicho)
     if (z == NULL)
         return;
     if (!z->okno)
-        akt_strefa_koniec(); /* 0.10.5 step 2b: the writing program sees the end of the download */
+        akt_strefa_koniec(), sklep_strefa_koniec(); /* 0.10.5 step 2b, 0.14.0 step 1b: the end of the download */
     if (d.oom >= 0 && d.oom_kill >= 0 && zdarzenia_od[nr].oom >= 0 && zdarzenia_od[nr].oom_kill >= 0)
         r = (struct strefa_zdarzenia){ d.oom - zdarzenia_od[nr].oom, d.oom_kill - zdarzenia_od[nr].oom_kill };
     snprintf(sciezka, sizeof sciezka, K1_CGROUP "/%s/memory.peak", profile[z->profil].nazwa);
@@ -222,6 +238,8 @@ void strefa_koniec(int nr, int status, int cicho)
            szczyt >= 0 ? szczyt >> 20 : -1, r.oom, r.oom_kill);
     if (powod == 0)
         return;
+    if (z->zrodlo == K1_OBRAZ_SKLEP && powod == K1_STREFA_KONIEC_OBRAZ) /* 0.14.0 step 1b: a wrong image goes — */
+        sklep_obraz_zly(nr), cicho = 0;                                  /* …and the user hears it, also in a test */
     k1_log(TAG, "strefa %d zakończyła się sama (powód %d)%s", nr, powod, cicho ? " — bez okienka" : "");
     if (!cicho)
         zglos(nr, powod);

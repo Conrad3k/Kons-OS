@@ -11,9 +11,9 @@ int k1_kom_sprawdz_skarb(const struct k1_komunikat *k, enum k1_kanal_kierunek ki
     case K1_KOM_SKARB_CZYTAJ:
     case K1_KOM_SKARB_USUN:
         return kier == K1_KIER_DO_SKARBCA && k1_ob_poprawny(k->obiekt) && zera(k, 0);
-    case K1_KOM_SKARB_ZAPISZ: /* a piece of a zone's disk: never more than one piece */
+    case K1_KOM_SKARB_ZAPISZ: /* a piece of a zone's disk (of an application's image): never more than one piece */
         return kier == K1_KIER_DO_SKARBCA && k1_ob_poprawny(k->obiekt) &&
-               w(k->a, 0, k->obiekt >= K1_OB_DYSK ? (int32_t)K1_STREFA_DYSK_KAWALEK : K1_SKARB_MAKS) && zera(k, 1);
+               w(k->a, 0, k1_ob_dlugosc_maks(k->obiekt)) && zera(k, 1);
     case K1_KOM_SKARB_ODBLOKUJ:
         return kier == K1_KIER_DO_SKARBCA && k->obiekt == 1 && w(k->a, 1, K1_HASLO_MAKS) && zera(k, 1);
     case K1_KOM_SKARB_HASLO:
@@ -43,7 +43,7 @@ int k1_kom_sprawdz_skarb(const struct k1_komunikat *k, enum k1_kanal_kierunek ki
                w(k->a, 1, K1_APL_MAKS) && zera(k, 1);
     case K1_KOM_SKARB_DANE:
         return kier == K1_KIER_OD_SKARBCA && k1_ob_poprawny(k->obiekt) &&
-               w(k->a, 0, k->obiekt >= K1_OB_DYSK ? (int32_t)K1_STREFA_DYSK_KAWALEK : K1_SKARB_MAKS) && zera(k, 1);
+               w(k->a, 0, k1_ob_dlugosc_maks(k->obiekt)) && zera(k, 1);
     case K1_KOM_SKARB_WYNIK:
         return kier == K1_KIER_OD_SKARBCA && k1_ob_poprawny(k->obiekt) &&
                (w(k->a, K1_KOM_SKARB_CZYTAJ, K1_KOM_SKARB_INFO) || k->a == K1_KOM_SKARB_POWIEKSZ ||

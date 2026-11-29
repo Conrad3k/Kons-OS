@@ -230,9 +230,10 @@ void obrazy_stref_po_starcie(void)
         return;
     zrobione = 1;
 #define X_Z(n_, nr_, profil_, uid_, obraz_, tytul_, sesja_, pamiec_, procesory_, kolor_, trwalosc_, ikona_, log_, menu_, \
-            okno_, grafika_, poch_, baza_, ...)                                                                        \
+            okno_, grafika_, poch_, baza_, zgody_, zrodlo_, ...)                                                       \
     przygotuj(baza_);                                                                                                  \
-    przygotuj(obraz_);
+    if (K1_OBRAZ_##zrodlo_ == K1_OBRAZ_WYDANIE) /* 0.14.0 step 1b: a layer from the Sklep is in skarbiec */          \
+        przygotuj(obraz_);
     K1_STREFY(X_Z)
 #undef X_Z
 }

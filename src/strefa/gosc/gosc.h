@@ -23,7 +23,8 @@ int obraz_zmiana(void);                 /* 1: a new size (draw again) */
 int obraz_rozmiar(uint32_t *w, uint32_t *h); /* 0.10.11 step 2: the display's size; -1: no display */
 
 /* dzwiek.c (0.12.0 step 3): TRYB_DZWIEK — a tone through virtio-snd, then the end */
-void dzwiek_ton(void);
+#define TON_S 40 /* TRYB_DZWIEK */
+void dzwiek_ton(int sekundy);
 void zlosliwy_dzwiek(void); /* zlosliwy.c: TRYB_DZWIEK_ZLY — a format K1 refuses, then a request with no room for its answer */
 
 /* warstwa.c (0.14.0 step 1, ADR 0066): the application's layer over the base image, as the new root — 0 (also: no layer),
@@ -72,7 +73,8 @@ enum { TRYB_ZWYKLY = 0, TRYB_ZLY_ADRES = 1, TRYB_PETLA = 2, TRYB_DLUGOSC = 3, TR
        TRYB_ODBIOR = 20 /* 0.11.0 step 3: files from K1 and their changed versions back (odbior.c) */,
        TRYB_DZWIEK = 21, TRYB_DZWIEK_ZLY = 22 /* 0.12.0 step 3: a tone (dzwiek.c) / hostile to the sound card (zlosliwy.c) */,
        TRYB_FILMY = 23, TRYB_FILMY_ZLE = 24 /* 0.13.2 step 3: the film context, honest / hostile (filmy.c) */,
-       TRYB_MIKROFON = 25, TRYB_MIKROFON_BEZ = 26 /* 0.13.5 step 2: the microphone / NEGATIVE: none (mikrofon.c) */ };
+       TRYB_MIKROFON = 25, TRYB_MIKROFON_BEZ = 26 /* 0.13.5 step 2: the microphone / NEGATIVE: none (mikrofon.c) */,
+       TRYB_SKLEP = 27 /* 0.14.0 step 1b: the test application from the Sklep (sklep.c) */ };
 #define OKNO_PO_S 8
 #define ZAMYKANIE_S 6
 int zlosliwy(int tryb);                 /* returns only when the VMM did not stop the machine */
@@ -83,6 +85,7 @@ uint32_t grafika_bufor(uint32_t blob, uint64_t dl, uint32_t *res); /* a buffer o
 void *grafika_mapuj(uint32_t uchwyt, uint64_t dl);                 /* mapped into our memory, NULL: not */
 void filmy(int zle);                    /* TRYB_FILMY*: the film context (filmy.c, 0.13.2 step 3), then the end */
 void mikrofon(int bez);                 /* TRYB_MIKROFON*: record / no input (mikrofon.c, 0.13.5 step 2) */
+void sklep_proba(void);                 /* TRYB_SKLEP: the test application's layer, network, sound (sklep.c, 0.14.0) */
 void pobrane(int zle);                  /* TRYB_POBRANIE*: the files port (pobrane.c), then the end */
 uint8_t pobrane_wzor(uint64_t i);       /* byte i of the honest file's pattern */
 void odbior(void);                      /* TRYB_ODBIOR (odbior.c), then the end */

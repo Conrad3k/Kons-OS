@@ -57,7 +57,9 @@ enum k1_komunikat_typ {
                         * else 0), c=uid; + 1 fd */
     /* nadzorca → skarbiec (same direction K1_KIER_STEROWANIE) */
     K1_KOM_SKARB_KLIENT = 2, /* a=owner (K1_WL_*), b=uid of the client, c=1 K1-DANE is on a USB stick, d=MiB the stick
-                              * has after K1-DANE (0..K1_PAMIEC_MAKS_MIB; 0.8.1); + 1 fd (skarbiec's end) */
+                              * has after K1-DANE (0..K1_PAMIEC_MAKS_MIB; 0.8.1), e=0 or (0.14.0 step 1b) K1_SKARB_KL_OBRAZ:
+                              * nadzorca's own channel (uid 0) that writes the image of zone a (a its profile); + 1 fd
+                              * (skarbiec's end) */
     K1_KOM_POWIEKSZONO = 115, /* nadzorca → skarbiec (0.8.1 step 3, ADR 0033): obiekt=0, a=0 K1-DANE grew to the end of
                                * the stick, K1_SKARB_ARG it cannot (no room, a table K1 did not write), K1_SKARB_IO
                                * writing failed (one valid table stays) */
@@ -566,7 +568,9 @@ enum k1_komunikat_typ {
     K1_KOM_SIEC_WIFI_RADIO_USTAW = 155, /* at start, what the person chose before (remembered by siec): a=0 radio off */
     /* 0.10.0 (ADR 0042): the zones — gui (and the test program) → nadzorca, nadzorca → gui (fd 5) */
     K1_KOM_URUCHOM_STREFE = 163, /* obiekt=0, a=zone 1..K1_STREFY_MAKS, b=the guest's test mode 0..K1_STREFA_TRYB_MAKS
-                                  * (src/strefa/gosc/gosc.h; not 0: the test program only), c..e=0 */
+                                  * (src/strefa/gosc/gosc.h; not 0: the test program only), c=0 start it — or (0.14.0
+                                  * step 1b, the test program only, a zone from the Sklep, b=0) K1_STREFA_INSTALUJ /
+                                  * K1_STREFA_USUN its image (nadzorca's sklep.c; TEST_WYNIK when done), d=e=0 */
     K1_KOM_STREFA_STAN = 164,    /* obiekt=0, a=zone, b=K1_STREFA_* why it did not start or ended, c..e=0 (gui says it) */
     /* 0.10.0 step 5: the sessions as the user set them (nadzorca keeps them: strefy_ust.c) — nadzorca → gui (fd 5),
      * Ustawienia (fd 4) and ekran (its control channel, K1_KIER_STEROWANIE); after STREFA_NAZWA of every zone */
@@ -780,8 +784,12 @@ enum { K1_PRZEWIN_KOLKO = 1, K1_PRZEWIN_TOUCHPAD = 2 };
  * 0.10.1 step 1 (S3): the session used all the memory K1 gives it — its sandbox's own limit (LIMIT) */
 enum { K1_STREFA_BEZ_WIRTUALIZACJI = 1, K1_STREFA_ZA_MALO_PAMIECI = 2, K1_STREFA_BRAK_OBRAZU = 3,
        K1_STREFA_KONIEC_PAMIEC = 4, K1_STREFA_KONIEC_PAMIEC_K1 = 5, K1_STREFA_KONIEC_AWARIA = 6, K1_STREFA_KONIEC_BLAD = 7,
-       K1_STREFA_KONIEC_LIMIT = 8 };
-#define K1_STREFA_STAN_MAKS 8
+       K1_STREFA_KONIEC_LIMIT = 8, K1_STREFA_KONIEC_OBRAZ = 9 };
+/* 0.14.0 step 1b (ADR 0066 pkt 4): BRAK_OBRAZU for an application from the Sklep — not installed (its VMM's exit code
+ * too: the line of the installed image is not the one K1 vouches for); KONIEC_OBRAZ — a block of its image in skarbiec
+ * did not match the tree: the VMM ended it, nadzorca deleted the image */
+#define K1_STREFA_STAN_MAKS 9
+enum { K1_STREFA_INSTALUJ = 1, K1_STREFA_USUN = 2 }; /* URUCHOM_STREFE c (the test program, 0.14.0 step 1b) */
 #define K1_STREFA_KONIEC_OD K1_STREFA_KONIEC_PAMIEC /* b >= this: the zone ended (not: did not start) */
 /* The guest's test modes (URUCHOM_STREFE b; the test image only, gosc/gosc.h): 1..4 hostile guests (a broken queue —
  * gosc/zlosliwy.c), 5 an honest one that counts its starts on the disk; 0.10.1 step 2 (ADR 0044): 6..8 hostile to the
@@ -814,7 +822,9 @@ enum { K1_STREFA_TRYB_FILMY = 23, K1_STREFA_TRYB_FILMY_ZLE = 24 };
  * "Mikrofon"): the guest records and logs the level of the test tone; 26: it may not — the guest's card has no input
  * at all (NEGATIVE) */
 enum { K1_STREFA_TRYB_MIKROFON = 25, K1_STREFA_TRYB_MIKROFON_BEZ = 26 };
-#define K1_STREFA_TRYB_MAKS 26
+/* 0.14.0 step 1b: the test application from the Sklep — its layer read through, no network, no sound (gosc/sklep.c) */
+enum { K1_STREFA_TRYB_SKLEP = 27 };
+#define K1_STREFA_TRYB_MAKS 27
 /* 0.10.5 step 4 (D8): the smallest picture of a zone's window the user can drag it to */
 #define K1_OKNO_MIN_SZER 640
 #define K1_OKNO_MIN_WYS 480
@@ -893,12 +903,30 @@ _Static_assert(K1_TAPETY < K1_TAPETA_ZDJECIE, "k1_komunikat: the photo wallpaper
 #define K1_OB_DYSK 65536u
 #define K1_STREFA_DYSK_KAWALEK (64u << 10)
 #define K1_STREFA_DYSK_KAWALKI 32768u /* 2 GiB */
-/* An object id a client may name: 1..K1_OB_MAKS, or a piece of a zone's disk. */
+/* 0.14.0 step 1b (ADR 0066 pkt 4, T4): the image of an application from the Sklep — the bytes of its layer (data, then
+ * its hash tree: as an image of the A/B slot) in pieces of K1_OBRAZ_KAWALEK, piece i is object K1_OB_OBRAZ + i of the
+ * zone's owner (the profile of its row); then object K1_OB_OBRAZ_SKROT: the line of the image (k1_obraz_strefy.h) that
+ * was installed — written last, deleted first, so a half-written image is never there. Only nadzorca's channel for the
+ * images (SKARB_KLIENT e = K1_SKARB_KL_OBRAZ) writes and deletes them; the zone's VMM only reads them, and checks every
+ * block against the tree (src/strefa/drzewo.c). */
+#define K1_OB_OBRAZ 131072u
+#define K1_OBRAZ_KAWALEK (1u << 20) /* = K1_SKARB_MAKS */
+#define K1_OBRAZ_KAWALKI 1024u /* 1 GiB: K1_OBRAZ_STREFY_MAKS */
+#define K1_OB_OBRAZ_SKROT (K1_OB_OBRAZ + K1_OBRAZ_KAWALKI)
+#define K1_SKARB_KL_OBRAZ 1 /* SKARB_KLIENT e: nadzorca's channel that writes the images of this zone's owner */
+/* An object id a client may name: 1..K1_OB_MAKS, a piece of a zone's disk, or a piece (and the line) of its image. */
 static inline int k1_ob_poprawny(uint32_t ob)
 {
-    return (ob >= 1 && ob <= K1_OB_MAKS) || (ob >= K1_OB_DYSK && ob - K1_OB_DYSK < K1_STREFA_DYSK_KAWALKI);
+    return (ob >= 1 && ob <= K1_OB_MAKS) || (ob >= K1_OB_DYSK && ob - K1_OB_DYSK < K1_STREFA_DYSK_KAWALKI) ||
+           (ob >= K1_OB_OBRAZ && ob <= K1_OB_OBRAZ_SKROT);
 }
 #define K1_SKARB_MAKS (1 << 20)   /* bytes in one object (Blob Vault limit) */
+/* The most bytes object `ob` may have: a piece of a zone's disk K1_STREFA_DYSK_KAWALEK, else K1_SKARB_MAKS (a piece of
+ * an application's image too: K1_OBRAZ_KAWALEK). */
+static inline int32_t k1_ob_dlugosc_maks(uint32_t ob)
+{
+    return ob >= K1_OB_DYSK && ob - K1_OB_DYSK < K1_STREFA_DYSK_KAWALKI ? (int32_t)K1_STREFA_DYSK_KAWALEK : K1_SKARB_MAKS;
+}
 #define K1_SKARB_TRWALY 0         /* saved on the K1-DANE partition */
 #define K1_SKARB_RAM 1            /* no (usable) partition: kept in memory until power off */
 #define K1_SKARB_ZABLOKOWANY 2    /* the vault needs the password (M5e): nothing readable yet */

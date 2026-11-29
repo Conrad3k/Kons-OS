@@ -116,8 +116,8 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
      Krok                                                      Luki (punkt 5)   Zależy od   Decyzje        Rozmiar  ADR
 [x]  1a Aplikacje ze Sklepu od środka (punkty a–c): wiersz     L1, L2, L4       0.13.2      T1–T3          L        0066
         i zgody, obraz bazowy z warstwą przeglądarki, bez podwójnej pamięci podręcznej — PR #275
-[ ]  1b Aplikacje ze Sklepu od środka (punkty d–f): obraz      L3, L5           1a          T4             L        0066
-        aplikacji w skarbcu, aplikacja próbna, test-sklep.sh
+[x]  1b Aplikacje ze Sklepu od środka (punkty d–f): obraz      L3, L5           1a          T4             L        0066
+        aplikacji w skarbcu, aplikacja próbna, test-sklep.sh — PR #276
         (krok 1 podzielony 2026-11-29 — plan na to pozwala; w nowym czacie: „wykonaj Krok 1b z docs/PLAN-0.14.0.txt”)
 [ ]  2  Sklep: okno, katalog, instalacja, usuwanie,            L6–L9            1           D1–D3, T5, T6  L        0066
         aktualizacje obrazów, Ustawienia → Aplikacje, robot
@@ -374,3 +374,34 @@ Krok 1a (2026-11-29, ADR 0066):
     testowy wysłał prośbę i od razu zamknął kanał, usługa dźwięku nigdy nie powiedziała „ton testowy włączony”, choć
     jej proces był ten sam. Program testowy trzyma teraz kanał otwarty i ponawia prośbę (najwyżej raz na sekundę), póki
     Ustawienia pokazują „Powiedz coś” (t_mikrofon.c).
+Krok 1b (2026-11-29, ADR 0066 pkt 4):
+  - T4: drzewo skrótów sprawdza VMM (src/strefa/drzewo.c — układ i skrót dokładnie jak dm-verity / veritysetup z opcjami
+    scripts/wspolne.sh: test_drzewo na obrazach z veritysetup, fuzz_drzewo); skarbiec daje kawałki, nie urządzenie (bez
+    ublk/nbd). Całe drzewo do pamięci VMM-a przed gościem (1 GiB danych → 8 MiB), każdy kawałek ze skarbca blok po bloku,
+    zanim gość go dostanie (warstwa_skarb.c, osobny wątek jak dane.c). Zły blok / złe drzewo / brak kawałka →
+    K1_STREFA_KONIEC_OBRAZ (9) → nadzorca usuwa obraz, pulpit mówi to okienkiem (także w teście — nie „cicho”).
+  - Obiekty: kawałki K1_OB_OBRAZ + i po 1 MiB właściciela-strefy (najwyżej 1024 = 1 GiB), linia K1_OB_OBRAZ_SKROT
+    (zapisana na końcu, usuwana na początku). Pisze tylko kanał obrazu nadzorcy (SKARB_KLIENT e = K1_SKARB_KL_OBRAZ, uid 0),
+    VMM tylko czyta (fd 11 — kanał, fd 12 — linia od K1). Limit długości ZAPISZ/DANE: kawałek dysku 64 KiB, kawałek
+    obrazu 1 MiB (k1_ob_dlugosc_maks — pierwszy przebieg test-sklep padł na tym, że obraz liczył się jak dysk).
+  - nadzorca (sklep.c) tnie bajty strefy pobierania na kawałki, nie czytając ich (sama długość: obraz + stopka 16 B);
+    gniazdo czyta znowu po potwierdzeniu kawałka. Skrót główny w 1b: /rdzen/strefy/<obraz>.sklep w rdzeniu obrazu testowego
+    (krok 2: podpisany katalog — L5 zostaje dla kroku 2). Prośby w 1b: tylko program testowy (URUCHOM_STREFE c).
+  - Kolumny wiersza: `zrodlo` (WYDANIE / SKLEP) i `opis`; aplikacja próbna = strefa 6, profil 25, UID 305, bez zgód (FILMY 26,
+    POSREDNIK 33). Wątek warstwy: klatka strefy +1 wątek (t_strefy), rdzeń testowy ma 33 pliki (t_inventory: spis na 64).
+  - Przy okazji: log nadzorcy pisał „szybka grafika” przy każdej strefie z warstwą (fd 7 wypełniany /dev/null przed logiem);
+    okienko „Mało pamięci” pokazuje tyle sesji, ile mieści panel (4) — przy kolejnych aplikacjach ze Sklepu do przemyślenia
+    w kroku 2 (lista przewijana albo większy panel).
+  - Nie w 1b (krok 2): część „Aplikacje” w Ustawieniach → Miejsce (L9; dziś obraz liczy się do „Strefy”), stan
+    „zainstalowana” w nadzorcy dla menu Start (dziś zna go tylko VMM — linia w skarbcu), katalog i jego podpis.
+  - Testy lokalne (kontener, bez KVM): test-sklep 17/17 (ok. 6 min), test-m1 12/12 (w systemie 304/304).
+  - CI przebieg 451 (PR #276): dwa błędy, oba nie z obrazu aplikacji — (1) test-aktualizacja-siec i test-sklep biegły naraz
+    i oba chciały port 8443 serwera testowego („Address already in use”): oba biorą teraz blokadę `serwer_8443`
+    (scripts/wspolne.sh), test-sklep idzie na końcu listy testy.sh; (2) wzorce `pasek-dolny-*` o 48 px szersze — powierzchnia
+    paska liczona na wszystkie strefy z oknem, więc urosła o aplikację próbną (pasek wygląda tak samo): do kroku 2 liczy
+    tylko strefy z wydania (wpis „Tymczasowe” w DO_ZROBIENIA), nowe wzorce z wyglądem Sklepu — po „OK” właściciela (D2).
+    Przy okazji: rozmiary okien sesji zapisane przez ekran (rekord na K1_STREFY_MAKS stref) — krótszy rekord starszego K1
+    jest teraz przyjmowany (inaczej po aktualizacji sesje zapomniałyby rozmiar okna).
+  - Lokalnie też test-strefa 113/113 (pierwszy przebieg w emulacji wyczerpał limit maszyny — gość spóźniał się z klawiszami
+    i rozmiarem; drugi przebieg bez zmian w kodzie: wszystko), test-wzorce — wszystko zgodne.
+  - CI przebieg 455 na PR-ze #276: budowa i wszystkie testy zaliczone (test-sklep z KVM na końcu listy).

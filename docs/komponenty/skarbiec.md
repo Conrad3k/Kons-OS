@@ -115,6 +115,20 @@ obiekty aplikacji (`SKARB_CZYTAJ`, `SKARB_ZAPISZ`, `SKARB_USUN`), ale:
   kawałek tego właściciela → `SKARB_WYCZYSZCZONO` (a = właściciel, b = wynik, c = ile kawałków) do nadzorcy;
 - Ustawienia → Miejsce: część `K1_CZESC_STREFY` („Strefy”) — bajty wszystkich dysków stref (`SKARB_CZESC` b = 0: to nie pliki).
 
+## Obrazy aplikacji ze Sklepu (0.14.0 krok 1b, ADR 0066 pkt 4, `strefy.c`)
+Warstwa aplikacji ze Sklepu leży w skarbcu: kawałek `i` to obiekt `K1_OB_OBRAZ + i` (od 131072, po 1 MiB —
+`K1_OBRAZ_KAWALEK`, najwyżej `K1_OBRAZ_KAWALKI` = 1024, czyli 1 GiB) właściciela = profil wiersza strefy, a obiekt
+`K1_OB_OBRAZ_SKROT` to linia obrazu, który zainstalowano (zapisana na końcu, usuwana na początku — połowa obrazu nigdy nie
+jest „zainstalowana”). Te same komunikaty, ale inne prawa (`strefy_wolno`):
+- **pisze i usuwa tylko kanał obrazu nadzorcy** — `SKARB_KLIENT` z e = `K1_SKARB_KL_OBRAZ`, uid 0, właściciel = profil
+  strefy (`kanal_do_skarbca_obrazu`); ten kanał nie może nazwać niczego poza obiektami obrazu (ani dysku, ani ustawień,
+  ani plików: `K1_MAG_ARG`); log „nowy klient: … zapis obrazu aplikacji”;
+- **czyta strefa** (VMM, zwykły klient tego właściciela) — zapis albo usunięcie od niego: `K1_MAG_ARG` (log
+  „odrzucono: obiekt N strefy …”); aplikacja K1 (np. Notatki) obrazu nie przeczyta wcale (`t_skarb_strefy`);
+- kawałek nie bierze rezerwy plików, zapisy nie trafiają do logu po jednym (jak dysk strefy); „Wyczyść dane sesji” ich
+  nie rusza (to dane sesji, nie aplikacja);
+- część „Aplikacje” w Ustawieniach → Miejsce — krok 2 (L9); dziś bajty obrazu liczą się do „Strefy”.
+
 ## Pliki i foldery (0.8.0, ADR 0029)
 Wspólny właściciel `K1_WL_DOKUMENTY` (101) — nie aplikacja. Stałe foldery 1–6 (Pulpit, Dokumenty, Obrazy, Muzyka,
 Wideo, Pobrane) nie mają obiektów; wpisy użytkownika mają numery od 100:

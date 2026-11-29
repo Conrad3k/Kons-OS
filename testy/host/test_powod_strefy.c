@@ -17,6 +17,10 @@ int main(void)
     EXPECT(strefa_powod_konca(WYJSCIE(K1_STREFA_KONIEC_AWARIA), &nic) == K1_STREFA_KONIEC_AWARIA);
     EXPECT(strefa_powod_konca(WYJSCIE(K1_STREFA_KONIEC_PAMIEC), &nic) == K1_STREFA_KONIEC_PAMIEC);
     EXPECT(strefa_powod_konca(WYJSCIE(1), &nic) == K1_STREFA_KONIEC_BLAD);   /* k1_koniec() */
+    /* 0.14.0 step 1b: an application from the Sklep — not installed, its image wrong (nadzorca deletes it) */
+    EXPECT(strefa_powod_konca(WYJSCIE(K1_STREFA_BRAK_OBRAZU), &nic) == K1_STREFA_BRAK_OBRAZU);
+    EXPECT(strefa_powod_konca(WYJSCIE(K1_STREFA_KONIEC_OBRAZ), &nic) == K1_STREFA_KONIEC_OBRAZ);
+    EXPECT(strefa_powod_konca(WYJSCIE(K1_STREFA_ZA_MALO_PAMIECI), &nic) == K1_STREFA_KONIEC_BLAD);
     EXPECT(strefa_powod_konca(WYJSCIE(K1_STREFA_KONIEC_LIMIT), &nic) == K1_STREFA_KONIEC_BLAD); /* not the VMM's to say */
     EXPECT(strefa_powod_konca(WYJSCIE(159), &nic) == K1_STREFA_KONIEC_BLAD); /* seccomp */
     /* SIGKILL: the sandbox's own limit, the computer's memory, or neither */

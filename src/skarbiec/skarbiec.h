@@ -87,7 +87,10 @@ int miejsce_powieksz(void);               /* Ustawienia asked: 0 = nadzorca aske
 int miejsce_powiekszono(int wynik);       /* nadzorca's POWIEKSZONO: the vault takes the partition; the result */
 
 /* strefy.c: the disks of the zones (0.10.0 step 5) */
-int strefy_wolno(int wl, uint32_t obiekt);           /* 1: owner `wl` may name object `obiekt` (a piece: zones only) */
+/* 1: a client of owner `wl` (`obraz`: nadzorca's image channel) may read (`zapis` 0) or write / delete object `obiekt` —
+ * a piece of a disk: zones only; of an image (0.14.0 step 1b): read by zones, written only by the image channel, which
+ * names nothing else */
+int strefy_wolno(int wl, uint32_t obiekt, int obraz, int zapis);
 int strefy_miejsce_na(uint32_t obiekt, uint32_t dl); /* 1: room for it (a piece never takes the files' reserve) */
 void strefy_wyczysc(int wl);                         /* SKARB_WYCZYSC: every piece of `wl`, then WYCZYSZCZONO */
 uint64_t strefy_bajty(uint32_t *kawalki);            /* what the disks of all zones take (Ustawienia → Miejsce) */

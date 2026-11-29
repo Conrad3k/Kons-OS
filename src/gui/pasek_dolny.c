@@ -30,7 +30,8 @@ static void zbierz(void)
             el[++n_el] = pozycja_klucza(rozm.pasek[a]);
     n_przyp = n_el;
     for (a = 1; a <= POZYCJE_MAKS; a++) /* 0.10.0: the zones' windows too */
-        if ((!klucz_pozycji(a) || rozm_na_pasku(&rozm, klucz_pozycji(a)) < 0) && okno_aplikacji(a) != NULL)
+        if ((!klucz_pozycji(a) || rozm_na_pasku(&rozm, klucz_pozycji(a)) < 0) && okno_aplikacji(a) != NULL &&
+            n_el < DOK_ELEMENTY) /* never wider than its surface (gui.h: DOK_SZER) */
             el[++n_el] = a;
 }
 

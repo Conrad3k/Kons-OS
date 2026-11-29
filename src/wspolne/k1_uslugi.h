@@ -33,15 +33,16 @@
     X(SIEC, 18, 108, "siec", "Sieć (adres od routera, Wi-Fi)", PRZY_STARCIE, BRAK, (KANAL_SIECI, KANAL_SKARBCA))      \
     /* 0.12.0 step 1 (ADR 0054): sound — the only process with the sound card; its clients get a channel from nadzorca  \
      * (nadzorca/dzwiek.c). Profile 24: the next free one before the zones' film decoders and brokers (they own no data   \
-     * in skarbiec, so theirs moved by one: FILMY 25, POSREDNIK 31). */                                                \
+     * in skarbiec, so theirs moved by one: FILMY 25, POSREDNIK 31; 0.14.0 step 1b: the test application's zone took 25 —
+     * FILMY 26, POSREDNIK 33). */                                                \
     X(DZWIEK, 24, 111, "dzwiek", "Dźwięk (karta dźwiękowa)", PRZY_STARCIE, BRAK, (KANAL_DZWIEKU))                    \
     /* 0.10.9 step 2 (ADR 0049 pkt 2, 3): the film decoder — this row: nadzorca's question at boot, what the card      \
      * decodes (then it ends); the decoder of each zone follows from the zone's row (K1_PROFIL_FILMY_<ZONE>, below) */ \
-    X(FILMY, 25, 109, "filmy", "Dekoder filmów (karta graficzna)", NA_PROSBE, BRAK, ())                            \
+    X(FILMY, 26, 109, "filmy", "Dekoder filmów (karta graficzna)", NA_PROSBE, BRAK, ())                            \
     /* 0.10.9 step 5 (ADR 0049 pkt 7): the graphics broker — this row: nadzorca's question at boot, whether the card    \
      * can serve fast graphics (then it ends); the broker of each zone follows from the zone's row, as for FILMY. Its    \
      * profile comes right after those of the zones' film decoders (k1_uslugi.c checks it). */                        \
-    X(POSREDNIK, 31, 110, "posrednik", "Pośrednik grafiki (karta graficzna)", NA_PROSBE, BRAK, ())
+    X(POSREDNIK, 33, 110, "posrednik", "Pośrednik grafiki (karta graficzna)", NA_PROSBE, BRAK, ())
 
 /* The native applications: one line each — everything else (UIDs, profiles, the Start menu, window names,
  * Zasoby, the sandbox profile, the image contents, the tests) follows from it.
@@ -97,27 +98,35 @@ enum k1_zgoda { K1_ZGODY(K1_X_ZGODA) };
  *   0.14.0 step 1 (ADR 0066): its BASE IMAGE (obraz bazowy: "baza" — the libraries and our programs every application
  *   shares, ADR 0064 pkt 8; then `image` is only the application's own layer on it, "": none — the download zone;
  *   "" — `image` is the whole image: the test zone), its PERMISSIONS (zgody: K1_ZGODA_* ORed — what it may use; K1 gives
- *   it nothing else, whatever its image says; ADR 0064 pkt 3)).
+ *   it nothing else, whatever its image says; ADR 0064 pkt 3),
+ *   0.14.0 step 1b (ADR 0066 pkt 4): WHERE ITS IMAGE COMES FROM (WYDANIE: with the release of K1 — the A/B slot, the core;
+ *   SKLEP: an application from the Sklep — its layer in skarbiec, installed by nadzorca: sklep.c) and its description in
+ *   the Sklep ("" for the zones of the release)).
  * The numbers never change (a STALA zone's disk in skarbiec belongs to its profile). The test zone's image is only in
  * the test image: the production image has no file for it, nadzorca refuses to start it. 0.10.0 step 2 (ADR 0043, D2):
  * the browser's sessions — each its own zone (machine, colour, UID); since step 5 Ogólna and Bank remember, Prywatna
- * forgets (the test zone remembers: test-strefa checks the disk). */
+ * forgets (the test zone remembers: test-strefa checks the disk). 0.14.0 step 1b: the test application — the first row from
+ * the Sklep (the test image only: its root hash is in the test core, /rdzen/strefy/<obraz>.sklep), no permissions at
+ * all (test-sklep: no network, no sound). */
 /* 0.11.3: the most processors of one zone — its MP table gives each an 8-bit APIC id (0..253; the I/O APIC 254, 255
  * means "all"); the zone kernel's NR_CPUS (jadro/strefa.config) is at least this */
 #define K1_STREFA_PROCESORY_MAKS 254
 #define K1_STREFY(X)                                                                                                    \
     X(PROBNA, 1, 19, 300, "probna", "Strefa próbna", "", 128, 1, 0xA8834A, STALA, EKRAN, 1, "", 1, 0,                \
-      "ze strefy próbnej", "", K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON)                        \
+      "ze strefy próbnej", "", K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON, WYDANIE, "")                        \
     X(OGOLNA, 2, 20, 301, "przegladarka", "Przeglądarka", "Ogólna", 1536, K1_STREFA_PROCESORY_MAKS, 0x5F8A6A, STALA, \
       PRZEGLADARKA, 0, "Strony internetowe w osobnej maszynie", 1, 1, "z przeglądarki", "baza",                 \
-      K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON)                                                \
+      K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON, WYDANIE, "")                                   \
     X(BANK, 3, 21, 302, "przegladarka", "Przeglądarka", "Bank", 1536, K1_STREFA_PROCESORY_MAKS, 0x4A6FA5, STALA,     \
-      PRZEGLADARKA, 0, "", 1, 0, "z przeglądarki", "baza", K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON) \
+      PRZEGLADARKA, 0, "", 1, 0, "z przeglądarki", "baza", K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON,  \
+      WYDANIE, "")                                                                                              \
     X(PRYWATNA, 4, 22, 303, "przegladarka", "Przeglądarka", "Prywatna", 1536, K1_STREFA_PROCESORY_MAKS, 0x8B6AA8,     \
       JEDNORAZOWA, PRZEGLADARKA, 0, "", 1, 0, "z przeglądarki", "baza",                                         \
-      K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON)                                                \
+      K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON, WYDANIE, "")                                   \
     X(POBIERANIE, 5, 23, 304, "", "Pobieranie aktualizacji", "", 384, 1, 0x8D8A84, JEDNORAZOWA, AKTUALIZACJE, 0, "", \
-      0, 0, "ze strefy pobierania", "baza", K1_ZGODA_HOSTY)
+      0, 0, "ze strefy pobierania", "baza", K1_ZGODA_HOSTY, WYDANIE, "")                                        \
+    X(APLIKACJA_PROBNA, 6, 25, 305, "aplikacja-probna", "Aplikacja próbna", "", 128, 1, 0x6A8D8A, JEDNORAZOWA, EKRAN, \
+      1, "", 1, 0, "z aplikacji próbnej", "baza", 0, SKLEP, "Strefa próbna jako aplikacja ze Sklepu (tylko testy)")
 
 /* 0.10.9 step 2 (ADR 0049 pkt 2): the film decoder of each zone — derived from the zone's row: its own UID
  * (K1_UID_FILMY_STREF + the zone's number) and profile (K1_PROFIL_FILMY + the number: its sandbox KLATKA_FILMY, its own
@@ -178,11 +187,23 @@ struct k1_strefa_opis {
     int grafika;             /* 0.10.9 step 6 (D5): fast graphics (and films) on by default in its session */
     const char *baza;        /* 0.14.0 step 1: its base image ("": `obraz` is the whole image) */
     unsigned zgody;          /* 0.14.0 step 1: K1_ZGODA_* */
+    int zrodlo;              /* 0.14.0 step 1b: K1_OBRAZ_WYDANIE / K1_OBRAZ_SKLEP */
+    const char *opis;        /* 0.14.0 step 1b: its description in the Sklep ("": a zone of the release) */
 };
+/* 0.14.0 step 1b (ADR 0066 pkt 4): where a zone's image comes from — its row's column */
+enum k1_zrodlo_obrazu { K1_OBRAZ_WYDANIE = 0, K1_OBRAZ_SKLEP = 1 };
 /* 1: the zone's row gives it permission `zgoda` (K1_ZGODA_*); 0 also for no zone. */
 static inline int k1_strefa_moze(const struct k1_strefa_opis *z, unsigned zgoda)
 {
     return z != (const struct k1_strefa_opis *)0 && (z->zgody & zgoda) != 0;
+}
+/* 1: zone `nr`'s image comes from the Sklep (0.14.0 step 1b; inline: the checks of messages link no table). */
+#define K1_X_ZE_SKLEPU(n_, nr_, profil_, uid_, obraz_, tytul_, sesja_, pamiec_, procesory_, kolor_, trwalosc_, ikona_, \
+                       log_, menu_, okno_, grafika_, poch_, baza_, zgody_, zrodlo_, opis_)                            \
+    || (nr == (nr_) && K1_OBRAZ_##zrodlo_ == K1_OBRAZ_SKLEP)
+static inline int k1_strefa_ze_sklepu(int nr)
+{
+    return 0 K1_STREFY(K1_X_ZE_SKLEPU);
 }
 /* 1: `profil` is the profile of a zone's VMM (the owner of its disk in skarbiec, 0.10.0 step 5). */
 #define K1_X_PROFIL_STREFY(n, nr, profil, ...) || p == (profil)

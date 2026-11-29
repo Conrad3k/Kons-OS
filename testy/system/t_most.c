@@ -12,7 +12,7 @@
 #include <sys/socket.h>
 
 /* An IPv4 address on a card other than the loopback: K1 has its network (DHCP from QEMU's router). */
-static int jest_adres(void)
+int jest_adres(void)
 {
     struct ifreq r[8];
     struct ifconf c = { .ifc_len = sizeof r, .ifc_req = r };

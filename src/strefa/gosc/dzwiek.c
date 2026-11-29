@@ -3,7 +3,8 @@
  * in the WAV file of QEMU's card, clicks the speaker on the window's bar: the session muted — silence — and back). ALSA
  * without alsa-lib, as K1's sound service (src/dzwiek/karta.c): plain writes of periods. 0.12.3 (ADR 0055): in S32_LE —
  * the 32 bits a browser's alsa-lib gives under dmix — so the VMM's conversion into K1's F32 ring is tested on the way.
- * TON_S seconds of TON_HZ, then the end of the machine. Counts in the log only. */
+ * TON_S seconds of TON_HZ (0.14.0 step 1b: the test application a few — gosc/sklep.c), then the end of the machine. Counts
+ * in the log only. */
 #include <errno.h>
 #include <fcntl.h>
 #include <math.h>
@@ -17,7 +18,7 @@
 #include "gosc.h"
 
 #define TON_HZ 480   /* 100 samples a period of the wave at 48 kHz */
-#define TON_S 40
+
 #define OKRES 1024
 #define WEZEL "/dev/snd/pcmC0D0p"
 
@@ -71,7 +72,7 @@ static int otworz(void)
     return fd;
 }
 
-void dzwiek_ton(void)
+void dzwiek_ton(int sekundy)
 {
     static int32_t okres[OKRES * 2], fala[48000 / TON_HZ];
     int fd = otworz();
@@ -81,8 +82,8 @@ void dzwiek_ton(void)
         return;
     for (unsigned i = 0; i < sizeof fala / sizeof fala[0]; i++) /* one wave, once: the emulation is slow */
         fala[i] = (int32_t)(8000.0 * 65536.0 * sin(2.0 * M_PI * i / (sizeof fala / sizeof fala[0])));
-    loguj("dźwięk: gram ton %d Hz przez %d s (32 bity)", TON_HZ, TON_S);
-    while (time(NULL) - od < TON_S) {
+    loguj("dźwięk: gram ton %d Hz przez %d s (32 bity)", TON_HZ, sekundy);
+    while (time(NULL) - od < sekundy) {
         struct snd_xferi x;
         for (int i = 0; i < OKRES; i++)
             okres[2 * i] = okres[2 * i + 1] = fala[(zagrane + (unsigned long)i) % (sizeof fala / sizeof fala[0])];

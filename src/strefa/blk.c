@@ -1,7 +1,8 @@
 /* K1 strefa — virtio-blk (virtio 1.2, section 5.2): the zone's images, READ ONLY (VIRTIO_BLK_F_RO). Two devices, each a
  * file nadzorca opened for us (read only): OBRAZ — the base image (0.14.0 step 1, ADR 0066: "baza") or the whole image
  * (the test zone), FD_OBRAZ; WARSTWA — the application's own layer on the base (the browser's), FD_WARSTWA, only when
- * the zone has one (the guest finds it by its id "k1-strefa-warstwa" and lays it over the base: gosc/warstwa.c).
+ * the zone has one (the guest finds it by its id "k1-strefa-warstwa" and lays it over the base: gosc/warstwa.c); since
+ * 0.14.0 step 1b the layer of an application from the Sklep comes from skarbiec instead (warstwa_skarb.c serves it).
  * T3 (ADR 0066): a read goes past K1's page cache (O_DIRECT, through one aligned buffer; the dm-verity device's loop
  * reads its partition directly too — nadzorca's obraz_strefy.c), so a block of an image is in memory once: in the
  * guest's own cache. A file that cannot (the test zone's image in the core) is read as before.
@@ -44,7 +45,7 @@ static uint8_t bufor[ZADANIE_MAKS + 2 * BLOK] __attribute__((aligned(BLOK)));
 void blk_bezposrednio(void)
 {
     struct dysk_ro *d[2] = { &obraz, &warstwa };
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 2 - warstwa_skarb(); i++) { /* 0.14.0 step 1b: a layer from skarbiec is not a file */
         int fl = *d[i]->sektory ? fcntl(d[i]->fd, F_GETFL) : -1;
         d[i]->bezposrednio = fl >= 0 && fcntl(d[i]->fd, F_SETFL, fl | O_DIRECT) == 0;
         if (*d[i]->sektory)
@@ -170,7 +171,17 @@ static void konfig_warstwa(struct mmio_urz *u, uint32_t od, uint8_t *dst, uint32
 
 static int powiadom_warstwa(struct mmio_urz *u, int k, const char **powod)
 {
+    if (warstwa_skarb()) { /* 0.14.0 step 1b: its own thread reads skarbiec (warstwa_skarb.c) */
+        warstwa_skarb_powiadom(u);
+        return 0;
+    }
     return powiadom(&warstwa, u, k, powod);
+}
+
+static void reset_warstwa(struct mmio_urz *u)
+{
+    if (warstwa_skarb())
+        warstwa_skarb_reset(u);
 }
 
 #define CECHY ((1ull << VIRTIO_BLK_F_RO) | (1ull << VIRTIO_BLK_F_SEG_MAX) | (1ull << VIRTIO_BLK_F_BLK_SIZE))
@@ -190,4 +201,5 @@ const struct mmio_ops warstwa_ops = {
     .rozmiar_konfig = sizeof(struct virtio_blk_config),
     .konfig_czytaj = konfig_warstwa,
     .powiadom = powiadom_warstwa,
+    .reset = reset_warstwa,
 };

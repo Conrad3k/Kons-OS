@@ -27,6 +27,15 @@ zamknij_qemu() {
 # WTRACENIE w k1qemu.py): „K1-NADZORCA: partycja danych [ 2.79] sda: sda1 sda2⏎K1-DANE otwarta…” → jeden wiersz K1.
 # Skrypty, które sprawdzają log grep-em, czytają go przez tę funkcję (test-m5, CI przebieg 214).
 log_k1() { python3 -I "$K1_REPO/testy/qemu/k1qemu.py" log "$1" 2>/dev/null; }
+# serwer_8443 — serwer HTTPS testów na „routerze” QEMU słucha na 127.0.0.1:8443 (strefa pobierania zna tylko ten adres:
+# src/strefa/gosc/pobieranie.c); testy, które go mają (test-aktualizacja-siec, od 0.14.0 krok 1b test-sklep), biorą tę
+# blokadę na cały przebieg — w CI idą po kilka naraz (CI przebieg 451: „Address already in use”). Zwalnia się sama
+# z końcem skryptu (fd 9 dziedziczą tylko jego procesy).
+serwer_8443() {
+    mkdir -p "$K1_BUDOWA/testy"
+    exec 9>"$K1_BUDOWA/testy/serwer-8443.blokada"
+    flock 9 || blad "blokada serwera testowego 8443"
+}
 # M6b (ADR 0021): dm-verity hash tree appended to a SquashFS image (data padded to 4 KiB blocks, the
 # tree right after it, no superblock); the root hash goes to PLIK.skrot (k1.rdzen_skrot=… on the
 # kernel command line). Fixed salt: the same image gives the same bytes and the same root hash.

@@ -212,7 +212,8 @@ $(BIN)/siec: $(SIEC) $(wildcard src/siec/*.h) src/wspolne/k1_sha1.c src/wspolne/
 # 0.10.0 step 1 (ADR 0042): the VMM of a zone — one process per micro machine (host tests: test_virtio, test_strefa_start;
 # fuzzing: fuzz_virtq), its window drawn with a part of przybornik; gosc — /init of the test zone's image (it runs inside
 # the machine, not in K1; our flags all the same)
-STREFA := $(sort $(wildcard src/strefa/*.c)) src/wspolne/k1_pomiar.c src/wspolne/k1_dzwiek.c
+STREFA := $(sort $(wildcard src/strefa/*.c)) src/wspolne/k1_pomiar.c src/wspolne/k1_dzwiek.c \
+          src/wspolne/k1_sha256.c src/wspolne/k1_obraz_strefy.c # 0.14.0 step 1b: the layer from skarbiec (warstwa_skarb.c)
 STREFA_PRZYB := src/przybornik/k1_rysuj.c src/przybornik/k1_ikony.c src/przybornik/k1_okno.c src/przybornik/k1_klient.c src/przybornik/k1_opis_klient.c src/grafika/k1_grafika.c \
                 $(GEN)/k1_czcionki_dane.c
 $(BIN)/strefa: $(STREFA) $(wildcard src/strefa/*.h) $(STREFA_PRZYB) $(WSPOLNE) $(USLUGI) $(NAGL) $(NAGL_P) | $(BIN)
@@ -301,6 +302,10 @@ $(OBJ)/test_pamiec_stref: testy/host/test_pamiec_stref.c src/nadzorca/pamiec_str
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/nadzorca -o $@ testy/host/test_pamiec_stref.c src/nadzorca/pamiec_stref.c
 # 0.10.1 step 1 (S3): why a zone ended — the VMM's status and its sandbox's memory events
 # 0.10.9 step 4 (ADR 0050): the zone image outside the core
+# 0.14.0 step 1b (ADR 0066 pkt 4, T4): the hash tree of an application's image, checked in the VMM (images made by
+# veritysetup: testy/host/obrazy_drzewa.sh; fuzzing: fuzz_drzewo)
+$(OBJ)/test_drzewo: testy/host/test_drzewo.c src/strefa/drzewo.c src/strefa/drzewo.h src/wspolne/k1_sha256.c testy/host/k1_test_host.h | $(OBJ)
+	$(CC_HOST) $(CFLAGS_HOST) -Isrc/strefa -o $@ testy/host/test_drzewo.c src/strefa/drzewo.c src/wspolne/k1_sha256.c
 $(OBJ)/test_obraz_strefy: testy/host/test_obraz_strefy.c src/wspolne/k1_obraz_strefy.c src/wspolne/k1_obraz_strefy.h testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -o $@ testy/host/test_obraz_strefy.c src/wspolne/k1_obraz_strefy.c
 
@@ -594,7 +599,7 @@ TESTY_HOST := test_gpu_most test_va_strefy test_ogloszenie test_paczka test_odci
 	test_uevent test_cmdline test_log test_bateria test_zdarzenie test_komunikat test_przybornik test_menu \
 	test_przeciaganie test_lacznik test_touchpad test_dysk_strefy test_sesje test_powod_strefy test_pamiec_stref test_inst_prawa test_balon test_tlo test_edid test_pliki_strefy test_schowek test_agent_foldery test_palce \
 	test_opis test_obraz_strefy test_filmy test_posrednik test_karta_pomiar test_pomiar test_dzwiek test_mikrofon test_virtio_dzwiek test_dzw_tor test_korektor test_przestrzen test_stopka test_tpm test_urz_wejscia
-TESTY_HOST_PLIKI := test_siec_instalatora test_dekoder test_fat test_raport test_start test_uklad test_instalator podglad_grafiki \
+TESTY_HOST_PLIKI := test_drzewo test_siec_instalatora test_dekoder test_fat test_raport test_start test_uklad test_instalator podglad_grafiki \
 	podglad_wylaczania
 
 # notatki_w_plikach and magazyn_testowy are not run here: scripts/test-*.sh use them
@@ -617,6 +622,9 @@ host-test_instalator: $(OBJ)/test_instalator
 	sfdisk --verify $(OBJ)/gpt.img-wiekszy >/dev/null
 	rm -f $(OBJ)/gpt.img $(OBJ)/gpt.img-wiekszy
 	@echo "test_instalator: tablica GPT odczytana przez sfdisk (K1-EFI, K1-DANE; K1-DANE powiększona do 16 GiB)"
+
+host-test_drzewo: $(OBJ)/test_drzewo
+	sh testy/host/obrazy_drzewa.sh $(OBJ)/drzewa && $(OBJ)/test_drzewo $(OBJ)/drzewa && rm -rf $(OBJ)/drzewa
 
 host-test_fat: $(OBJ)/test_fat
 	sh testy/host/obrazy_fat.sh $(OBJ)/fat && $(OBJ)/test_fat $(OBJ)/fat && rm -rf $(OBJ)/fat
@@ -655,7 +663,7 @@ host-podglad_grafiki: $(OBJ)/podglad_grafiki
 # inputs up to FUZZ_DL_<name> bytes. A new one: its .c file and these two lines.
 FUZZ := cmdline zdarzenie komunikat magazyn uevent bat_arch manifest uklad rozmieszczenie dokument fat pendrive dekoder fat32 dhcp sntp wifi eapol virtq \
         lacznik balon opis ogloszenie paczka vsock filmy posrednik gpu_most pliki_strefy schowek dzwiek mikrofon virtio_dzwiek korektor przestrzen stopka tpm raport \
-        va_strefy
+        va_strefy drzewo
 FUZZ_ZR_cmdline   := src/wspolne/k1_cmdline.c
 FUZZ_DL_cmdline   := 8192
 FUZZ_ZR_zdarzenie := src/wspolne/k1_zdarzenie.c
@@ -734,6 +742,8 @@ FUZZ_DL_przestrzen := 4096
 FUZZ_ZR_virtio_dzwiek := src/strefa/dzwiek_prosby.c
 FUZZ_DL_virtio_dzwiek := 4096
 FUZZ_DL_gpu_most  := 8192
+FUZZ_ZR_drzewo    := src/strefa/drzewo.c src/wspolne/k1_sha256.c
+FUZZ_DL_drzewo    := 20000
 FUZZ_ZR_va_strefy := src/strefa/gosc/va/h264.c src/strefa/gosc/va/sprawdz.c src/wspolne/k1_filmy.c
 FUZZ_DL_va_strefy := 16384
 FUZZ_FLAGI := -std=c11 -O1 -g -D_GNU_SOURCE -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all \

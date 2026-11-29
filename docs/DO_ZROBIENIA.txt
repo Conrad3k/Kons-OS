@@ -366,6 +366,10 @@ Twoje ustalenia, które obowiązują (szczegóły w ADR-ach i docs/WYGLAD.md):
 ---------------------------------------------------------------------------------------------------
     Każde miejsce w kodzie ma komentarz `k1: tymczasowe — usunąć w <termin>` i jest wymienione tutaj;
     scripts/sprawdz-czytelnosc.py (testy) pilnuje, żeby żadne nie zostało bez wpisu.
+    [ ] src/gui/gui.h, src/gui/pasek_dolny.c (0.14.0 krok 1b) — powierzchnia dolnego paska liczona tylko na strefy z wydania
+        (bez aplikacji ze Sklepu): inaczej wzorce `pasek-dolny-*` urosłyby o element bez widocznej zmiany paska. Termin:
+        0.14.0 krok 2 (wygląd Sklepu i paska — D2, nowe wzorce po „OK” właściciela); do tego czasu aplikacja ze Sklepu,
+        dla której nie ma już miejsca, nie pojawia się na pasku (dziś tylko aplikacja próbna obrazu testowego).
     [x] przegląd przy porządkach 0.13.5 (2026-11-28): w kodzie nie ma żadnego rozwiązania tymczasowego.
     [x] przegląd przy porządkach 0.13.2 (2026-11-28): w kodzie nie ma żadnego rozwiązania tymczasowego.
     [x] przegląd przy porządkach 0.13.0 (2026-11-27): GRUB w ISO i obrazie USB („tymczasowy do M10” = 0.13, ADR 0010) —

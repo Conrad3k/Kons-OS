@@ -40,6 +40,7 @@ _Static_assert(K1_MAG_IO == K1_SKARB_IO && K1_MAG_ARG == K1_SKARB_ARG, "K1_SKARB
 
 struct klient {
     int fd, wlasciciel, uid;
+    int obraz;          /* 0.14.0 step 1b: nadzorca's channel that writes this zone's image (SKARB_KLIENT e) */
     struct zalegle zal; /* replies its channel did not take yet (0.9.0 step 2) */
 };
 
@@ -146,9 +147,10 @@ static void nowy_klient(const struct k1_komunikat *m, int fd)
     zal_poczatek(&kl[i].zal);
     kl[i].wlasciciel = m->a;
     kl[i].uid = m->b;
+    kl[i].obraz = m->e == K1_SKARB_KL_OBRAZ;
     na_usb = m->c;      /* where the K1-DANE is (nadzorca knows; shown in Ustawienia) */
     miejsce_zapas(m->d); /* and how much more the stick has (0.8.1) */
-    k1_log(TAG, "nowy klient: właściciel %d (uid %d)", m->a, m->b);
+    k1_log(TAG, "nowy klient: właściciel %d (uid %d)%s", m->a, m->b, kl[i].obraz ? ", zapis obrazu aplikacji" : "");
     dostep_nowy_klient(kl[i].fd, kl[i].wlasciciel);
 }
 
@@ -220,7 +222,7 @@ static void zapisz_obiekt(struct klient *k, const struct k1_komunikat *m, int fd
     r = strefy_miejsce_na(m->obiekt, (uint32_t)m->a) ? ob_zapisz(k->wlasciciel, n, bufor, (uint32_t)m->a) : K1_MAG_PELNY;
     if (r != K1_MAG_OK)
         k1_log(TAG, "zapis obiektu %u (właściciel %d): %s", m->obiekt, k->wlasciciel, k1_mag_opis(r));
-    else if (m->obiekt < K1_OB_DYSK) /* the pieces of a zone's disk: too many to log each */
+    else if (m->obiekt < K1_OB_DYSK) /* the pieces of a zone's disk and image: too many to log each */
         k1_log(TAG, "zapisano obiekt %u właściciela %d (%d B, %s)", m->obiekt, k->wlasciciel, (int)m->a,
                trwaly ? "na dysku" : "w pamięci");
     odpowiedz(k, (int)m->obiekt, m->typ, r);
@@ -230,16 +232,24 @@ static void zapisz_obiekt(struct klient *k, const struct k1_komunikat *m, int fd
 static void wykonaj(struct klient *k, const struct k1_komunikat *m, int fd)
 {
     char n[K1_MAG_NAZWA];
+    if (k->obraz && m->typ != K1_KOM_SKARB_CZYTAJ && m->typ != K1_KOM_SKARB_ZAPISZ && m->typ != K1_KOM_SKARB_USUN) {
+        if (fd >= 0) /* 0.14.0 step 1b: the image channel names image objects and nothing else */
+            close(fd);
+        odpowiedz(k, (int)m->obiekt, m->typ, K1_MAG_ARG);
+        return;
+    }
     if (k1_kom_dok_prosba(m->typ)) {
         if (dok_obsluz(k->fd, k->wlasciciel, m, fd))
             oglos_zmiane();
         return;
     }
     if ((m->typ == K1_KOM_SKARB_CZYTAJ || m->typ == K1_KOM_SKARB_ZAPISZ || m->typ == K1_KOM_SKARB_USUN) &&
-        !strefy_wolno(k->wlasciciel, m->obiekt)) { /* a piece of a zone's disk: only a zone's VMM (0.10.0 step 5) */
+        !strefy_wolno(k->wlasciciel, m->obiekt, k->obraz, m->typ != K1_KOM_SKARB_CZYTAJ)) {
+        /* a piece of a zone's disk: only a zone's VMM (0.10.0 step 5); of its image: written only by nadzorca (1b) */
         if (fd >= 0)
             close(fd);
-        k1_log(TAG, "odrzucono: obiekt %u dysku strefy, a właściciel %d nie jest strefą", m->obiekt, k->wlasciciel);
+        k1_log(TAG, "odrzucono: obiekt %u strefy — właściciel %d%s", m->obiekt, k->wlasciciel,
+               k->obraz ? " (kanał obrazu)" : "");
         odpowiedz(k, (int)m->obiekt, m->typ, K1_MAG_ARG);
         return;
     }

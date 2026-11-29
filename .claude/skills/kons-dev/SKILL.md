@@ -67,7 +67,11 @@ skrót; nadzorca zakłada dm-verity i daje go VMM-owi (fd 6). Od 0.14.0 krok 1 (
 (`strefy/baza.txt` + nasze programy; fd 6, `/dev/vda`) i **warstwa aplikacji** (`strefy/przegladarka.txt`; fd 11,
 `k1-strefa-warstwa`), które `gosc` (`gosc/warstwa.c`) składa overlayfs-em; kolumny `baza` i `zgody` (`K1_ZGODY`: internet,
 hosty, głośniki, mikrofon) w wierszu `K1_STREFY`; obrazy czytane z pominięciem pamięci podręcznej K1 (loop
-`LO_FLAGS_DIRECT_IO`, VMM `O_DIRECT`). W testach z rdzeniem na `/dev/vda` — dyski virtio od 0x1b
+`LO_FLAGS_DIRECT_IO`, VMM `O_DIRECT`). Od 0.14.0 krok 1b (ADR 0066 pkt 4) **aplikacja ze Sklepu** (wiersz z kolumną
+`zrodlo` = `SKLEP`; dziś tylko aplikacja próbna, strefa 6, obraz testowy): jej warstwa w skarbcu (kawałki `K1_OB_OBRAZ + i`
+i linia `K1_OB_OBRAZ_SKROT`; pisze tylko kanał obrazu nadzorcy — `sklep.c`, strefą pobierania), VMM dostaje fd 11 = kanał
+do skarbca, fd 12 = linię obrazu od K1 i sprawdza drzewo dm-verity sam (`drzewo.c`, `warstwa_skarb.c`); zły blok → kod 9,
+nadzorca usuwa obraz; test `scripts/test-sklep.sh`. W testach z rdzeniem na `/dev/vda` — dyski virtio od 0x1b
 (`uruchom-qemu.sh --obraz-strefy PLIK[,PLIK…]`). ISO nie ma obrazu przeglądarki (jądro bez napędu CD). ISO/USB mają GRUB-a — zostaje (ADR 0058; „tymczasowy do 0.13” z ADR 0010 zamknięty).
 
 **System plików po starcie** (ADR 0004): `/` — tmpfs tylko do odczytu z trzema katalogami: `rdzen`

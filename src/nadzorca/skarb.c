@@ -62,12 +62,12 @@ int zacheta_hasla(void)
 /* A channel between a client and skarbiec (M5d): skarbiec gets one end with SKARB_KLIENT(owner, uid)
  * and checks the sender of every packet; the client's end also has SO_PASSCRED (it checks that
  * the replies come from skarbiec). Returns the client's end or -1 (no skarbiec: no persistence). */
-int kanal_do_skarbca(int wlasciciel, int uid)
+static int kanal(int wlasciciel, int uid, int e)
 {
     int para[2], tak = 1;
     int usb = skarb_dane[0] != '\0' && k1_dysk_na_usb(SYS, skarb_dane);
     struct k1_komunikat k = k1_komunikat_nowy(K1_KOM_SKARB_KLIENT, 0, wlasciciel, uid, usb, usb ? zapas_danych_mib() : 0,
-                                              0);
+                                              e);
     if (skarb_ster < 0 || skarbiec()->pid <= 0)
         return -1;
     if (k1_kanal_utworz(para) != 0)
@@ -81,6 +81,17 @@ int kanal_do_skarbca(int wlasciciel, int uid)
     }
     close(para[0]);
     return para[1];
+}
+
+int kanal_do_skarbca(int wlasciciel, int uid)
+{
+    return kanal(wlasciciel, uid, 0);
+}
+
+/* 0.14.0 step 1b (ADR 0066 pkt 4): our own channel that writes the image of the zone of profile `profil` (sklep.c) */
+int kanal_do_skarbca_obrazu(int profil)
+{
+    return kanal(profil, 0, K1_SKARB_KL_OBRAZ);
 }
 
 /* A K1-DANE that shows up after skarbiec started without one (0.5.8): a slow USB stick, or one

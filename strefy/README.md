@@ -7,6 +7,7 @@
 | `przegladarka/k1.js` | Ustawienia Firefoksa w strefie (zablokowane): polski interfejs, połączenia tylko przez przekaźnik (SOCKS5), bez aktualizacji i telemetrii. W obrazie: `/etc/firefox-esr/k1.js`. |
 | `przegladarka/policies.json` | Zasady Firefoksa (to samo, czego nie da się ustawić w `k1.js`). W obrazie: `/usr/share/firefox-esr/distribution/policies.json`. |
 | `klawiatura-pl.xkb` | Mapa klawiatury PL dla kompozytora strefy (`wl_keyboard.keymap`), skompilowana z `xkb-data` Debiana 13 (reguły evdev, model pc105, układ pl) przez libxkbcommon. Nowa mapa: ta sama kompilacja z nowego `xkb-data` (zmiana tylko przy zmianie układu). |
+| (aplikacje ze Sklepu) | (0.14.0 krok 1b, ADR 0066 pkt 4) Warstwa **aplikacji ze Sklepu** nie leży w miejscu A/B: K1 pobiera ją (strefą pobierania) do skarbca i sprawdza drzewem skrótów przy każdym odczycie (VMM). Format ten sam co tu — SquashFS z drzewem dm-verity (`verity` w `scripts/wspolne.sh`). Dziś jedyna to **aplikacja próbna** obrazu testowego (`warstwa_aplikacji_probnej` w `scripts/zbuduj-obraz.sh`: jeden plik do odczytu przez gościa, bez pakietów); tabele pakietów aplikacji (`strefy/<aplikacja>.txt`) i katalog Sklepu — krok 2. |
 | `klucze/debian-trixie.gpg` | Klucze archiwum Debiana 13 (automatyczny, bezpieczeństwa, wydania stabilnego) — sprawdzają podpis `InRelease`. |
 
 ## Skąd klucze Debiana 13 (łańcuch zaufania, 2026-11-15)
