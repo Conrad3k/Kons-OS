@@ -19,7 +19,10 @@
 #define DOL 52 /* the footer: a hairline and "Później" */
 #define PRZ_W 92
 #define PRZ_H 28
-_Static_assert(SZER <= KONT_SZER && LISTA_Y + K1_STREFY_Z_OKNEM * WIERSZ + 8 + DOL <= KONT_WYS, "okienko w panelu");
+/* the rows that fit in the panel (0.14.0 step 1b: more zones with a window than rows — the test image has 5; a user's
+ * K1 the 3 sessions and its applications from the Sklep: the first ones in their order) */
+#define WIERSZE ((KONT_WYS - LISTA_Y - 8 - DOL) / WIERSZ)
+_Static_assert(SZER <= KONT_SZER && WIERSZE >= 4, "okienko w panelu");
 
 static struct {
     int32_t uzywa, moze, fokus;
@@ -147,7 +150,7 @@ void pamiec_malo(const struct k1_komunikat *m)
 {
     n = 0;
     for (int z = 1; z <= K1_STREFY_MAKS; z++)
-        if (((m->b >> (z - 1)) & 1) && k1_strefa(z)->okno && n < K1_STREFY_Z_OKNEM) /* a window the user can close */
+        if (((m->b >> (z - 1)) & 1) && k1_strefa(z)->okno && n < WIERSZE) /* a window the user can close */
             nr[n++] = z;
     hover = -1;
     k1_log(TAG, "mało pamięci (K1 ma %d MiB): okienko", (int)m->a);

@@ -153,6 +153,7 @@ static void okresowe(void)
     od_nowa_krok(t); /* 0.10.10 step 1: the Instalator installs anew on the disk of the data */
     akt_ustawienie_okresowe(); /* 0.10.5 step 2b: updates through the network */
     akt_okresowe(t);
+    sklep_okresowe(t); /* 0.14.0 step 1b */
     if (zasoby_kanal >= 0 && t >= nastepny_raport) {
         raport_zasobow();
         nastepny_raport = t + 1.0;
@@ -183,6 +184,8 @@ int main(void)
             { &sterowanie, obsluz_ekran },       /* 0.10.9 step 2 (S3): ekran's picture is on the screen */
             { &pob_skarb, obsluz_pobrania_skarb }, /* 0.11.0 step 2: files from the zones into Pobrane */
             { &do_skarb, obsluz_do_skarb },        /* step 3: files to the zones, their changed versions */
+            { &sklep_czytaj, obsluz_sklep_pobrane }, /* 0.14.0 step 1b: an application's image from the download zone */
+            { &sklep_skarb, obsluz_sklep_skarb },    /* …written into skarbiec */
 #define X_KANAL_STREFY(n, nr, ...) { &strefa_kanal[nr], obsluz_strefe_##n },
             K1_STREFY(X_KANAL_STREFY) /* 0.10.0 step 2: each zone's connections (strefy_siec.c) */
 #undef X_KANAL_STREFY

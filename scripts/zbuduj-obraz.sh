@@ -75,6 +75,29 @@ obraz_strefy_probnej() { # $1 = plik wynikowy
     mksquashfs "$d" "$1" -quiet -no-progress -noappend -comp zstd -all-root -no-xattrs >/dev/null
     chmod 0444 "$1"
 }
+# 0.14.0 step 1b (ADR 0066 pkt 4): the test application from the Sklep — its layer (a SquashFS over the base image: one
+# file of DANE_KIB KiB, bytes (i*7 + i/4096) mod 251, gosc reads it through; a short text), with its dm-verity tree as
+# every zone image. The image itself is served by the test server of scripts/test-sklep.sh (build/wynik/
+# strefa-aplikacja-probna.img); the test core holds only its line (/rdzen/strefy/aplikacja-probna.sklep — what K1
+# vouches for; from step 2 the signed catalog of the Sklep). Reproducible as the other images.
+warstwa_aplikacji_probnej() { # $1 = plik wynikowy
+    d=$K1_BUDOWA/strefa-aplikacja-probna
+    rm -rf "$d"; mkdir -p "$d/k1-proba"
+    python3 -I -c 'import sys
+n = int(sys.argv[2]) * 1024
+open(sys.argv[1], "wb").write(bytes((i * 7 + i // 4096) % 251 for i in range(n)))' "$d/k1-proba/dane" 3072
+    printf 'Aplikacja próbna K1 — warstwa ze Sklepu (test).\n' > "$d/k1-proba/opis"
+    chmod 0755 "$d" "$d/k1-proba"; chmod 0444 "$d/k1-proba/dane" "$d/k1-proba/opis"
+    touch -h -d "@$SOURCE_DATE_EPOCH" "$d" "$d/k1-proba" "$d/k1-proba/dane" "$d/k1-proba/opis"
+    rm -f "$1"
+    # -noD: the file's data uncompressed — the image has several pieces of skarbiec and a tree of two levels
+    mksquashfs "$d" "$1" -quiet -no-progress -noappend -comp zstd -noD -all-root -no-xattrs >/dev/null
+    bloki=$(( ($(stat -c %s "$1") + 4095) / 4096 ))
+    verity "$1"
+    printf '%s %s %s 0\n' "$(cat "$1.skrot")" "$bloki" "$(stat -c %s "$1")" > "$1.linia"
+    rm -f "$1.skrot"
+}
+
 # The build id (0.7.0, ADR 0022): 128 bits of SHA-256 over the names and contents of every file of the core.
 # The slot manifest carries the same id: nadzorca confirms a new slot only when it is the very build it runs.
 wydanie() { # $1 = katalog rdzenia
@@ -101,6 +124,8 @@ install -m 0555 "$K1_BUDOWA/bin/k1-test-systemu" "$K1_BUDOWA/rdzen-test/system/t
 printf '#!/rdzen/system/test-systemu --echo\n' > "$K1_BUDOWA/rdzen-test/system/skrypt-testowy"
 chmod 0555 "$K1_BUDOWA/rdzen-test/system/skrypt-testowy"
 obraz_strefy_probnej "$K1_BUDOWA/rdzen-test/strefy/probna.img"
+warstwa_aplikacji_probnej "$K1_WYNIK/strefa-aplikacja-probna.img" # 0.14.0 step 1b
+install -m 0444 "$K1_WYNIK/strefa-aplikacja-probna.img.linia" "$K1_BUDOWA/rdzen-test/strefy/aplikacja-probna.sklep"
 squashfs "$K1_BUDOWA/rdzen-test" "$K1_WYNIK/rdzen-test.squashfs"
 
 cp "$K1_REPO/jadro/cmdline" "$K1_WYNIK/cmdline"

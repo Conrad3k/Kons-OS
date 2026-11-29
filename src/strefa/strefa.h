@@ -33,7 +33,10 @@
 #define FD_POSREDNIK 10 /* 0.10.9 step 6: a session with fast graphics on — the channel to its graphics broker; else none
                          * (fd 8, 9 are then placeholders when the zone forgets: dane.c sees no disk) */
 #define FD_WARSTWA 11 /* 0.14.0 step 1 (ADR 0066): the application's own layer on the base image (the browser's), read
-                       * only — or none (fd 8..10 then placeholders as above); the guest lays it over the base */
+                       * only — or none (fd 8..10 then placeholders as above); the guest lays it over the base.
+                       * 0.14.0 step 1b (ADR 0066 pkt 4): an application from the Sklep — a channel to skarbiec, its
+                       * layer's pieces (warstwa_skarb.c) */
+#define FD_LINIA_OBRAZU 12 /* 0.14.0 step 1b: …and the line of its image K1 vouches for (a sealed memfd) */
 
 /* The devices of every zone: one row each (readability rule 5) — its MMIO window is MMIO_BAZA + i × MMIO_ROZMIAR and
  * its interrupt line PRZERWANIE_PIERWSZE + i, in this order; the command line of the guest names them in this order
@@ -83,6 +86,8 @@ struct maszyna {
     int budzik;                          /* eventfd: wakes the main thread (the end, a picture, a message) */
     uint64_t obraz_sektory;              /* the zone image (FD_OBRAZ) in 512-byte sectors */
     uint64_t warstwa_sektory;            /* 0.14.0 step 1: its layer (FD_WARSTWA), 0: none */
+    volatile int obraz_zly;              /* 0.14.0 step 1b: its layer from skarbiec did not match the tree (exit code
+                                          * K1_STREFA_KONIEC_OBRAZ: nadzorca deletes the image) */
     int mikrofon;                        /* 0.13.5 step 2 (argv[5]): the guest may hear the microphone — its card has an input */
     int tryb;                            /* the guest's test mode (argv[2], gosc/gosc.h): 0 none; 1..4 a hostile guest
                                           * drives slot LOSOWOSC itself (3, 4: virtio-blk there); 5: an honest one that
@@ -195,6 +200,13 @@ void dane_koniec(void); /* its thread ends, the dirty pieces are saved (at most 
 extern const struct mmio_ops blk_ops, konsola_ops, rng_ops, klawiatura_ops, mysz_ops, gpu_ops, vsock_ops, dane_ops,
     balon_ops, dzwiek_ops, warstwa_ops;
 void blk_bezposrednio(void); /* blk.c (0.14.0 step 1, T3): the images read past K1's page cache where they can */
+/* warstwa_skarb.c (0.14.0 step 1b, ADR 0066 pkt 4): the layer of an application from the Sklep, from skarbiec */
+int warstwa_skarb(void);         /* 1: this zone's layer comes from skarbiec (its row: SKLEP) */
+int warstwa_skarb_start(void);   /* before the guest: 0, or the exit code (K1_STREFA_BRAK_OBRAZU, _KONIEC_OBRAZ, _BLAD) */
+int warstwa_skarb_watek(void);   /* its thread: 0, or -1 */
+void warstwa_skarb_powiadom(struct mmio_urz *u);
+void warstwa_skarb_reset(struct mmio_urz *u);
+void warstwa_skarb_koniec(void); /* its thread ends, the numbers to the log */
 
 /* dzwiek.c (0.12.0 step 3, ADR 0054 T5): the guest's sound card and the channel to K1's sound service (from nadzorca on
  * fd 7: DZWIEK_KANAL; the main thread) */

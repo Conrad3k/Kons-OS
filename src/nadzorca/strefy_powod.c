@@ -12,6 +12,8 @@ int strefa_powod_konca(int status, const struct strefa_zdarzenia *d)
 {
     if (WIFEXITED(status)) {
         int k = WEXITSTATUS(status);
+        if (k == K1_STREFA_BRAK_OBRAZU || k == K1_STREFA_KONIEC_OBRAZ) /* 0.14.0 step 1b: an application's image */
+            return k;
         return k == 0 ? 0 : k >= K1_STREFA_KONIEC_OD && k <= K1_STREFA_KONIEC_AWARIA ? k : K1_STREFA_KONIEC_BLAD;
     }
     if (!WIFSIGNALED(status) || WTERMSIG(status) != SIGKILL)

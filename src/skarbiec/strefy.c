@@ -1,4 +1,7 @@
-/* K1 skarbiec — the disks of the zones that remember (0.10.0 step 5, ADR 0042 T11). A zone's VMM is a client like an
+/* K1 skarbiec — the disks of the zones that remember (0.10.0 step 5, ADR 0042 T11) and, since 0.14.0 step 1b (ADR 0066
+ * pkt 4), the images of the applications from the Sklep: objects K1_OB_OBRAZ + piece and K1_OB_OBRAZ_SKROT of the zone's
+ * owner, written and deleted only by nadzorca's image channel (SKARB_KLIENT e = K1_SKARB_KL_OBRAZ, which names nothing
+ * else), read by the zone's VMM. "Wyczyść dane sesji" leaves them. A zone's VMM is a client like an
  * application: its owner is the profile of its row of K1_STREFY (nadzorca says so in SKARB_KLIENT), its disk is the
  * objects K1_OB_DYSK + piece (pieces of K1_STREFA_DYSK_KAWALEK). Only a zone's owner may name those objects — another
  * client asking for one gets K1_MAG_ARG; owners are apart anyway (one session never reads another's disk). A piece
@@ -13,8 +16,13 @@
 #include "k1_uslugi.h"
 #include "skarbiec.h"
 
-int strefy_wolno(int wl, uint32_t obiekt)
+int strefy_wolno(int wl, uint32_t obiekt, int obraz, int zapis)
 {
+    int obiekt_obrazu = obiekt >= K1_OB_OBRAZ && obiekt <= K1_OB_OBRAZ_SKROT;
+    if (obraz)
+        return obiekt_obrazu && k1_profil_strefy(wl);
+    if (obiekt_obrazu)
+        return !zapis && k1_profil_strefy(wl);
     return obiekt < K1_OB_DYSK || k1_profil_strefy(wl);
 }
 

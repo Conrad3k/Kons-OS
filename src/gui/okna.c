@@ -251,6 +251,8 @@ void strefa_stan(const struct k1_komunikat *m)
                                   "normalnie.",
         [K1_STREFA_KONIEC_LIMIT] = "Strefa zużyła całą pamięć, którą K1 jej daje. Otwórz ją ponownie; zamykaj karty, "
                                    "których nie używasz.",
+        [K1_STREFA_KONIEC_OBRAZ] = "Obraz tej aplikacji na dysku był uszkodzony, więc K1 go usunął. Zainstaluj ją "
+                                   "ponownie. Twoje dane zostają.", /* 0.14.0 step 1b */
     };
     int apl = POZYCJA_STREFY(m->a), koniec = m->b >= K1_STREFA_KONIEC_OD;
     struct k1_menu okno;
@@ -259,7 +261,9 @@ void strefa_stan(const struct k1_komunikat *m)
     snprintf(t, sizeof t, "%s %s", nazwa_pozycji(apl, n, sizeof n), koniec ? "zamknęła się" : "nie może ruszyć");
     k1_menu_zacznij(&okno, K1_MENU_SZER_PYTANIE);
     k1_menu_tekst(&okno, t)->mocna = 1;
-    k1_menu_tekst(&okno, powody[m->b]);
+    k1_menu_tekst(&okno, m->b == K1_STREFA_BRAK_OBRAZU && k1_strefa(m->a)->zrodlo == K1_OBRAZ_SKLEP
+                             ? "Ta aplikacja nie jest zainstalowana. Zainstaluj ją ponownie." /* 0.14.0 step 1b */
+                             : powody[m->b]);
     k1_menu_kreska(&okno);
     k1_menu_dodaj(&okno, "Rozumiem", K1_PO_OK, 0)->mocna = 1;
     k1_log(TAG, "strefa %d %s (powód %d): okienko", (int)m->a, koniec ? "zamknęła się" : "nie ruszyła", (int)m->b);

@@ -88,6 +88,8 @@ static uint8_t *wczytaj_jadro(size_t *dl)
 static int warstwa(void)
 {
     struct stat st;
+    if (warstwa_skarb()) /* 0.14.0 step 1b: from skarbiec — checked before (warstwa_skarb_start) */
+        return warstwa_skarb_watek();
     off_t n = fstat(FD_WARSTWA, &st) == 0 && (S_ISREG(st.st_mode) || S_ISBLK(st.st_mode)) ? lseek(FD_WARSTWA, 0, SEEK_END)
                                                                                          : -1;
     if (n >= 4096 && n % 4096 == 0) {
@@ -238,6 +240,8 @@ static void petla(void)
  * stopped without a word from its program (its kernel failed, or the VMM ended it): K1_STREFA_KONIEC_BLAD. */
 static int kod_wyjscia(void)
 {
+    if (mz.obraz_zly) /* 0.14.0 step 1b: whoever closed it — nadzorca must delete the wrong image */
+        return K1_STREFA_KONIEC_OBRAZ;
     if (mz.zamykana)
         return 0;
     return mz.gosc_powiedzial ? mz.kod_goscia : K1_STREFA_KONIEC_BLAD;
@@ -270,6 +274,15 @@ int main(int argc, char **argv)
         k1_koniec(TAG, "strefa pobierania bez poprawnego celu");
     if (!mz.opis->okno)
         snprintf(mz.pobierz, sizeof mz.pobierz, "%s", argv[4]);
+    /* 0.14.0 step 1b (ADR 0066 pkt 4): an application from the Sklep — its installed image and the whole tree, before
+     * anything else; not installed or wrong: the exit code says it (nadzorca: gui's window, the image deleted) */
+    if (warstwa_skarb()) {
+        int r = warstwa_skarb_start();
+        if (r != 0) {
+            k1_log(TAG, "strefa %d: aplikacja nie może ruszyć (powód %d)", nr, r);
+            _exit(r);
+        }
+    }
     /* 0.10.9 step 6: fast graphics first — fd 10 is the broker's only while the VMM has opened nothing itself */
     if (gpu_lacze_start() != 0)
         k1_koniec(TAG, "nie można przygotować maszyny");
@@ -285,6 +298,7 @@ int main(int argc, char **argv)
            mz.pamiec_mib, mz.n_cpu, URZ_LICZBA, k1_teraz() - od);
     petla();
     dane_koniec();
+    warstwa_skarb_koniec();
     gpu_lacze_koniec();
     pol_podsumowanie();
     dzwiek_podsumowanie();

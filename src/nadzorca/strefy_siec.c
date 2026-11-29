@@ -69,6 +69,8 @@ static int gniazdo(int nr, const struct k1_komunikat *k, int *fd)
     }
     if (k->c == K1_STREFA_POBRANE) { /* 0.10.5 step 2b: the download zone's end to the writing program, once */
         *fd = k1_strefa(nr)->okno ? -1 : akt_gniazdo();
+        if (*fd < 0 && !k1_strefa(nr)->okno) /* 0.14.0 step 1b: or an application's image (sklep.c) */
+            *fd = sklep_gniazdo();
         return *fd >= 0 ? 0 : K1_STREFA_ODM_BLAD;
     }
     if (!k1_strefa_moze(k1_strefa(nr), K1_ZGODA_INTERNET | K1_ZGODA_HOSTY)) /* 0.14.0 step 1: its row decides */

@@ -174,6 +174,17 @@ void t_skarb_strefy(void)
     check(notatki >= 0 && w_not == K1_SKARB_ARG && w_not_zapis == K1_SKARB_ARG,
           "NEGATYWNY: aplikacja (Notatki) nie może czytać ani pisać kawałków dysku strefy", "czytanie %d, zapis %d", w_not,
           w_not_zapis);
+    /* 0.14.0 step 1b (ADR 0066 pkt 4): an application's image — only nadzorca's image channel writes it */
+    w_og = obiekt(og, K1_KOM_SKARB_ZAPISZ, K1_OB_OBRAZ, kawalek, sizeof kawalek);
+    w_bank = obiekt(og, K1_KOM_SKARB_USUN, K1_OB_OBRAZ_SKROT, NULL, 0);
+    check(og >= 0 && w_og == K1_SKARB_ARG && w_bank == K1_SKARB_ARG,
+          "NEGATYWNY: VMM strefy nie zapisze ani nie usunie obrazu aplikacji (tylko kanał obrazu nadzorcy)",
+          "zapis %d, usunięcie %d", w_og, w_bank);
+    w_og = obiekt(og, K1_KOM_SKARB_CZYTAJ, K1_OB_OBRAZ_SKROT, NULL, 0);
+    w_not = obiekt(notatki, K1_KOM_SKARB_CZYTAJ, K1_OB_OBRAZ, NULL, 0);
+    check(w_og == K1_SKARB_BRAK && w_not == K1_SKARB_ARG,
+          "obraz aplikacji: strefa może go czytać (tu go nie ma), aplikacja K1 (Notatki) — NEGATYWNY: nie", "strefa %d, "
+          "Notatki %d", w_og, w_not);
     zapytaj(k1_komunikat_nowy(K1_KOM_STREFA_WYCZYSC, K1_STREFA_OGOLNA, 0, 0, 0, 0, 0), NULL, 10);
     for (i = 0; i < 50 && (po = obiekt(og, K1_KOM_SKARB_CZYTAJ, id, NULL, 0)) != K1_SKARB_BRAK; i++)
         msleep(100);

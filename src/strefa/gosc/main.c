@@ -262,13 +262,17 @@ static void tryb_jednorazowy(int t)
     }
     if (t == TRYB_DZWIEK || t == TRYB_DZWIEK_ZLY) { /* 0.12.0 step 3: the sound card, then the end */
         if (t == TRYB_DZWIEK)
-            dzwiek_ton();
+            dzwiek_ton(TON_S);
         else
             zlosliwy_dzwiek();
         wylacz();
     }
     if (t == TRYB_MIKROFON || t == TRYB_MIKROFON_BEZ) { /* 0.13.5 step 2: the microphone, then the end */
         mikrofon(t == TRYB_MIKROFON_BEZ);
+        wylacz();
+    }
+    if (t == TRYB_SKLEP) { /* 0.14.0 step 1b: the test application from the Sklep (sklep.c), then the end */
+        sklep_proba();
         wylacz();
     }
     if (t == TRYB_PAMIEC) { /* 0.10.1 step 2: the balloon's scenario, then the end */

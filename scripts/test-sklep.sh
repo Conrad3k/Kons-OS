@@ -1,0 +1,171 @@
+#!/bin/sh
+# Test aplikacji ze Sklepu od środka (0.14.0 krok 1b, ADR 0066 pkt 4; powtarzalny): obraz testowy z małym dyskiem
+# o numerze seryjnym „k1-test-sklep” (scenariusz programu testowego: testy/system/t_sklep.c), pustą K1-DANE (skarbiec
+# zakłada na niej magazyn — obraz aplikacji leży w nim), obrazem bazowym na dysku virtio i kartą w sieci QEMU (router
+# 10.0.2.2 = ten komputer). Na „routerze” serwer HTTPS w Pythonie (certyfikat robiony tu, na chwilę) podaje warstwę
+# aplikacji próbnej (build/wynik/strefa-aplikacja-probna.img; jej linię zna rdzeń obrazu testowego): za 1. i 5. razem
+# dobrą, za 2. obciętą, za 3. ze zmienionym blokiem danych, za 4. ze zmienionym blokiem drzewa skrótów.
+#   1. NEGATYWNE: przed instalacją — VMM aplikacji nie rusza („nie jest zainstalowana”, powód 3), pulpit mówi to okienkiem
+#   2. instalacja: strefa pobierania (bez okna) pobiera obraz, nadzorca zapisuje go kawałkami w skarbcu, linia na końcu
+#   3. start: VMM sprawdza linię i całe drzewo, gość składa warstwę z obrazem bazowym i czyta plik warstwy w całości —
+#      suma zgodna z plikiem zbudowanym tutaj; NEGATYWNE: bez zgód z wiersza — połączenie przez Raptor Bridge odrzucone
+#      (SOCKS5 „nie wolno”), dźwięk grany „bez usługi” (nadzorca nie dał kanału do usługi dźwięku)
+#   4. usunięcie — potem aplikacja znów „nie jest zainstalowana”
+#   5. NEGATYWNE: plik obcięty — instalacja nieudana, zapisane kawałki usunięte, aplikacja nie zainstalowana
+#   6. NEGATYWNE: zmieniony blok danych — instalacja przechodzi (bajty to bajty), ale gość czytający ten blok kończy
+#      strefę z powodem „obraz uszkodzony” (9), nadzorca usuwa obraz, następny start: „nie jest zainstalowana”
+#   7. NEGATYWNE: zmieniony blok drzewa — VMM odrzuca drzewo przed startem gościa (9), nadzorca usuwa obraz
+#   8. ponowna instalacja dobrego obrazu i start — działa (K1 żyje przez cały czas, bez zabronionych wywołań)
+#   9. w logu K1 żadnego adresu serwera (niezmiennik 8)
+# Bez KVM (emulacja QEMU, kontener) — ten sam scenariusz, wolniej. Dowody: build/testy/sklep.log.
+. "$(dirname "$0")/wspolne.sh"
+TESTY=$K1_BUDOWA/testy
+CZAS=${K1_TEST_CZAS:-3600}
+mkdir -p "$TESTY"; rm -f "$TESTY"/sklep*
+CMDLINE="$(cat "$K1_REPO/jadro/cmdline")"
+OBRAZ=$K1_WYNIK/strefa-aplikacja-probna.img
+LINIA=$K1_WYNIK/strefa-aplikacja-probna.img.linia
+for f in "$OBRAZ" "$LINIA" "$K1_WYNIK/rdzen-test.squashfs" "$K1_WYNIK/strefa-baza.img"; do
+    [ -f "$f" ] || blad "brak $f — najpierw scripts/zbuduj.sh"
+done
+command -v openssl >/dev/null || blad "brak openssl (certyfikat serwera testowego)"
+EMULACJA=--emulacja
+if [ -w /dev/kvm ] && grep -qsE '^(1|Y)$' /sys/module/kvm_intel/parameters/nested /sys/module/kvm_amd/parameters/nested; then
+    EMULACJA=
+fi
+ZNAK=$TESTY/sklep-znak.img
+dd if=/dev/zero of="$ZNAK" bs=1M count=1 status=none
+DANE=$TESTY/sklep-dane.img
+rm -f "$DANE"; truncate -s 260M "$DANE"
+printf 'label: gpt\nstart=2048, size=524288, name="K1-DANE"\n' | sfdisk -q "$DANE" >/dev/null
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj /CN=k1-test -days 2 \
+    -keyout "$TESTY/sklep-klucz.pem" -out "$TESTY/sklep-cert.pem" 2>/dev/null || blad "certyfikat testowy"
+
+cat > "$K1_BUDOWA/sklep.py" <<'PY'
+import http.server, os, ssl, subprocess, sys, threading
+sys.path.insert(0, os.environ["K1_TESTY_PY"])
+from k1qemu import Maszyna
+repo, out, limit, cmdline, znak, dane_img, obraz, linia = sys.argv[1:9]
+limit = float(limit)
+emulacja = sys.argv[9:]
+skrot, bloki, bajty, _ = open(linia).read().split()
+bloki, bajty = int(bloki), int(bajty)
+DOBRY = open(obraz, "rb").read()
+assert len(DOBRY) == bajty
+
+def zmieniony(od):
+    b = bytearray(DOBRY); b[od] ^= 0x5A; return bytes(b)
+
+# the file the guest reads (scripts/zbuduj-obraz.sh: warstwa_aplikacji_probnej) and its FNV-1a sum, as gosc/sklep.c counts
+PLIK = bytes((i * 7 + i // 4096) % 251 for i in range(3072 * 1024))
+suma = 1469598103934665603
+for c in PLIK:
+    suma = ((suma ^ c) * 1099511628211) & 0xFFFFFFFFFFFFFFFF
+srodek = DOBRY.find(PLIK[2 << 20:(2 << 20) + 4096])  # a data block of the file in the middle of the image
+assert srodek > 0 and srodek + 4096 <= bloki * 4096
+ODPOWIEDZI = [DOBRY, DOBRY[: bajty // 2], zmieniony(srodek + 100), zmieniony(bloki * 4096 + 40), DOBRY]
+dane = {"zapytania": []}
+
+class Serwer(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+    def do_GET(self):
+        n = len(dane["zapytania"])
+        dane["zapytania"].append(self.path)
+        if self.path != "/aplikacja-probna.img" or n >= len(ODPOWIEDZI):
+            self.send_response(404); self.end_headers(); return
+        b = ODPOWIEDZI[n]
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+serwer = http.server.ThreadingHTTPServer(("127.0.0.1", 8443), Serwer)
+kontekst = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+kontekst.load_cert_chain(f"{out}/sklep-cert.pem", f"{out}/sklep-klucz.pem")
+serwer.socket = kontekst.wrap_socket(serwer.socket, server_side=True)
+threading.Thread(target=serwer.serve_forever, daemon=True).start()
+
+SIEC = "-netdev user,id=n0 -device e1000e,netdev=n0"
+DYSKI = (f"-drive if=none,id=znak,file={znak},format=raw,readonly=on -device virtio-blk-pci,drive=znak,"
+         f"serial=k1-test-sklep,addr=0x1e -drive if=none,id=dane,file={dane_img},format=raw -device ide-hd,drive=dane,bus=ide.0")
+log, mon = f"{out}/sklep.log", f"{out}/sklep.sock"
+qemu = subprocess.Popen([f"{repo}/scripts/uruchom-qemu.sh", "--obraz", f"{repo}/build/wynik/rdzen-test.squashfs",
+                         "--obraz-strefy", f"{repo}/build/wynik/strefa-baza.img", "--cmdline", cmdline, "--log", log,
+                         "--monitor", mon, "--czas", str(int(limit)), "--pamiec", "1536", "--qemu", SIEC + " " + DYSKI]
+                        + emulacja)
+q = Maszyna(log, mon, out, limit, "sklep")
+czekaj, sprawdz = q.czekaj, q.sprawdz
+NIE_MA = r"K1-STREFA: warstwa ze skarbca: aplikacja nie jest zainstalowana"
+KONIEC_3 = r"K1-NADZORCA: strefa 6 zakończyła się sama \(powód 3\)"
+KONIEC_9 = r"K1-NADZORCA: strefa 6 zakończyła się sama \(powód 9\)"
+INST = r"K1-TEST: sklep: instalacja \({}\): (\S+)"
+APL = r"K1-TEST: sklep: aplikacja \({}\) skończyła się"
+USUNIETY = r"K1-NADZORCA: sklep: Aplikacja próbna — obraz usunięty ze skarbca"
+
+sprawdz("obraz testowy w trybie testu Sklepu, K1 ma sieć", czekaj(r"K1-TEST: sklep: tryb testu Sklepu, sieć jest", czas=900))
+sprawdz("NEGATYWNE: przed instalacją aplikacja nie rusza („nie jest zainstalowana”), pulpit mówi to okienkiem",
+        czekaj(APL.format("przed instalacją"), czas=600) and q.ile(NIE_MA) == 1 and q.ile(KONIEC_3) == 1 and
+        czekaj(r"K1-GUI: strefa 6 nie ruszyła \(powód 3\): okienko", czas=30))
+m = czekaj(INST.format("dobry obraz"), czas=limit * 0.3)
+sprawdz("instalacja: strefa pobierania pobiera obraz, nadzorca zapisuje go w skarbcu (kawałki, na końcu linia)",
+        m is not None and m.group(1) == "zainstalowana" and
+        czekaj(r"K1-NADZORCA: sklep: Aplikacja próbna — obraz zainstalowany w skarbcu", czas=10))
+sprawdz("start: VMM sprawdza linię obrazu i całe drzewo skrótów ze skarbca",
+        czekaj(r"K1-STREFA: warstwa ze skarbca: \d+ kawałków, drzewo sprawdzone \(%d bloków danych\)" % bloki, czas=300))
+m = czekaj(r"K1-GOSC: aplikacja próbna: warstwa przeczytana — (\d+) bajtów, suma ([0-9a-f]{16})", czas=600)
+sprawdz("gość: warstwa nałożona na obraz bazowy, plik warstwy przeczytany w całości — suma zgodna z plikiem",
+        m is not None and int(m.group(1)) == len(PLIK) and int(m.group(2), 16) == suma and
+        q.ile(r"K1-GOSC: warstwa aplikacji nałożona na obraz bazowy") >= 1,
+        f"gość: {m.group(0) if m else 'brak'}, oczekiwana suma {suma:016x}")
+sprawdz("NEGATYWNE: bez zgody na internet — łącznik VMM-a odrzuca połączenie przez Raptor Bridge",
+        czekaj(r"K1-GOSC: aplikacja próbna: połączenie przez Raptor Bridge — odmowa \(bez zgody na internet\) \(kod 2\)",
+               czas=120))
+m = czekaj(r"K1-STREFA: dźwięk: zagrane (\d+\.\d) s \(bez usługi (\d+\.\d) s\)", czas=300)
+sprawdz("NEGATYWNE: bez zgody na głośniki — dźwięk gościa nie dochodzi do usługi dźwięku (cały „bez usługi”)",
+        m is not None and m.group(1) == m.group(2) and float(m.group(1)) > 0, m.group(0) if m else "brak wiersza")
+sprawdz("…aplikacja kończy się sama, VMM liczy wczytane i sprawdzone kawałki",
+        czekaj(APL.format("zainstalowana"), czas=300) and
+        czekaj(r"K1-STREFA: warstwa ze skarbca: kawałki wczytane i sprawdzone [1-9]\d*, błędy odczytu 0", czas=10))
+sprawdz("usunięcie: obraz znika ze skarbca, aplikacja znów „nie jest zainstalowana”",
+        czekaj(r"K1-TEST: sklep: usunięcie: usunięta", czas=300) and czekaj(APL.format("po usunięciu"), czas=600) and
+        q.ile(NIE_MA) == 2)
+m = czekaj(INST.format("plik obcięty"), czas=limit * 0.2)
+sprawdz("NEGATYWNE: plik obcięty — instalacja nieudana, zapisane kawałki usunięte, aplikacja nie zainstalowana",
+        m is not None and m.group(1) == "nieudana" and
+        q.ile(r"K1-NADZORCA: sklep: Aplikacja próbna — pobieranie przerwane albo plik krótszy niż obraz") == 1 and
+        czekaj(APL.format("po nieudanej instalacji"), czas=600) and q.ile(NIE_MA) == 3)
+m = czekaj(INST.format("zmieniony blok danych"), czas=limit * 0.2)
+sprawdz("NEGATYWNE: zmieniony blok danych — instalacja przechodzi, gość czytający ten blok: strefa kończy się (9)",
+        m is not None and m.group(1) == "zainstalowana" and czekaj(APL.format("zmieniony blok danych"), czas=900) and
+        q.ile(r"K1-STREFA: warstwa ze skarbca: blok obrazu niezgodny z drzewem — obraz do usunięcia") == 1 and
+        q.ile(KONIEC_9) == 1 and q.ile(r"K1-GOSC: aplikacja próbna: warstwa przeczytana") == 1)
+sprawdz("…nadzorca usuwa zły obraz, następny start: „nie jest zainstalowana”, okienko „uszkodzony”",
+        czekaj(USUNIETY, czas=120) and czekaj(APL.format("po usunięciu złego obrazu"), czas=600) and q.ile(NIE_MA) == 4 and
+        q.ile(r"K1-GUI: strefa 6 zamknęła się \(powód 9\): okienko") >= 1)
+m = czekaj(INST.format("zmienione drzewo"), czas=limit * 0.2)
+sprawdz("NEGATYWNE: zmieniony blok drzewa — VMM odrzuca drzewo przed startem gościa (9), nadzorca usuwa obraz",
+        m is not None and m.group(1) == "zainstalowana" and czekaj(APL.format("zmienione drzewo"), czas=600) and
+        q.ile(r"K1-STREFA: warstwa ze skarbca: drzewo skrótów niezgodne ze skrótem głównym") == 1 and
+        q.ile(KONIEC_9) == 2 and czekaj(USUNIETY, od=1, czas=120))
+m = czekaj(INST.format("dobry obraz znowu"), czas=limit * 0.2)
+sprawdz("ponowna instalacja dobrego obrazu i start — gość czyta warstwę jeszcze raz, ta sama suma",
+        m is not None and m.group(1) == "zainstalowana" and czekaj(APL.format("zainstalowana znowu"), czas=900) and
+        q.ile(r"K1-GOSC: aplikacja próbna: warstwa przeczytana — %d bajtów, suma %016x" % (len(PLIK), suma)) == 2)
+sprawdz("serwer: pytano tylko o obraz aplikacji (5 razy)", dane["zapytania"] == ["/aplikacja-probna.img"] * 5,
+        str(dane["zapytania"]))
+t = q.tekst()
+sprawdz("K1 żyje: bez paniki jądra, zabronionych wywołań i awarii usług", "Kernel panic" not in t and
+        "zabronione wywołanie" not in t and "K1-TEST: sklep: koniec scenariusza" in t)
+sprawdz("w logu K1 żadnego adresu serwera (niezmiennik 8)", "10.0.2.2" not in t and "8443" not in t)
+q.monitor("quit")
+qemu.wait()
+sys.exit(0 if all(q.wyniki) else 1)
+PY
+
+echo "[k1] test aplikacji ze Sklepu (0.14.0 krok 1b): obraz w skarbcu, drzewo skrótów w VMM-ie, zgody z wiersza"
+r=0
+K1_TESTY_PY="$K1_REPO/testy/qemu" python3 -I "$K1_BUDOWA/sklep.py" "$K1_REPO" "$TESTY" "$CZAS" "$CMDLINE" "$ZNAK" "$DANE" \
+    "$OBRAZ" "$LINIA" $EMULACJA || r=1
+if [ $r -eq 0 ]; then info "sklep: wszystko zaliczone"; else echo "[k1] sklep: BŁĄD (log: $TESTY/sklep.log)"; fi
+exit $r

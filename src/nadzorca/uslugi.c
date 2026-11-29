@@ -550,7 +550,7 @@ void obsluz_gui(void)
              (k.typ != K1_KOM_AKT_PROSBA || k.a != K1_AKT_P_ZAINSTALUJ)) || /* 0.10.5 step 2b: the window's button */
             ((k.typ != K1_KOM_WYLACZ || k.a == 2) && gui_kanal_uid != K1_UID_GUI &&
              (k.typ != K1_KOM_OCHRONA || !tryb_ratunkowy)) ||
-            (k.typ == K1_KOM_URUCHOM_STREFE && k.b != 0)) { /* a hostile test guest: the test program only */
+            (k.typ == K1_KOM_URUCHOM_STREFE && (k.b != 0 || k.c != 0))) { /* a test guest, an image: the test only */
             k1_log(TAG, "odrzucono prośbę od pulpitu");
             continue;
         }
