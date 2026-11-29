@@ -117,7 +117,7 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
 [x]  1a Aplikacje ze Sklepu od środka (punkty a–c): wiersz     L1, L2, L4       0.13.2      T1–T3          L        0066
         i zgody, obraz bazowy z warstwą przeglądarki, bez podwójnej pamięci podręcznej — PR #275
 [ ]  1b Aplikacje ze Sklepu od środka (punkty d–f): obraz      L3, L5           1a          T4             L        0066
-        aplikacji w skarbcu, aplikacja próbna, test-sklep.sh
+        aplikacji w skarbcu, aplikacja próbna, test-sklep.sh — [w toku: Claude, gałąź claude/eager-gauss-a27l7q]
         (krok 1 podzielony 2026-11-29 — plan na to pozwala; w nowym czacie: „wykonaj Krok 1b z docs/PLAN-0.14.0.txt”)
 [ ]  2  Sklep: okno, katalog, instalacja, usuwanie,            L6–L9            1           D1–D3, T5, T6  L        0066
         aktualizacje obrazów, Ustawienia → Aplikacje, robot
