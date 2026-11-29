@@ -25,6 +25,7 @@
 # Bez KVM (emulacja QEMU, kontener) — ten sam pełny scenariusz (2026-11-18: ok. 8 min, paczka 130 MB też).
 # Dowody: build/testy/akt-*.log, akt-*.png.
 . "$(dirname "$0")/wspolne.sh"
+serwer_8443 # the test server's port, one test at a time (wspolne.sh; 0.14.0 step 1b: test-sklep has one too)
 TESTY=$K1_BUDOWA/testy
 CZAS=${K1_TEST_CZAS:-1500}
 mkdir -p "$TESTY"; rm -f "$TESTY"/akt-*
@@ -250,7 +251,6 @@ q3.monitor("quit")
 q.koniec(wylacz=False)
 PY
 
-serwer_8443 # the test server's port, one test at a time (wspolne.sh; 0.14.0 step 1b: test-sklep has one too)
 K1_TESTY_PY="$K1_REPO/testy/qemu" python3 -I "$K1_BUDOWA/aktualizacja.py" "$K1_REPO" "$TESTY" "$CZAS" "$CMDLINE" "$DYSK" "$ZNAK" \
     "$PACZKA" "$OGL" "$K1_WERSJA" $EMULACJA
 r=$?

@@ -19,6 +19,7 @@
 #   9. w logu K1 żadnego adresu serwera (niezmiennik 8)
 # Bez KVM (emulacja QEMU, kontener) — ten sam scenariusz, wolniej. Dowody: build/testy/sklep.log.
 . "$(dirname "$0")/wspolne.sh"
+serwer_8443 # the test server's port, one test at a time — before anything of the run is touched (wspolne.sh)
 TESTY=$K1_BUDOWA/testy
 CZAS=${K1_TEST_CZAS:-3600}
 mkdir -p "$TESTY"; rm -f "$TESTY"/sklep*
@@ -164,7 +165,6 @@ sys.exit(0 if all(q.wyniki) else 1)
 PY
 
 echo "[k1] test aplikacji ze Sklepu (0.14.0 krok 1b): obraz w skarbcu, drzewo skrótów w VMM-ie, zgody z wiersza"
-serwer_8443 # the test server's port, one test at a time (wspolne.sh)
 r=0
 K1_TESTY_PY="$K1_REPO/testy/qemu" python3 -I "$K1_BUDOWA/sklep.py" "$K1_REPO" "$TESTY" "$CZAS" "$CMDLINE" "$ZNAK" "$DANE" \
     "$OBRAZ" "$LINIA" $EMULACJA || r=1
