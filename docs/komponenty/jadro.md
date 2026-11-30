@@ -45,7 +45,7 @@ Lista KSPP: `scripts/sprawdz-kspp.sh` (dane z kernel-hardening-checker v0.6.17.1
 | `SYN_COOKIES` | brak TCP/IP do 0.9 |
 | `DEFAULT_MMAP_MIN_ADDR=32768` | mamy 65536 (silniej) |
 | `MODULE_SIG*` | nie dotyczy — brak modułów (`MODULES=n`) |
-| `CFI_CLANG` (w 7.x `CFI`), `UBSAN_LOCAL_BOUNDS` | wymagają Clanga do budowy jądra (budujemy GCC; ADR 0002/0003); Clang 18 zabrałby `KSTACK_ERASE` i `LATENT_ENTROPY` — kCFI w audycie 0.15, najpierw `CFI_PERMISSIVE` na laptopach (ADR 0062) |
+| `CFI_CLANG` (w 7.x `CFI`), `UBSAN_LOCAL_BOUNDS` | wymagają Clanga do budowy jądra (budujemy GCC; ADR 0002/0003); Clang 18 zabrałby `KSTACK_ERASE` i `LATENT_ENTROPY` — kCFI w audycie 0.16 (ADR 0069 pkt 5), najpierw `CFI_PERMISSIVE` na laptopach (ADR 0062) |
 | `RANDSTRUCT_FULL`, `GCC_PLUGIN_RANDSTRUCT` | **nie** (ADR 0062): wydanie jest publiczne i powtarzalne — układ struktur zna każdy, kto ma `k1.efi` (z jawnego ziarna albo z samej binarki), a tajne ziarno zabrałoby sprawdzalną powtarzalność |
 | `HW_RANDOM_TPM` | TPM — 0.13 |
 | `INTEL_IOMMU_SVM` | wymaga dodatkowych podsystemów (SVA/PASID), niepotrzebnych K1 |
