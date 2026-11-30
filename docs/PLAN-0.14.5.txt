@@ -11,8 +11,8 @@ Kolejność wersji: 0.14.0 „Aplikacje” (docs/PLAN-0.14.0.txt) → 0.14.5 —
 Wersja stoi (w chwili pisania) na 0.13.5 + krok 1 planu 0.14.0 w toku. Sprzęt: ThinkPad X230 i IdeaPad 110-15ISK (oba
 Intel), od 0.13.5 także Lenovo Y700 i MacBook; K1 startuje na Zephyrusie z pendrive'a, ale gładzik nie działa.
 Ten plik jest SAMODZIELNY: cel, kroki, ich stan, luki (punkt 5) i decyzje (punkt 4). Mapa drogi: docs/DO_ZROBIENIA.txt.
-Plik jest planem, nie specyfikacją: każdy krok ze zmianą architektury ustala swój ADR (od 0070 — 0066–0069 rezerwuje plan
-0.14.0; numery w tabeli niżej są przewidywane, biorą je kroki po kolei).
+Plik jest planem, nie specyfikacją: każdy krok ze zmianą architektury ustala swój ADR (od 0071 — 0066, 0069 i 0070 bierze plan
+0.14.0, 0067 i 0068 — dokumentacja i mapa drogi; numery w tabeli niżej są przewidywane, biorą je kroki po kolei).
 
 
 CEL WERSJI (jednym akapitem)
@@ -120,23 +120,24 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
 2. STAN KROKÓW (aktualizuje każdy czat: „[w toku: …]” w pierwszym commicie, „[x] PR #n” po scaleniu)
 --------------------------------------------------------------------------------------------------
      Krok                                                      Luki (punkt 5)   Zależy od   Decyzje            Rozmiar  ADR
-[ ]  1  Instalator widzi dyski i partycje; wpis startowy        L1–L6            0.14.0      D2, T1, T2         L        0070
+[ ]  1  Instalator widzi dyski i partycje; wpis startowy        L1–L6            0.14.0      D2, T1, T2         L        0071
         UEFI „Kons K1”; spis sprzętu w raporcie
-[ ]  2  Instalacja obok innego systemu: wolne miejsce, okno     L7–L11           1           D1, D3, D4, T3–T5  L        0071
+[ ]  2  Instalacja obok innego systemu: wolne miejsce, okno     L7–L11           1           D1, D3, D4, T3–T5  L        0072
         zapisu pilnowane przez jądro, usuwanie K1
-[ ]  3  Procesory i karty graficzne AMD: obraz, dwie karty,     L12–L16          0.14.0      D5, D6, T6–T9      L        0072
+[ ]  3  Procesory i karty graficzne AMD: obraz, dwie karty,     L12–L16          0.14.0      D5, D6, T6–T9      L        0073
         usypianie karty, dźwięk, strefy na AMD-V
-[ ]  4  Gładziki I2C (Intel i AMD), klawisze ASUS; karty Wi-Fi   L17–L19          0.14.0      D6, T10, T11       L        0073
+[ ]  4  Gładziki I2C (Intel i AMD), klawisze ASUS; karty Wi-Fi   L17–L19          0.14.0      D6, T10, T11       L        0074
         (MediaTek, Intel Wi-Fi 7, Realtek, Qualcomm)
-[ ]  5  Szybka grafika na kartach AMD (filmy kartą AMD — może);  L20–L22          3           T12, T13           L        0074
+[ ]  5  Szybka grafika na kartach AMD (filmy kartą AMD — może);  L20–L22          3           T12, T13           L        0075
         porządki; wydanie 0.14.5
-(ADR: 0070 to pierwszy wolny po planie 0.14.0 (0066–0069); kolejne numery biorą kroki po kolei — numer w tabeli jest
-przewidywany. ADR 0070 jest korektą ADR 0018 — „instalacja obok innego systemu” i „wpis w NVRAM” były tam odrzucone.)
+(ADR: 0071 to pierwszy wolny po planie 0.14.0 (0066, 0069, 0070) i ADR 0067, 0068 (ADR 0068 pkt 4); kolejne numery
+biorą kroki po kolei — numer w tabeli jest przewidywany. ADR 0071 jest korektą ADR 0018 — „instalacja obok innego
+systemu” i „wpis w NVRAM” były tam odrzucone.)
 
 
 3. KROKI
 --------
-KROK 1: Instalator widzi dyski i partycje; wpis startowy UEFI           L · D2, T1, T2 · ADR 0070
+KROK 1: Instalator widzi dyski i partycje; wpis startowy UEFI           L · D2, T1, T2 · ADR 0071
   a. Mapa dysku (T1): dla każdego dysku komputera (Z KODU: `src/nadzorca/dyski.c` — SATA, NVMe, virtio; pendrive'y osobno)
      — tablica partycji (GPT; MBR tylko rozpoznany: „dysk w starym formacie — tylko cały dysk”), każda partycja z rodzajem
      z tabeli rodzajów (GUID typu → „Windows”, „Odzyskiwanie Windows”, „partycja startowa EFI”, „zastrzeżona Microsoft”,
@@ -173,10 +174,10 @@ KROK 1: Instalator widzi dyski i partycje; wpis startowy UEFI           L · D2,
      nazwa partycji ze znakami sterującymi — nie trafia do logu), drugi dysk w QEMU jako cel (instalacja na `vdb`,
      `vda` nietknięty — suma przed i po), start z wpisu `Boot####` w OVMF (kopia `OVMF_VARS` maszyny testu — wpis
      przeżywa restart), `test-m5f`, `test-m6`, `test-aktualizacja-siec` (aktualizacja ze starszej wersji nie gubi startu).
-  Dokumenty: ADR 0070 (korekta ADR 0018), instalator.md, nadzorca.md (efi, dyski), aplikacje.md (Instalator), WYGLAD,
+  Dokumenty: ADR 0071 (korekta ADR 0018), instalator.md, nadzorca.md (efi, dyski), aplikacje.md (Instalator), WYGLAD,
   SLOWNIK (mapa dysku, wolne miejsce, wpis startowy), TESTY (test-obok), RYZYKA (zapis zmiennych UEFI, obcy tekst z dysku).
 
-KROK 2: Instalacja obok innego systemu                                  L · D1, D3, D4, T3–T5 · ADR 0071
+KROK 2: Instalacja obok innego systemu                                  L · D1, D3, D4, T3–T5 · ADR 0072
   a. Wybór wolnego miejsca: w mapie z kroku 1 „wolne miejsce” jest do kliknięcia, gdy ma co najmniej minimum (D3;
      Z KODU: K1-EFI na dysku 3 GiB — `K1_GPT_EFI_MIB` — plus K1-DANE, dziś najmniej 256 MiB); mniejsze — szare, z podpowiedzią
      „Za mało miejsca: zrób więcej w Windowsie (Zarządzanie dyskami → Zmniejsz wolumin)”. Cudzych partycji K1 nie
@@ -213,11 +214,11 @@ KROK 2: Instalacja obok innego systemu                                  L · D1,
      identyczne); NEGATYWNE: wolne miejsce za małe, przerwanie w trakcie zapisu tablicy (spowolniony dysk, jak `test-m5f`)
      → Windows nietknięty i tablica poprawna, zapis poza oknem (test w systemie), dwa dyski z K1 — każdy startuje swój;
      host: dopisywanie wpisów (`test_gpt`: CRC, kopie, wyrównanie, inne wpisy bez zmian; fuzzing); `test-m5f`, `test-m6`.
-  Dokumenty: ADR 0071, instalator.md, nadzorca.md, skarbiec.md (szukanie K1-DANE), README (instalacja obok Windowsa:
+  Dokumenty: ADR 0072, instalator.md, nadzorca.md, skarbiec.md (szukanie K1-DANE), README (instalacja obok Windowsa:
   zrób miejsce, zapisz klucz BitLockera, menu startowe), SLOWNIK (okno zapisu), RYZYKA (dysk z innym systemem: pomyłka
   = utrata cudzych danych — dwie warstwy ochrony, testy z sumami).
 
-KROK 3: Procesory i karty graficzne AMD                                 L · D5, D6, T6–T9 · ADR 0072
+KROK 3: Procesory i karty graficzne AMD                                 L · D5, D6, T6–T9 · ADR 0073
   a. Procesor AMD: Z KODU — `jadro/k1.config` ma tylko część Intela wprost (`X86_INTEL_PSTATE`), `CPU_SUP_AMD` nie jest
      wymieniony (przy `EXPERT=y` — NIEPEWNE, czy włączony: sprawdzić w `.config` wynikowym; wpisać wprost). Dochodzi:
      częstotliwość (`X86_AMD_PSTATE`), temperatura (`SENSORS_K10TEMP`, jeśli Zasoby ją pokazują), poprawki procesora AMD
@@ -249,10 +250,10 @@ KROK 3: Procesory i karty graficzne AMD                                 L · D5,
      `sprawdz-kspp.sh`, sumy plików kart; strefy z KVM w CI (runner bywa AMD — NIEPEWNE, zapisać w ustaleniach, na czym
      biegł). Zephyrus — właściciel (lista w DO_ZROBIENIA, punkt 4: pulpit kartą AMD, Zasoby, bateria w spoczynku, dźwięk,
      przeglądarka).
-  Dokumenty: ADR 0072, jadro.md (tabela generacji AMD, procesor AMD, PM), ekran.md (dwie karty), dzwiek.md, nadzorca.md,
+  Dokumenty: ADR 0073, jadro.md (tabela generacji AMD, procesor AMD, PM), ekran.md (dwie karty), dzwiek.md, nadzorca.md,
   README (BIOS: SVM Mode; „Co już jest”: AMD), RYZYKA (amdgpu — duży sterownik i pliki od producenta; PM).
 
-KROK 4: Gładziki I2C i karty Wi-Fi                                      L · D6, T10, T11 · ADR 0073
+KROK 4: Gładziki I2C i karty Wi-Fi                                      L · D6, T10, T11 · ADR 0074
   a. Gładziki I2C (T10): Z KODU — K1 zna gładziki PS/2 (Synaptics, Elantech, ALPS) i Apple na USB (bcm5974, Magic
      Trackpad); nie ma I2C-HID (DO_ZROBIENIA, „Laptop”). Dochodzi: `I2C_HID_ACPI`, `HID_MULTITOUCH` (gładziki „precision”
      Windowsa), kontrolery I2C — Intel LPSS (Skylake i nowsze; z ich sterownikami GPIO `PINCTRL_*` generacji Intela — tabela
@@ -274,10 +275,10 @@ KROK 4: Gładziki I2C i karty Wi-Fi                                      L · D6
      daje hid-multitouch: ABS_MT_*, BTN_TOOL_*, INPUT_PROP_BUTTONPAD), `test_urz_wejscia` (gładzik I2C = wbudowany),
      sumy plików kart; `test-wifi` (hwsim) i `test-m5` bez zmian. Zephyrus i inne laptopy — właściciel (gładzik, klawisze,
      Wi-Fi: połączenie, prędkość, po restarcie samo).
-  Dokumenty: ADR 0073 (albo dopisek do ADR 0041 i ADR kroku 3, jeśli nic nie zmienia architektury), wejscie.md, jadro.md
+  Dokumenty: ADR 0074 (albo dopisek do ADR 0041 i ADR kroku 3, jeśli nic nie zmienia architektury), wejscie.md, jadro.md
   (kontrolery I2C, rodziny Wi-Fi), siec.md, README (lista kart), RYZYKA (pliki od producentów — więcej kodu w kartach).
 
-KROK 5: Szybka grafika na kartach AMD; porządki; wydanie 0.14.5         L · T12, T13 · ADR 0074
+KROK 5: Szybka grafika na kartach AMD; porządki; wydanie 0.14.5         L · T12, T13 · ADR 0075
   a. Pośrednik grafiki dla amdgpu (T12): Z KODU — nadzorca daje węzeł render tylko karty i915 (`src/nadzorca/karta.c`),
      pośrednik zna polecenia i915 (`K1_POSR_IOCTLE`, `K1_POSR_PROSBY`, warunki izolacji w `src/posrednik/karta.c`: pełne
      PPGTT, softpin, płoty). Dochodzi: tabela sterowników (i915, amdgpu — zasada 5) z ich listą poleceń i warunkami izolacji

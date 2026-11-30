@@ -7,7 +7,7 @@ Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamkni�
 Stan: 0.13.5 „Mikrofon” — mikrofon w K1 i w sesji przeglądarki z przełącznikiem „Mikrofon”, znak „mikrofon włączony”,
 gładziki starszych MacBooków, ładowanie rozpoznawane pewniej; przed nią 0.13.2 „Filmy kartą”. Następna — 0.14 „Aplikacje”
 (docs/PLAN-0.14.0.txt, punkt 1).
-Data: 2026-11-28.
+Data: 2026-11-30.
 
 Oznaczenia:  [!] Twoja decyzja albo działanie   [ ] do zrobienia   [~] częściowo   [x] zrobione
 Praca we dwóch (AGENTS.md): punkt, który ktoś zaczyna, dostaje „[w toku: Claude|Codex, gałąź …]”.
@@ -28,9 +28,14 @@ mikrofon już z 0.13.5). Co wpisać w nowym czacie:
 Po niej: docs/PLAN-0.14.5.txt „Uniwersalizm” (plan z 2026-11-29: instalacja obok innego systemu i na innych dyskach,
 procesory i karty AMD, gładziki I2C, więcej kart Wi-Fi; nowy laptop testowy — ASUS ROG Zephyrus 14). Zaczyna się po
 wydaniu 0.14.0: „Korzystając ze skilla kons-dev, wykonaj Krok 1 z docs/PLAN-0.14.5.txt.”
+Dalej (plany napisane z góry 2026-11-30 na Twoją prośbę, ADR 0068 — każdy zaczyna się po wydaniu poprzedniego):
+docs/PLAN-0.15.0.txt „Audyt: weryfikacja wstępna” (pierwszy z serii audytów), docs/PLAN-0.16.0.txt „Rozdzielczość”
+(skala interfejsu, różne ekrany i proporcje), docs/PLAN-0.17.0.txt „Muzyka i PDF” (aplikacja Muzyka, PDF w Podglądzie),
+docs/PLAN-0.18.0.txt „Nowe repozytorium” (dokumentacja bez śladów, przeprowadzka z zachowaniem aktualizacji). Przed
+krokiem 1 planu 0.18 potrzebne Twoje D1 i D2 (nazwa nowego repozytorium, historia git).
 
 
-2. MAPA DROGI (ADR 0035, 0053, 0064)
+2. MAPA DROGI (ADR 0035, 0053, 0064, 0068)
 ------------------------------------
     0.1–0.7  gotowe: start, ekran, klatki, pulpit, aplikacje, dane, instalator, bezpieczne aktualizacje
     0.8      Pliki — gotowe (0.8.0–0.8.7)
@@ -47,7 +52,11 @@ wydaniu 0.14.0: „Korzystając ze skilla kons-dev, wykonaj Krok 1 z docs/PLAN-0
     0.14     Aplikacje — NASTĘPNA (docs/PLAN-0.14.0.txt, ADR 0064): Sklep w K1, obraz bazowy, Discord z rozmowami głosowymi
              0.14.5 Uniwersalizm — po 0.14.0 (docs/PLAN-0.14.5.txt): Instalator obok innych systemów i na innych dyskach,
              AMD (procesor, Radeon), gładziki I2C, karty Wi-Fi; laptop testowy ASUS ROG Zephyrus 14
-    0.15     Audyt → 1.0
+    0.15     Audyt — weryfikacja wstępna, pierwszy z serii audytów (docs/PLAN-0.15.0.txt, ADR 0068)
+    0.16     Rozdzielczość — skala interfejsu, ekrany od 1024 × 768 do 4K, proporcje 4:3–21:9 (docs/PLAN-0.16.0.txt)
+    0.17     Muzyka i PDF — aplikacja Muzyka, dokumenty PDF w Podglądzie (docs/PLAN-0.17.0.txt)
+    0.18     Nowe repozytorium — dokumentacja od nowa, przeprowadzka z zachowaniem aktualizacji (docs/PLAN-0.18.0.txt)
+    potem    kolejne audyty serii (tematy z rejestru ustaleń 0.15 — Twoja decyzja D3 planu 0.15) → 1.0
     Laptop   małe kroki po Twoich zgłoszeniach, w dowolnej wersji jako PATCH
 Wersje: MINOR (0.9, 0.10…) = nowy temat z mapy; PATCH (0.9.1…) = kolejne kroki i poprawki w temacie. Od 0.10.5 wersje
 PATCH z poprawionym jądrem i pakietami przeglądarki wydaje też robot (ADR 0047), a K1 na dysku pobiera każde wydanie sam
@@ -63,7 +72,14 @@ PATCH z poprawionym jądrem i pakietami przeglądarki wydaje też robot (ADR 004
 0.14.5 Uniwersalizm — plan: docs/PLAN-0.14.5.txt (stąd wziął: I2C-HID z „Laptop”, karty AMD z „Później”; instalacja obok
     innego systemu — korekta ADR 0018; Twoja prośba z 2026-11-29: „nauczymy K1 bycie dyskretnym”)
 
-0.15 Audyt → 1.0
+0.15 Audyt: weryfikacja wstępna — plan: docs/PLAN-0.15.0.txt (przegląd w kroku 4 da każdemu punktowi niżej decyzję:
+    teraz, następny audyt albo zaakceptowane; ADR 0068)
+0.16 Rozdzielczość — plan: docs/PLAN-0.16.0.txt
+0.17 Muzyka i PDF — plan: docs/PLAN-0.17.0.txt (stąd wziął: „Przeglądarka PDF K1”, muzyka z „Odtwarzanie wideo i muzyki
+    z Plików”)
+0.18 Nowe repozytorium — plan: docs/PLAN-0.18.0.txt
+
+Audyty (0.15 i kolejne → 1.0) — sprawy czekające na przegląd w planie 0.15, krok 4:
     [ ] Sklep, katalog i obrazy aplikacji, program startowy Discorda, UDP w moście, mikrofon (ADR 0064)
     [ ] fuzzing, testy penetracyjne i izolacji, analiza statyczna, dokumentacja końcowa; „opakowanie” pośrednika grafiki
         (RYZYKA R100: węższe listy, limity czasu pracy karty)
@@ -104,12 +120,12 @@ Później (bez wersji — wejdą do planu którejś wersji, gdy będą potrzebne
     [ ] z planu 0.10.11: karty Intela ze sterownikiem xe (Lunar Lake i nowsze), Arc, NVIDIA (AMD — od 2026-11-29 w planie
         0.14.5, kroki 3 i 5); ekran składający pulpit kartą; klatki na sekundę w Zasobach (docs/archiwum/PLAN-0.10.11.txt, punkt 6)
   Pliki:
-    [ ] Przeglądarka PDF K1: PDF czyta jednorazowy proces w klatce, silnik — ADR
+    [ ] Przeglądarka PDF K1 — od 2026-11-30 w planie 0.17.0 (kroki 3–4)
     [ ] przeciąganie na okno aplikacji K1 (np. plik na Notatki); obrazy i pliki w schowku, historia schowka; kopiowanie
         folderów z Ctrl
     [ ] exFAT na pendrive'ach (karty SD i pendrive'y > 32 GB), potem NTFS (ocena: docs/archiwum/PLAN-0.8.2.txt, dodatek A);
         zapis plików na pendrive
-    [ ] HEIC (zdjęcia z iPhone'a); odtwarzanie wideo i muzyki z Plików
+    [ ] HEIC (zdjęcia z iPhone'a); odtwarzanie wideo z Plików (muzyka — plan 0.17.0)
     [ ] pełne NFC i pełne porównanie wielkości liter Unicode w nazwach plików
     [ ] Podgląd: powiększanie fragmentu w pełnej rozdzielczości, pełny ekran, pokaz slajdów, przybliżanie kółkiem
         i touchpadem
@@ -357,6 +373,8 @@ Twoje ustalenia, które obowiązują (szczegóły w ADR-ach i docs/WYGLAD.md):
     wydań; zamkniętych aplikacji nie rozpowszechniamy — strefa pobiera je od producenta (2026-11-27, ADR 0064).
   - dokumentacja pokazuje system takim, jaki jest: bez dawnej historii, z uzasadnieniami w ADR-ach (2026-11-29,
     ADR 0067).
+  - po 0.14.5: 0.15 Audyt (pierwszy z serii, weryfikacja wstępna), 0.16 Rozdzielczość, 0.17 Muzyka i PDF, 0.18 Nowe
+    repozytorium, potem kolejne audyty → 1.0 (2026-11-30, ADR 0068).
 
 
 6. TYMCZASOWE (zasada czytelności 3 — każde z terminem; przegląd przy porządkach każdej wersji MINOR)
@@ -375,4 +393,5 @@ Twoje ustalenia, które obowiązują (szczegóły w ADR-ach i docs/WYGLAD.md):
 7. OTWARTE DECYZJE TECHNICZNE (ADR — decyduje Claude, Ty dostajesz krótkie wyjaśnienie)
 ---------------------------------------------------------------------------------------
     0.14 (docs/PLAN-0.14.0.txt): decyzje techniczne planu — ADR kroków tej wersji
+    0.14.5–0.18 (docs/PLAN-0.14.5.txt … docs/PLAN-0.18.0.txt): decyzje T w punkcie 4 każdego planu
     Podjęte wcześniej: docs/adr/README.md (spis wszystkich decyzji).

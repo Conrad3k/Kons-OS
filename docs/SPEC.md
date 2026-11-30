@@ -187,4 +187,10 @@ wersji `docs/PLAN-<wersja>.txt`.]**
 - 0.13 Bezpieczny start: recovery, licznik wersji (TPM), odwoływanie starych wersji, los GRUB-a.
 - 0.14 Aplikacje **[korekta: ADR 0064]**: Sklep w K1 jako jedyna droga obcej aplikacji, obraz bazowy, aplikacje
   ze Sklepu w swoich strefach (pierwsza — Discord, z mikrofonem i rozmowami).
-- 0.15 Audyt: fuzzing, testy penetracyjne i izolacji, analiza statyczna, dokumentacja końcowa → 1.0.
+- 0.15 Audyt **[korekta: ADR 0068 — pierwszy z serii audytów: weryfikacja wstępna]**: fuzzing, testy penetracyjne
+  i izolacji, analiza statyczna, rejestr ustaleń.
+- 0.16 Rozdzielczość **[korekta: ADR 0068]**: skala interfejsu, ekrany o różnych rozdzielczościach i proporcjach.
+- 0.17 Muzyka i PDF **[korekta: ADR 0068]**: aplikacja Muzyka, dokumenty PDF w Podglądzie (dekodery w klatkach).
+- 0.18 Nowe repozytorium **[korekta: ADR 0068]**: dokumentacja bez nagromadzonych śladów, przeprowadzka z zachowanym
+  łańcuchem wydań.
+- Po 0.18: kolejne audyty serii, dokumentacja końcowa → 1.0.

@@ -1,0 +1,335 @@
+K1 — PLAN WERSJI 0.17.0 „MUZYKA I PDF” (nowy temat z mapy drogi: 0.17, ADR 0068)
+================================================================================
+
+Data: 2026-11-30 (porządek w planie: ADR 0035). Plan napisany na prośbę właściciela (rozmowa z 2026-11-30, po kroku 2a
+planu 0.14.0): „Wersja 0.17.0 będzie dodaniem aplikacji Muzyka oraz Podglądu plików PDF w aplikacji Podgląd”. Kierunek
+i kolejność wersji: ADR 0068. Kolejność: 0.14.0 → 0.14.5 → 0.15.0 „Audyt” → 0.16.0 „Rozdzielczość” → 0.17.0 — ten plan
+zaczyna się po wydaniu 0.16.0 (Muzyka i strony PDF rysują się od razu w skali interfejsu).
+Wersja stoi (w chwili pisania) na 0.13.5 + kroki 1a, 1b i 2a planu 0.14.0. Dziś K1 rozpoznaje plik PDF (typ `PDF`
+w `K1_TYPY`, po bajtach „%PDF-”), ale nie ma aplikacji, która go otwiera (otworzyć go można tylko w przeglądarce:
+„Otwórz za pomocą → Przeglądarka · Ogólna”, od 0.11.0). Plików muzyki K1 nie rozpoznaje wcale (są „Plik”), choć ma
+folder Muzyka, usługę dźwięku z mieszaniem, korektorem i Kons Spatial Audio (0.12) i klawisze głośności.
+Ten plik jest SAMODZIELNY: cel, kroki, ich stan, luki (punkt 5) i decyzje (punkt 4). Mapa drogi: docs/DO_ZROBIENIA.txt.
+Plik jest planem, nie specyfikacją: każdy krok ze zmianą architektury ustala swój ADR (od 0080 — numery przewidywane,
+biorą je kroki po kolei; plany 0.15.0 i 0.16.0 przewidują 0076–0079).
+
+
+CEL WERSJI (jednym akapitem)
+----------------------------
+Po 0.17.0 w menu Start jest **Muzyka**: biblioteka utworów z folderu Muzyka (i jego podfolderów) ułożona według
+wykonawców i albumów, z okładkami, odtwarzanie z kolejką, losowo i w pętli, przewijanie utworu, klawisze multimedialne
+laptopa — a muzyka gra dalej, gdy okno jest zamknięte (D2), sterowana z okienka „Dźwięk” na górnym pasku. Pliki MP3,
+FLAC, Ogg Vorbis, Opus i WAV (D1) czyta **dekoder muzyki** — jednorazowy proces w klatce, jak dekoder obrazów: Muzyka
+nigdy nie rozbiera obcego pliku, a złośliwy plik przejmuje najwyżej proces bez sieci, ścieżek i plików. **Podgląd
+otwiera dokumenty PDF**: strony pod sobą, przewijanie, powiększanie, przejście do strony, miniatury stron; stronę rysuje
+**dekoder PDF** — także jednorazowy proces w klatce, z silnikiem wybranym w D4, bez JavaScriptu, bez sieci, z limitem
+czasu i pamięci. Pliki: dwuklik na utworze otwiera Muzykę, na PDF — Podgląd; Ustawienia → Aplikacje pokazują nowe typy.
+
+Kroki: PIĘĆ, każdy rozmiaru L (wydanie jest częścią ostatniego kroku). 1 — Typy plików muzyki i dekoder muzyki (dźwięk
+prosto do usługi dźwięku). 2 — Aplikacja Muzyka (biblioteka, okładki, kolejka, gra w tle, klawisze multimedialne).
+3 — Dekoder PDF (silnik w klatce, format prośby i strony, limity). 4 — PDF w Podglądzie (strony, przewijanie,
+powiększanie, miniatury). 5 — Porządki; wydanie 0.17.0.
+
+ZAKRES ZAMROŻONY (ADR 0035): poniższe kroki i nic więcej. Nowy pomysł: do docs/DO_ZROBIENIA.txt („Później”); wyjątek:
+błąd, przez który giną dane albo system nie startuje. Numery kroków się nie zmieniają; wydanie jest zawsze ostatnim
+krokiem; krok, który nie zmieści się w jednym czacie, dzieli się na 2a/2b …
+
+Oznaczenia:  [!] decyzja albo działanie właściciela   [ ] do zrobienia   [x] zrobione
+Statusy wiedzy: Z KODU (z czytania kodu K1, 2026-11-30, main po kroku 2a planu 0.14.0), ZE ŹRÓDEŁ (z dokumentacji albo
+źródeł — z nazwą), POTWIERDZONE (próbą), NIEPEWNE (do sprawdzenia w kroku — nie zakładać).
+
+
+0. JAK PRACOWAĆ Z TYM PLANEM (właściciel i nowy czat)
+-----------------------------------------------------
+Jeden krok = jeden nowy czat = jeden PR scalony do main. Kolejność: 1, 2, 3, 4, 5. Krok 2 potrzebuje 1 (dekoder muzyki),
+krok 4 — 3 (dekoder PDF). Część muzyczna (1–2) i PDF (3–4) nie zależą od siebie — można zamienić kolejność par, ale nie
+równolegle (obie dodają typy plików, usługi i wiersze w tych samych tabelach). Krok 5 — po wszystkich.
+
+Właściciel: co wpisać w nowym czacie (podmień N):
+    „Korzystając ze skilla kons-dev, wykonaj Krok N z docs/PLAN-0.17.0.txt.”
+Decyzje [!] (punkt 4) czat zada na początku kroku; przy wyglądzie (okno Muzyki, ikona, PDF w Podglądzie, odtwarzacz
+w okienku „Dźwięk”) najpierw pokaże szkice.
+
+Nowy czat: przebieg każdego kroku:
+  1. Skill kons-dev (świeży main, gałąź claude/…, otwarte PR-y i Issue robota, ostatni run CI na main).
+  2. Przeczytaj CEL WERSJI, swój krok (punkt 3), jego luki (punkt 5) i decyzje (punkt 4), „Ustalenia z wykonania” kroków
+     wcześniejszych; zawsze ADR 0030 (typy plików i aplikacje), 0031, 0032 (czytnik i dekoder obrazów w klatce — wzór dla
+     obu nowych dekoderów), 0037 (Podgląd), 0054, 0055 (dźwięk, tor wysokiej jakości), 0078 (skala, z 0.16);
+     docs/komponenty/dekoder.md, dzwiek.md, aplikacje.md, skarbiec.md; ZALEZNOSCI (zasady obcych bibliotek); rejestr audytu
+     i tabela granic zaufania (`AUDYT.md` (w docs), od 0.15) — każdy nowy parser to wiersz.
+  3. Pierwszy commit: w tabeli z punktu 2 przy swoim kroku „[w toku: Claude, gałąź …]” (Codex: „Codex”).
+  4. „Dziel przed rozbudową”: Z KODU — `src/aplikacje/podglad/main.c` 321 wierszy, `widok.c` 270, `dane.c` 240;
+     `src/dzwiek/main.c` (sprawdź `wc -l`) — przed dodaniem PDF i nowego klienta dźwięku najpierw podział, osobny commit.
+  5. Nowa usługa: przepis „Nowa usługa systemowa” z SKILL (wiersz `K1_SYSTEM`, klatka `KLATKA_<NAZWA>` z uzasadnieniem
+     każdego wywołania, `docs/komponenty/<nazwa>.md`); nowa aplikacja: przepis „Nowa aplikacja” (wiersz `K1_APLIKACJE` —
+     numer 11 albo następny wolny, numery się nie zmieniają; ikona `K1_IK_*`; scenariusz `test-m4`; opis ekranu; wzorce).
+     Nowy format (prośba i odpowiedź dekoderów, tagi, strona PDF): przepis z SKILL (`_Static_assert`, sprawdzanie pole po
+     polu, test na hoście, fuzzing, test negatywny w systemie). Typy plików, rodziny, pary aplikacja–typ, formaty dźwięku,
+     limity — wiersze w tabelach (zasada 5).
+  6. Obca biblioteka: wiersz w `docs/ZALEZNOSCI.md` z wersją, licencją, źródłem z sumą (`src/zewnetrzne/<nazwa>/`,
+     `SHA256SUMS` albo `zrodla.txt` jak libva), uzasadnieniem i planem aktualizacji; kompilacja naszymi flagami; tylko
+     w procesie dekodera; spis zależności z audytu 0.15 (krok 5) — wiersz.
+  7. Testy: lokalnie test-m1 i skrypty zmienianej części (docs/TESTY.md: `test-dzwiek` — karta HDA zapisuje do WAV,
+     `test-pliki`, `test-m4`, `test-wzorce`); pełny komplet — CI na PR-ze (etykieta „testy”); scalasz przy zielonym.
+     Czekaj poleceniem, bez innych wywołań (CLAUDE.md). Pliki testowe (krótkie utwory, PDF-y) — tworzone w budowie
+     z narzędzi hosta albo małe w repo z opisem pochodzenia (bez cudzych utworów).
+  8. Dokumenty w tym samym PR-ze: ADR kroku, komponenty (nowe: `muzyka.md` w aplikacjach albo osobno, `dekoder-muzyki.md`,
+     `dekoder-pdf.md`; zmienione: dekoder, dzwiek, aplikacje, skarbiec), ZALEZNOSCI, RYZYKA, SLOWNIK, TESTY, WYGLAD.
+     VERSION i CHANGELOG zmienia krok 5; kroki 1–4 opisują zmianę w opisie PR-a.
+  9. PR po polsku, squash z własnym opisem commita (bez „[skip ci]”); po scaleniu: w tabeli „[x] PR #n”, ustalenia
+     w swoim kroku. Raport dla właściciela: co się zmieniło dla niego, co sprawdzić na laptopie.
+
+Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
+  - Każdy scalony krok trafia do laptopów z najbliższym wydaniem robota — krok w main musi być gotowy dla użytkownika.
+    Krok 1 sam w sobie zmienia tylko to, że Pliki pokazują „Utwór MP3” zamiast „Plik” (gotowe); krok 3 bez kroku 4 nie
+    zmienia nic widocznego (dekoder PDF bez klienta — tylko w obrazie testowym).
+  - Nowe biblioteki aktualizuje człowiek (jak Wuffs, Mesę, FFmpeg); robot ich nie dotyka. Znane luki w nich — sprawdzanie
+    z audytu 0.15 (krok 5).
+
+
+1. W SKRÓCIE (dla właściciela)
+------------------------------
+  - Krok 1: K1 **rozpoznaje muzykę** (Pliki: „Utwór MP3”, „Utwór FLAC”… z ikoną nuty) i ma **dekoder muzyki** — osobny,
+    zamknięty proces, który zamienia plik w dźwięk i oddaje go prosto usłudze dźwięku (z korektorem i Kons Spatial Audio,
+    jak każdy dźwięk w K1). Czyta też opis utworu (tytuł, wykonawca, album, okładka).
+  - Krok 2: **Muzyka** (D3 — szkice). Biblioteka z folderu Muzyka: wykonawcy, albumy z okładkami, utwory; „Odtwórz”,
+    następny, poprzedni, kolejka, losowo, w pętli, suwak przewijania, głośność. Muzyka gra dalej po zamknięciu okna (D2) —
+    w okienku „Dźwięk” na górnym pasku: tytuł, „pauza”, „następny”. Klawisze multimedialne laptopa (odtwórz/pauza,
+    następny) działają zawsze, także nad przeglądarką (K1 je rozpoznaje, jak głośność — D2).
+    Dwuklik na utworze w Plikach albo na pulpicie — Muzyka gra go.
+  - Krok 3: **dekoder PDF** — silnik, który rysuje stronę dokumentu (D4), w zamkniętym procesie: bez internetu, bez
+    plików, bez JavaScriptu, z limitem czasu i pamięci. Jeszcze go nie widać.
+  - Krok 4: **PDF w Podglądzie** (D6 — szkice): strony pod sobą, kółko i dwa palce przewijają, „+”/„−” i Ctrl+kółko
+    powiększają, „Dopasuj do szerokości”, „Strona 3 z 12” z przejściem do strony, miniatury stron z boku (D5: także
+    szukanie i kopiowanie tekstu — albo później). Pliki pokazują miniaturę pierwszej strony.
+  - Krok 5: porządki, lista „co sprawdzić” (Twoja muzyka z pendrive'a, PDF-y z pracy i z banku), wydanie.
+
+
+2. STAN KROKÓW (aktualizuje każdy czat: „[w toku: …]” w pierwszym commicie, „[x] PR #n” po scaleniu)
+--------------------------------------------------------------------------------------------------
+     Krok                                                      Luki (punkt 5)   Zależy od   Decyzje            Rozmiar  ADR
+[ ]  1  Typy plików muzyki; dekoder muzyki (dźwięk prosto do     L1–L5            0.16.0      D1, T1–T3          L        0080
+        usługi dźwięku, tagi, okładki)
+[ ]  2  Aplikacja Muzyka: biblioteka, kolejka, gra w tle,        L6–L9            1           D2, D3, T4         L        —
+        okienko „Dźwięk”, klawisze multimedialne
+[ ]  3  Dekoder PDF: silnik w klatce, format strony, limity      L10–L12          0.16.0      D4, T5, T6         L        0081
+[ ]  4  PDF w Podglądzie: strony, przewijanie, powiększanie,     L13–L15          3           D5, D6             L        —
+        miniatury; miniatura w Plikach
+[ ]  5  Porządki; wydanie 0.17.0                                L16              1–4         —                  M        —
+(ADR: 0080 — dekoder muzyki, droga dźwięku z pliku (dekoder → usługa dźwięku), biblioteki dźwięku; 0081 — dekoder PDF
+i silnik (korekta „Później”: „Przeglądarka PDF K1: PDF czyta jednorazowy proces w klatce, silnik — ADR”).)
+
+
+3. KROKI
+--------
+KROK 1: Typy plików muzyki; dekoder muzyki                              L · D1, T1–T3 · ADR 0080
+  a. Typy plików (zasada 5): Z KODU — `K1_TYPY` w `src/wspolne/k1_dokument.h` (9 typów, rodzina tylko „obrazy”),
+     `k1_dok_typ` rozpoznaje po pierwszych bajtach, nigdy po nazwie. Dochodzą wiersze (D1): MP3 (ramka MPEG Audio
+     albo nagłówek ID3v2 — ZE ŹRÓDEŁ do potwierdzenia: same bajty synchronizacji ramki MPEG bywają w innych plikach;
+     rozpoznanie: „ID3” albo co najmniej dwie kolejne poprawne ramki — T2), FLAC („fLaC”), Ogg z Vorbis albo Opus (strona
+     „OggS”, a w niej „\x01vorbis” albo „OpusHead” — osobne typy, ta sama rodzina), WAV („RIFF” … „WAVE”, PCM), rodzina
+     `MUZYKA` w `K1_RODZINY`, ikona nuty (`K1_IK_MUZYKA` już jest — folder Muzyka), para w `K1_OTWIERANIE` (MUZYKA ↔ każdy
+     typ rodziny). Pliki skarbca, które już są — typ liczony przy następnym odczycie (NIEPEWNE: czy skarbiec przelicza typ
+     istniejących plików; sprawdzić `dok_*.c`).
+  b. Dekoder muzyki (T1): nowa usługa w `K1_SYSTEM` (nazwa — T3; propozycja „dekoder muzyki”, program `dekoder-muzyki`),
+     `NA_PROSBE`, jeden proces na jeden utwór, jak dekoder obrazów (ADR 0032; Z KODU: `src/dekoder/`, nadzorca
+     `dekoder.c` z tabelą klientów, plik kawałkami od skarbca, limity w `k1_dekoder.h`). Różnica: utwór trwa minuty, więc
+     dekoder żyje, póki gra — prośby „graj od sekundy N”, „pauza”, „koniec” od Muzyki, a dźwięk idzie **prosto do usługi
+     dźwięku**: nadzorca daje dekoderowi kanał klienta dźwięku (nowy wiersz `K1_DZW_KLIENCI`: „muzyka”, steruje 0, słucha
+     NIE; format pierścienia S16 albo F32 z `K1_DZW_FORMATY` — FLAC 24-bit i wysokie częstotliwości: przeliczenie do 48 kHz
+     w dekoderze albo w usłudze — NIEPEWNE, sprawdzić, co dziś robi usługa z innymi częstotliwościami). Muzyka dostaje
+     tylko stan (czas, długość, koniec, błąd) — nigdy próbek ani bajtów pliku. Głośność utworu = głośność klienta „muzyka”
+     w „Grają teraz”.
+  c. Biblioteki (T2, D1): ZE ŹRÓDEŁ do potwierdzenia przy kroku — dr_mp3, dr_flac, dr_wav (jeden plik C każdy, domena
+     publiczna albo MIT-0), libopus + opusfile + libogg (BSD), Vorbis: stb_vorbis (domena publiczna/MIT, historia błędów
+     pamięci — NIEPEWNE, stan poprawek) albo libvorbis (BSD, Xiph — dojrzalszy, większy) — rekomendacja T2: libvorbis
+     zamiast stb_vorbis, chyba że krok zmierzy inaczej. Każda: kompilacja naszymi flagami (`-Werror` tylko dla naszego
+     kodu, ostrzeżeń obcych — liczba w ZALEZNOSCI, jak libva), fuzzing przez nasz fuzzer na całym dekoderze
+     (`fuzz_dekoder_muzyki` — plik → próbki, ASan/UBSan), wiersz w tabeli granic (audyt 0.15).
+  d. Tagi i okładki: ID3v2 (MP3), komentarze Vorbis (FLAC, Ogg, Opus), bloki PICTURE — dekoder muzyki czyta je w tej
+     samej klatce (tryb „opis”: tytuł, wykonawca, album, numer utworu, rok, długość — tekst obcy, sprawdzany UTF-8, nigdy
+     w logu) i oddaje okładkę jako bajty obrazu, które dekoduje dekoder obrazów (nie nowy dekoder JPEG/PNG). Limity: rozmiar
+     tagów, okładki, liczba ramek (`k1_dekoder_muzyki.h`, jedna tabela).
+  e. Testy: host (`test_dekoder_muzyki` — krótkie pliki każdego typu tworzone w budowie: `sox`/`ffmpeg`/`flac`/`opusenc`
+     na hoście — NIEPEWNE, które są w kontenerze i w CI; uszkodzone i obcięte; tagi ze znakami sterującymi), fuzzing,
+     test w systemie (klatka, próby, złośliwy plik — dekoder kończy się, usługa dźwięku żyje), `test-dzwiek` (WAV z karty
+     HDA ≈ zdekodowany utwór — porównanie z tolerancją po przejściu przez tor dźwięku), Pliki: typy w szczegółach.
+  Dokumenty: ADR 0080, `dekoder-muzyki.md` (w katalogu komponentów) (nowy), dzwiek.md (klient „muzyka”), dekoder.md (okładki),
+  skarbiec.md (typy), ZALEZNOSCI, RYZYKA (złośliwy plik muzyki — jak R53), SLOWNIK (dekoder muzyki, utwór, tag).
+
+KROK 2: Aplikacja Muzyka                                                 L · D2, D3, T4
+  a. Wiersz `K1_APLIKACJE` (numer 11 albo następny wolny, profil i UID następne wolne, tytuł „Muzyka”, opis w menu Start
+     „Twoja muzyka z folderu Muzyka”, ikona, na pasku i pulpicie przy pierwszym starcie — D3), kanał od nadzorcy do
+     dekodera muzyki (nowy `KANAL_*` w `src/nadzorca/kanaly.h` + moduł nadzorcy — T4: przez nadzorcę jak dekoder obrazów,
+     bo dekoder jest jednorazowy).
+  b. Biblioteka: lista plików rodziny MUZYKA z folderu Muzyka i jego podfolderów (Z KODU: skarbiec — `dokumenty.c`, prośby
+     o listę folderu; NIEPEWNE: czy jest prośba „cały folder w dół” — jeśli nie, Muzyka chodzi po podfolderach), opisy
+     z dekodera (krok 1d) zapamiętane w skarbcu jako dane aplikacji (żeby nie czytać tysiąca plików przy każdym otwarciu;
+     odświeżenie, gdy plik się zmienił — znacznik zmiany od skarbca). Widoki: Wykonawcy, Albumy (siatka okładek),
+     Utwory; wyszukiwanie po tytule i wykonawcy (tekst w K1, nie w dekoderze).
+  c. Odtwarzanie: kolejka (album, lista, „Odtwórz następny”), losowo, w pętli (utwór, kolejka), suwak przewijania,
+     pauza; koniec utworu → następny bez przerwy dłuższej niż ok. 0,5 s (NIEPEWNE: bez „gapless” — nowy dekoder na każdy
+     utwór; jeśli przerwa przeszkadza — „Później”).
+  d. Gra w tle (D2): okno Muzyki zamknięte — muzyka gra; kto trzyma kolejkę, gdy okna nie ma (T4: Muzyka zostaje
+     uruchomiona bez okna, jak usługa na prośbę gui, albo gui przejmuje kolejkę — rekomendacja T4: Muzyka bez okna,
+     gui pokazuje stan); okienko „Dźwięk” na górnym pasku: tytuł, wykonawca, okładka, pauza, następny, „Otwórz Muzykę”.
+  e. Klawisze multimedialne: Z KODU — ekran rozpoznaje klawisze głośności i mikrofonu (`src/ekran/wskaznik.c`:
+     `KEY_VOLUMEUP`, `KEY_MICMUTE`…) i nie daje ich oknom; dochodzą `KEY_PLAYPAUSE`, `KEY_NEXTSONG`, `KEY_PREVIOUSSONG`,
+     `KEY_STOPCD` (ZE ŹRÓDEŁ: `linux/input-event-codes.h` — sprawdzić w `build/naglowki`) → do gui → do Muzyki; usługa
+     wejścia (`src/wejscie/main.c` — klawiatury z klawiszami głośności rozpoznaje po cechach) przepuszcza je.
+     Przeglądarka ich nie dostaje (jak głośności) — NIEPEWNE, czy właściciel woli, żeby pauza działała w YouTube (D2 b).
+  f. Słuchawki wyjęte → pauza (jak w telefonie)? — propozycja w szkicach D3 (Z KODU: usługa dźwięku wie o słuchawkach).
+  g. Testy: `test-m4` (scenariusz Muzyki: otwórz, odtwórz utwór testowy, pauza, następny — po nazwach elementów),
+     `test-dzwiek` (gra w tle, klawisz multimedialny przez QEMU `sendkey` — NIEPEWNE nazwy klawiszy w QEMU), `test-wzorce`
+     (okno Muzyki jasne i ciemne, po „OK”), test w systemie (Muzyka nie dostaje bajtów pliku — tylko stan).
+  Dokumenty: aplikacje.md (Muzyka), gui.md (okienko „Dźwięk” z odtwarzaczem), ekran.md (klawisze multimedialne), WYGLAD
+  (okno Muzyki, ikona), SLOWNIK (kolejka, biblioteka muzyki), TESTY.
+
+KROK 3: Dekoder PDF                                                      L · D4, T5, T6 · ADR 0081
+  a. Silnik (D4): ZE ŹRÓDEŁ (do potwierdzenia przy kroku — wersje, licencje, rozmiar):
+       A — MuPDF (C, Artifex; licencja AGPL-3.0 albo komercyjna): mały i szybki, budowany bez JavaScriptu (mujs),
+           bez HTML/EPUB i bez „extract”; potrzebuje freetype, harfbuzz, zlib, libjpeg, openjpeg, jbig2dec, lcms2 (część
+           wbudowana w jego źródła). Program dekodera PDF w obrazie K1 byłby na AGPL (jego źródła i tak są publiczne
+           w repo K1); reszta K1 zostaje na Apache-2.0.
+       B — PDFium (Google; BSD-3): licencja jak reszta K1, ale C++ (biblioteka standardowa C++ w świecie natywnym, dziś
+           go nie ma), większy, budowany przez GN — więcej obcych narzędzi budowy.
+       C — bez silnika w K1: PDF dalej tylko w przeglądarce (Firefox, pdf.js w strefie — działa od 0.11.0).
+     Rekomendacja: A (C jak reszta K1, najmniej kodu; skutek licencji opisany w ZALEZNOSCI i README) — Twoja decyzja,
+     bo dotyczy licencji.
+  b. Usługa (T5): nowy wiersz `K1_SYSTEM` (propozycja nazwy „dekoder PDF”, program `dekoder-pdf`), `NA_PROSBE`, jeden
+     proces na jeden dokument, póki Podgląd go pokazuje; klatka bez ścieżek, sieci i nowych procesów; plik kawałkami od
+     skarbca (jak dekoder obrazów); czcionki wbudowane w silnik (14 czcionek standardowych PDF i zastępcze) — z obrazu
+     K1, bez szukania czcionek w systemie. Wiersz w tabeli granic (audyt 0.15).
+  c. Format (T6): prośba „otwórz” → liczba stron, rozmiar każdej strony (w punktach PDF), tytuł z metadanych (tekst obcy,
+     nigdy w logu), zaszyfrowany? (D5: PDF z hasłem — pytanie o hasło albo „Później”); prośba „strona N w skali S,
+     wycinek X Y W H” → piksele w memfd z pieczęciami (jak dekoder obrazów); „miniatura strony N”. Linki, formularze,
+     załączniki, JavaScript, akcje „uruchom” — pomijane (silnik bez nich); adresy z linków nie wychodzą z dekodera.
+  d. Limity (jedna tabela w `k1_dekoder_pdf.h`): rozmiar pliku, liczba stron, piksele strony (z 0.16: ekran 4K przy
+     powiększeniu), pamięć klatki (jak `K1_DEK_PAMIEC_RAM`), **czas na stronę** (np. 10 s — nadzorca kończy proces, Podgląd
+     pokazuje „Tej strony nie da się pokazać”); „bomby” (kompresja w pętli, ogromne obrazy w stronie, głęboko zagnieżdżone
+     obiekty) — kończą się limitem, nie zawieszeniem K1.
+  e. Budowa: `scripts/zbuduj-pdf.sh` (jak `zbuduj-va.sh`, `zbuduj-mese.sh`): źródła z sumą w `src/zewnetrzne/<silnik>/
+     zrodla.txt` (NIEPEWNE: źródło — pakiet źródłowy Debiana 13 z podpisanym `.dsc`, jak libva i Mesa, albo wydanie
+     z podpisem wydawcy), nasz musl, nasze flagi utwardzenia, tylko potrzebne części; liczba ostrzeżeń w ZALEZNOSCI;
+     rozmiar programu w rdzeniu (zmierzyć — cel: kilka MiB; czcionki wbudowane bywają duże — tylko potrzebne).
+  f. Testy: host (`test_dekoder_pdf` na PDF-ach tworzonych w budowie — tekst, obraz, wiele stron, obrócona strona,
+     zaszyfrowany, uszkodzony, obcięty; `fuzz_dekoder_pdf` — ZE ŹRÓDEŁ: silniki mają własne fuzzery w OSS-Fuzz; nasz
+     fuzzer obejmuje całą drogę prośba → strona), test w systemie (klatka, próby, PDF-bomba kończy się limitem czasu,
+     dekoder nie otwiera sieci ani plików — próba z JavaScriptem w PDF nic nie uruchamia).
+  Dokumenty: ADR 0081, `dekoder-pdf.md` (w katalogu komponentów) (nowy), ZALEZNOSCI (silnik i jego biblioteki, licencje), README
+  (licencja programu dekodera PDF, jeśli D4 = A), RYZYKA (złośliwy PDF — wysoka powierzchnia ataku, duży obcy kod),
+  SLOWNIK (dekoder PDF, strona).
+
+KROK 4: PDF w Podglądzie                                                 L · D5, D6
+  a. Podgląd w trybie dokumentu: Z KODU — Podgląd pokazuje zdjęcie i zdjęcia jednego folderu (ADR 0037; `obraz.c`,
+     `skala.c`, `kolejnosc.c`); dochodzi tryb „dokument” dla typu PDF (para PODGLAD ↔ PDF w `K1_OTWIERANIE`; Podgląd
+     przy PDF nie przechodzi strzałkami do innych plików folderu — strzałki przewijają strony). Strony pod sobą z odstępem,
+     przewijanie kółkiem i dwoma palcami (kierunek naturalny, D8 z 0.10), PageUp/PageDown, Home/End, „Strona N z M”
+     z polem do wpisania numeru, powiększenie („+”, „−”, Ctrl+kółko, „Dopasuj do szerokości”, „Cała strona”), miniatury
+     stron w pasku z boku (włączany).
+  b. Rysowanie: tylko strony widoczne (i jedna przed, jedna po) w pikselach ekranu (skala z 0.16 — ostre przy 200 %);
+     w czasie przewijania szybka kopia w niższej rozdzielczości, po zatrzymaniu — pełna (jak zdjęcia w Podglądzie od 0.8.5,
+     `k1_skaluj`); pamięć stron w Podglądzie ograniczona (najwyżej N stron w pamięci — tabela limitów).
+  c. Szukanie i tekst (D5): A — tylko oglądanie w tej wersji; B — także „Znajdź” (Ctrl+F, podświetlenie) i zaznaczanie
+     z kopiowaniem do schowka (tekst stron od dekodera — tekst obcy, schowek K1 jak w 0.11.0).
+  d. PDF z hasłem (D5): okienko K1 „Ten dokument ma hasło” z polem hasła (pole K1 — hasło idzie tylko do dekodera, nigdy
+     do logu) albo „Później”.
+  e. Pliki: miniatura PDF — pierwsza strona (prośba „miniatura” do dekodera PDF; Z KODU: miniatury obrazów w Plikach przez
+     dekoder obrazów — `obrazy.c`), „Otwórz za pomocą”: Podgląd (domyślnie) i Przeglądarka (jak dziś).
+  f. Testy: `test-pliki` (PDF w Plikach: typ, miniatura, dwuklik → Podgląd), `test-m4` (Podgląd z PDF: strona 2,
+     powiększenie, przewijanie — po nazwach elementów), `test-wzorce` (PDF w Podglądzie jasny i ciemny, po „OK”), test
+     w systemie (Podgląd nie dostaje bajtów pliku, tylko piksele).
+  Dokumenty: aplikacje.md (Podgląd z PDF), WYGLAD (tryb dokumentu w Podglądzie), ADR 0037 (dopisek: dokumenty PDF),
+  TESTY.
+
+KROK 5: Porządki; wydanie 0.17.0                                         M
+  a. Porządki (zasada 2 — MINOR): co usunąć, scalić, uprościć (np. wspólne części dekoderów: plik kawałkami od skarbca,
+     limity pamięci z ilości RAM, memfd z pieczęciami — jedna biblioteka w `src/wspolne/`, jeśli powtarza się trzy razy);
+     przegląd „Tymczasowe”; wynik w CHANGELOG („Porządki”).
+  b. Wydanie: lista „co sprawdzić” w DO_ZROBIENIA punkt 4 (Twoja muzyka: import z pendrive'a do Muzyki, biblioteka,
+     okładki, gra w tle, klawisze multimedialne na X230, IdeaPadzie i Zephyrusie, słuchawki; PDF-y: wyciąg z banku,
+     skan, długi dokument, PDF z formularzem — pokazuje się, choć nie da się wypełnić), plan do docs/archiwum/, CHANGELOG
+     z „Opis w K1:”, VERSION 0.17.0 (jeśli robot zajął numer — następny wolny), README („Co już jest”: Muzyka, PDF;
+     licencja dekodera PDF, jeśli D4 = A).
+  Dokumenty: README, CHANGELOG, DO_ZROBIENIA, skill kons-dev (mapa kodu: nowe usługi i aplikacja).
+
+
+4. DECYZJE
+----------
+Podjęte przez właściciela (2026-11-30, rozmowa): 0.17 — aplikacja Muzyka i PDF w aplikacji Podgląd (ADR 0068).
+[!] D1 (krok 1) Formaty muzyki: A — MP3, FLAC, Ogg Vorbis, Opus, WAV (rekomendacja: biblioteki otwarte i małe; to większość
+    muzyki z pendrive'ów i płyt); B — dodatkowo AAC/M4A (muzyka z iTunes i telefonów Apple) — dekoder AAC to większy obcy
+    kod z licencją do sprawdzenia, więc rekomendacja: „Później”.
+[!] D2 (krok 2) Muzyka po zamknięciu okna: A — gra dalej, sterowanie w okienku „Dźwięk” na górnym pasku (rekomendacja: jak
+    w telefonie i Windowsie); B — zamknięcie okna kończy muzykę. Do tego: czy klawisz „odtwórz/pauza” laptopa ma sterować
+    także filmem w przeglądarce (b1 — tylko Muzyka; b2 — ostatnie, co grało).
+[!] D3 (krok 2) Wygląd Muzyki, ikona, odtwarzacz w okienku „Dźwięk”, czy Muzyka jest na pasku i pulpicie przy pierwszym
+    starcie — szkice do wyboru.
+[!] D4 (krok 3) Silnik PDF: A — MuPDF (rekomendacja; skutek: program dekodera PDF na licencji AGPL-3.0, źródła i tak
+    publiczne); B — PDFium (licencja BSD, ale C++ i więcej kodu); C — bez silnika w K1, PDF tylko w przeglądarce. Opis
+    w kroku 3a.
+[!] D5 (krok 4) Co umie PDF w Podglądzie: A — oglądanie: strony, przewijanie, powiększanie, miniatury, przejście do strony
+    (rekomendacja na tę wersję); B — także „Znajdź”, zaznaczanie i kopiowanie tekstu, dokumenty z hasłem. Wypełnianie
+    formularzy i podpisy — „Później” w obu.
+[!] D6 (krok 4) Wygląd PDF w Podglądzie (pasek stron, miniatury, powiększenie) — szkice do wyboru.
+
+Decyzje techniczne (ADR — decyduje czat kroku, Ty dostajesz krótkie wyjaśnienie):
+  T1 (krok 1) Droga dźwięku: dekoder muzyki jako klient usługi dźwięku (pierścień od nadzorcy), sterowanie od Muzyki przez
+     nadzorcę; częstotliwość i format próbek; przeliczanie częstotliwości (gdzie).
+  T2 (krok 1) Biblioteki dźwięku (dr_libs, libvorbis czy stb_vorbis, libopus/opusfile); rozpoznawanie MP3 po bajtach.
+  T3 (kroki 1, 3) Nazwy nowych usług w słowniku (jedno słowo = jedno znaczenie: „dekoder” to dziś dekoder obrazów —
+     czy zostaje, czy staje się „dekoder obrazów” w kodzie i dokumentach).
+  T4 (krok 2) Gra w tle: Muzyka bez okna czy kolejka w gui; kanał Muzyka ↔ dekoder; zapis biblioteki w skarbcu.
+  T5 (krok 3) Usługa dekodera PDF: klatka, czcionki, jeden proces na dokument, limit czasu na stronę (kto mierzy).
+  T6 (krok 3) Format prośby i strony PDF (skala, wycinek, miniatura, tekst dla D5 B).
+
+
+5. LUKI (co dziś brakuje — Z KODU, 2026-11-30, chyba że napisano inaczej; krok 1 sprawdza je po 0.16 jeszcze raz)
+--------------------------------------------------------------------------------------------------------------
+Krok 1:
+  L1 `K1_TYPY` bez typów muzyki (MP3, FLAC, Ogg, Opus, WAV to „Plik”); `K1_RODZINY` tylko „obrazy”.
+  L2 Brak dekodera muzyki i bibliotek dźwięku w świecie natywnym (`docs/ZALEZNOSCI.md`: Wuffs — tylko obrazy).
+  L3 `K1_DZW_KLIENCI`: pulpit, program testowy, Ustawienia, strefa — brak klienta dla muzyki z pliku.
+  L4 Brak czytania tagów i okładek.
+  L5 Brak testowych plików muzyki w budowie testów (NIEPEWNE: narzędzia na hoście i w CI).
+Krok 2:
+  L6 Brak aplikacji Muzyka (wiersz, katalog, ikona aplikacji — jest tylko ikona folderu `K1_IK_MUZYKA`).
+  L7 Okienko „Dźwięk” pokazuje „Grają teraz” (klienci i sesje), bez sterowania odtwarzaniem.
+  L8 Ekran rozpoznaje klawisze głośności i mikrofonu, nie multimedialne (`wskaznik.c`).
+  L9 NIEPEWNE: prośba skarbca o pliki całego drzewa folderu; dane aplikacji w skarbcu dla biblioteki.
+Krok 3:
+  L10 Brak silnika PDF; „Przeglądarka PDF K1” w „Później” (silnik — ADR).
+  L11 Brak biblioteki standardowej C++ w świecie natywnym (ważne tylko dla D4 = B).
+  L12 Brak czcionek do PDF w obrazie (IBM Plex tylko jako bitmapy interfejsu).
+Krok 4:
+  L13 Podgląd: tylko obrazy rodziny „obrazy” (ADR 0037), strzałki = następny plik w folderze.
+  L14 `K1_OTWIERANIE`: PDF bez aplikacji K1 (otwiera go tylko przeglądarka przez „Otwórz za pomocą”).
+  L15 Pliki: miniatury tylko obrazów.
+Krok 5:
+  L16 Porządki MINOR, README, CHANGELOG, VERSION.
+
+
+6. NIE W TEJ WERSJI (→ „Później” w docs/DO_ZROBIENIA.txt)
+---------------------------------------------------------
+  - AAC/M4A, ALAC, WMA (jeśli D1 = A); odtwarzanie bez przerw między utworami („gapless”), wyrównywanie głośności utworów
+    (ReplayGain), listy odtwarzania zapisane jako pliki, radio internetowe, podcasty.
+  - Edycja tagów, pobieranie okładek z internetu, teksty piosenek.
+  - Wideo z Plików (osobny temat — dekoder filmów dziś tylko dla stref).
+  - PDF: wypełnianie formularzy, podpisy, adnotacje, drukowanie; EPUB i inne dokumenty (DOCX, ODT).
+  - Zapis plików na pendrive (muzyka z K1 na pendrive).
+
+
+7. RYZYKA (wiersze w docs/RYZYKA.md — zmienia krok, który je dotyka)
+-------------------------------------------------------------------
+  - Złośliwy plik muzyki i złośliwy PDF — PDF to jeden z najczęstszych nośników ataków (złożony format, czcionki, obrazy,
+    kompresja). Ochrona: jednorazowy proces w klatce bez sieci, ścieżek i nowych procesów, bez JavaScriptu, limity czasu
+    i pamięci, fuzzing, wiersz w tabeli granic; przejęty dekoder widzi tylko jeden plik i oddaje tylko piksele albo próbki.
+  - Duży obcy kod w świecie natywnym (silnik PDF z bibliotekami, biblioteki dźwięku) — aktualizuje człowiek; znane luki
+    sprawdzane automatycznie (audyt 0.15, krok 5).
+  - Licencja silnika PDF (D4 = A: AGPL-3.0 dla programu dekodera) — opis w ZALEZNOSCI i README.
+  - Muzyka w tle — kolejny proces stale żywy (pamięć, prąd na X230): zmierzyć w Zasobach.
+
+
+USTALENIA Z WYKONANIA (dopisuje czat po każdym kroku)
+-----------------------------------------------------
+(brak — plan napisany 2026-11-30, przed krokiem 1)
