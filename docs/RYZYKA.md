@@ -2,7 +2,7 @@
 
 Zasada (SPEC §2.5): mechanizm bezpieczeństwa to nie gwarancja. Tu zapisujemy, czego system
 **jeszcze nie chroni** albo **nie może chronić**, i kiedy planujemy to zmienić.
-Stan na wersję 0.11.3 (przegląd przed planem 0.12.0, 2026-11-22). Kolumna „Plan” mówi numerem wersji (ADR 0035, 0053, 0064: 0.12 Dźwięk, 0.13 Bezpieczny start, 0.14 Aplikacje, 0.15 Audyt → 1.0; terminy „0.12” i „0.13” sprzed 2026-11-22 przesunięte o jedną wersję, „0.14” (audyt) sprzed 2026-11-27 — na 0.15); dawne numery etapów M zostały w opisach jako historia. Klasyfikacja: **W** — wysokie, **Ś** — średnie, **N** — niskie.
+Stan na wersję 0.11.3 (przegląd przed planem 0.12.0, 2026-11-22). Kolumna „Plan” mówi numerem wersji (ADR 0035, 0053, 0064: 0.12 Dźwięk, 0.13 Bezpieczny start, 0.14 Aplikacje, 0.15 Audyt — pierwszy z serii, ADR 0068 — potem 0.16–0.18 i kolejne audyty → 1.0; terminy „0.12” i „0.13” sprzed 2026-11-22 przesunięte o jedną wersję, „0.14” (audyt) sprzed 2026-11-27 — na 0.15); dawne numery etapów M zostały w opisach jako historia. Klasyfikacja: **W** — wysokie, **Ś** — średnie, **N** — niskie.
 
 | Nr | Ryzyko / ograniczenie | Waga | Co je ogranicza teraz | Plan |
 |---|---|---|---|---|
