@@ -84,7 +84,7 @@ rozmów głosowych na stronach, dźwięku i mikrofonu przez HDMI, USB i Bluetoot
 Działa też w VMware (UEFI lub BIOS) i QEMU/virt-manager (karta `std` lub `virtio`; nie `vmware` —
 sterownik VMware nie działa z tą kartą QEMU); Hyper-V — jeszcze nie.
 
-## Uruchom na laptopie (ThinkPad X230, IdeaPad 110) — z pendrive'a, z zapisem danych
+## Uruchom na laptopie; z pendrive'a, z zapisem danych
 Na pendrive jest osobny obraz: **`k1-X.Y.Z-usb.img.xz`** (Releases). Ma miejsce na Twoje dane
 (ustawienia, notatki) — **zaszyfrowane, na tym samym pendrivie**. Bez Twojej decyzji K1 **niczego nie
 zapisuje na dysku laptopa** — zmienia go tylko Instalator (punkt 7). Pendrive zostanie w całości nadpisany.
