@@ -1,34 +1,39 @@
-K1 — PLAN WERSJI 0.17.0 „MUZYKA I PDF” (nowy temat z mapy drogi: 0.17, ADR 0068)
-================================================================================
+K1 — PLAN WERSJI 0.17.0 „ROZDZIELCZOŚĆ” (nowy temat z mapy drogi: 0.17, ADR 0068)
+=================================================================================
 
 Data: 2026-11-30 (porządek w planie: ADR 0035). Plan napisany na prośbę właściciela (rozmowa z 2026-11-30, po kroku 2a
-planu 0.14.0): „Wersja 0.17.0 będzie dodaniem aplikacji Muzyka oraz Podglądu plików PDF w aplikacji Podgląd”. Kierunek
-i kolejność wersji: ADR 0068. Kolejność: 0.14.0 → 0.14.5 → 0.15.0 „Audyt” → 0.16.0 „Rozdzielczość” → 0.17.0 — ten plan
-zaczyna się po wydaniu 0.16.0 (Muzyka i strony PDF rysują się od razu w skali interfejsu).
-Wersja stoi (w chwili pisania) na 0.13.5 + kroki 1a, 1b i 2a planu 0.14.0. Dziś K1 rozpoznaje plik PDF (typ `PDF`
-w `K1_TYPY`, po bajtach „%PDF-”), ale nie ma aplikacji, która go otwiera (otworzyć go można tylko w przeglądarce:
-„Otwórz za pomocą → Przeglądarka · Ogólna”, od 0.11.0). Plików muzyki K1 nie rozpoznaje wcale (są „Plik”), choć ma
-folder Muzyka, usługę dźwięku z mieszaniem, korektorem i Kons Spatial Audio (0.12) i klawisze głośności.
+planu 0.14.0): „Wersja 0.16.0 będzie się natomiast skupiać na poprawie rozdzielczości systemu, i przystosowaniu go do
+różnych rozdzielczości oraz »aspect-ratio«”. Kierunek i kolejność wersji: ADR 0068, 0069. Kolejność: 0.14.0 → 0.14.5 →
+0.15.0 „Nowe repozytorium” → 0.16.0 „Audyt” → 0.17.0 — ten plan zaczyna się po wydaniu 0.16.0.
+Kolejność zmieniona tego samego dnia (ADR 0069): po 0.14.5 idzie przeprowadzka do nowego repozytorium (0.15.0,
+docs/PLAN-0.15.0.txt), więc ten plan — napisany jako 0.16.0 — ma numer 0.17.0 i będzie wykonywany już w nowym
+repozytorium. Krok 3 planu 0.15.0 przepisze go tam w nowym stylu (bezosobowo, odesłania do zbioru decyzji zamiast
+numerów ADR); cytat wyżej zostaje w brzmieniu z rozmowy.
+Wersja stoi (w chwili pisania) na 0.13.5 + kroki 1a, 1b i 2a planu 0.14.0. Sprzęt testowy właściciela: ThinkPad X230
+i IdeaPad 110-15ISK (oba 1366 × 768, 16:9), Lenovo Y700 (1920 × 1080), MacBook (1280 × 800 albo 2560 × 1600 Retina, 16:10 —
+NIEPEWNE, który model), od 0.14.5 ASUS ROG Zephyrus 14 (ekran 16:10 o dużej gęstości: 2560 × 1600 albo 2880 × 1800 —
+NIEPEWNE, zależy od rocznika). Zephyrus i Retina to pierwsze ekrany, na których K1 w skali 1:1 jest za mały do czytania.
 Ten plik jest SAMODZIELNY: cel, kroki, ich stan, luki (punkt 5) i decyzje (punkt 4). Mapa drogi: docs/DO_ZROBIENIA.txt.
-Plik jest planem, nie specyfikacją: każdy krok ze zmianą architektury ustala swój ADR (od 0080 — numery przewidywane,
-biorą je kroki po kolei; plany 0.15.0 i 0.16.0 przewidują 0076–0079).
+Plik jest planem, nie specyfikacją: każdy krok ze zmianą architektury ustala swój ADR (od 0081 — numery przewidywane,
+biorą je kroki po kolei; plan 0.16.0 przewiduje 0079–0080).
 
 
 CEL WERSJI (jednym akapitem)
 ----------------------------
-Po 0.17.0 w menu Start jest **Muzyka**: biblioteka utworów z folderu Muzyka (i jego podfolderów) ułożona według
-wykonawców i albumów, z okładkami, odtwarzanie z kolejką, losowo i w pętli, przewijanie utworu, klawisze multimedialne
-laptopa — a muzyka gra dalej, gdy okno jest zamknięte (D2), sterowana z okienka „Dźwięk” na górnym pasku. Pliki MP3,
-FLAC, Ogg Vorbis, Opus i WAV (D1) czyta **dekoder muzyki** — jednorazowy proces w klatce, jak dekoder obrazów: Muzyka
-nigdy nie rozbiera obcego pliku, a złośliwy plik przejmuje najwyżej proces bez sieci, ścieżek i plików. **Podgląd
-otwiera dokumenty PDF**: strony pod sobą, przewijanie, powiększanie, przejście do strony, miniatury stron; stronę rysuje
-**dekoder PDF** — także jednorazowy proces w klatce, z silnikiem wybranym w D4, bez JavaScriptu, bez sieci, z limitem
-czasu i pamięci. Pliki: dwuklik na utworze otwiera Muzykę, na PDF — Podgląd; Ustawienia → Aplikacje pokazują nowe typy.
+Po 0.17.0 K1 wygląda dobrze **na każdym ekranie**: od 1024 × 768 (maszyny wirtualne, 4:3) przez 1366 × 768 (X230) i
+1920 × 1080, po 2560 × 1600 (Zephyrus, 16:10) i 4K, w proporcjach 4:3, 3:2, 16:10, 16:9 i 21:9. Wszystko, co rysuje K1 —
+pulpit, paski, menu Start, okna aplikacji, ramki sesji, ekran hasła i zabezpieczeń, ekran startowy, wyłączanie — ma
+**skalę interfejsu** (100, 125, 150, 175, 200 %; D1): na ekranie o dużej gęstości litery i przyciski mają ten sam
+rozmiar fizyczny co na X230, tylko są ostrzejsze. K1 sam wybiera skalę z rozmiaru ekranu (D2), a Ustawienia → Ekran
+pozwalają ją zmienić od razu, bez ponownego uruchomienia. Okna mieszczą się na ekranie (na małym — treść przewijana albo
+mniejsze okno, D4), pulpit, menu i okienka układają się według proporcji ekranu, tapety wypełniają go bez
+rozciągania. **Przeglądarka w strefie też dostaje skalę** — strony są ostre i w tym samym rozmiarze co okna K1.
+Przy skali 100 % na X230 wszystko wygląda **piksel w piksel jak dziś** (zrzuty wzorcowe bez zmian).
 
-Kroki: PIĘĆ, każdy rozmiaru L (wydanie jest częścią ostatniego kroku). 1 — Typy plików muzyki i dekoder muzyki (dźwięk
-prosto do usługi dźwięku). 2 — Aplikacja Muzyka (biblioteka, okładki, kolejka, gra w tle, klawisze multimedialne).
-3 — Dekoder PDF (silnik w klatce, format prośby i strony, limity). 4 — PDF w Podglądzie (strony, przewijanie,
-powiększanie, miniatury). 5 — Porządki; wydanie 0.17.0.
+Kroki: PIĘĆ, każdy rozmiaru L (wydanie jest częścią ostatniego kroku). 1 — Skala od środka: punkty zamiast pikseli,
+czcionki i ikony w każdej skali, duże tryby ekranu. 2 — Pulpit i powłoka w skali i w każdych proporcjach (ekran, gui,
+logowanie, ekran startowy). 3 — Aplikacje K1 w skali i na małych ekranach. 4 — Strefy w skali (przeglądarka, ramka,
+aplikacje ze Sklepu). 5 — Ustawienia → Ekran: skala i rozdzielczości; zrzuty wzorcowe w dwóch skalach; porządki; wydanie.
 
 ZAKRES ZAMROŻONY (ADR 0035): poniższe kroki i nic więcej. Nowy pomysł: do docs/DO_ZROBIENIA.txt („Później”); wyjątek:
 błąd, przez który giną dane albo system nie startuje. Numery kroków się nie zmieniają; wydanie jest zawsze ostatnim
@@ -41,293 +46,283 @@ Statusy wiedzy: Z KODU (z czytania kodu K1, 2026-11-30, main po kroku 2a planu 0
 
 0. JAK PRACOWAĆ Z TYM PLANEM (właściciel i nowy czat)
 -----------------------------------------------------
-Jeden krok = jeden nowy czat = jeden PR scalony do main. Kolejność: 1, 2, 3, 4, 5. Krok 2 potrzebuje 1 (dekoder muzyki),
-krok 4 — 3 (dekoder PDF). Część muzyczna (1–2) i PDF (3–4) nie zależą od siebie — można zamienić kolejność par, ale nie
-równolegle (obie dodają typy plików, usługi i wiersze w tych samych tabelach). Krok 5 — po wszystkich.
+Jeden krok = jeden nowy czat = jeden PR scalony do main. Kolejność: 1, 2, 3, 4, 5. Kroki 2–4 potrzebują 1 (skala
+w przyborniku i grafice); 2, 3 i 4 nie zależą od siebie, ale nie równolegle (wszystkie zmieniają zrzuty wzorcowe).
+Krok 5 — po wszystkich (przełącznik skali w Ustawieniach pokazuje się dopiero, gdy każda część umie skalę).
 
 Właściciel: co wpisać w nowym czacie (podmień N):
     „Korzystając ze skilla kons-dev, wykonaj Krok N z docs/PLAN-0.17.0.txt.”
-Decyzje [!] (punkt 4) czat zada na początku kroku; przy wyglądzie (okno Muzyki, ikona, PDF w Podglądzie, odtwarzacz
-w okienku „Dźwięk”) najpierw pokaże szkice.
+Decyzje [!] (punkt 4) czat zada na początku kroku; przy wyglądzie (pulpit i okna w innych proporcjach, Ustawienia →
+Ekran, ekran startowy) najpierw pokaże szkice albo zrzuty „przed / po”.
 
 Nowy czat: przebieg każdego kroku:
   1. Skill kons-dev (świeży main, gałąź claude/…, otwarte PR-y i Issue robota, ostatni run CI na main).
   2. Przeczytaj CEL WERSJI, swój krok (punkt 3), jego luki (punkt 5) i decyzje (punkt 4), „Ustalenia z wykonania” kroków
-     wcześniejszych; zawsze ADR 0030 (typy plików i aplikacje), 0031, 0032 (czytnik i dekoder obrazów w klatce — wzór dla
-     obu nowych dekoderów), 0037 (Podgląd), 0054, 0055 (dźwięk, tor wysokiej jakości), 0078 (skala, z 0.16);
-     docs/komponenty/dekoder.md, dzwiek.md, aplikacje.md, skarbiec.md; ZALEZNOSCI (zasady obcych bibliotek); rejestr audytu
-     i tabela granic zaufania (`AUDYT.md` (w docs), od 0.15) — każdy nowy parser to wiersz.
+     wcześniejszych; zawsze ADR 0012 (tryby ekranu, pamięć ekranu), 0045 (opis ekranu dla testów), 0048 (ramka okna
+     strefy), 0051 (obraz strefy bez kopii), docs/WYGLAD.md (siatka 4 px, czcionki, wymiary), docs/komponenty/ekran.md,
+     gui.md, aplikacje.md; rejestr audytu (`AUDYT.md` (w docs), od 0.16) przy częściach, których dotykasz.
   3. Pierwszy commit: w tabeli z punktu 2 przy swoim kroku „[w toku: Claude, gałąź …]” (Codex: „Codex”).
-  4. „Dziel przed rozbudową”: Z KODU — `src/aplikacje/podglad/main.c` 321 wierszy, `widok.c` 270, `dane.c` 240;
-     `src/dzwiek/main.c` (sprawdź `wc -l`) — przed dodaniem PDF i nowego klienta dźwięku najpierw podział, osobny commit.
-  5. Nowa usługa: przepis „Nowa usługa systemowa” z SKILL (wiersz `K1_SYSTEM`, klatka `KLATKA_<NAZWA>` z uzasadnieniem
-     każdego wywołania, `docs/komponenty/<nazwa>.md`); nowa aplikacja: przepis „Nowa aplikacja” (wiersz `K1_APLIKACJE` —
-     numer 11 albo następny wolny, numery się nie zmieniają; ikona `K1_IK_*`; scenariusz `test-m4`; opis ekranu; wzorce).
-     Nowy format (prośba i odpowiedź dekoderów, tagi, strona PDF): przepis z SKILL (`_Static_assert`, sprawdzanie pole po
-     polu, test na hoście, fuzzing, test negatywny w systemie). Typy plików, rodziny, pary aplikacja–typ, formaty dźwięku,
-     limity — wiersze w tabelach (zasada 5).
-  6. Obca biblioteka: wiersz w `docs/ZALEZNOSCI.md` z wersją, licencją, źródłem z sumą (`src/zewnetrzne/<nazwa>/`,
-     `SHA256SUMS` albo `zrodla.txt` jak libva), uzasadnieniem i planem aktualizacji; kompilacja naszymi flagami; tylko
-     w procesie dekodera; spis zależności z audytu 0.15 (krok 5) — wiersz.
-  7. Testy: lokalnie test-m1 i skrypty zmienianej części (docs/TESTY.md: `test-dzwiek` — karta HDA zapisuje do WAV,
-     `test-pliki`, `test-m4`, `test-wzorce`); pełny komplet — CI na PR-ze (etykieta „testy”); scalasz przy zielonym.
-     Czekaj poleceniem, bez innych wywołań (CLAUDE.md). Pliki testowe (krótkie utwory, PDF-y) — tworzone w budowie
-     z narzędzi hosta albo małe w repo z opisem pochodzenia (bez cudzych utworów).
-  8. Dokumenty w tym samym PR-ze: ADR kroku, komponenty (nowe: `muzyka.md` w aplikacjach albo osobno, `dekoder-muzyki.md`,
-     `dekoder-pdf.md`; zmienione: dekoder, dzwiek, aplikacje, skarbiec), ZALEZNOSCI, RYZYKA, SLOWNIK, TESTY, WYGLAD.
-     VERSION i CHANGELOG zmienia krok 5; kroki 1–4 opisują zmianę w opisie PR-a.
+  4. „Dziel przed rozbudową”: skala dotyka prawie każdego pliku rysującego — plik blisko limitu 600 wierszy najpierw
+     podziel (osobny commit). Wymiary jako stałe w punktach w jednym miejscu części (tabela wymiarów, zasada 5), nie
+     liczby rozsiane po kodzie.
+  5. **Skala 100 % = dziś piksel w piksel** (`test-wzorce.sh` bez zmian przy 100 %) — każdy krok to sprawdza; obrazy
+     w innych skalach i proporcjach to nowe wzorce — po „OK” właściciela (`scripts/przyjmij-wzorce.sh`, D3 planu 0.10.2).
+  6. Nowy komunikat (zmiana skali, rozmiar ekranu w punktach) albo pole: przepis z SKILL (sprawdzanie pole po polu,
+     test na hoście, fuzzing, test negatywny w systemie, wpis w dokumencie kanału); typy od 256 (`K1_KOM_TYP_MAKS`).
+  7. Testy: lokalnie test-m1 i skrypty zmienianej części (docs/TESTY.md: `test-m4`, `test-wzorce`, `test-strefa`,
+     stanowisko dla przeglądarki); pełny komplet — CI na PR-ze (etykieta „testy”); scalasz przy zielonym. Czekaj
+     poleceniem, bez innych wywołań (CLAUDE.md). Testy w QEMU w kilku rozdzielczościach (krok 1, T6).
+  8. Dokumenty w tym samym PR-ze: ADR kroku, WYGLAD (wymiary w punktach, skala), komponenty (ekran, gui, aplikacje,
+     strefa), SLOWNIK (skala interfejsu, punkt, obszar roboczy), TESTY, RYZYKA. VERSION i CHANGELOG zmienia krok 5;
+     kroki 1–4 opisują zmianę w opisie PR-a.
   9. PR po polsku, squash z własnym opisem commita (bez „[skip ci]”); po scaleniu: w tabeli „[x] PR #n”, ustalenia
-     w swoim kroku. Raport dla właściciela: co się zmieniło dla niego, co sprawdzić na laptopie.
+     w swoim kroku. Raport dla właściciela: co się zmieniło dla niego (zrzuty), co sprawdzić na laptopie.
 
 Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
   - Każdy scalony krok trafia do laptopów z najbliższym wydaniem robota — krok w main musi być gotowy dla użytkownika.
-    Krok 1 sam w sobie zmienia tylko to, że Pliki pokazują „Utwór MP3” zamiast „Plik” (gotowe); krok 3 bez kroku 4 nie
-    zmienia nic widocznego (dekoder PDF bez klienta — tylko w obrazie testowym).
-  - Nowe biblioteki aktualizuje człowiek (jak Wuffs, Mesę, FFmpeg); robot ich nie dotyka. Znane luki w nich — sprawdzanie
-    z audytu 0.15 (krok 5).
+    Dlatego **do kroku 5 skala zostaje 100 % dla wszystkich** (nawet gdy K1 umie już więcej): kroki 1–4 nie zmieniają
+    tego, co widać na dzisiejszych ekranach; skala inna niż 100 % tylko w testach (dysk-znak testu, jak
+    `k1-test-opis`). Krok 5 włącza wybór skali i skalę automatyczną dla wszystkich naraz.
+  - Kroki nie zmieniają drogi aktualizacji ani jądra — robot może działać.
 
 
 1. W SKRÓCIE (dla właściciela)
 ------------------------------
-  - Krok 1: K1 **rozpoznaje muzykę** (Pliki: „Utwór MP3”, „Utwór FLAC”… z ikoną nuty) i ma **dekoder muzyki** — osobny,
-    zamknięty proces, który zamienia plik w dźwięk i oddaje go prosto usłudze dźwięku (z korektorem i Kons Spatial Audio,
-    jak każdy dźwięk w K1). Czyta też opis utworu (tytuł, wykonawca, album, okładka).
-  - Krok 2: **Muzyka** (D3 — szkice). Biblioteka z folderu Muzyka: wykonawcy, albumy z okładkami, utwory; „Odtwórz”,
-    następny, poprzedni, kolejka, losowo, w pętli, suwak przewijania, głośność. Muzyka gra dalej po zamknięciu okna (D2) —
-    w okienku „Dźwięk” na górnym pasku: tytuł, „pauza”, „następny”. Klawisze multimedialne laptopa (odtwórz/pauza,
-    następny) działają zawsze, także nad przeglądarką (K1 je rozpoznaje, jak głośność — D2).
-    Dwuklik na utworze w Plikach albo na pulpicie — Muzyka gra go.
-  - Krok 3: **dekoder PDF** — silnik, który rysuje stronę dokumentu (D4), w zamkniętym procesie: bez internetu, bez
-    plików, bez JavaScriptu, z limitem czasu i pamięci. Jeszcze go nie widać.
-  - Krok 4: **PDF w Podglądzie** (D6 — szkice): strony pod sobą, kółko i dwa palce przewijają, „+”/„−” i Ctrl+kółko
-    powiększają, „Dopasuj do szerokości”, „Strona 3 z 12” z przejściem do strony, miniatury stron z boku (D5: także
-    szukanie i kopiowanie tekstu — albo później). Pliki pokazują miniaturę pierwszej strony.
-  - Krok 5: porządki, lista „co sprawdzić” (Twoja muzyka z pendrive'a, PDF-y z pracy i z banku), wydanie.
+  - Krok 1: **fundament**, którego jeszcze nie zobaczysz. Dziś każda liczba w wyglądzie K1 to piksele: na ekranie
+    Zephyrusa wszystko byłoby o połowę mniejsze. K1 przechodzi na **punkty** (przy 100 % punkt = piksel, przy 200 % —
+    dwa piksele), czcionki i ikony istnieją w każdej skali (ikony już dziś są rysowane z kresek, więc wystarczy je
+    przeliczyć; czcionki są gotowymi obrazkami liter — dochodzą obrazki w większych rozmiarach), ekran umie tryby
+    większe niż 1920 × 1200 (dziś ich nie oferuje — za mało pamięci).
+  - Krok 2: **pulpit i powłoka**. Paski, menu Start, ikony pulpitu, okienka (dźwięk, bateria, sesje), ramki okien,
+    pigułki, ekran hasła i zabezpieczeń, „Wyłączanie”, ekran startowy przy włączaniu — w każdej skali i ułożone według
+    proporcji ekranu (na szerokim 21:9 menu nie rozciąga się na pół ekranu, na 4:3 paski się mieszczą). Wszystkie tapety
+    wypełniają ekran bez rozciągania (jedna — „Glina” — już to umie).
+  - Krok 3: **aplikacje K1** (Zegar, Notatki, Ustawienia, Zasoby, Instalator, Kalkulator, Pliki, Wybór pliku, Podgląd,
+    Sklep) w każdej skali; zdjęcia w Podglądzie i miniatury w Plikach w pełnej ostrości ekranu (nie powiększone);
+    na małym ekranie okno nie wychodzi poza ekran (D4).
+  - Krok 4: **przeglądarka i aplikacje ze Sklepu** dostają skalę: strony w tej samej wielkości co okna K1 i ostre;
+    pasek okna sesji w skali; pełny ekran, przeciąganie plików, schowek — jak dziś.
+  - Krok 5: Ustawienia → Ekran: **„Skala”** (100–200 %, zalecana oznaczona) i rozdzielczości także ponad 1920 × 1200;
+    zmiana działa od razu. K1 sam wybiera skalę na nowym ekranie (D2). Zrzuty wzorcowe w dwóch skalach i trzech
+    proporcjach. Porządki, lista „co sprawdzić” (Zephyrus, MacBook, X230, maszyna wirtualna 1024 × 768), wydanie.
 
 
 2. STAN KROKÓW (aktualizuje każdy czat: „[w toku: …]” w pierwszym commicie, „[x] PR #n” po scaleniu)
 --------------------------------------------------------------------------------------------------
      Krok                                                      Luki (punkt 5)   Zależy od   Decyzje            Rozmiar  ADR
-[ ]  1  Typy plików muzyki; dekoder muzyki (dźwięk prosto do     L1–L5            0.16.0      D1, T1–T3          L        0080
-        usługi dźwięku, tagi, okładki)
-[ ]  2  Aplikacja Muzyka: biblioteka, kolejka, gra w tle,        L6–L9            1           D2, D3, T4         L        —
-        okienko „Dźwięk”, klawisze multimedialne
-[ ]  3  Dekoder PDF: silnik w klatce, format strony, limity      L10–L12          0.16.0      D4, T5, T6         L        0081
-[ ]  4  PDF w Podglądzie: strony, przewijanie, powiększanie,     L13–L15          3           D5, D6             L        —
-        miniatury; miniatura w Plikach
-[ ]  5  Porządki; wydanie 0.17.0                                L16              1–4         —                  M        —
-(ADR: 0080 — dekoder muzyki, droga dźwięku z pliku (dekoder → usługa dźwięku), biblioteki dźwięku; 0081 — dekoder PDF
-i silnik (korekta „Później”: „Przeglądarka PDF K1: PDF czyta jednorazowy proces w klatce, silnik — ADR”).)
+[ ]  1  Skala od środka: punkty, czcionki i ikony w każdej      L1–L6            0.16.0      D1, T1–T4, T6      L        0081
+        skali, duże tryby ekranu, testy w wielu rozdzielczościach
+[ ]  2  Pulpit i powłoka w skali i w każdych proporcjach;       L7–L10           1           D5, T7             L        —
+        ekran startowy, tapety
+[ ]  3  Aplikacje K1 w skali i na małych ekranach               L11–L13          1           D4                 L        —
+[ ]  4  Strefy w skali: przeglądarka, ramka, aplikacje Sklepu    L14–L16          1           T5                 L        0082
+[ ]  5  Ustawienia → Ekran: skala, rozdzielczości; skala        L17–L19          1–4         D2, D3             L        —
+        automatyczna; wzorce; porządki; wydanie 0.17.0
+(ADR: 0081 — skala interfejsu, punkty, czcionki w skalach, pamięć ekranu dla dużych trybów (korekta ADR 0012 pkt 2);
+0082 — skala w strefie (wl_output, ułamkowa skala, EDID z wymiarem fizycznym). Kroki 2, 3, 5 bez ADR, chyba że zmienią
+architekturę.)
 
 
 3. KROKI
 --------
-KROK 1: Typy plików muzyki; dekoder muzyki                              L · D1, T1–T3 · ADR 0080
-  a. Typy plików (zasada 5): Z KODU — `K1_TYPY` w `src/wspolne/k1_dokument.h` (9 typów, rodzina tylko „obrazy”),
-     `k1_dok_typ` rozpoznaje po pierwszych bajtach, nigdy po nazwie. Dochodzą wiersze (D1): MP3 (ramka MPEG Audio
-     albo nagłówek ID3v2 — ZE ŹRÓDEŁ do potwierdzenia: same bajty synchronizacji ramki MPEG bywają w innych plikach;
-     rozpoznanie: „ID3” albo co najmniej dwie kolejne poprawne ramki — T2), FLAC („fLaC”), Ogg z Vorbis albo Opus (strona
-     „OggS”, a w niej „\x01vorbis” albo „OpusHead” — osobne typy, ta sama rodzina), WAV („RIFF” … „WAVE”, PCM), rodzina
-     `MUZYKA` w `K1_RODZINY`, ikona nuty (`K1_IK_MUZYKA` już jest — folder Muzyka), para w `K1_OTWIERANIE` (MUZYKA ↔ każdy
-     typ rodziny). Pliki skarbca, które już są — typ liczony przy następnym odczycie (NIEPEWNE: czy skarbiec przelicza typ
-     istniejących plików; sprawdzić `dok_*.c`).
-  b. Dekoder muzyki (T1): nowa usługa w `K1_SYSTEM` (nazwa — T3; propozycja „dekoder muzyki”, program `dekoder-muzyki`),
-     `NA_PROSBE`, jeden proces na jeden utwór, jak dekoder obrazów (ADR 0032; Z KODU: `src/dekoder/`, nadzorca
-     `dekoder.c` z tabelą klientów, plik kawałkami od skarbca, limity w `k1_dekoder.h`). Różnica: utwór trwa minuty, więc
-     dekoder żyje, póki gra — prośby „graj od sekundy N”, „pauza”, „koniec” od Muzyki, a dźwięk idzie **prosto do usługi
-     dźwięku**: nadzorca daje dekoderowi kanał klienta dźwięku (nowy wiersz `K1_DZW_KLIENCI`: „muzyka”, steruje 0, słucha
-     NIE; format pierścienia S16 albo F32 z `K1_DZW_FORMATY` — FLAC 24-bit i wysokie częstotliwości: przeliczenie do 48 kHz
-     w dekoderze albo w usłudze — NIEPEWNE, sprawdzić, co dziś robi usługa z innymi częstotliwościami). Muzyka dostaje
-     tylko stan (czas, długość, koniec, błąd) — nigdy próbek ani bajtów pliku. Głośność utworu = głośność klienta „muzyka”
-     w „Grają teraz”.
-  c. Biblioteki (T2, D1): ZE ŹRÓDEŁ do potwierdzenia przy kroku — dr_mp3, dr_flac, dr_wav (jeden plik C każdy, domena
-     publiczna albo MIT-0), libopus + opusfile + libogg (BSD), Vorbis: stb_vorbis (domena publiczna/MIT, historia błędów
-     pamięci — NIEPEWNE, stan poprawek) albo libvorbis (BSD, Xiph — dojrzalszy, większy) — rekomendacja T2: libvorbis
-     zamiast stb_vorbis, chyba że krok zmierzy inaczej. Każda: kompilacja naszymi flagami (`-Werror` tylko dla naszego
-     kodu, ostrzeżeń obcych — liczba w ZALEZNOSCI, jak libva), fuzzing przez nasz fuzzer na całym dekoderze
-     (`fuzz_dekoder_muzyki` — plik → próbki, ASan/UBSan), wiersz w tabeli granic (audyt 0.15).
-  d. Tagi i okładki: ID3v2 (MP3), komentarze Vorbis (FLAC, Ogg, Opus), bloki PICTURE — dekoder muzyki czyta je w tej
-     samej klatce (tryb „opis”: tytuł, wykonawca, album, numer utworu, rok, długość — tekst obcy, sprawdzany UTF-8, nigdy
-     w logu) i oddaje okładkę jako bajty obrazu, które dekoduje dekoder obrazów (nie nowy dekoder JPEG/PNG). Limity: rozmiar
-     tagów, okładki, liczba ramek (`k1_dekoder_muzyki.h`, jedna tabela).
-  e. Testy: host (`test_dekoder_muzyki` — krótkie pliki każdego typu tworzone w budowie: `sox`/`ffmpeg`/`flac`/`opusenc`
-     na hoście — NIEPEWNE, które są w kontenerze i w CI; uszkodzone i obcięte; tagi ze znakami sterującymi), fuzzing,
-     test w systemie (klatka, próby, złośliwy plik — dekoder kończy się, usługa dźwięku żyje), `test-dzwiek` (WAV z karty
-     HDA ≈ zdekodowany utwór — porównanie z tolerancją po przejściu przez tor dźwięku), Pliki: typy w szczegółach.
-  Dokumenty: ADR 0080, `dekoder-muzyki.md` (w katalogu komponentów) (nowy), dzwiek.md (klient „muzyka”), dekoder.md (okładki),
-  skarbiec.md (typy), ZALEZNOSCI, RYZYKA (złośliwy plik muzyki — jak R53), SLOWNIK (dekoder muzyki, utwór, tag).
+KROK 1: Skala od środka                                                 L · D1, T1–T4, T6 · ADR 0081
+  a. Punkty (T1): przybornik (`src/przybornik/k1_rysuj.c`, `k1_okno.c`, `k1_aplikacja.c`…) i grafika (`src/grafika/`)
+     przyjmują położenia i wymiary w **punktach**; mnożenie przez skalę w jednym miejscu (rysowanie prostokątów, linii,
+     tekstu, ikon, obrazów), bufor okna w pikselach. Skala jako ułamek o stałym mianowniku (np. ×4: 100 % = 4, 125 % = 5 …
+     200 % = 8 — T1), zaokrąglanie do pełnych pikseli według jednej reguły (krawędzie, linie włoskowate: 1 px fizyczny
+     przy każdej skali — T1). Zdarzenia myszy z ekranu wracają do punktów tą samą regułą.
+  b. Czcionki (T2): Z KODU — IBM Plex jako gotowe bitmapy w czterech rozmiarach (`narzedzia/czcionki.c`: Sans 13 i 15,
+     Regular i Medium, Serif 24, Serif Light 64 dla Zegara), rysowane w budowie z FreeType na hoście. Dochodzą bitmapy
+     każdego rozmiaru w każdej skali z tabeli `K1_SKALE` (rekomendacja T2: dalej bitmapy z budowy — w systemie żadnego
+     czytnika plików czcionek; zmierzyć, ile przybywa w rdzeniu, cel < 2 MiB). Wygładzanie liter i podpiksele — jak dziś
+     (bez zmian wyglądu przy 100 %).
+  c. Ikony i kursor: Z KODU — ikony `K1_IK_*` to kreski na siatce 24 × 24 rysowane odległością (`k1_ikony.c`) — skala
+     to parametr; grubość kreski w punktach. Kursor (`k1_rysuj_kursor_rozmiar`, kształty `K1_KURSOR_*`) w każdej skali,
+     obraz kursora na warstwie karty w rozmiarze, który karta przyjmuje (NIEPEWNE: 64 × 64 na i915 — przy 200 % kursor
+     48 px się mieści, ale sprawdzić `DRM_CAP_CURSOR_WIDTH`).
+  d. Ekran — tryby i pamięć (T3): Z KODU — `src/ekran/drm.c` oferuje tryby do 1920 × 1200 (`MAKS_TRYB_SZER`,
+     `MAKS_TRYB_WYS`; preferowany większy — tak, ale nic ponad), bo pamięć ekranu i klientów liczona jest na ten rozmiar
+     (ADR 0012: limit 2 pełnych ekranów na klienta). Dochodzi: limit z trybu (bufor = szer × wys × 4; 2560 × 1600 =
+     16 MiB, 3840 × 2160 = 33 MiB), granica pamięci klatki ekranu i klientów liczona z największego trybu karty przy starcie
+     (nadzorca), najwyżej 4K (T3). Wydajność składania na X230 przy 100 % — bez zmian (pomiar w Zasobach).
+  e. Skala w komunikatach (T4): ekran zna skalę i obszar roboczy w punktach i podaje je klientom (gui, aplikacje,
+     logowanie, VMM-y stref) — nowy typ komunikatu (od 256), zmiana skali w trakcie = ten sam komunikat, klient rysuje się
+     od nowa. Skala zapisana w skarbcu (jak rozdzielczość dziś — Z KODU: „Wybór obowiązuje do wyłączenia komputera”;
+     skala ma zostać — T4) i wybrana przy starcie przed pierwszym obrazem (ekran hasła już w skali).
+  f. Testy w wielu rozdzielczościach (T6): QEMU z kartą `virtio-vga` o zadanym trybie (ZE ŹRÓDEŁ do potwierdzenia:
+     właściwości `xres`, `yres`, `edid` urządzenia virtio-gpu w QEMU 8.2) albo `-vga std` z OVMF; `uruchom-qemu.sh
+     --ekran 2560x1600` (nowa opcja) i skala testowa z dysku-znaku. Test na hoście: `podglad_grafiki` rysuje tekst, ikony
+     i okno w każdej skali (porównanie z obrazami w `testy/wzorce/`, jak wzorce QEMU). `test-m4` przy 1366 × 768 i 100 %
+     bez zmian; nowy przebieg `test-m4` przy 2560 × 1600 i 200 % (pulpit startuje, klik w menu Start w punktach trafia).
+  Dokumenty: ADR 0081 (korekta ADR 0012 pkt 2), WYGLAD (punkty, tabela skal), ekran.md, aplikacje.md (przybornik
+  w punktach), SLOWNIK (skala interfejsu, punkt), TESTY (`--ekran`, wzorce w skalach), RYZYKA (pamięć ekranu).
 
-KROK 2: Aplikacja Muzyka                                                 L · D2, D3, T4
-  a. Wiersz `K1_APLIKACJE` (numer 11 albo następny wolny, profil i UID następne wolne, tytuł „Muzyka”, opis w menu Start
-     „Twoja muzyka z folderu Muzyka”, ikona, na pasku i pulpicie przy pierwszym starcie — D3), kanał od nadzorcy do
-     dekodera muzyki (nowy `KANAL_*` w `src/nadzorca/kanaly.h` + moduł nadzorcy — T4: przez nadzorcę jak dekoder obrazów,
-     bo dekoder jest jednorazowy).
-  b. Biblioteka: lista plików rodziny MUZYKA z folderu Muzyka i jego podfolderów (Z KODU: skarbiec — `dokumenty.c`, prośby
-     o listę folderu; NIEPEWNE: czy jest prośba „cały folder w dół” — jeśli nie, Muzyka chodzi po podfolderach), opisy
-     z dekodera (krok 1d) zapamiętane w skarbcu jako dane aplikacji (żeby nie czytać tysiąca plików przy każdym otwarciu;
-     odświeżenie, gdy plik się zmienił — znacznik zmiany od skarbca). Widoki: Wykonawcy, Albumy (siatka okładek),
-     Utwory; wyszukiwanie po tytule i wykonawcy (tekst w K1, nie w dekoderze).
-  c. Odtwarzanie: kolejka (album, lista, „Odtwórz następny”), losowo, w pętli (utwór, kolejka), suwak przewijania,
-     pauza; koniec utworu → następny bez przerwy dłuższej niż ok. 0,5 s (NIEPEWNE: bez „gapless” — nowy dekoder na każdy
-     utwór; jeśli przerwa przeszkadza — „Później”).
-  d. Gra w tle (D2): okno Muzyki zamknięte — muzyka gra; kto trzyma kolejkę, gdy okna nie ma (T4: Muzyka zostaje
-     uruchomiona bez okna, jak usługa na prośbę gui, albo gui przejmuje kolejkę — rekomendacja T4: Muzyka bez okna,
-     gui pokazuje stan); okienko „Dźwięk” na górnym pasku: tytuł, wykonawca, okładka, pauza, następny, „Otwórz Muzykę”.
-  e. Klawisze multimedialne: Z KODU — ekran rozpoznaje klawisze głośności i mikrofonu (`src/ekran/wskaznik.c`:
-     `KEY_VOLUMEUP`, `KEY_MICMUTE`…) i nie daje ich oknom; dochodzą `KEY_PLAYPAUSE`, `KEY_NEXTSONG`, `KEY_PREVIOUSSONG`,
-     `KEY_STOPCD` (ZE ŹRÓDEŁ: `linux/input-event-codes.h` — sprawdzić w `build/naglowki`) → do gui → do Muzyki; usługa
-     wejścia (`src/wejscie/main.c` — klawiatury z klawiszami głośności rozpoznaje po cechach) przepuszcza je.
-     Przeglądarka ich nie dostaje (jak głośności) — NIEPEWNE, czy właściciel woli, żeby pauza działała w YouTube (D2 b).
-  f. Słuchawki wyjęte → pauza (jak w telefonie)? — propozycja w szkicach D3 (Z KODU: usługa dźwięku wie o słuchawkach).
-  g. Testy: `test-m4` (scenariusz Muzyki: otwórz, odtwórz utwór testowy, pauza, następny — po nazwach elementów),
-     `test-dzwiek` (gra w tle, klawisz multimedialny przez QEMU `sendkey` — NIEPEWNE nazwy klawiszy w QEMU), `test-wzorce`
-     (okno Muzyki jasne i ciemne, po „OK”), test w systemie (Muzyka nie dostaje bajtów pliku — tylko stan).
-  Dokumenty: aplikacje.md (Muzyka), gui.md (okienko „Dźwięk” z odtwarzaczem), ekran.md (klawisze multimedialne), WYGLAD
-  (okno Muzyki, ikona), SLOWNIK (kolejka, biblioteka muzyki), TESTY.
+KROK 2: Pulpit i powłoka w skali i w każdych proporcjach                  L · D5, T7
+  a. Ekran (`src/ekran/`): ramki okien K1 i stref (pasek 40 px `K1_STREFA_TYTUL` — w punktach), pigułki (głośność, pełny
+     ekran), znak przeciągania, ekran zabezpieczeń (Ctrl+Alt+Del), „Wyłączanie” (`wylaczanie.c`), kursor przy zmianie
+     rozmiaru, margines paneli (`K1_PANEL_MARGINES`), maksymalizacja co do piksela (0.11.0) — przy każdej skali do
+     krawędzi fizycznej.
+  b. Pulpit (`src/gui/`): dolny pasek (wyśrodkowany), górny pasek (pigułka sieci, baterii, dźwięku), menu Start (Z KODU:
+     od 0.11.8 widać 7 aplikacji od dołu — liczba z wysokości ekranu w punktach), ikony pulpitu (siatka z rozmiaru
+     obszaru roboczego; zapis rozmieszczenia w skarbcu — `K1R3` — w punktach, a ikony spoza ekranu po zmianie skali
+     wracają na najbliższe wolne miejsce), okienka (sesje, „Mało pamięci”, dźwięk, bateria, mikrofon, pobranie, zgoda USB,
+     nowa wersja). Proporcje: na 21:9 okienka nie rozciągają się z ekranem; na 4:3 górny pasek mieści wszystkie elementy
+     (zasada: elementy mają stałą szerokość w punktach, rośnie tylko odstęp).
+  c. Logowanie, tryb ratunkowy, ekran awarii: ekran hasła („Zegar”) i ekran ratunkowy (`src/logowanie/`) w skali przed
+     pierwszym pulpitem (skala ze skarbca — przy haśle skarbiec jest jeszcze zamknięty: skala z rozmiaru ekranu, T4
+     kroku 1). Ekran awarii (`DRM_PANIC`, ADR 0059) — czcionka jądra: NIEPEWNE, czy jądro ma większą czcionkę panic dla
+     4K (opcja `DRM_PANIC_SCREEN`/`FONT_*` — sprawdzić w `build/zrodla/linux-*/drivers/gpu/drm/Kconfig`).
+  d. Ekran startowy (T7, D5): Z KODU — obraz GRUB-a 1320 × 780 (`narzedzia/ekran_startowy.c`: „między 16:10 a 16:9 —
+     znak rozciągnięty najwyżej o ~5 %”), `gfxmode=1280x800,1366x768,1280x720,1024x768,auto` (`scripts/wspolne.sh`). Na
+     4:3, 21:9 i ekranach o dużej gęstości znak jest rozciągnięty albo mały. Dochodzi: obraz z tłem, które da się
+     rozciągnąć bez widocznej różnicy, i znak wyśrodkowany w proporcjach ekranu (NIEPEWNE: czy GRUB 2.12 umie
+     `background_image --mode=normal` z wyśrodkowaniem — sprawdzić w dokumentacji GRUB-a; inaczej kilka obrazów według
+     `gfxmode`), przejście od GRUB-a do ekranu K1 bez „skoku” znaku.
+  e. Tapety: Z KODU — tapety liczone w kodzie (`k1_rysuj_tlo`, `K1_TAPETY`), „Glina” od 2026-11-30 wypełnia ekran
+     o każdych proporcjach; reszta — sprawdzić każdą w 4:3, 16:10, 21:9 i 4K (podgląd na hoście `podglad_grafiki W H …`),
+     poprawić te, które się rozciągają. Zdjęcie jako tapeta (ADR 0032) — wypełnienie z przycięciem, jak dziś (sprawdzić
+     przy 21:9); Z KODU: dekoder obrazów daje najwyżej 2560 × 1600 (`K1_DEK_MAKS_W`, `K1_DEK_MAKS_H` w `k1_dekoder.h`) —
+     na 4K tapeta ze zdjęcia byłaby powiększona: granica z największego trybu (jak pamięć ekranu, krok 1d).
+  f. Testy: zrzuty wzorcowe powłoki przy 100 % bez zmian; nowe w 200 % i 4:3 (po „OK”); `test-m4` w dwóch
+     rozdzielczościach, `test-m5` (zgoda USB — okienko), `test-ratunek`, `test-wydanie` (ekran startowy).
+  Dokumenty: WYGLAD (wymiary w punktach, proporcje, ekran startowy), ekran.md, gui.md, logowanie.md, ratunek.md, TESTY.
 
-KROK 3: Dekoder PDF                                                      L · D4, T5, T6 · ADR 0081
-  a. Silnik (D4): ZE ŹRÓDEŁ (do potwierdzenia przy kroku — wersje, licencje, rozmiar):
-       A — MuPDF (C, Artifex; licencja AGPL-3.0 albo komercyjna): mały i szybki, budowany bez JavaScriptu (mujs),
-           bez HTML/EPUB i bez „extract”; potrzebuje freetype, harfbuzz, zlib, libjpeg, openjpeg, jbig2dec, lcms2 (część
-           wbudowana w jego źródła). Program dekodera PDF w obrazie K1 byłby na AGPL (jego źródła i tak są publiczne
-           w repo K1); reszta K1 zostaje na Apache-2.0.
-       B — PDFium (Google; BSD-3): licencja jak reszta K1, ale C++ (biblioteka standardowa C++ w świecie natywnym, dziś
-           go nie ma), większy, budowany przez GN — więcej obcych narzędzi budowy.
-       C — bez silnika w K1: PDF dalej tylko w przeglądarce (Firefox, pdf.js w strefie — działa od 0.11.0).
-     Rekomendacja: A (C jak reszta K1, najmniej kodu; skutek licencji opisany w ZALEZNOSCI i README) — Twoja decyzja,
-     bo dotyczy licencji.
-  b. Usługa (T5): nowy wiersz `K1_SYSTEM` (propozycja nazwy „dekoder PDF”, program `dekoder-pdf`), `NA_PROSBE`, jeden
-     proces na jeden dokument, póki Podgląd go pokazuje; klatka bez ścieżek, sieci i nowych procesów; plik kawałkami od
-     skarbca (jak dekoder obrazów); czcionki wbudowane w silnik (14 czcionek standardowych PDF i zastępcze) — z obrazu
-     K1, bez szukania czcionek w systemie. Wiersz w tabeli granic (audyt 0.15).
-  c. Format (T6): prośba „otwórz” → liczba stron, rozmiar każdej strony (w punktach PDF), tytuł z metadanych (tekst obcy,
-     nigdy w logu), zaszyfrowany? (D5: PDF z hasłem — pytanie o hasło albo „Później”); prośba „strona N w skali S,
-     wycinek X Y W H” → piksele w memfd z pieczęciami (jak dekoder obrazów); „miniatura strony N”. Linki, formularze,
-     załączniki, JavaScript, akcje „uruchom” — pomijane (silnik bez nich); adresy z linków nie wychodzą z dekodera.
-  d. Limity (jedna tabela w `k1_dekoder_pdf.h`): rozmiar pliku, liczba stron, piksele strony (z 0.16: ekran 4K przy
-     powiększeniu), pamięć klatki (jak `K1_DEK_PAMIEC_RAM`), **czas na stronę** (np. 10 s — nadzorca kończy proces, Podgląd
-     pokazuje „Tej strony nie da się pokazać”); „bomby” (kompresja w pętli, ogromne obrazy w stronie, głęboko zagnieżdżone
-     obiekty) — kończą się limitem, nie zawieszeniem K1.
-  e. Budowa: `scripts/zbuduj-pdf.sh` (jak `zbuduj-va.sh`, `zbuduj-mese.sh`): źródła z sumą w `src/zewnetrzne/<silnik>/
-     zrodla.txt` (NIEPEWNE: źródło — pakiet źródłowy Debiana 13 z podpisanym `.dsc`, jak libva i Mesa, albo wydanie
-     z podpisem wydawcy), nasz musl, nasze flagi utwardzenia, tylko potrzebne części; liczba ostrzeżeń w ZALEZNOSCI;
-     rozmiar programu w rdzeniu (zmierzyć — cel: kilka MiB; czcionki wbudowane bywają duże — tylko potrzebne).
-  f. Testy: host (`test_dekoder_pdf` na PDF-ach tworzonych w budowie — tekst, obraz, wiele stron, obrócona strona,
-     zaszyfrowany, uszkodzony, obcięty; `fuzz_dekoder_pdf` — ZE ŹRÓDEŁ: silniki mają własne fuzzery w OSS-Fuzz; nasz
-     fuzzer obejmuje całą drogę prośba → strona), test w systemie (klatka, próby, PDF-bomba kończy się limitem czasu,
-     dekoder nie otwiera sieci ani plików — próba z JavaScriptem w PDF nic nie uruchamia).
-  Dokumenty: ADR 0081, `dekoder-pdf.md` (w katalogu komponentów) (nowy), ZALEZNOSCI (silnik i jego biblioteki, licencje), README
-  (licencja programu dekodera PDF, jeśli D4 = A), RYZYKA (złośliwy PDF — wysoka powierzchnia ataku, duży obcy kod),
-  SLOWNIK (dekoder PDF, strona).
+KROK 3: Aplikacje K1 w skali i na małych ekranach                         L · D4
+  a. Każda aplikacja (Z KODU: okna o stałym rozmiarze w pikselach — Zegar 540, Kalkulator 360, Zasoby 560, Instalator
+     640, Ustawienia i Sklep 720, Notatki 800 szerokości; Pliki, Podgląd, Wybór pliku — `SZER`) przechodzi na punkty
+     (wymiary w tabeli wymiarów aplikacji, zasada 5). Elementy przybornika (przycisk, pole, menu, segment, przewijana lista,
+     okienko pytania przy przeciąganiu, zaznaczanie) — już w punktach po kroku 1; tu własne rysowanie aplikacji (sekcje
+     Ustawień, kafelki Sklepu, wykresy Zasobów, tarcza Zegara, siatka Plików).
+  b. Obrazy w pełnej ostrości: Podgląd (`skala.c`, `k1_skaluj`) i miniatury Plików liczone w pikselach ekranu (zdjęcie przy
+     200 % ma dwa razy więcej szczegółów, nie powiększony obraz); prośba do dekodera obrazów o rozmiar w pikselach.
+  c. Mały ekran (D4): obszar roboczy w punktach może być mniejszy niż okno (1024 × 768 przy 100 %, 1280 × 800 przy 150 % =
+     853 × 533 punktów). Rekomendacja D4 A: okno nie większe niż obszar roboczy, treść, która się nie mieści, przewijana
+     (Ustawienia, Sklep, Notatki, Pliki), a skala automatyczna (D2) nie schodzi poniżej obszaru roboczego 1024 × 640
+     punktów (T1).
+  d. Opis ekranu (ADR 0045): położenia elementów w opisie w punktach — testy (`q.klik_w`) działają w każdej skali bez
+     zmian; `k1qemu.py` przelicza na piksele.
+  e. Testy: `test-m4` (scenariusze aplikacji) przy 100 % i 200 %, `test-pliki`, `test-wzorce` (100 % bez zmian, nowe
+     wzorce aplikacji w 200 % — po „OK”).
+  Dokumenty: aplikacje.md, WYGLAD (wymiary okien w punktach), TESTY.
 
-KROK 4: PDF w Podglądzie                                                 L · D5, D6
-  a. Podgląd w trybie dokumentu: Z KODU — Podgląd pokazuje zdjęcie i zdjęcia jednego folderu (ADR 0037; `obraz.c`,
-     `skala.c`, `kolejnosc.c`); dochodzi tryb „dokument” dla typu PDF (para PODGLAD ↔ PDF w `K1_OTWIERANIE`; Podgląd
-     przy PDF nie przechodzi strzałkami do innych plików folderu — strzałki przewijają strony). Strony pod sobą z odstępem,
-     przewijanie kółkiem i dwoma palcami (kierunek naturalny, D8 z 0.10), PageUp/PageDown, Home/End, „Strona N z M”
-     z polem do wpisania numeru, powiększenie („+”, „−”, Ctrl+kółko, „Dopasuj do szerokości”, „Cała strona”), miniatury
-     stron w pasku z boku (włączany).
-  b. Rysowanie: tylko strony widoczne (i jedna przed, jedna po) w pikselach ekranu (skala z 0.16 — ostre przy 200 %);
-     w czasie przewijania szybka kopia w niższej rozdzielczości, po zatrzymaniu — pełna (jak zdjęcia w Podglądzie od 0.8.5,
-     `k1_skaluj`); pamięć stron w Podglądzie ograniczona (najwyżej N stron w pamięci — tabela limitów).
-  c. Szukanie i tekst (D5): A — tylko oglądanie w tej wersji; B — także „Znajdź” (Ctrl+F, podświetlenie) i zaznaczanie
-     z kopiowaniem do schowka (tekst stron od dekodera — tekst obcy, schowek K1 jak w 0.11.0).
-  d. PDF z hasłem (D5): okienko K1 „Ten dokument ma hasło” z polem hasła (pole K1 — hasło idzie tylko do dekodera, nigdy
-     do logu) albo „Później”.
-  e. Pliki: miniatura PDF — pierwsza strona (prośba „miniatura” do dekodera PDF; Z KODU: miniatury obrazów w Plikach przez
-     dekoder obrazów — `obrazy.c`), „Otwórz za pomocą”: Podgląd (domyślnie) i Przeglądarka (jak dziś).
-  f. Testy: `test-pliki` (PDF w Plikach: typ, miniatura, dwuklik → Podgląd), `test-m4` (Podgląd z PDF: strona 2,
-     powiększenie, przewijanie — po nazwach elementów), `test-wzorce` (PDF w Podglądzie jasny i ciemny, po „OK”), test
-     w systemie (Podgląd nie dostaje bajtów pliku, tylko piksele).
-  Dokumenty: aplikacje.md (Podgląd z PDF), WYGLAD (tryb dokumentu w Podglądzie), ADR 0037 (dopisek: dokumenty PDF),
-  TESTY.
+KROK 4: Strefy w skali                                                   L · T5 · ADR 0082
+  a. Kompozytor strefy (T5): Z KODU — `wl_output.scale` = 1 (`src/strefa/kompozytor/interfejsy.c`),
+     `set_buffer_scale` przyjęte i pominięte (`powierzchnia.c`: „the zone shows 1:1”). Dochodzi: skala całkowita przez
+     `wl_output.scale` i `wl_surface.set_buffer_scale` (200 %), ułamkowa przez `wp_fractional_scale_v1` + `wp_viewporter`
+     (125, 150, 175 % — ZE ŹRÓDEŁ do potwierdzenia: Firefox i GTK 3 w Debianie 13 — która wersja ESR obsługuje
+     fractional-scale-v1 i czy domyślnie; NIEPEWNE), nowe interfejsy jako wiersze `K1_INTERFEJSY`, parsery czyste
+     z fuzzingiem. Zmiana skali w trakcie: nowe zdarzenia `preferred_scale` bez ponownego otwierania sesji.
+  b. VMM i EDID: Z KODU — EDID z dokładnym rozmiarem okna (`src/strefa/edid.c`, od 0.11.0); dochodzi wymiar fizyczny
+     z gęstości K1 (GTK nie zgaduje skali z EDID — NIEPEWNE), okno sesji w pikselach (rozmiar w punktach × skala), pamięć
+     bufora strefy przy 2560 × 1600 i 4K (szybka grafika: `K1_POSR_PAMIEC`, dekoder filmów — limity rozmiaru klatki).
+  c. Ramka i paski: pasek tytułu sesji, przyciski, kropka i linia koloru sesji, znak mikrofonu, głośnika, karty — w skali
+     (ekran `strefy.c`, `strefy_dzwiek.c`); pełny ekran, przeciąganie plików na okno (`UPUSC` — położenie w pikselach
+     gościa), schowek, kursor nad oknem sesji (kursor gościa w skali — `wl_pointer` z rozmiarem kursora).
+  d. Aplikacje ze Sklepu (Discord, od 0.14.0): Electron — ta sama droga Waylanda (NIEPEWNE: Electron i ułamkowa skala —
+     sprawdzić na stanowisku).
+  e. Testy: stanowisko na hoście (`K1_EKRAN=2560x1600 K1_SKALA=150 scripts/stanowisko.sh` — nowe zmienne): Firefox
+     rysuje w skali, tekst ostry (zrzut), kliknięcie trafia; `test-strefa` (strefa próbna przy 200 %), `test-pobrane`,
+     `test-most`; fuzzing nowych interfejsów kompozytora. Firefox na sprzęcie — właściciel (Zephyrus: 150 %).
+  Dokumenty: ADR 0082, strefa.md (kompozytor, EDID), raptor-bridge.md (bez zmian — sprawdzić), TESTY (stanowisko),
+  RYZYKA (nowe parsery kompozytora).
 
-KROK 5: Porządki; wydanie 0.17.0                                         M
-  a. Porządki (zasada 2 — MINOR): co usunąć, scalić, uprościć (np. wspólne części dekoderów: plik kawałkami od skarbca,
-     limity pamięci z ilości RAM, memfd z pieczęciami — jedna biblioteka w `src/wspolne/`, jeśli powtarza się trzy razy);
-     przegląd „Tymczasowe”; wynik w CHANGELOG („Porządki”).
-  b. Wydanie: lista „co sprawdzić” w DO_ZROBIENIA punkt 4 (Twoja muzyka: import z pendrive'a do Muzyki, biblioteka,
-     okładki, gra w tle, klawisze multimedialne na X230, IdeaPadzie i Zephyrusie, słuchawki; PDF-y: wyciąg z banku,
-     skan, długi dokument, PDF z formularzem — pokazuje się, choć nie da się wypełnić), plan do docs/archiwum/, CHANGELOG
-     z „Opis w K1:”, VERSION 0.17.0 (jeśli robot zajął numer — następny wolny), README („Co już jest”: Muzyka, PDF;
-     licencja dekodera PDF, jeśli D4 = A).
-  Dokumenty: README, CHANGELOG, DO_ZROBIENIA, skill kons-dev (mapa kodu: nowe usługi i aplikacja).
+KROK 5: Ustawienia → Ekran; skala automatyczna; wzorce; porządki; wydanie  L · D2, D3
+  a. Ustawienia → Ekran (D3 — szkice): „Skala” jako przyciski jak rozdzielczości (Z KODU, WYGLAD: przyciski 152 × 36
+     w rzędach po 3; zalecana z dopiskiem „zalecana”), rozdzielczości także ponad 1920 × 1200 (krok 1d); zmiana skali —
+     od razu, bez okienka „Czy zachować?” (rozdzielczość, przy której obraz znika, ma dziś swoje zabezpieczenie — sprawdzić);
+     skala i rozdzielczość pamiętane (krok 1e).
+  b. Skala automatyczna (D2): przy pierwszym starcie na danym ekranie — z gęstości (EDID: wymiar w mm, ZE ŹRÓDEŁ: bajty 21–22
+     EDID w cm, deskryptor DTD w mm — sprawdzić, który pewniejszy) tabela gęstość → skala (np. < 130 ppi: 100 %, 130–160:
+     125 %, 160–190: 150 %, 190–220: 175 %, > 220: 200 % — T1, z ograniczeniem obszaru roboczego z kroku 3c); bez EDID
+     (maszyna wirtualna, obraz z firmware) — 100 %. Nowy ekran (inny EDID) — skala dla niego od nowa.
+  c. Zrzuty wzorcowe: pulpit, okna K1, Ustawienia → Ekran — przy 100 % (bez zmian) i 200 %, jasny i ciemny; pulpit
+     w 4:3 i 21:9 — pokazane właścicielowi jako „przed / po” i przyjęte po „OK”.
+  d. Porządki (zasada 2 — MINOR): stałe w pikselach, które zostały (sprawdzenie skryptem: liczby wymiarów poza tabelami
+     wymiarów — NIEPEWNE, czy da się to sprawdzić automatycznie), przegląd „Tymczasowe”; wynik w CHANGELOG („Porządki”).
+  e. Wydanie: lista „co sprawdzić” w DO_ZROBIENIA punkt 4 (Zephyrus: skala zalecana, ostrość, menu Start, przeglądarka
+     w 150 %; MacBook Retina; X230 — nic się nie zmieniło; maszyna wirtualna 1024 × 768 — okna się mieszczą; monitor
+     zewnętrzny 4K, jeśli jest), plan do docs/archiwum/, CHANGELOG z „Opis w K1:”, VERSION 0.17.0 (jeśli robot zajął
+     numer — następny wolny), README („Co już jest”: ekrany o dużej gęstości).
+  Dokumenty: WYGLAD (Ustawienia → Ekran), aplikacje.md (Ustawienia), README, CHANGELOG, skill kons-dev (punkty i skala
+  w przepisie „Nowa aplikacja” i „Wygląd”).
 
 
 4. DECYZJE
 ----------
-Podjęte przez właściciela (2026-11-30, rozmowa): 0.17 — aplikacja Muzyka i PDF w aplikacji Podgląd (ADR 0068).
-[!] D1 (krok 1) Formaty muzyki: A — MP3, FLAC, Ogg Vorbis, Opus, WAV (rekomendacja: biblioteki otwarte i małe; to większość
-    muzyki z pendrive'ów i płyt); B — dodatkowo AAC/M4A (muzyka z iTunes i telefonów Apple) — dekoder AAC to większy obcy
-    kod z licencją do sprawdzenia, więc rekomendacja: „Później”.
-[!] D2 (krok 2) Muzyka po zamknięciu okna: A — gra dalej, sterowanie w okienku „Dźwięk” na górnym pasku (rekomendacja: jak
-    w telefonie i Windowsie); B — zamknięcie okna kończy muzykę. Do tego: czy klawisz „odtwórz/pauza” laptopa ma sterować
-    także filmem w przeglądarce (b1 — tylko Muzyka; b2 — ostatnie, co grało).
-[!] D3 (krok 2) Wygląd Muzyki, ikona, odtwarzacz w okienku „Dźwięk”, czy Muzyka jest na pasku i pulpicie przy pierwszym
-    starcie — szkice do wyboru.
-[!] D4 (krok 3) Silnik PDF: A — MuPDF (rekomendacja; skutek: program dekodera PDF na licencji AGPL-3.0, źródła i tak
-    publiczne); B — PDFium (licencja BSD, ale C++ i więcej kodu); C — bez silnika w K1, PDF tylko w przeglądarce. Opis
-    w kroku 3a.
-[!] D5 (krok 4) Co umie PDF w Podglądzie: A — oglądanie: strony, przewijanie, powiększanie, miniatury, przejście do strony
-    (rekomendacja na tę wersję); B — także „Znajdź”, zaznaczanie i kopiowanie tekstu, dokumenty z hasłem. Wypełnianie
-    formularzy i podpisy — „Później” w obu.
-[!] D6 (krok 4) Wygląd PDF w Podglądzie (pasek stron, miniatury, powiększenie) — szkice do wyboru.
+Podjęte przez właściciela (2026-11-30, rozmowa): 0.17 „Rozdzielczość” — różne rozdzielczości i proporcje ekranu (ADR 0068).
+[!] D1 (krok 1) Skale do wyboru: A — 100, 125, 150, 175, 200 % (rekomendacja: jak Windows; 150 % to skala ekranu
+    Zephyrusa 14, 125 % — laptopów 15,6" z 1920 × 1080); B — tylko 100 i 200 % (prościej, ale na Zephyrusie wszystko
+    albo za małe, albo za duże).
+[!] D2 (krok 5) Skala na nowym ekranie: A — K1 wybiera ją sam z rozmiaru i gęstości ekranu, Ty możesz zmienić
+    w Ustawieniach (rekomendacja); B — zawsze 100 %, dopóki nie zmienisz.
+[!] D3 (krok 5) Wygląd Ustawień → Ekran ze skalą — szkice do wyboru.
+[!] D4 (krok 3) Okna aplikacji K1 na małym ekranie: A — okno nie większe niż ekran, a to, co się nie mieści, przewijane
+    (rekomendacja: mała zmiana, działa wszędzie); B — okna aplikacji K1 zmieniają rozmiar przeciąganiem brzegu, jak okna
+    sesji (z „Później”: „zmiana rozmiaru okien aplikacji K1” — większa zmiana, każda aplikacja musi umieć każdy rozmiar).
+[!] D5 (krok 2) Ekran startowy przy włączaniu na ekranach o innych proporcjach: A — znak K1 wyśrodkowany, tło rozciąga
+    się bez widocznej różnicy (rekomendacja); B — kilka obrazów według proporcji ekranu (więcej plików w K1-EFI).
 
 Decyzje techniczne (ADR — decyduje czat kroku, Ty dostajesz krótkie wyjaśnienie):
-  T1 (krok 1) Droga dźwięku: dekoder muzyki jako klient usługi dźwięku (pierścień od nadzorcy), sterowanie od Muzyki przez
-     nadzorcę; częstotliwość i format próbek; przeliczanie częstotliwości (gdzie).
-  T2 (krok 1) Biblioteki dźwięku (dr_libs, libvorbis czy stb_vorbis, libopus/opusfile); rozpoznawanie MP3 po bajtach.
-  T3 (kroki 1, 3) Nazwy nowych usług w słowniku (jedno słowo = jedno znaczenie: „dekoder” to dziś dekoder obrazów —
-     czy zostaje, czy staje się „dekoder obrazów” w kodzie i dokumentach).
-  T4 (krok 2) Gra w tle: Muzyka bez okna czy kolejka w gui; kanał Muzyka ↔ dekoder; zapis biblioteki w skarbcu.
-  T5 (krok 3) Usługa dekodera PDF: klatka, czcionki, jeden proces na dokument, limit czasu na stronę (kto mierzy).
-  T6 (krok 3) Format prośby i strony PDF (skala, wycinek, miniatura, tekst dla D5 B).
+  T1 (kroki 1, 3, 5) Punkty: zapis skali (ułamek o stałym mianowniku), reguła zaokrąglania, linie 1 px, najmniejszy
+     obszar roboczy w punktach, tabela gęstość → skala.
+  T2 (krok 1) Czcionki: bitmapy z budowy w każdej skali (rekomendacja — bez czytnika czcionek w systemie) czy rasteryzator
+     w K1 (obcy kod, parser plików czcionek); rozmiar rdzenia.
+  T3 (krok 1) Pamięć ekranu dla dużych trybów: granice klatek ekranu i klientów z największego trybu, najwyżej 4K;
+     korekta ADR 0012 pkt 2.
+  T4 (krok 1) Komunikat skali i obszaru roboczego; gdzie skala jest zapamiętana (skarbiec — także przed hasłem?).
+  T5 (krok 4) Skala w strefie: `wl_output.scale`, `wp_fractional_scale_v1`, `wp_viewporter`; EDID; pamięć buforów.
+  T6 (krok 1) Testy w wielu rozdzielczościach: urządzenie QEMU, OVMF, opcja `--ekran`, skala testowa z dysku-znaku.
+  T7 (krok 2) Ekran startowy GRUB-a: jeden obraz z wyśrodkowaniem czy kilka; `gfxmode` dla ekranów o dużej gęstości.
 
 
 5. LUKI (co dziś brakuje — Z KODU, 2026-11-30, chyba że napisano inaczej; krok 1 sprawdza je po 0.16 jeszcze raz)
 --------------------------------------------------------------------------------------------------------------
 Krok 1:
-  L1 `K1_TYPY` bez typów muzyki (MP3, FLAC, Ogg, Opus, WAV to „Plik”); `K1_RODZINY` tylko „obrazy”.
-  L2 Brak dekodera muzyki i bibliotek dźwięku w świecie natywnym (`docs/ZALEZNOSCI.md`: Wuffs — tylko obrazy).
-  L3 `K1_DZW_KLIENCI`: pulpit, program testowy, Ustawienia, strefa — brak klienta dla muzyki z pliku.
-  L4 Brak czytania tagów i okładek.
-  L5 Brak testowych plików muzyki w budowie testów (NIEPEWNE: narzędzia na hoście i w CI).
+  L1 Wymiary w pikselach w całym kodzie rysującym (przybornik, gui, ekran, aplikacje, logowanie).
+  L2 Czcionki: bitmapy w 4 rozmiarach (13, 15, 24, 64 px), jedna skala.
+  L3 Kursor w jednym rozmiarze (NIEPEWNE: rozmiar warstwy kursora na i915 i amdgpu).
+  L4 Tryby ekranu do 1920 × 1200 (poza preferowanym), pamięć ekranu i klientów liczona na ten rozmiar (ADR 0012).
+  L5 Brak komunikatu skali; rozdzielczość pamiętana tylko do wyłączenia komputera.
+  L6 Testy QEMU w jednej rozdzielczości (1366 × 768 / domyślna karty); brak opcji ekranu w `uruchom-qemu.sh` (NIEPEWNE).
 Krok 2:
-  L6 Brak aplikacji Muzyka (wiersz, katalog, ikona aplikacji — jest tylko ikona folderu `K1_IK_MUZYKA`).
-  L7 Okienko „Dźwięk” pokazuje „Grają teraz” (klienci i sesje), bez sterowania odtwarzaniem.
-  L8 Ekran rozpoznaje klawisze głośności i mikrofonu, nie multimedialne (`wskaznik.c`).
-  L9 NIEPEWNE: prośba skarbca o pliki całego drzewa folderu; dane aplikacji w skarbcu dla biblioteki.
+  L7 Ramki, paski, menu Start, okienka, ekran zabezpieczeń i „Wyłączanie” w pikselach; siatka ikon pulpitu i zapis
+     rozmieszczenia (`K1R3`) w pikselach.
+  L8 Ekran startowy GRUB-a 1320 × 780 rozciągany do trybu (`gfxmode` do 1366 × 768).
+  L9 Tapety poza „Gliną” — NIEPEWNE, czy wypełniają 4:3 i 21:9 bez rozciągania.
+  L10 Ekran hasła i ratunkowy przed skarbcem — bez wiedzy o skali.
 Krok 3:
-  L10 Brak silnika PDF; „Przeglądarka PDF K1” w „Później” (silnik — ADR).
-  L11 Brak biblioteki standardowej C++ w świecie natywnym (ważne tylko dla D4 = B).
-  L12 Brak czcionek do PDF w obrazie (IBM Plex tylko jako bitmapy interfejsu).
+  L11 Okna aplikacji o stałym rozmiarze w pikselach; na 1024 × 768 Notatki (800) i Ustawienia (720 × 520) mieszczą się
+      ledwo, przy skali ułamkowej — nie.
+  L12 Podgląd i miniatury Plików skalowane do rozmiaru w pikselach okna 1:1.
+  L13 Opis ekranu dla testów w pikselach.
 Krok 4:
-  L13 Podgląd: tylko obrazy rodziny „obrazy” (ADR 0037), strzałki = następny plik w folderze.
-  L14 `K1_OTWIERANIE`: PDF bez aplikacji K1 (otwiera go tylko przeglądarka przez „Otwórz za pomocą”).
-  L15 Pliki: miniatury tylko obrazów.
+  L14 Kompozytor strefy: skala 1, `set_buffer_scale` pominięte, brak ułamkowej skali i viewportera.
+  L15 EDID strefy bez wymiaru fizycznego dopasowanego do skali (NIEPEWNE).
+  L16 Ramka sesji (pasek 40 px) w pikselach.
 Krok 5:
-  L16 Porządki MINOR, README, CHANGELOG, VERSION.
+  L17 Ustawienia → Ekran: tylko rozdzielczość („do wyłączenia komputera”), bez skali.
+  L18 Brak skali automatycznej (gęstość ekranu z EDID nie jest czytana).
+  L19 Porządki MINOR, wzorce w skalach, README, CHANGELOG, VERSION.
 
 
 6. NIE W TEJ WERSJI (→ „Później” w docs/DO_ZROBIENIA.txt)
 ---------------------------------------------------------
-  - AAC/M4A, ALAC, WMA (jeśli D1 = A); odtwarzanie bez przerw między utworami („gapless”), wyrównywanie głośności utworów
-    (ReplayGain), listy odtwarzania zapisane jako pliki, radio internetowe, podcasty.
-  - Edycja tagów, pobieranie okładek z internetu, teksty piosenek.
-  - Wideo z Plików (osobny temat — dekoder filmów dziś tylko dla stref).
-  - PDF: wypełnianie formularzy, podpisy, adnotacje, drukowanie; EPUB i inne dokumenty (DOCX, ODT).
-  - Zapis plików na pendrive (muzyka z K1 na pendrive).
+  - Drugi monitor (dwa ekrany naraz, pulpit rozciągnięty albo powielony); ekran w pionie (obrót).
+  - Różna skala na dwóch ekranach; zmiana skali okna jednej sesji osobno.
+  - Zmiana rozmiaru okien aplikacji K1 przeciąganiem i przyciąganie do połowy ekranu (jeśli D4 = A).
+  - Częstotliwość odświeżania (120/165 Hz) do wyboru w Ustawieniach; HDR.
+  - Czcionki wektorowe w systemie (rasteryzator) — jeśli T2 wybierze bitmapy.
 
 
 7. RYZYKA (wiersze w docs/RYZYKA.md — zmienia krok, który je dotyka)
 -------------------------------------------------------------------
-  - Złośliwy plik muzyki i złośliwy PDF — PDF to jeden z najczęstszych nośników ataków (złożony format, czcionki, obrazy,
-    kompresja). Ochrona: jednorazowy proces w klatce bez sieci, ścieżek i nowych procesów, bez JavaScriptu, limity czasu
-    i pamięci, fuzzing, wiersz w tabeli granic; przejęty dekoder widzi tylko jeden plik i oddaje tylko piksele albo próbki.
-  - Duży obcy kod w świecie natywnym (silnik PDF z bibliotekami, biblioteki dźwięku) — aktualizuje człowiek; znane luki
-    sprawdzane automatycznie (audyt 0.15, krok 5).
-  - Licencja silnika PDF (D4 = A: AGPL-3.0 dla programu dekodera) — opis w ZALEZNOSCI i README.
-  - Muzyka w tle — kolejny proces stale żywy (pamięć, prąd na X230): zmierzyć w Zasobach.
+  - Większa pamięć ekranu i buforów klientów (4K: 33 MiB na bufor) — na laptopie 4 GB (IdeaPad) mniej pamięci dla stref;
+    granica z największego trybu karty, nie stała.
+  - Nowe parsery w kompozytorze strefy (ułamkowa skala, viewporter) — granica ze złośliwym gościem: fuzzing, wiersze
+    w tabeli granic z audytu 0.16.
+  - Skala zmienia położenia kliknięć — błąd w przeliczaniu = kliknięcie w złe miejsce (np. „Usuń” zamiast „Anuluj”):
+    jedna funkcja przeliczania, testy po nazwach elementów w każdej skali.
+  - Większe bitmapy czcionek — większy rdzeń (zmierzyć).
 
 
 USTALENIA Z WYKONANIA (dopisuje czat po każdym kroku)

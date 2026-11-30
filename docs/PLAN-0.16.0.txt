@@ -1,39 +1,44 @@
-K1 — PLAN WERSJI 0.16.0 „ROZDZIELCZOŚĆ” (nowy temat z mapy drogi: 0.16, ADR 0068)
-=================================================================================
+K1 — PLAN WERSJI 0.16.0 „AUDYT: WERYFIKACJA WSTĘPNA” (nowy temat z mapy drogi: 0.16, pierwszy audyt serii — ADR 0068)
+=====================================================================================================================
 
-Data: 2026-11-30 (porządek w planie: ADR 0035). Plan napisany na prośbę właściciela (rozmowa z 2026-11-30, po kroku 2a
-planu 0.14.0): „Wersja 0.16.0 będzie się natomiast skupiać na poprawie rozdzielczości systemu, i przystosowaniu go do
-różnych rozdzielczości oraz »aspect-ratio«”. Kierunek i kolejność wersji: ADR 0068. Kolejność: 0.14.0 → 0.14.5 → 0.15.0
-„Audyt” → 0.16.0 — ten plan zaczyna się po wydaniu 0.15.0.
-Wersja stoi (w chwili pisania) na 0.13.5 + kroki 1a, 1b i 2a planu 0.14.0. Sprzęt testowy właściciela: ThinkPad X230
-i IdeaPad 110-15ISK (oba 1366 × 768, 16:9), Lenovo Y700 (1920 × 1080), MacBook (1280 × 800 albo 2560 × 1600 Retina, 16:10 —
-NIEPEWNE, który model), od 0.14.5 ASUS ROG Zephyrus 14 (ekran 16:10 o dużej gęstości: 2560 × 1600 albo 2880 × 1800 —
-NIEPEWNE, zależy od rocznika). Zephyrus i Retina to pierwsze ekrany, na których K1 w skali 1:1 jest za mały do czytania.
+Data: 2026-11-30 (porządek w planie: ADR 0035). Plan napisany na prośbę właściciela (rozmowa z 2026-11-30, po
+kroku 2a planu 0.14.0): „Wersja 0.15.0 to będzie pierwszy z serii audytów, skupiający się na weryfikacji wstępnej”.
+Kierunek i kolejność wersji: ADR 0068, 0069. Kolejność: 0.14.0 „Aplikacje” → 0.14.5 „Uniwersalizm” → 0.15.0 „Nowe
+repozytorium” → 0.16.0 — ten plan zaczyna się po wydaniu 0.15.0. Razem z nim powstały plany 0.15.0, 0.17.0 i 0.18.0.
+Kolejność zmieniona tego samego dnia (ADR 0069): po 0.14.5 idzie przeprowadzka do nowego repozytorium (0.15.0,
+docs/PLAN-0.15.0.txt), więc ten plan — napisany jako 0.15.0 — ma numer 0.16.0 i będzie wykonywany już w nowym
+repozytorium. Krok 3 planu 0.15.0 przepisze go tam w nowym stylu (bezosobowo, odesłania do zbioru decyzji zamiast
+numerów ADR); cytat wyżej zostaje w brzmieniu z rozmowy.
+Wersja stoi (w chwili pisania) na 0.13.5 + kroki 1a, 1b i 2a planu 0.14.0. Przed tym planem wejdą jeszcze Discord, UDP
+w Raptor Bridge (0.14.0), instalacja obok innego systemu, AMD, gładziki I2C, nowe karty Wi-Fi (0.14.5) i przeprowadzka
+(0.15.0: adres wydań w jednym miejscu, droga przejściowa aktualizacji, dokumentacja od nowa) — audyt obejmuje też je
+(pierwszy czat sprawdza luki jeszcze raz).
 Ten plik jest SAMODZIELNY: cel, kroki, ich stan, luki (punkt 5) i decyzje (punkt 4). Mapa drogi: docs/DO_ZROBIENIA.txt.
-Plik jest planem, nie specyfikacją: każdy krok ze zmianą architektury ustala swój ADR (od 0078 — numery przewidywane,
-biorą je kroki po kolei; plan 0.15.0 przewiduje 0076–0077).
+Plik jest planem, nie specyfikacją: każdy krok ze zmianą architektury ustala swój ADR (od 0079 — 0068 i 0069 to mapa
+drogi, 0070–0076 biorą plany 0.14.0 i 0.14.5, 0077–0078 plan 0.15.0; numery w tabeli niżej są przewidywane, biorą je
+kroki po kolei).
 
 
 CEL WERSJI (jednym akapitem)
 ----------------------------
-Po 0.16.0 K1 wygląda dobrze **na każdym ekranie**: od 1024 × 768 (maszyny wirtualne, 4:3) przez 1366 × 768 (X230) i
-1920 × 1080, po 2560 × 1600 (Zephyrus, 16:10) i 4K, w proporcjach 4:3, 3:2, 16:10, 16:9 i 21:9. Wszystko, co rysuje K1 —
-pulpit, paski, menu Start, okna aplikacji, ramki sesji, ekran hasła i zabezpieczeń, ekran startowy, wyłączanie — ma
-**skalę interfejsu** (100, 125, 150, 175, 200 %; D1): na ekranie o dużej gęstości litery i przyciski mają ten sam
-rozmiar fizyczny co na X230, tylko są ostrzejsze. K1 sam wybiera skalę z rozmiaru ekranu (D2), a Ustawienia → Ekran
-pozwalają ją zmienić od razu, bez ponownego uruchomienia. Okna mieszczą się na ekranie (na małym — treść przewijana albo
-mniejsze okno, D4), pulpit, menu i okienka układają się według proporcji ekranu, tapety wypełniają go bez
-rozciągania. **Przeglądarka w strefie też dostaje skalę** — strony są ostre i w tym samym rozmiarze co okna K1.
-Przy skali 100 % na X230 wszystko wygląda **piksel w piksel jak dziś** (zrzuty wzorcowe bez zmian).
+Po 0.16.0 wiemy — z dowodami, nie z pamięci — **czy K1 robi to, co obiecuje jego dokumentacja**, i mamy narzędzia, które
+to sprawdzają przy każdej następnej zmianie. Każda granica zaufania (kanał, parser, urządzenie strefy, plik z zewnątrz,
+pakiet z sieci) jest w jednej tabeli z testem i fuzzingiem, który ją pilnuje; każdy z dziesięciu niezmienników ma test,
+który by padł, gdyby niezmiennik złamać; kod sprawdza analiza statyczna, a fuzzing ma zmierzone pokrycie i biegnie co noc.
+Pierwsze próby ucieczki (z każdej klatki, ze strefy, z sieci, z pendrive'a, z podrobionej aktualizacji) są powtarzalnymi
+testami. Wynik to **rejestr ustaleń audytu** — każde z wagą, stanem i terminem; małe naprawione w tej wersji, duże
+(nadzorca w klatce, łącznik i grafika 3D stref w osobnych procesach, kCFI) z terminem w następnych audytach serii.
+Audyt 0.16 nie dodaje funkcji, które widać — jedyna zmiana dla użytkownika to poprawki, które z niego wyjdą.
 
-Kroki: PIĘĆ, każdy rozmiaru L (wydanie jest częścią ostatniego kroku). 1 — Skala od środka: punkty zamiast pikseli,
-czcionki i ikony w każdej skali, duże tryby ekranu. 2 — Pulpit i powłoka w skali i w każdych proporcjach (ekran, gui,
-logowanie, ekran startowy). 3 — Aplikacje K1 w skali i na małych ekranach. 4 — Strefy w skali (przeglądarka, ramka,
-aplikacje ze Sklepu). 5 — Ustawienia → Ekran: skala i rozdzielczości; zrzuty wzorcowe w dwóch skalach; porządki; wydanie.
+Kroki: PIĘĆ, każdy rozmiaru L (jak 0.14.5: „tylko kroki o rozmiarze L”; wydanie jest częścią ostatniego kroku).
+1 — Mapa granic zaufania i niezmienniki pod testami. 2 — Narzędzia: analiza statyczna, pokrycie i nocny fuzzing.
+3 — Pierwsze próby ucieczki (klatki, strefy, sieć, nośniki, aktualizacje). 4 — Przegląd ryzyk i zgłoszeń, naprawy małe,
+propozycja serii audytów. 5 — Zależności i dokumentacja zgodna z kodem; porządki; wydanie 0.16.0.
 
 ZAKRES ZAMROŻONY (ADR 0035): poniższe kroki i nic więcej. Nowy pomysł: do docs/DO_ZROBIENIA.txt („Później”); wyjątek:
-błąd, przez który giną dane albo system nie startuje. Numery kroków się nie zmieniają; wydanie jest zawsze ostatnim
-krokiem; krok, który nie zmieści się w jednym czacie, dzieli się na 2a/2b …
+błąd, przez który giną dane albo system nie startuje — i w audycie także **luka o wadze „wysoka”**: naprawia się ją od
+razu, w kroku, który ją znalazł (albo osobnym PR-em przed nim), nawet poza zakresem. Numery kroków się nie zmieniają;
+wydanie jest zawsze ostatnim krokiem; krok, który nie zmieści się w jednym czacie, dzieli się na 2a/2b …
 
 Oznaczenia:  [!] decyzja albo działanie właściciela   [ ] do zrobienia   [x] zrobione
 Statusy wiedzy: Z KODU (z czytania kodu K1, 2026-11-30, main po kroku 2a planu 0.14.0), ZE ŹRÓDEŁ (z dokumentacji albo
@@ -42,283 +47,265 @@ Statusy wiedzy: Z KODU (z czytania kodu K1, 2026-11-30, main po kroku 2a planu 0
 
 0. JAK PRACOWAĆ Z TYM PLANEM (właściciel i nowy czat)
 -----------------------------------------------------
-Jeden krok = jeden nowy czat = jeden PR scalony do main. Kolejność: 1, 2, 3, 4, 5. Kroki 2–4 potrzebują 1 (skala
-w przyborniku i grafice); 2, 3 i 4 nie zależą od siebie, ale nie równolegle (wszystkie zmieniają zrzuty wzorcowe).
-Krok 5 — po wszystkich (przełącznik skali w Ustawieniach pokazuje się dopiero, gdy każda część umie skalę).
+Jeden krok = jeden nowy czat = jeden PR scalony do main. Kolejność: 1, 2, 3, 4, 5. Krok 2 potrzebuje 1 (tabela granic
+mówi, co mierzyć), krok 3 — 1 (lista granic do prób), krok 4 — 1–3 (ich ustalenia), krok 5 — wszystkich.
 
 Właściciel: co wpisać w nowym czacie (podmień N):
     „Korzystając ze skilla kons-dev, wykonaj Krok N z docs/PLAN-0.16.0.txt.”
-Decyzje [!] (punkt 4) czat zada na początku kroku; przy wyglądzie (pulpit i okna w innych proporcjach, Ustawienia →
-Ekran, ekran startowy) najpierw pokaże szkice albo zrzuty „przed / po”.
+Decyzje [!] (punkt 4) czat zada na początku kroku. Audyt prawie nie zmienia wyglądu — szkiców nie ma.
 
 Nowy czat: przebieg każdego kroku:
   1. Skill kons-dev (świeży main, gałąź claude/…, otwarte PR-y i Issue robota, ostatni run CI na main).
   2. Przeczytaj CEL WERSJI, swój krok (punkt 3), jego luki (punkt 5) i decyzje (punkt 4), „Ustalenia z wykonania” kroków
-     wcześniejszych; zawsze ADR 0012 (tryby ekranu, pamięć ekranu), 0045 (opis ekranu dla testów), 0048 (ramka okna
-     strefy), 0051 (obraz strefy bez kopii), docs/WYGLAD.md (siatka 4 px, czcionki, wymiary), docs/komponenty/ekran.md,
-     gui.md, aplikacje.md; rejestr audytu (`AUDYT.md` (w docs), od 0.15) przy częściach, których dotykasz.
+     wcześniejszych, rejestr ustaleń (od kroku 1); zawsze SPEC §4, §11–§13, ADR 0007 (klatki), 0042 (strefy), 0046, 0056
+     (łańcuch wydań), 0062 (jądro), docs/RYZYKA.md, zgłoszenia z etykietą „bezpieczeństwo” (#231–#238).
   3. Pierwszy commit: w tabeli z punktu 2 przy swoim kroku „[w toku: Claude, gałąź …]” (Codex: „Codex”).
-  4. „Dziel przed rozbudową”: skala dotyka prawie każdego pliku rysującego — plik blisko limitu 600 wierszy najpierw
-     podziel (osobny commit). Wymiary jako stałe w punktach w jednym miejscu części (tabela wymiarów, zasada 5), nie
-     liczby rozsiane po kodzie.
-  5. **Skala 100 % = dziś piksel w piksel** (`test-wzorce.sh` bez zmian przy 100 %) — każdy krok to sprawdza; obrazy
-     w innych skalach i proporcjach to nowe wzorce — po „OK” właściciela (`scripts/przyjmij-wzorce.sh`, D3 planu 0.10.2).
-  6. Nowy komunikat (zmiana skali, rozmiar ekranu w punktach) albo pole: przepis z SKILL (sprawdzanie pole po polu,
-     test na hoście, fuzzing, test negatywny w systemie, wpis w dokumencie kanału); typy od 256 (`K1_KOM_TYP_MAKS`).
-  7. Testy: lokalnie test-m1 i skrypty zmienianej części (docs/TESTY.md: `test-m4`, `test-wzorce`, `test-strefa`,
-     stanowisko dla przeglądarki); pełny komplet — CI na PR-ze (etykieta „testy”); scalasz przy zielonym. Czekaj
-     poleceniem, bez innych wywołań (CLAUDE.md). Testy w QEMU w kilku rozdzielczościach (krok 1, T6).
-  8. Dokumenty w tym samym PR-ze: ADR kroku, WYGLAD (wymiary w punktach, skala), komponenty (ekran, gui, aplikacje,
-     strefa), SLOWNIK (skala interfejsu, punkt, obszar roboczy), TESTY, RYZYKA. VERSION i CHANGELOG zmienia krok 5;
-     kroki 1–4 opisują zmianę w opisie PR-a.
-  9. PR po polsku, squash z własnym opisem commita (bez „[skip ci]”); po scaleniu: w tabeli „[x] PR #n”, ustalenia
-     w swoim kroku. Raport dla właściciela: co się zmieniło dla niego (zrzuty), co sprawdzić na laptopie.
+  4. **Ustalenie = wiersz rejestru** (T1): numer, część, opis, waga (W/Ś/N jak RYZYKA), dowód (test, log, wynik
+     narzędzia), stan, termin. Luka „wysoka” — zanim wejdzie opis do publicznego repo, najpierw naprawa (D1).
+  5. Naprawa w audycie: najmniejsza zmiana z testem, który bez niej pada (test najpierw — commit „test fails”, potem
+     poprawka). „Dziel przed rozbudową” jak zawsze; większa przebudowa → wiersz z terminem „następny audyt”, nie w tym planie.
+  6. Testy: lokalnie test-m1 i skrypty zmienianej części (docs/TESTY.md); pełny komplet — CI na PR-ze (etykieta
+     „testy”); scalasz przy zielonym. Czekaj poleceniem, bez innych wywołań (CLAUDE.md). Nowe narzędzia (krok 2) — krok
+     w CI, który pada przy nowym ostrzeżeniu, nie przy starym (punkt odniesienia w repo).
+  7. Dokumenty w tym samym PR-ze: rejestr, ADR kroku (jeśli zmienia architekturę), RYZYKA, TESTY, komponenty, SLOWNIK.
+     VERSION i CHANGELOG zmienia krok 5; kroki 1–4 opisują zmianę w opisie PR-a.
+  8. PR po polsku, squash z własnym opisem commita (bez „[skip ci]”); po scaleniu: w tabeli „[x] PR #n”, ustalenia
+     w swoim kroku. Raport dla właściciela: co znaleziono (bez szczegółów otwartych luk „wysokich” — D1), co naprawiono.
 
 Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
-  - Każdy scalony krok trafia do laptopów z najbliższym wydaniem robota — krok w main musi być gotowy dla użytkownika.
-    Dlatego **do kroku 5 skala zostaje 100 % dla wszystkich** (nawet gdy K1 umie już więcej): kroki 1–4 nie zmieniają
-    tego, co widać na dzisiejszych ekranach; skala inna niż 100 % tylko w testach (dysk-znak testu, jak
-    `k1-test-opis`). Krok 5 włącza wybór skali i skalę automatyczną dla wszystkich naraz.
-  - Kroki nie zmieniają drogi aktualizacji ani jądra — robot może działać.
+  - Każdy scalony krok trafia do laptopów z najbliższym wydaniem robota — naprawa w main musi być gotowa dla użytkownika.
+    Audyt nie zmienia drogi aktualizacji, chyba że znajdzie w niej lukę: wtedy krok z wyłączonym robotem i testem
+    aktualizacji przez sieć ze starszej wersji (`test-aktualizacja-siec`).
+  - Nocny fuzzing (krok 2, D2) to osobny workflow — nie wydaje niczego, przy znalezisku zakłada Issue (jak robot).
 
 
 1. W SKRÓCIE (dla właściciela)
 ------------------------------
-  - Krok 1: **fundament**, którego jeszcze nie zobaczysz. Dziś każda liczba w wyglądzie K1 to piksele: na ekranie
-    Zephyrusa wszystko byłoby o połowę mniejsze. K1 przechodzi na **punkty** (przy 100 % punkt = piksel, przy 200 % —
-    dwa piksele), czcionki i ikony istnieją w każdej skali (ikony już dziś są rysowane z kresek, więc wystarczy je
-    przeliczyć; czcionki są gotowymi obrazkami liter — dochodzą obrazki w większych rozmiarach), ekran umie tryby
-    większe niż 1920 × 1200 (dziś ich nie oferuje — za mało pamięci).
-  - Krok 2: **pulpit i powłoka**. Paski, menu Start, ikony pulpitu, okienka (dźwięk, bateria, sesje), ramki okien,
-    pigułki, ekran hasła i zabezpieczeń, „Wyłączanie”, ekran startowy przy włączaniu — w każdej skali i ułożone według
-    proporcji ekranu (na szerokim 21:9 menu nie rozciąga się na pół ekranu, na 4:3 paski się mieszczą). Wszystkie tapety
-    wypełniają ekran bez rozciągania (jedna — „Glina” — już to umie).
-  - Krok 3: **aplikacje K1** (Zegar, Notatki, Ustawienia, Zasoby, Instalator, Kalkulator, Pliki, Wybór pliku, Podgląd,
-    Sklep) w każdej skali; zdjęcia w Podglądzie i miniatury w Plikach w pełnej ostrości ekranu (nie powiększone);
-    na małym ekranie okno nie wychodzi poza ekran (D4).
-  - Krok 4: **przeglądarka i aplikacje ze Sklepu** dostają skalę: strony w tej samej wielkości co okna K1 i ostre;
-    pasek okna sesji w skali; pełny ekran, przeciąganie plików, schowek — jak dziś.
-  - Krok 5: Ustawienia → Ekran: **„Skala”** (100–200 %, zalecana oznaczona) i rozdzielczości także ponad 1920 × 1200;
-    zmiana działa od razu. K1 sam wybiera skalę na nowym ekranie (D2). Zrzuty wzorcowe w dwóch skalach i trzech
-    proporcjach. Porządki, lista „co sprawdzić” (Zephyrus, MacBook, X230, maszyna wirtualna 1024 × 768), wydanie.
+  - Krok 1: **mapa**. Jedna tabela wszystkich miejsc, przez które do K1 wchodzi coś obcego (sieć, pendrive, plik, strefa,
+    komunikat innej usługi), i przy każdym: kto to czyta, w jakiej klatce, jaki test i fuzzing go pilnuje. Dla każdej
+    z dziesięciu zasad bezpieczeństwa K1 (np. „nic nie jest jednocześnie zapisywalne i wykonywalne”) — test, który
+    zrobiłby się czerwony, gdyby ją złamać. Brakujące testy dopisane. Skrypt pilnuje, żeby tabela nie została w tyle.
+  - Krok 2: **narzędzia**. Programy, które czytają kod C i szukają typowych błędów (analiza statyczna), przy każdym PR-ze;
+    pomiar, jaką część kodu parserów fuzzing naprawdę odwiedza; fuzzing co noc w GitHub Actions (D2) z zapisem
+    ciekawych przypadków.
+  - Krok 3: **próby włamania** — jak zrobiłby to ktoś, kto przejął jedną część K1 albo podsuwa złośliwe dane: z każdej
+    klatki usługi, ze strefy (złośliwy gość), z sieci (pakiety, DHCP, Wi-Fi), z pendrive'a, podrobiona aktualizacja
+    i stara wersja. Każda próba to test, który zostaje w CI.
+  - Krok 4: **przegląd**. Każde ryzyko z listy ryzyk z terminem „audyt 0.16” i każde zgłoszenie bezpieczeństwa (#231–#238)
+    dostaje decyzję: naprawione teraz, następny audyt (z tematem) albo zaakceptowane (z powodem). Małe naprawy w tym
+    kroku. Na końcu propozycja: ile audytów jeszcze i o czym (D3).
+  - Krok 5: **zależności i dokumenty**. Spis wszystkich obcych części (jądro, musl, biblioteki, pakiety przeglądarki,
+    Mesa, FFmpeg, pliki od producentów kart) ze znanymi lukami sprawdzanymi automatycznie; dokumentacja porównana
+    z kodem; porządki; wydanie 0.16.0.
 
 
 2. STAN KROKÓW (aktualizuje każdy czat: „[w toku: …]” w pierwszym commicie, „[x] PR #n” po scaleniu)
 --------------------------------------------------------------------------------------------------
      Krok                                                      Luki (punkt 5)   Zależy od   Decyzje            Rozmiar  ADR
-[ ]  1  Skala od środka: punkty, czcionki i ikony w każdej      L1–L6            0.15.0      D1, T1–T4, T6      L        0078
-        skali, duże tryby ekranu, testy w wielu rozdzielczościach
-[ ]  2  Pulpit i powłoka w skali i w każdych proporcjach;       L7–L10           1           D5, T7             L        —
-        ekran startowy, tapety
-[ ]  3  Aplikacje K1 w skali i na małych ekranach               L11–L13          1           D4                 L        —
-[ ]  4  Strefy w skali: przeglądarka, ramka, aplikacje Sklepu    L14–L16          1           T5                 L        0079
-[ ]  5  Ustawienia → Ekran: skala, rozdzielczości; skala        L17–L19          1–4         D2, D3             L        —
-        automatyczna; wzorce; porządki; wydanie 0.16.0
-(ADR: 0078 — skala interfejsu, punkty, czcionki w skalach, pamięć ekranu dla dużych trybów (korekta ADR 0012 pkt 2);
-0079 — skala w strefie (wl_output, ułamkowa skala, EDID z wymiarem fizycznym). Kroki 2, 3, 5 bez ADR, chyba że zmienią
+[ ]  1  Mapa granic zaufania; niezmienniki pod testami;         L1–L5            0.15.0      D1, T1, T2         L        0079
+        rejestr ustaleń
+[ ]  2  Analiza statyczna, pokrycie fuzzingu, nocny fuzzing      L6–L9            1           D2, T3, T4         L        —
+[ ]  3  Próby ucieczki: klatki, strefy, sieć, nośniki,           L10–L14          1           T5, T6             L        —
+        aktualizacje
+[ ]  4  Przegląd ryzyk i zgłoszeń; naprawy małe; propozycja      L15–L17          1–3         D3–D5, T7          L        0080
+        serii audytów
+[ ]  5  Zależności i znane luki; dokumentacja zgodna z kodem;    L18–L20          1–4         T8                 L        —
+        porządki; wydanie 0.16.0
+(ADR: 0079 — rejestr i tabela granic jako część procesu (SPEC §13); 0080 — decyzje przeglądu: co przesunięte, co
+zaakceptowane, korekty ADR 0062 i 0064, jeśli przegląd je zmienia. Kroki 2, 3, 5 bez ADR, chyba że naprawa zmieni
 architekturę.)
 
 
 3. KROKI
 --------
-KROK 1: Skala od środka                                                 L · D1, T1–T4, T6 · ADR 0078
-  a. Punkty (T1): przybornik (`src/przybornik/k1_rysuj.c`, `k1_okno.c`, `k1_aplikacja.c`…) i grafika (`src/grafika/`)
-     przyjmują położenia i wymiary w **punktach**; mnożenie przez skalę w jednym miejscu (rysowanie prostokątów, linii,
-     tekstu, ikon, obrazów), bufor okna w pikselach. Skala jako ułamek o stałym mianowniku (np. ×4: 100 % = 4, 125 % = 5 …
-     200 % = 8 — T1), zaokrąglanie do pełnych pikseli według jednej reguły (krawędzie, linie włoskowate: 1 px fizyczny
-     przy każdej skali — T1). Zdarzenia myszy z ekranu wracają do punktów tą samą regułą.
-  b. Czcionki (T2): Z KODU — IBM Plex jako gotowe bitmapy w czterech rozmiarach (`narzedzia/czcionki.c`: Sans 13 i 15,
-     Regular i Medium, Serif 24, Serif Light 64 dla Zegara), rysowane w budowie z FreeType na hoście. Dochodzą bitmapy
-     każdego rozmiaru w każdej skali z tabeli `K1_SKALE` (rekomendacja T2: dalej bitmapy z budowy — w systemie żadnego
-     czytnika plików czcionek; zmierzyć, ile przybywa w rdzeniu, cel < 2 MiB). Wygładzanie liter i podpiksele — jak dziś
-     (bez zmian wyglądu przy 100 %).
-  c. Ikony i kursor: Z KODU — ikony `K1_IK_*` to kreski na siatce 24 × 24 rysowane odległością (`k1_ikony.c`) — skala
-     to parametr; grubość kreski w punktach. Kursor (`k1_rysuj_kursor_rozmiar`, kształty `K1_KURSOR_*`) w każdej skali,
-     obraz kursora na warstwie karty w rozmiarze, który karta przyjmuje (NIEPEWNE: 64 × 64 na i915 — przy 200 % kursor
-     48 px się mieści, ale sprawdzić `DRM_CAP_CURSOR_WIDTH`).
-  d. Ekran — tryby i pamięć (T3): Z KODU — `src/ekran/drm.c` oferuje tryby do 1920 × 1200 (`MAKS_TRYB_SZER`,
-     `MAKS_TRYB_WYS`; preferowany większy — tak, ale nic ponad), bo pamięć ekranu i klientów liczona jest na ten rozmiar
-     (ADR 0012: limit 2 pełnych ekranów na klienta). Dochodzi: limit z trybu (bufor = szer × wys × 4; 2560 × 1600 =
-     16 MiB, 3840 × 2160 = 33 MiB), granica pamięci klatki ekranu i klientów liczona z największego trybu karty przy starcie
-     (nadzorca), najwyżej 4K (T3). Wydajność składania na X230 przy 100 % — bez zmian (pomiar w Zasobach).
-  e. Skala w komunikatach (T4): ekran zna skalę i obszar roboczy w punktach i podaje je klientom (gui, aplikacje,
-     logowanie, VMM-y stref) — nowy typ komunikatu (od 256), zmiana skali w trakcie = ten sam komunikat, klient rysuje się
-     od nowa. Skala zapisana w skarbcu (jak rozdzielczość dziś — Z KODU: „Wybór obowiązuje do wyłączenia komputera”;
-     skala ma zostać — T4) i wybrana przy starcie przed pierwszym obrazem (ekran hasła już w skali).
-  f. Testy w wielu rozdzielczościach (T6): QEMU z kartą `virtio-vga` o zadanym trybie (ZE ŹRÓDEŁ do potwierdzenia:
-     właściwości `xres`, `yres`, `edid` urządzenia virtio-gpu w QEMU 8.2) albo `-vga std` z OVMF; `uruchom-qemu.sh
-     --ekran 2560x1600` (nowa opcja) i skala testowa z dysku-znaku. Test na hoście: `podglad_grafiki` rysuje tekst, ikony
-     i okno w każdej skali (porównanie z obrazami w `testy/wzorce/`, jak wzorce QEMU). `test-m4` przy 1366 × 768 i 100 %
-     bez zmian; nowy przebieg `test-m4` przy 2560 × 1600 i 200 % (pulpit startuje, klik w menu Start w punktach trafia).
-  Dokumenty: ADR 0078 (korekta ADR 0012 pkt 2), WYGLAD (punkty, tabela skal), ekran.md, aplikacje.md (przybornik
-  w punktach), SLOWNIK (skala interfejsu, punkt), TESTY (`--ekran`, wzorce w skalach), RYZYKA (pamięć ekranu).
+KROK 1: Mapa granic zaufania; niezmienniki pod testami; rejestr ustaleń   L · D1, T1, T2 · ADR 0079
+  a. Rejestr ustaleń (T1): nowy `AUDYT.md` (w docs) — tabela „A<numer> | część | ustalenie | waga | dowód | stan | termin”,
+     nad nią zasady (co jest ustaleniem, wagi jak w RYZYKA, kiedy wiersz trafia do repo — D1). RYZYKA zostają rejestrem
+     znanych ograniczeń; AUDYT — tym, co audyt znalazł i co z tym zrobiono; wiersz rejestru może odsyłać do R<nr>.
+  b. Tabela granic zaufania (T2): każde wejście danych z zewnątrz procesu jako wiersz — kanał albo urządzenie, kto
+     nadaje (inna usługa, strefa, sieć, nośnik, plik), kto czyta i w jakiej klatce, parser (plik i funkcja), test na
+     hoście, fuzzer, test negatywny w systemie. Źródło: `K1_SYSTEM`, `K1_APLIKACJE`, `K1_STREFY`, `KANAL_*`
+     (`src/nadzorca/kanaly.h`), grupy komunikatów `k1_kom_*.c`, urządzenia VMM (`K1_URZADZENIA`), formaty
+     (`src/wspolne/k1_*.h`). Wygodnie jako tabela w kodzie testów albo w `AUDYT.md` (w docs) czytana przez skrypt — decyduje
+     T2; `scripts/sprawdz-czytelnosc.py` (albo nowy `sprawdz-audyt.py`) pada, gdy parser w `src/` nie ma wiersza
+     albo wiersz wskazuje nieistniejący test/fuzzer. Z KODU (2026-11-30): 41 fuzzerów (lista `FUZZ` w `Makefile`),
+     80 testów na hoście — NIEPEWNE, które granice ich nie mają (L2).
+  c. Niezmienniki pod testami: dla każdego z 10 niezmienników SKILL §4 i każdego rodzaju testu SPEC §13 — test, który
+     pada, gdy go złamać (nazwa testu w tabeli, sprawdzona próbą: zmiana w kopii obrazu → czerwono). Brakujące — dopisane
+     (np. NIEPEWNE: plik zapisywalny i wykonywalny w `dane_uzytkownika`, nowy wpis w seccomp bez uzasadnienia, log z treścią
+     użytkownika). Wynik w tabeli „niezmiennik → test” w `docs/TESTY.md`.
+  d. Klatki — lista wywołań: przegląd `src/nadzorca/profile.c` — każde wywołanie każdej klatki ma uzasadnienie i jest
+     potrzebne (próba: bez niego test usługi pada); zbędne usunięte; wynik w rejestrze. Tak samo prawa w Landlocku
+     i limity cgroup (pamięć, procesy, rozmiar pliku).
+  e. Testy: `test-m1` (nowe testy w systemie), `make testy-host`, sprawdzenie tabeli w testach czytelności; pełny komplet
+     w CI.
+  Dokumenty: ADR 0079, `AUDYT.md` (w docs) (nowy), TESTY (niezmiennik → test), SLOWNIK (rejestr ustaleń, granica zaufania —
+  jeśli brak), AGENTS.md (ustalenie audytu = wiersz rejestru, zasada D1), skill kons-dev (§7, §10).
 
-KROK 2: Pulpit i powłoka w skali i w każdych proporcjach                  L · D5, T7
-  a. Ekran (`src/ekran/`): ramki okien K1 i stref (pasek 40 px `K1_STREFA_TYTUL` — w punktach), pigułki (głośność, pełny
-     ekran), znak przeciągania, ekran zabezpieczeń (Ctrl+Alt+Del), „Wyłączanie” (`wylaczanie.c`), kursor przy zmianie
-     rozmiaru, margines paneli (`K1_PANEL_MARGINES`), maksymalizacja co do piksela (0.11.0) — przy każdej skali do
-     krawędzi fizycznej.
-  b. Pulpit (`src/gui/`): dolny pasek (wyśrodkowany), górny pasek (pigułka sieci, baterii, dźwięku), menu Start (Z KODU:
-     od 0.11.8 widać 7 aplikacji od dołu — liczba z wysokości ekranu w punktach), ikony pulpitu (siatka z rozmiaru
-     obszaru roboczego; zapis rozmieszczenia w skarbcu — `K1R3` — w punktach, a ikony spoza ekranu po zmianie skali
-     wracają na najbliższe wolne miejsce), okienka (sesje, „Mało pamięci”, dźwięk, bateria, mikrofon, pobranie, zgoda USB,
-     nowa wersja). Proporcje: na 21:9 okienka nie rozciągają się z ekranem; na 4:3 górny pasek mieści wszystkie elementy
-     (zasada: elementy mają stałą szerokość w punktach, rośnie tylko odstęp).
-  c. Logowanie, tryb ratunkowy, ekran awarii: ekran hasła („Zegar”) i ekran ratunkowy (`src/logowanie/`) w skali przed
-     pierwszym pulpitem (skala ze skarbca — przy haśle skarbiec jest jeszcze zamknięty: skala z rozmiaru ekranu, T4
-     kroku 1). Ekran awarii (`DRM_PANIC`, ADR 0059) — czcionka jądra: NIEPEWNE, czy jądro ma większą czcionkę panic dla
-     4K (opcja `DRM_PANIC_SCREEN`/`FONT_*` — sprawdzić w `build/zrodla/linux-*/drivers/gpu/drm/Kconfig`).
-  d. Ekran startowy (T7, D5): Z KODU — obraz GRUB-a 1320 × 780 (`narzedzia/ekran_startowy.c`: „między 16:10 a 16:9 —
-     znak rozciągnięty najwyżej o ~5 %”), `gfxmode=1280x800,1366x768,1280x720,1024x768,auto` (`scripts/wspolne.sh`). Na
-     4:3, 21:9 i ekranach o dużej gęstości znak jest rozciągnięty albo mały. Dochodzi: obraz z tłem, które da się
-     rozciągnąć bez widocznej różnicy, i znak wyśrodkowany w proporcjach ekranu (NIEPEWNE: czy GRUB 2.12 umie
-     `background_image --mode=normal` z wyśrodkowaniem — sprawdzić w dokumentacji GRUB-a; inaczej kilka obrazów według
-     `gfxmode`), przejście od GRUB-a do ekranu K1 bez „skoku” znaku.
-  e. Tapety: Z KODU — tapety liczone w kodzie (`k1_rysuj_tlo`, `K1_TAPETY`), „Glina” od 2026-11-30 wypełnia ekran
-     o każdych proporcjach; reszta — sprawdzić każdą w 4:3, 16:10, 21:9 i 4K (podgląd na hoście `podglad_grafiki W H …`),
-     poprawić te, które się rozciągają. Zdjęcie jako tapeta (ADR 0032) — wypełnienie z przycięciem, jak dziś (sprawdzić
-     przy 21:9); Z KODU: dekoder obrazów daje najwyżej 2560 × 1600 (`K1_DEK_MAKS_W`, `K1_DEK_MAKS_H` w `k1_dekoder.h`) —
-     na 4K tapeta ze zdjęcia byłaby powiększona: granica z największego trybu (jak pamięć ekranu, krok 1d).
-  f. Testy: zrzuty wzorcowe powłoki przy 100 % bez zmian; nowe w 200 % i 4:3 (po „OK”); `test-m4` w dwóch
-     rozdzielczościach, `test-m5` (zgoda USB — okienko), `test-ratunek`, `test-wydanie` (ekran startowy).
-  Dokumenty: WYGLAD (wymiary w punktach, proporcje, ekran startowy), ekran.md, gui.md, logowanie.md, ratunek.md, TESTY.
+KROK 2: Analiza statyczna, pokrycie fuzzingu, nocny fuzzing                L · D2, T3, T4
+  a. Analiza statyczna (T3): Z KODU — w `Makefile`, `scripts/` i CI nie ma żadnego narzędzia analizy statycznej.
+     Dochodzi przy każdym PR-ze: GCC `-fanalyzer` (ten sam kompilator), clang `scan-build` albo `clang-tidy` (wybrane
+     sprawdzenia: bezpieczeństwo, `bugprone-*`, `clang-analyzer-*`), `cppcheck` — NIEPEWNE, które dają mało fałszywych
+     alarmów na naszym kodzie (próba na całości, zapis liczby w ustaleniach). Bez `src/zewnetrzne/`. Fałszywy alarm =
+     komentarz w kodzie z powodem (jak `/* k1: limit — … */`) albo wpis w pliku wyjątków z powodem; prawdziwy = wiersz
+     rejestru i naprawa. Punkt odniesienia w repo: CI pada tylko przy nowym ostrzeżeniu.
+  b. Pokrycie fuzzingu (T4): `llvm-cov` dla każdego z fuzzerów na jego korpusie (Z KODU: korpusy powstają w biegu, w repo
+     ich nie ma — NIEPEWNE, sprawdzić `make fuzz`); próg dla parserów z tabeli granic (propozycja T4: każda funkcja
+     parsera odwiedzona, gałęzie ≥ 80 %); poniżej progu — lepszy słownik, ziarna albo struktura fuzzera. Korpusy
+     minimalne (`-merge=1`) w repo (`testy/host/korpus/<fuzzer>/`), żeby każdy bieg zaczynał od tego, co już znalazł.
+  c. Nocny fuzzing (D2): workflow „Fuzzing nocny” — każdy fuzzer po kolei (np. łącznie 1–2 h dziennie, tyle procesorów
+     naraz, ile ma runner — jak testy QEMU, zasada z 2026-11-22), przy znalezisku: Issue „bezpieczeństwo” z przypadkiem
+     jako załącznik artefaktu i mapą do wiersza tabeli granic; nowe ciekawe przypadki — PR z korpusem raz w tygodniu albo
+     ręcznie. Akcje przypięte skrótem commita (ADR 0056). Dokument `fuzzing-nocny.md` (w katalogu komponentów) (jak robot.md).
+  d. Inne sanitizery na hoście, jeśli tanie: UBSan z `-fsanitize=integer` dla parserów (przepełnienia liczb bez znaku),
+     MSan (NIEPEWNE: wymaga całego kodu z MSan — testy na hoście są małe, może się udać).
+  e. Testy: CI na PR-ze z nowymi krokami; próba: wstawiony błąd (przepełnienie w kopii parsera) — analiza albo fuzzing go
+     łapie (zapis w ustaleniach, potem cofnięty).
+  Dokumenty: TESTY (warstwy 1, 4 — narzędzia, pokrycie, nocny fuzzing), ZALEZNOSCI (narzędzia budowy), komponenty
+  (`fuzzing-nocny.md`), AUDYT (ustalenia narzędzi).
 
-KROK 3: Aplikacje K1 w skali i na małych ekranach                         L · D4
-  a. Każda aplikacja (Z KODU: okna o stałym rozmiarze w pikselach — Zegar 540, Kalkulator 360, Zasoby 560, Instalator
-     640, Ustawienia i Sklep 720, Notatki 800 szerokości; Pliki, Podgląd, Wybór pliku — `SZER`) przechodzi na punkty
-     (wymiary w tabeli wymiarów aplikacji, zasada 5). Elementy przybornika (przycisk, pole, menu, segment, przewijana lista,
-     okienko pytania przy przeciąganiu, zaznaczanie) — już w punktach po kroku 1; tu własne rysowanie aplikacji (sekcje
-     Ustawień, kafelki Sklepu, wykresy Zasobów, tarcza Zegara, siatka Plików).
-  b. Obrazy w pełnej ostrości: Podgląd (`skala.c`, `k1_skaluj`) i miniatury Plików liczone w pikselach ekranu (zdjęcie przy
-     200 % ma dwa razy więcej szczegółów, nie powiększony obraz); prośba do dekodera obrazów o rozmiar w pikselach.
-  c. Mały ekran (D4): obszar roboczy w punktach może być mniejszy niż okno (1024 × 768 przy 100 %, 1280 × 800 przy 150 % =
-     853 × 533 punktów). Rekomendacja D4 A: okno nie większe niż obszar roboczy, treść, która się nie mieści, przewijana
-     (Ustawienia, Sklep, Notatki, Pliki), a skala automatyczna (D2) nie schodzi poniżej obszaru roboczego 1024 × 640
-     punktów (T1).
-  d. Opis ekranu (ADR 0045): położenia elementów w opisie w punktach — testy (`q.klik_w`) działają w każdej skali bez
-     zmian; `k1qemu.py` przelicza na piksele.
-  e. Testy: `test-m4` (scenariusze aplikacji) przy 100 % i 200 %, `test-pliki`, `test-wzorce` (100 % bez zmian, nowe
-     wzorce aplikacji w 200 % — po „OK”).
-  Dokumenty: aplikacje.md, WYGLAD (wymiary okien w punktach), TESTY.
+KROK 3: Próby ucieczki: klatki, strefy, sieć, nośniki, aktualizacje        L · T5, T6
+  a. Z klatki (T5): program testowy w klatce każdej usługi i aplikacji (Z KODU: `TEST_PROBA` jest, `t_proby` sprawdza
+     wybrane próby) — katalog prób jako tabela: wywołania spoza listy, ścieżki (Landlock), `/proc` innych procesów,
+     ptrace, sygnały do innych UID, memfd bez pieczęci, kanały innych usług (komunikat z cudzym UID), wyczerpanie pamięci,
+     procesów i deskryptorów, zapis pliku ponad limit, `execve` z memfd. Każda próba w każdej klatce — wynik: zablokowane
+     (kod 159 albo EPERM/EACCES), nigdy „udało się”. Klatka bez wiersza w katalogu = test pada.
+  b. Ze strefy (T6): złośliwy gość (Z KODU: tryby 1–4 `zlosliwy_gosc()` w strefie próbnej) — dochodzą tryby na urządzenia
+     bez fuzzera (L11): rejestry virtio-mmio poza zakresem, kolejki z pętlami i ogromnymi długościami na każdym urządzeniu,
+     polecenia 2D karty, dysk strefy (sektory poza dyskiem), wejście, konsola, vsock (porty spoza listy, zalew połączeń —
+     #208); pośrednik grafiki i dekoder filmów — prośby spoza tabel; strefa, która nie oddaje balonu. VMM nie może paść
+     inaczej niż kodem „złośliwy gość”, K1 żyje dalej, inne strefy też.
+  c. Z sieci: z drugiej maszyny w QEMU (Z KODU: `test-siec.sh` ma serwer DHCP po drugiej stronie) — skan portów TCP/UDP
+     (nic nie nasłuchuje, ADR 0039), złe pakiety DHCP i NTP (fuzzing jest — tu cały proces w klatce), ICMP (jądro nie
+     odpowiada), ARP; Wi-Fi z `mac80211_hwsim` — złośliwe ramki beacon i odpowiedzi (`test-wifi.sh`), EAPOL ze złym MIC.
+  d. Z nośnika: pendrive ze złośliwym FAT-em i obrazem (Z KODU: `test-pendrive.sh`, fuzzing `fat`, `pendrive`, `dekoder`)
+     — tu dochodzą: GPT pendrive'a z pułapkami (R34), pendrive, który znika w trakcie czytania, plik ponad limit.
+  e. Z aktualizacji: ogłoszenie i paczka podrobione, stare (replay), z przyszłości, z innej generacji, katalog Sklepu
+     i obraz aplikacji ze złym drzewem — Z KODU: część jest w `test-aktualizacja-siec`, `test-sklep`, `test-tpm`; brakujące
+     dopisane (lista w kroku), wynik w tabeli granic.
+  f. Testy: wszystkie próby jako testy w CI (nowe przebiegi w istniejących skryptach albo `scripts/test-proby.sh`), czas
+     całego kompletu w CI zapisany (zasada 2026-11-22: po tyle naraz, ile procesorów).
+  Dokumenty: TESTY (katalog prób), AUDYT (wyniki), RYZYKA (przy próbach, które coś zmieniły), komponenty dotkniętych usług.
 
-KROK 4: Strefy w skali                                                   L · T5 · ADR 0079
-  a. Kompozytor strefy (T5): Z KODU — `wl_output.scale` = 1 (`src/strefa/kompozytor/interfejsy.c`),
-     `set_buffer_scale` przyjęte i pominięte (`powierzchnia.c`: „the zone shows 1:1”). Dochodzi: skala całkowita przez
-     `wl_output.scale` i `wl_surface.set_buffer_scale` (200 %), ułamkowa przez `wp_fractional_scale_v1` + `wp_viewporter`
-     (125, 150, 175 % — ZE ŹRÓDEŁ do potwierdzenia: Firefox i GTK 3 w Debianie 13 — która wersja ESR obsługuje
-     fractional-scale-v1 i czy domyślnie; NIEPEWNE), nowe interfejsy jako wiersze `K1_INTERFEJSY`, parsery czyste
-     z fuzzingiem. Zmiana skali w trakcie: nowe zdarzenia `preferred_scale` bez ponownego otwierania sesji.
-  b. VMM i EDID: Z KODU — EDID z dokładnym rozmiarem okna (`src/strefa/edid.c`, od 0.11.0); dochodzi wymiar fizyczny
-     z gęstości K1 (GTK nie zgaduje skali z EDID — NIEPEWNE), okno sesji w pikselach (rozmiar w punktach × skala), pamięć
-     bufora strefy przy 2560 × 1600 i 4K (szybka grafika: `K1_POSR_PAMIEC`, dekoder filmów — limity rozmiaru klatki).
-  c. Ramka i paski: pasek tytułu sesji, przyciski, kropka i linia koloru sesji, znak mikrofonu, głośnika, karty — w skali
-     (ekran `strefy.c`, `strefy_dzwiek.c`); pełny ekran, przeciąganie plików na okno (`UPUSC` — położenie w pikselach
-     gościa), schowek, kursor nad oknem sesji (kursor gościa w skali — `wl_pointer` z rozmiarem kursora).
-  d. Aplikacje ze Sklepu (Discord, od 0.14.0): Electron — ta sama droga Waylanda (NIEPEWNE: Electron i ułamkowa skala —
-     sprawdzić na stanowisku).
-  e. Testy: stanowisko na hoście (`K1_EKRAN=2560x1600 K1_SKALA=150 scripts/stanowisko.sh` — nowe zmienne): Firefox
-     rysuje w skali, tekst ostry (zrzut), kliknięcie trafia; `test-strefa` (strefa próbna przy 200 %), `test-pobrane`,
-     `test-most`; fuzzing nowych interfejsów kompozytora. Firefox na sprzęcie — właściciel (Zephyrus: 150 %).
-  Dokumenty: ADR 0079, strefa.md (kompozytor, EDID), raptor-bridge.md (bez zmian — sprawdzić), TESTY (stanowisko),
-  RYZYKA (nowe parsery kompozytora).
+KROK 4: Przegląd ryzyk i zgłoszeń; naprawy małe; propozycja serii audytów   L · D3–D5, T7 · ADR 0080
+  a. Przegląd: każdy wiersz `docs/RYZYKA.md` z terminem „0.16” (Z KODU: 35 wierszy) i każde zgłoszenie „bezpieczeństwo”
+     (#231 jądro, #232 VMM i łącznik, #233 poprawki Firefoksa, #234 nadzorca jako root, #237 obcy kod obok K1, #238 sieć)
+     oraz punkty z DO_ZROBIENIA („0.16 Audyt”) dostają decyzję (T7): **teraz** (mała zmiana, ten krok), **następny audyt**
+     (temat i szacowany rozmiar) albo **zaakceptowane** (powód, kto zdecydował — właściciel przy decyzji produktowej).
+  b. Naprawy małe — propozycje do przeglądu w kroku (NIEPEWNE — rozmiar ocenia krok): #182 (test „tylko przekazane
+     deskryptory” zawsze mówi „OK”), radio Wi-Fi przy kablu (D4), koniec ogłoszenia formatu 1 (D5, ADR 0056 T1),
+     Bank i Prywatna bez sieci lokalnej (#238 p. 3 — reguła w `k1_siec_dla_strefy`), węższe listy pośrednika grafiki
+     (R100), wyniki kroków 1–3 o wadze „średnia”.
+  c. Duże — tylko plan, nie kod (następne audyty): nadzorca w klatce (własny seccomp, mniej capabilities, dane z zewnątrz
+     w usługach — #234), łącznik SOCKS5/DNS i GPU 3D w osobnych procesach (#232), kCFI w jądrze (ADR 0062 pkt 2, R11),
+     DNS przez TLS (#238 p. 1), wymiana albo wyłączenie i965 (#237 p. 3), pilne wydanie przy poprawce Firefoksa (#233),
+     ścieżka klawiszy hasła (#236 p. 3).
+  d. Propozycja serii (D3): kolejne audyty z tematami z rejestru (np. „Audyt — izolacja” po 0.18: nadzorca w klatce,
+     osobne procesy w VMM; „Audyt — jądro”: kCFI, opcje osiągalne z zewnątrz, mniej sterowników; „Audyt — zewnętrzny”:
+     przegląd kogoś spoza projektu, jeśli właściciel zechce) i warunek 1.0 (ADR 0068 pkt 2) — do decyzji właściciela;
+     zapis w `docs/DO_ZROBIENIA.txt` (mapa drogi).
+  e. Testy: każda naprawa z testem, który bez niej pada; test-m1, skrypty zmienianej części, pełny komplet w CI.
+  Dokumenty: ADR 0080, RYZYKA (każdy przejrzany wiersz: nowy termin albo „zaakceptowane”), AUDYT, DO_ZROBIENIA (mapa
+  drogi z propozycją serii, „0.16 Audyt” → „Następne audyty”), zgłoszenia na GitHubie (komentarz z decyzją, zamknięcie
+  tych naprawionych).
 
-KROK 5: Ustawienia → Ekran; skala automatyczna; wzorce; porządki; wydanie  L · D2, D3
-  a. Ustawienia → Ekran (D3 — szkice): „Skala” jako przyciski jak rozdzielczości (Z KODU, WYGLAD: przyciski 152 × 36
-     w rzędach po 3; zalecana z dopiskiem „zalecana”), rozdzielczości także ponad 1920 × 1200 (krok 1d); zmiana skali —
-     od razu, bez okienka „Czy zachować?” (rozdzielczość, przy której obraz znika, ma dziś swoje zabezpieczenie — sprawdzić);
-     skala i rozdzielczość pamiętane (krok 1e).
-  b. Skala automatyczna (D2): przy pierwszym starcie na danym ekranie — z gęstości (EDID: wymiar w mm, ZE ŹRÓDEŁ: bajty 21–22
-     EDID w cm, deskryptor DTD w mm — sprawdzić, który pewniejszy) tabela gęstość → skala (np. < 130 ppi: 100 %, 130–160:
-     125 %, 160–190: 150 %, 190–220: 175 %, > 220: 200 % — T1, z ograniczeniem obszaru roboczego z kroku 3c); bez EDID
-     (maszyna wirtualna, obraz z firmware) — 100 %. Nowy ekran (inny EDID) — skala dla niego od nowa.
-  c. Zrzuty wzorcowe: pulpit, okna K1, Ustawienia → Ekran — przy 100 % (bez zmian) i 200 %, jasny i ciemny; pulpit
-     w 4:3 i 21:9 — pokazane właścicielowi jako „przed / po” i przyjęte po „OK”.
-  d. Porządki (zasada 2 — MINOR): stałe w pikselach, które zostały (sprawdzenie skryptem: liczby wymiarów poza tabelami
-     wymiarów — NIEPEWNE, czy da się to sprawdzić automatycznie), przegląd „Tymczasowe”; wynik w CHANGELOG („Porządki”).
-  e. Wydanie: lista „co sprawdzić” w DO_ZROBIENIA punkt 4 (Zephyrus: skala zalecana, ostrość, menu Start, przeglądarka
-     w 150 %; MacBook Retina; X230 — nic się nie zmieniło; maszyna wirtualna 1024 × 768 — okna się mieszczą; monitor
-     zewnętrzny 4K, jeśli jest), plan do docs/archiwum/, CHANGELOG z „Opis w K1:”, VERSION 0.16.0 (jeśli robot zajął
-     numer — następny wolny), README („Co już jest”: ekrany o dużej gęstości).
-  Dokumenty: WYGLAD (Ustawienia → Ekran), aplikacje.md (Ustawienia), README, CHANGELOG, skill kons-dev (punkty i skala
-  w przepisie „Nowa aplikacja” i „Wygląd”).
+KROK 5: Zależności i znane luki; dokumentacja zgodna z kodem; porządki; wydanie   L · T8
+  a. Spis zależności (T8): każda obca część z wersją i źródłem — `docs/ZALEZNOSCI.md` ma je opisem; dochodzi plik
+     maszynowy (np. `zaleznosci.txt` (w docs) albo SBOM w formacie SPDX/CycloneDX — wybiera T8) budowany z tabel, które już
+     są (`jadro/wersja.env`, `musl/wersja.env`, `strefy/baza.txt`, `strefy/przegladarka.txt`, `src/zewnetrzne/*/zrodla.txt`,
+     `jadro/oprogramowanie-kart.txt`) — zasada 5, bez przepisywania.
+  b. Znane luki: sprawdzanie spisu w bazie znanych luk (ZE ŹRÓDEŁ do potwierdzenia: OSV.dev ma API i dane Debiana; jądro —
+     CVE linii stabilnej) — w nocnym workflow z kroku 2 albo w robocie; wynik: Issue przy luce w części, której robot nie
+     aktualizuje (Wuffs, Monocypher, Mesa, FFmpeg, libva/i965, musl). NIEPEWNE: dostęp z CI do bazy (sieć Actions —
+     otwarta; z kontenera Claude — nie).
+  c. Dokumentacja zgodna z kodem: każdy `docs/komponenty/*.md` porównany z kodem (kanały, klatka, uprawnienia, testy —
+     to, co sprawdza `sprawdz-czytelnosc`, plus treść), SLOWNIK (pojęcia z kodu bez wiersza), TESTY (mapa skryptów),
+     ARCHITEKTURA; rozbieżności — poprawione, ważne — wiersz rejestru.
+  d. Porządki (zasada 2 — MINOR): co usunąć, scalić, uprościć; przegląd „Tymczasowe”; wynik w CHANGELOG („Porządki”).
+  e. Wydanie: lista „co sprawdzić” w DO_ZROBIENIA punkt 4 (audyt prawie niewidoczny — tylko to, co zmieniły naprawy:
+     np. Wi-Fi przy kablu), plan do docs/archiwum/, CHANGELOG z „Opis w K1:”, VERSION 0.16.0 (jeśli robot zajął numer —
+     następny wolny), raport audytu dla właściciela (podsumowanie rejestru: ile ustaleń, ile naprawionych, co dalej).
+  Dokumenty: ZALEZNOSCI, AUDYT, komponenty, SLOWNIK, TESTY, ARCHITEKTURA, README („Co już jest”: audyt 0.16), skill
+  kons-dev (narzędzia audytu w §7), CHANGELOG.
 
 
 4. DECYZJE
 ----------
-Podjęte przez właściciela (2026-11-30, rozmowa): 0.16 „Rozdzielczość” — różne rozdzielczości i proporcje ekranu (ADR 0068).
-[!] D1 (krok 1) Skale do wyboru: A — 100, 125, 150, 175, 200 % (rekomendacja: jak Windows; 150 % to skala ekranu
-    Zephyrusa 14, 125 % — laptopów 15,6" z 1920 × 1080); B — tylko 100 i 200 % (prościej, ale na Zephyrusie wszystko
-    albo za małe, albo za duże).
-[!] D2 (krok 5) Skala na nowym ekranie: A — K1 wybiera ją sam z rozmiaru i gęstości ekranu, Ty możesz zmienić
-    w Ustawieniach (rekomendacja); B — zawsze 100 %, dopóki nie zmienisz.
-[!] D3 (krok 5) Wygląd Ustawień → Ekran ze skalą — szkice do wyboru.
-[!] D4 (krok 3) Okna aplikacji K1 na małym ekranie: A — okno nie większe niż ekran, a to, co się nie mieści, przewijane
-    (rekomendacja: mała zmiana, działa wszędzie); B — okna aplikacji K1 zmieniają rozmiar przeciąganiem brzegu, jak okna
-    sesji (z „Później”: „zmiana rozmiaru okien aplikacji K1” — większa zmiana, każda aplikacja musi umieć każdy rozmiar).
-[!] D5 (krok 2) Ekran startowy przy włączaniu na ekranach o innych proporcjach: A — znak K1 wyśrodkowany, tło rozciąga
-    się bez widocznej różnicy (rekomendacja); B — kilka obrazów według proporcji ekranu (więcej plików w K1-EFI).
+Podjęte przez właściciela (2026-11-30, rozmowa): 0.16 to pierwszy z serii audytów, „weryfikacja wstępna” (ADR 0068).
+[!] D1 (krok 1) Opis znalezionych luk w publicznym repo: A — luka „wysoka” trafia do rejestru dopiero po naprawie
+    (do tego czasu: prywatne zgłoszenie GitHub Security Advisory albo sama informacja w czacie); średnie i niskie — od razu
+    (rekomendacja: repo jest publiczne — opis otwartej luki to instrukcja dla innych); B — wszystko od razu do rejestru.
+[!] D2 (krok 2) Nocny fuzzing w GitHub Actions: A — codziennie, łącznie ok. 1–2 h (rekomendacja: minuty bezpłatne dla
+    publicznego repo, fuzzing znajduje błędy z czasem); B — tylko ręcznie przed wydaniem MINOR.
+[!] D3 (krok 4) Seria audytów: ile jeszcze, o czym i kiedy 1.0 — czat pokaże propozycję z rejestru; Ty wybierasz.
+[!] D4 (krok 4) Wi-Fi przy kablu (#231 p. 4): A — gdy kabel jest podłączony i działa, radio Wi-Fi wyłącza się samo,
+    po wyjęciu kabla wraca (rekomendacja: mniej kodu jądra słucha powietrza, mniej prądu); B — zostaje jak dziś.
+[!] D5 (krok 4) Koniec ogłoszenia formatu 1 (`k1-ogloszenie.bin`, dla K1 do 0.12.x — ADR 0056 T1): A — od 0.16.0
+    „Ogłoszenie dnia” podpisuje już tylko format 2 (rekomendacja, jeśli żaden Twój komputer nie ma już K1 0.12.x —
+    taki K1 trzeba będzie zaktualizować z pendrive'a); B — zostaje do następnego audytu. (Po
+    przeprowadzce K1 do 0.12.x pytają tylko stare repozytorium — jak długo ono podpisuje, ustala D4 planu 0.15.0.)
 
 Decyzje techniczne (ADR — decyduje czat kroku, Ty dostajesz krótkie wyjaśnienie):
-  T1 (kroki 1, 3, 5) Punkty: zapis skali (ułamek o stałym mianowniku), reguła zaokrąglania, linie 1 px, najmniejszy
-     obszar roboczy w punktach, tabela gęstość → skala.
-  T2 (krok 1) Czcionki: bitmapy z budowy w każdej skali (rekomendacja — bez czytnika czcionek w systemie) czy rasteryzator
-     w K1 (obcy kod, parser plików czcionek); rozmiar rdzenia.
-  T3 (krok 1) Pamięć ekranu dla dużych trybów: granice klatek ekranu i klientów z największego trybu, najwyżej 4K;
-     korekta ADR 0012 pkt 2.
-  T4 (krok 1) Komunikat skali i obszaru roboczego; gdzie skala jest zapamiętana (skarbiec — także przed hasłem?).
-  T5 (krok 4) Skala w strefie: `wl_output.scale`, `wp_fractional_scale_v1`, `wp_viewporter`; EDID; pamięć buforów.
-  T6 (krok 1) Testy w wielu rozdzielczościach: urządzenie QEMU, OVMF, opcja `--ekran`, skala testowa z dysku-znaku.
-  T7 (krok 2) Ekran startowy GRUB-a: jeden obraz z wyśrodkowaniem czy kilka; `gfxmode` dla ekranów o dużej gęstości.
+  T1 (krok 1) Rejestr ustaleń: `AUDYT.md` (w docs), kolumny, wagi, numeracja A<n> wspólna dla całej serii, związek z RYZYKA.
+  T2 (krok 1) Tabela granic zaufania: gdzie (dokument czytany przez skrypt czy tabela w kodzie testów), jak skrypt
+     znajduje parsery w `src/` (funkcje `*_sprawdz`, grupy `k1_kom_*`, urządzenia VMM).
+  T3 (krok 2) Narzędzia analizy statycznej: które, z jakimi sprawdzeniami, punkt odniesienia, format wyjątków.
+  T4 (krok 2) Pokrycie fuzzingu: narzędzie, próg, korpusy w repo (rozmiar), słowniki.
+  T5 (krok 3) Katalog prób ucieczki z klatki: tabela prób × klatki w programie testowym.
+  T6 (krok 3) Nowe tryby złośliwego gościa: które urządzenia, jak test rozpoznaje „VMM się obronił”.
+  T7 (krok 4) Kryteria „teraz / następny audyt / zaakceptowane” (rozmiar zmiany, waga, czy zmienia architekturę).
+  T8 (krok 5) Format spisu zależności i źródło danych o znanych lukach.
 
 
-5. LUKI (co dziś brakuje — Z KODU, 2026-11-30, chyba że napisano inaczej; krok 1 sprawdza je po 0.15 jeszcze raz)
---------------------------------------------------------------------------------------------------------------
+5. LUKI (co dziś brakuje — Z KODU, 2026-11-30, chyba że napisano inaczej; krok 1 sprawdza je po 0.15.0 jeszcze raz)
+------------------------------------------------------------------------------------------------------------------
 Krok 1:
-  L1 Wymiary w pikselach w całym kodzie rysującym (przybornik, gui, ekran, aplikacje, logowanie).
-  L2 Czcionki: bitmapy w 4 rozmiarach (13, 15, 24, 64 px), jedna skala.
-  L3 Kursor w jednym rozmiarze (NIEPEWNE: rozmiar warstwy kursora na i915 i amdgpu).
-  L4 Tryby ekranu do 1920 × 1200 (poza preferowanym), pamięć ekranu i klientów liczona na ten rozmiar (ADR 0012).
-  L5 Brak komunikatu skali; rozdzielczość pamiętana tylko do wyłączenia komputera.
-  L6 Testy QEMU w jednej rozdzielczości (1366 × 768 / domyślna karty); brak opcji ekranu w `uruchom-qemu.sh` (NIEPEWNE).
+  L1 Nie ma rejestru ustaleń audytu (zapis audytu 0.8.5 usunięty przez ADR 0067); ryzyka są w RYZYKA (118 wierszy, 35
+     z terminem „0.16”).
+  L2 Nie ma jednej tabeli granic zaufania; fuzzery (41) i testy (80) są, ale nic nie sprawdza, że każdy parser ma swój.
+  L3 SKILL §4 mówi „każdego niezmiennika pilnuje test” — nie ma mapy niezmiennik → test ani próby, że test naprawdę pada.
+  L4 Listy wywołań klatek (`profile.c`) rosły z każdą wersją — nikt nie sprawdził całości, czy każde jest jeszcze potrzebne.
+  L5 SPEC §13 wymienia rodzaje testów — nie ma zestawienia, które części mają które.
 Krok 2:
-  L7 Ramki, paski, menu Start, okienka, ekran zabezpieczeń i „Wyłączanie” w pikselach; siatka ikon pulpitu i zapis
-     rozmieszczenia (`K1R3`) w pikselach.
-  L8 Ekran startowy GRUB-a 1320 × 780 rozciągany do trybu (`gfxmode` do 1366 × 768).
-  L9 Tapety poza „Gliną” — NIEPEWNE, czy wypełniają 4:3 i 21:9 bez rozciągania.
-  L10 Ekran hasła i ratunkowy przed skarbcem — bez wiedzy o skali.
+  L6 Brak analizy statycznej (Makefile, skrypty, CI).
+  L7 Pokrycie fuzzingu niezmierzone; korpusy nie w repo (NIEPEWNE).
+  L8 Fuzzing biegnie tylko krótko w testach (NIEPEWNE: jak długo każdy — sprawdzić `make fuzz`); brak długich biegów.
+  L9 Brak sprawdzenia przepełnień liczb bez znaku (UBSan `integer`) — NIEPEWNE, sprawdzić flagi testów na hoście.
 Krok 3:
-  L11 Okna aplikacji o stałym rozmiarze w pikselach; na 1024 × 768 Notatki (800) i Ustawienia (720 × 520) mieszczą się
-      ledwo, przy skali ułamkowej — nie.
-  L12 Podgląd i miniatury Plików skalowane do rozmiaru w pikselach okna 1:1.
-  L13 Opis ekranu dla testów w pikselach.
+  L10 Próby z klatki (`t_proby`) obejmują wybrane wywołania — nie każdą klatkę i nie każdy rodzaj próby.
+  L11 Fuzzery VMM: kolejki, vsock, balon, polecenia 3D, dźwięk, pliki strefy, łącznik — bez fuzzera (NIEPEWNE, część może
+      być pokryta przez `fuzz_virtq`): polecenia 2D karty, dysk strefy, wejście, konsola, rejestry mmio (#232).
+  L12 Brak testu „zalewu” połączeń ze strefy po naprawie #208 (awaria gościa przy 48 połączeniach).
+  L13 Brak skanu portów i złośliwych ramek Wi-Fi z zewnątrz w CI (NIEPEWNE: `test-wifi` może mieć część).
+  L14 Testy podrobionej aktualizacji rozproszone w kilku skryptach — brak listy, co jest sprawdzone.
 Krok 4:
-  L14 Kompozytor strefy: skala 1, `set_buffer_scale` pominięte, brak ułamkowej skali i viewportera.
-  L15 EDID strefy bez wymiaru fizycznego dopasowanego do skali (NIEPEWNE).
-  L16 Ramka sesji (pasek 40 px) w pikselach.
+  L15 35 wierszy RYZYKA z terminem „0.16” i 7 zgłoszeń „bezpieczeństwo” bez decyzji, co dalej.
+  L16 #182 otwarte (test mówi „OK” przy błędzie); #272, #208 (strefy w CI) — sprawdzić, czy to błąd w K1.
+  L17 Mapa drogi po 0.18 to „kolejne audyty” bez tematów (ADR 0068).
 Krok 5:
-  L17 Ustawienia → Ekran: tylko rozdzielczość („do wyłączenia komputera”), bez skali.
-  L18 Brak skali automatycznej (gęstość ekranu z EDID nie jest czytana).
-  L19 Porządki MINOR, wzorce w skalach, README, CHANGELOG, VERSION.
+  L18 `docs/ZALEZNOSCI.md` opisuje zależności prozą; brak spisu maszynowego i sprawdzania znanych luk dla części, których
+      robot nie aktualizuje.
+  L19 Opisy komponentów sprawdzane tylko co do istnienia i kanałów — treść mogła zostać w tyle.
+  L20 Porządki MINOR, CHANGELOG, VERSION, README.
 
 
-6. NIE W TEJ WERSJI (→ „Później” w docs/DO_ZROBIENIA.txt)
----------------------------------------------------------
-  - Drugi monitor (dwa ekrany naraz, pulpit rozciągnięty albo powielony); ekran w pionie (obrót).
-  - Różna skala na dwóch ekranach; zmiana skali okna jednej sesji osobno.
-  - Zmiana rozmiaru okien aplikacji K1 przeciąganiem i przyciąganie do połowy ekranu (jeśli D4 = A).
-  - Częstotliwość odświeżania (120/165 Hz) do wyboru w Ustawieniach; HDR.
-  - Czcionki wektorowe w systemie (rasteryzator) — jeśli T2 wybierze bitmapy.
+6. NIE W TEJ WERSJI (→ następne audyty albo „Później” w docs/DO_ZROBIENIA.txt)
+------------------------------------------------------------------------------
+  - Przebudowy izolacji: nadzorca w klatce (#234), łącznik i GPU 3D w osobnych procesach (#232), wymiana i965 (#237).
+  - Jądro: kCFI (ADR 0062), mniej sterowników osiągalnych z zewnątrz (#231), ochrona „piętro niżej” (po 1.0).
+  - DNS przez TLS/HTTPS w łączniku (#238 p. 1); pilne wydanie przy poprawce Firefoksa (#233).
+  - Audyt zewnętrzny (ktoś spoza projektu) — jeśli właściciel zechce (D3).
+  - Formalna weryfikacja parserów (np. przepisanie na Wuffs albo Rust — SPEC §2.7 dopuszcza Rust przez ADR).
 
 
 7. RYZYKA (wiersze w docs/RYZYKA.md — zmienia krok, który je dotyka)
 -------------------------------------------------------------------
-  - Większa pamięć ekranu i buforów klientów (4K: 33 MiB na bufor) — na laptopie 4 GB (IdeaPad) mniej pamięci dla stref;
-    granica z największego trybu karty, nie stała.
-  - Nowe parsery w kompozytorze strefy (ułamkowa skala, viewporter) — granica ze złośliwym gościem: fuzzing, wiersze
-    w tabeli granic z audytu 0.15.
-  - Skala zmienia położenia kliknięć — błąd w przeliczaniu = kliknięcie w złe miejsce (np. „Usuń” zamiast „Anuluj”):
-    jedna funkcja przeliczania, testy po nazwach elementów w każdej skali.
-  - Większe bitmapy czcionek — większy rdzeń (zmierzyć).
+  - Audyt może znaleźć lukę „wysoką” w części, której naprawa to przebudowa (np. nadzorca) — wtedy najmniejsze
+    zabezpieczenie od razu (wyłączenie funkcji, dodatkowe sprawdzenie), przebudowa w następnym audycie; decyzja z
+    właścicielem.
+  - Nowe kroki CI (analiza, pokrycie) wydłużają czas PR-a — zmierzyć; analiza tylko zmienionych plików, jeśli za długo.
+  - Fałszywe alarmy narzędzi kuszą, żeby je wyłączać hurtem — każdy wyjątek z powodem w kodzie (zasada z kroku 2).
+  - Publiczny rejestr: opis luki przed naprawą (D1).
 
 
 USTALENIA Z WYKONANIA (dopisuje czat po każdym kroku)

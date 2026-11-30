@@ -1,304 +1,391 @@
-K1 — PLAN WERSJI 0.15.0 „AUDYT: WERYFIKACJA WSTĘPNA” (nowy temat z mapy drogi: 0.15, pierwszy audyt serii — ADR 0068)
-=====================================================================================================================
+K1 — PLAN WERSJI 0.15.0 „NOWE REPOZYTORIUM” (nowy temat z mapy drogi: 0.15, ADR 0068, 0069)
+=========================================================================================
 
-Data: 2026-11-30 (porządek w planie: ADR 0035). Plan napisany na prośbę właściciela (rozmowa z 2026-11-30, po
-kroku 2a planu 0.14.0): „Wersja 0.15.0 to będzie pierwszy z serii audytów, skupiający się na weryfikacji wstępnej”.
-Kierunek i kolejność wersji: ADR 0068. Kolejność: 0.14.0 „Aplikacje” → 0.14.5 „Uniwersalizm” → 0.15.0 — ten plan zaczyna
-się po wydaniu 0.14.5. Razem z nim powstały plany 0.16.0, 0.17.0 i 0.18.0.
-Wersja stoi (w chwili pisania) na 0.13.5 + kroki 1a, 1b i 2a planu 0.14.0. Przed tym planem wejdą jeszcze Discord, UDP
-w Raptor Bridge (0.14.0) i instalacja obok innego systemu, AMD, gładziki I2C, nowe karty Wi-Fi (0.14.5) — audyt obejmuje
-też je (pierwszy czat sprawdza luki jeszcze raz).
+Data: 2026-11-30 (porządek w planie: ADR 0035). Podstawa: plan „Nowe repozytorium” napisany tego samego dnia jako
+0.18.0 (ADR 0068) i zmiana kolejności z rozmowy z 2026-11-30: „Migrację na nowe repozytorium dodaj jednak po wydaniu
+wersji 0.14.5 — jako plan wersji 0.15.0”, z dwoma uzupełnieniami: (1) język planów bardziej bezosobowy, bez wzmianek
+„decyzja właściciela”, zastąpionych nomenklaturą projektową; (2) README w nowym repozytorium jest nowy i pisze go
+opiekun projektu. Kolejność wersji (ADR 0069): 0.14.0 „Aplikacje” → 0.14.5 „Uniwersalizm” → 0.15.0 (ten plan) →
+0.16.0 „Audyt” → 0.17.0 „Rozdzielczość” → 0.18.0 „Muzyka i PDF”. Ten plan zaczyna się po wydaniu 0.14.5.
+Stan w chwili pisania: 0.13.5 + kroki 1a, 1b i 2a planu 0.14.0. Pierwszy porządek w dokumentacji: 2026-11-29 (ADR 0067:
+SPEC w wersji 2, żywe dokumenty bez nazw etapów M, krótka historia 0.1–0.7); ADR-y i zamknięte plany zostały wtedy
+celowo („są uzasadnieniem działania systemu”) — ten plan rozstrzyga, co z nich przechodzi do nowego repozytorium.
 Ten plik jest SAMODZIELNY: cel, kroki, ich stan, luki (punkt 5) i decyzje (punkt 4). Mapa drogi: docs/DO_ZROBIENIA.txt.
-Plik jest planem, nie specyfikacją: każdy krok ze zmianą architektury ustala swój ADR (od 0076 — 0068 to mapa drogi,
-0069–0075 biorą plany 0.14.0 i 0.14.5; numery w tabeli niżej są przewidywane, biorą je kroki po kolei).
+Plik jest planem, nie specyfikacją: każdy krok ze zmianą architektury ustala swój ADR (od 0077 — 0069 to zmiana
+kolejności, 0070–0076 przewidują plany 0.14.0 i 0.14.5; numery w tabeli niżej są przewidywane, biorą je kroki po kolei).
+Styl: plan napisany już według zasad z kroku 2c (bezosobowo, „decyzja projektowa” zamiast „decyzja właściciela”) —
+jako wzór dla kolejnych planów.
 
 
 CEL WERSJI (jednym akapitem)
 ----------------------------
-Po 0.15.0 wiemy — z dowodami, nie z pamięci — **czy K1 robi to, co obiecuje jego dokumentacja**, i mamy narzędzia, które
-to sprawdzają przy każdej następnej zmianie. Każda granica zaufania (kanał, parser, urządzenie strefy, plik z zewnątrz,
-pakiet z sieci) jest w jednej tabeli z testem i fuzzingiem, który ją pilnuje; każdy z dziesięciu niezmienników ma test,
-który by padł, gdyby niezmiennik złamać; kod sprawdza analiza statyczna, a fuzzing ma zmierzone pokrycie i biegnie co noc.
-Pierwsze próby ucieczki (z każdej klatki, ze strefy, z sieci, z pendrive'a, z podrobionej aktualizacji) są powtarzalnymi
-testami. Wynik to **rejestr ustaleń audytu** — każde z wagą, stanem i terminem; małe naprawione w tej wersji, duże
-(nadzorca w klatce, łącznik i grafika 3D stref w osobnych procesach, kCFI) z terminem w następnych audytach serii.
-Audyt 0.15 nie dodaje funkcji, które widać — jedyna zmiana dla użytkownika to poprawki, które z niego wyjdą.
+Po 0.15.0 K1 jest **przeniesiony do nowego, docelowego repozytorium** (D1): dokumentacja opisuje system taki, jaki
+jest — bez śladów kolejnych planów, korekt, skreślonych ryzyk i dawnych nazw — i da się ją przeczytać od początku do
+końca w jeden dzień; każda obowiązująca decyzja ma jedno miejsce z uzasadnieniem i jest nazwana rzeczowo (decyzja
+projektowa albo techniczna, z numerem), a nie przez to, kto ją podjął; dokumenty i plany są pisane bezosobowo; adres
+repozytorium i wydań jest w kodzie w **jednym miejscu**; K1 zainstalowany na laptopach **przechodzi na nowe
+repozytorium sam**, zwykłą aktualizacją, bez pendrive'a i bez utraty danych — wydania z nowego repozytorium podpisuje
+ten sam sekret, więc ten sam klucz K1 i ten sam klucz Secure Boot (MOK) działają dalej. README nowego repozytorium
+pisze od nowa opiekun projektu; zasoby repozytorium nie wymagają od README żadnej treści. Przeprowadzka jest próbowana
+w testach od początku do końca (dwa udawane repozytoria), a sama przeprowadzka to ostatni krok — z listą działań
+administracyjnych (nowe repozytorium, sekret, ustawienia) i listą sprawdzeń. Stare repozytorium zostaje jako archiwum
+z pełną historią i przez ustalony czas (D4) dalej podpisuje „Ogłoszenie dnia” dla K1, które jeszcze nie przeszły.
+Wersje 0.16–0.18 (Audyt, Rozdzielczość, Muzyka i PDF) powstają już w nowym repozytorium.
 
-Kroki: PIĘĆ, każdy rozmiaru L (jak 0.14.5: „tylko kroki o rozmiarze L”; wydanie jest częścią ostatniego kroku).
-1 — Mapa granic zaufania i niezmienniki pod testami. 2 — Narzędzia: analiza statyczna, pokrycie i nocny fuzzing.
-3 — Pierwsze próby ucieczki (klatki, strefy, sieć, nośniki, aktualizacje). 4 — Przegląd ryzyk i zgłoszeń, naprawy małe,
-propozycja serii audytów. 5 — Zależności i dokumentacja zgodna z kodem; porządki; wydanie 0.15.0.
+Kroki: PIĘĆ (wydanie 0.15.0 w kroku 4; krok 5 to przeprowadzka — pierwsze wydanie z nowego repozytorium). 1 — Adres
+w jednym miejscu i K1, który zna drogę do nowego repozytorium. 2 — Dokumentacja od nowa: SPEC, decyzje, architektura,
+zasady pracy i styl dokumentów. 3 — Dokumentacja od nowa: komponenty, testy, wygląd, słownik, ryzyka, plany 0.16–0.18;
+ślady historii w kodzie i nazwach testów. 4 — Próba przeprowadzki w testach; porządki; wydanie 0.15.0 (przejściowe).
+5 — Przeprowadzka: nowe repozytorium, pierwsze wydanie z niego, stare jako archiwum.
 
 ZAKRES ZAMROŻONY (ADR 0035): poniższe kroki i nic więcej. Nowy pomysł: do docs/DO_ZROBIENIA.txt („Później”); wyjątek:
-błąd, przez który giną dane albo system nie startuje — i w audycie także **luka o wadze „wysoka”**: naprawia się ją od
-razu, w kroku, który ją znalazł (albo osobnym PR-em przed nim), nawet poza zakresem. Numery kroków się nie zmieniają;
-wydanie jest zawsze ostatnim krokiem; krok, który nie zmieści się w jednym czacie, dzieli się na 2a/2b …
+błąd, przez który giną dane albo system nie startuje. Numery kroków się nie zmieniają; wydanie jest zawsze ostatnim
+krokiem — tu wyjątek opisany wyżej: wydanie 0.15.0 w kroku 4, krok 5 wydaje pierwszą wersję z nowego repozytorium
+(PATCH, np. 0.15.1); krok, który nie mieści się w jednym czacie, dzieli się na 2a/2b …
 
-Oznaczenia:  [!] decyzja albo działanie właściciela   [ ] do zrobienia   [x] zrobione
-Statusy wiedzy: Z KODU (z czytania kodu K1, 2026-11-30, main po kroku 2a planu 0.14.0), ZE ŹRÓDEŁ (z dokumentacji albo
-źródeł — z nazwą), POTWIERDZONE (próbą), NIEPEWNE (do sprawdzenia w kroku — nie zakładać).
+Oznaczenia:  [!] decyzja projektowa do podjęcia albo działanie administracyjne   [ ] do zrobienia   [x] zrobione
+Statusy wiedzy: Z KODU (z czytania kodu K1, 2026-11-30, main po kroku 2a planu 0.14.0 — liczby sprawdza krok 1
+jeszcze raz po 0.14.5), ZE ŹRÓDEŁ (z dokumentacji albo źródeł — z nazwą), POTWIERDZONE (próbą), NIEPEWNE (do
+sprawdzenia w kroku — nie zakładać).
 
 
-0. JAK PRACOWAĆ Z TYM PLANEM (właściciel i nowy czat)
------------------------------------------------------
-Jeden krok = jeden nowy czat = jeden PR scalony do main. Kolejność: 1, 2, 3, 4, 5. Krok 2 potrzebuje 1 (tabela granic
-mówi, co mierzyć), krok 3 — 1 (lista granic do prób), krok 4 — 1–3 (ich ustalenia), krok 5 — wszystkich.
+0. JAK PRACOWAĆ Z TYM PLANEM
+----------------------------
+Jeden krok = jeden nowy czat = jeden PR scalony do main. Kolejność: 1, 2, 3, 4, 5. Krok 1 (droga aktualizacji) nie
+zależy od 2–3 (dokumenty) — może iść przed nimi albo po nich; 4 — po 1–3; 5 — po wydaniu 0.15.0 i po tym, jak laptopy
+testowe je dostały. **D1 i D2 są potrzebne przed krokiem 1** (adres nowego repozytorium i to, czy niesie historię).
 
-Właściciel: co wpisać w nowym czacie (podmień N):
+Polecenie dla nowego czatu (N — numer kroku):
     „Korzystając ze skilla kons-dev, wykonaj Krok N z docs/PLAN-0.15.0.txt.”
-Decyzje [!] (punkt 4) czat zada na początku kroku. Audyt prawie nie zmienia wyglądu — szkiców nie ma.
+Decyzje projektowe [!] (punkt 4) zadaje czat na początku kroku. Krok 5 wymaga działań administracyjnych na GitHubie
+(punkt 4, D6) — czat podaje listę po kolei i czeka na potwierdzenie każdego punktu.
 
-Nowy czat: przebieg każdego kroku:
+Przebieg każdego kroku:
   1. Skill kons-dev (świeży main, gałąź claude/…, otwarte PR-y i Issue robota, ostatni run CI na main).
-  2. Przeczytaj CEL WERSJI, swój krok (punkt 3), jego luki (punkt 5) i decyzje (punkt 4), „Ustalenia z wykonania” kroków
-     wcześniejszych, rejestr ustaleń (od kroku 1); zawsze SPEC §4, §11–§13, ADR 0007 (klatki), 0042 (strefy), 0046, 0056
-     (łańcuch wydań), 0062 (jądro), docs/RYZYKA.md, zgłoszenia z etykietą „bezpieczeństwo” (#231–#238).
-  3. Pierwszy commit: w tabeli z punktu 2 przy swoim kroku „[w toku: Claude, gałąź …]” (Codex: „Codex”).
-  4. **Ustalenie = wiersz rejestru** (T1): numer, część, opis, waga (W/Ś/N jak RYZYKA), dowód (test, log, wynik
-     narzędzia), stan, termin. Luka „wysoka” — zanim wejdzie opis do publicznego repo, najpierw naprawa (D1).
-  5. Naprawa w audycie: najmniejsza zmiana z testem, który bez niej pada (test najpierw — commit „test fails”, potem
-     poprawka). „Dziel przed rozbudową” jak zawsze; większa przebudowa → wiersz z terminem „następny audyt”, nie w tym planie.
-  6. Testy: lokalnie test-m1 i skrypty zmienianej części (docs/TESTY.md); pełny komplet — CI na PR-ze (etykieta
-     „testy”); scalasz przy zielonym. Czekaj poleceniem, bez innych wywołań (CLAUDE.md). Nowe narzędzia (krok 2) — krok
-     w CI, który pada przy nowym ostrzeżeniu, nie przy starym (punkt odniesienia w repo).
-  7. Dokumenty w tym samym PR-ze: rejestr, ADR kroku (jeśli zmienia architekturę), RYZYKA, TESTY, komponenty, SLOWNIK.
-     VERSION i CHANGELOG zmienia krok 5; kroki 1–4 opisują zmianę w opisie PR-a.
-  8. PR po polsku, squash z własnym opisem commita (bez „[skip ci]”); po scaleniu: w tabeli „[x] PR #n”, ustalenia
-     w swoim kroku. Raport dla właściciela: co znaleziono (bez szczegółów otwartych luk „wysokich” — D1), co naprawiono.
+  2. Do przeczytania: CEL WERSJI, opis kroku (punkt 3), jego luki (punkt 5) i decyzje (punkt 4), „Ustalenia
+     z wykonania” wcześniejszych kroków; zawsze ADR 0035 (plan w jednym miejscu), 0040 (repo publiczne), 0046, 0056
+     (aktualizacje, łańcuch wydań), 0047 (robot), 0057 (TPM, generacja), 0064, 0066 (Sklep — katalog z wydań), 0067
+     (dokumentacja bez dawnej historii), 0068, 0069 (mapa drogi); docs/komponenty/aktualizacja.md, robot.md, sklep.md,
+     sprzatanie.md.
+  3. Pierwszy commit: w tabeli z punktu 2 przy kroku „[w toku: Claude, gałąź …]” (Codex: „Codex”).
+  4. **Sekret** `K1_KLUCZ_PODPISU` dodaje w nowym repozytorium wyłącznie opiekun projektu — asystent nigdy o niego nie
+     prosi, nie wpisuje go i nie przenosi skryptem (AGENTS.md). Ten sam sekret = ten sam klucz manifestów i ten sam
+     klucz Secure Boot (oba pochodzą z niego — Z KODU: `narzedzia/klucz_sb.py`, `narzedzia/podpisz.c`); inny sekret =
+     K1 na laptopach odrzuca każde wydanie z nowego repozytorium (zamierzone zachowanie).
+  5. Dokumenty (kroki 2–3): zasada „co zostaje” z D3, styl z D8; każda obowiązująca decyzja musi przetrwać (tabela
+     przejścia „stary ADR → nowe miejsce” w kroku 2); `scripts/sprawdz-czytelnosc.py` przechodzi po każdym kroku
+     (zmiany w nim — tylko te, których wymaga nowy układ, z opisem w PR-ze).
+  6. Testy: lokalnie test-m1 i skrypty zmienianej części; kroki 1 i 4 — `test-aktualizacja-siec` (droga aktualizacji);
+     krok 3 (nazwy skryptów testów, komentarze w kodzie) — pełny komplet w CI na PR-ze (etykieta „testy”); kroki
+     wyłącznie z dokumentami — bez testów (AGENTS.md). Czekanie poleceniem, bez innych wywołań (CLAUDE.md).
+  7. VERSION i CHANGELOG zmienia krok 4 (0.15.0) i krok 5 (pierwsze wydanie z nowego repozytorium).
+  8. PR po polsku, squash z własnym opisem commita (kroki 2–3 bez zmian w kodzie — „[skip ci]” w tytule scalenia);
+     po scaleniu: w tabeli „[x] PR #n”, ustalenia przy kroku. Raport.
+  9. **README.md** nie jest zmieniany przez asystentów w żadnym kroku tego planu (ani w starym, ani w nowym
+     repozytorium) — treść, która dziś tam trafia („Co już jest”), czat kroku podaje w raporcie jako informację dla
+     opiekuna projektu.
 
 Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
-  - Każdy scalony krok trafia do laptopów z najbliższym wydaniem robota — naprawa w main musi być gotowa dla użytkownika.
-    Audyt nie zmienia drogi aktualizacji, chyba że znajdzie w niej lukę: wtedy krok z wyłączonym robotem i testem
-    aktualizacji przez sieć ze starszej wersji (`test-aktualizacja-siec`).
-  - Nocny fuzzing (krok 2, D2) to osobny workflow — nie wydaje niczego, przy znalezisku zakłada Issue (jak robot).
+  - Krok 1 zmienia drogę aktualizacji (skąd K1 bierze ogłoszenie, paczkę i katalog Sklepu) — idzie **z wyłączonym
+    robotem** (wpis „Tymczasowe” w DO_ZROBIENIA z terminem „koniec kroku 1”) i z testem aktualizacji przez sieć ze
+    starszej wersji.
+  - Krok 5: robot, „Ogłoszenie dnia”, „Sprzątanie” działają w nowym repozytorium; w starym — wyłącznie „Ogłoszenie
+    dnia” przez czas z D4 (bez robota i bez wydań), potem stare repozytorium jest archiwizowane.
 
 
-1. W SKRÓCIE (dla właściciela)
-------------------------------
-  - Krok 1: **mapa**. Jedna tabela wszystkich miejsc, przez które do K1 wchodzi coś obcego (sieć, pendrive, plik, strefa,
-    komunikat innej usługi), i przy każdym: kto to czyta, w jakiej klatce, jaki test i fuzzing go pilnuje. Dla każdej
-    z dziesięciu zasad bezpieczeństwa K1 (np. „nic nie jest jednocześnie zapisywalne i wykonywalne”) — test, który
-    zrobiłby się czerwony, gdyby ją złamać. Brakujące testy dopisane. Skrypt pilnuje, żeby tabela nie została w tyle.
-  - Krok 2: **narzędzia**. Programy, które czytają kod C i szukają typowych błędów (analiza statyczna), przy każdym PR-ze;
-    pomiar, jaką część kodu parserów fuzzing naprawdę odwiedza; fuzzing co noc w GitHub Actions (D2) z zapisem
-    ciekawych przypadków.
-  - Krok 3: **próby włamania** — jak zrobiłby to ktoś, kto przejął jedną część K1 albo podsuwa złośliwe dane: z każdej
-    klatki usługi, ze strefy (złośliwy gość), z sieci (pakiety, DHCP, Wi-Fi), z pendrive'a, podrobiona aktualizacja
-    i stara wersja. Każda próba to test, który zostaje w CI.
-  - Krok 4: **przegląd**. Każde ryzyko z listy ryzyk z terminem „audyt 0.15” i każde zgłoszenie bezpieczeństwa (#231–#238)
-    dostaje decyzję: naprawione teraz, następny audyt (z tematem) albo zaakceptowane (z powodem). Małe naprawy w tym
-    kroku. Na końcu propozycja: ile audytów jeszcze i o czym (D3).
-  - Krok 5: **zależności i dokumenty**. Spis wszystkich obcych części (jądro, musl, biblioteki, pakiety przeglądarki,
-    Mesa, FFmpeg, pliki od producentów kart) ze znanymi lukami sprawdzanymi automatycznie; dokumentacja porównana
-    z kodem; porządki; wydanie 0.15.0.
+1. W SKRÓCIE
+------------
+  - Krok 1: adres `github.com/Conrad3k/Kons-OS` jest dziś wpisany w kod K1 (skąd laptop pobiera aktualizacje i katalog
+    Sklepu) i w kilka innych miejsc (podpis SBAT, dokumenty, linki do wydań). Krok zbiera go w **jedno miejsce** i uczy
+    K1 drogi do nowego repozytorium: K1 sprawdza najpierw nowe, a gdy tam jeszcze nic nie ma — stare (D5).
+  - Krok 2: **dokumentacja od nowa, część 1** — specyfikacja bez dopisków „[korekta: ADR …]” (21 sztuk — wszystko
+    w tekście), decyzje (dziś 69 ADR-ów, część zastąpiona przez późniejsze) zebrane według D3, opis architektury i mapa
+    repo; **zasady stylu**: dokumenty i plany bezosobowo, „decyzja właściciela” zastąpiona nomenklaturą projektową (D8),
+    README jako dokument opiekuna projektu.
+  - Krok 3: **dokumentacja od nowa, część 2** — opisy usług i aplikacji, testy, wygląd (dziś 584 wiersze), słownik,
+    ryzyka bez skreślonych wierszy, CHANGELOG skrócony (D3), plany 0.16–0.18 w nowym stylu; w kodzie: nazwy skryptów
+    testów według części zamiast „m1, m4, m5f”, komentarze bez odwołań do kroków planów, których w nowym repozytorium
+    nie będzie (D7), i bez „decyzja właściciela” (D8).
+  - Krok 4: **próba generalna** w testach: K1 0.14.5 aktualizuje się do 0.15.0 ze „starego” repozytorium, potem do
+    0.15.1 z „nowego”; dane, hasło, Secure Boot i Sklep działają; wydanie 0.15.0 (przejściowe — zna oba adresy).
+  - Krok 5: **przeprowadzka** — opiekun projektu zakłada nowe repozytorium (D1), dodaje sekret i ustawienia (D6)
+    i pisze nowy README; czat wgrywa kod i dokumenty, CI buduje pierwsze wydanie z nowego miejsca (0.15.1), laptopy
+    przechodzą same; stare repozytorium po czasie z D4 — archiwum.
 
 
 2. STAN KROKÓW (aktualizuje każdy czat: „[w toku: …]” w pierwszym commicie, „[x] PR #n” po scaleniu)
 --------------------------------------------------------------------------------------------------
      Krok                                                      Luki (punkt 5)   Zależy od   Decyzje            Rozmiar  ADR
-[ ]  1  Mapa granic zaufania; niezmienniki pod testami;         L1–L5            0.14.5      D1, T1, T2         L        0076
-        rejestr ustaleń
-[ ]  2  Analiza statyczna, pokrycie fuzzingu, nocny fuzzing      L6–L9            1           D2, T3, T4         L        —
-[ ]  3  Próby ucieczki: klatki, strefy, sieć, nośniki,           L10–L14          1           T5, T6             L        —
-        aktualizacje
-[ ]  4  Przegląd ryzyk i zgłoszeń; naprawy małe; propozycja      L15–L17          1–3         D3–D5, T7          L        0077
-        serii audytów
-[ ]  5  Zależności i znane luki; dokumentacja zgodna z kodem;    L18–L20          1–4         T8                 L        —
-        porządki; wydanie 0.15.0
-(ADR: 0076 — rejestr i tabela granic jako część procesu (SPEC §13); 0077 — decyzje przeglądu: co przesunięte, co
-zaakceptowane, korekty ADR 0062 i 0064, jeśli przegląd je zmienia. Kroki 2, 3, 5 bez ADR, chyba że naprawa zmieni
-architekturę.)
+[ ]  1  Adres w jednym miejscu; K1 zna drogę do nowego          L1–L4            0.14.5      D1, D2, D5, T1–T3  L        0077
+        repozytorium (ogłoszenie, paczka, katalog Sklepu)
+[ ]  2  Dokumentacja od nowa (1): SPEC v3, decyzje według D3,    L5–L8, L20       0.14.5      D3, D8, T4, T7     L        0078
+        ARCHITEKTURA, AGENTS, skill; styl dokumentów, README
+[ ]  3  Dokumentacja od nowa (2): komponenty, TESTY, WYGLAD,      L9–L13, L21      2           D3, D7, D8, T5     L        —
+        SLOWNIK, RYZYKA, CHANGELOG, plany 0.16–0.18; ślady
+        w kodzie i testach
+[ ]  4  Próba przeprowadzki w testach; porządki; wydanie 0.15.0   L14–L16          1–3         D4, T6             L        —
+[ ]  5  Przeprowadzka: nowe repozytorium, pierwsze wydanie        L17–L19          4           D6                 M        —
+        z niego, stare jako archiwum
+(ADR: 0077 — przeprowadzka repozytorium, adres wydań, droga przejściowa (korekta ADR 0046 i 0056 o adresie); 0078 —
+nowy układ dokumentacji i decyzji, styl dokumentów, README jako dokument opiekuna (korekta ADR 0035 i 0067).)
 
 
 3. KROKI
 --------
-KROK 1: Mapa granic zaufania; niezmienniki pod testami; rejestr ustaleń   L · D1, T1, T2 · ADR 0076
-  a. Rejestr ustaleń (T1): nowy `AUDYT.md` (w docs) — tabela „A<numer> | część | ustalenie | waga | dowód | stan | termin”,
-     nad nią zasady (co jest ustaleniem, wagi jak w RYZYKA, kiedy wiersz trafia do repo — D1). RYZYKA zostają rejestrem
-     znanych ograniczeń; AUDYT — tym, co audyt znalazł i co z tym zrobiono; wiersz rejestru może odsyłać do R<nr>.
-  b. Tabela granic zaufania (T2): każde wejście danych z zewnątrz procesu jako wiersz — kanał albo urządzenie, kto
-     nadaje (inna usługa, strefa, sieć, nośnik, plik), kto czyta i w jakiej klatce, parser (plik i funkcja), test na
-     hoście, fuzzer, test negatywny w systemie. Źródło: `K1_SYSTEM`, `K1_APLIKACJE`, `K1_STREFY`, `KANAL_*`
-     (`src/nadzorca/kanaly.h`), grupy komunikatów `k1_kom_*.c`, urządzenia VMM (`K1_URZADZENIA`), formaty
-     (`src/wspolne/k1_*.h`). Wygodnie jako tabela w kodzie testów albo w `AUDYT.md` (w docs) czytana przez skrypt — decyduje
-     T2; `scripts/sprawdz-czytelnosc.py` (albo nowy `sprawdz-audyt.py`) pada, gdy parser w `src/` nie ma wiersza
-     albo wiersz wskazuje nieistniejący test/fuzzer. Z KODU (2026-11-30): 41 fuzzerów (lista `FUZZ` w `Makefile`),
-     80 testów na hoście — NIEPEWNE, które granice ich nie mają (L2).
-  c. Niezmienniki pod testami: dla każdego z 10 niezmienników SKILL §4 i każdego rodzaju testu SPEC §13 — test, który
-     pada, gdy go złamać (nazwa testu w tabeli, sprawdzona próbą: zmiana w kopii obrazu → czerwono). Brakujące — dopisane
-     (np. NIEPEWNE: plik zapisywalny i wykonywalny w `dane_uzytkownika`, nowy wpis w seccomp bez uzasadnienia, log z treścią
-     użytkownika). Wynik w tabeli „niezmiennik → test” w `docs/TESTY.md`.
-  d. Klatki — lista wywołań: przegląd `src/nadzorca/profile.c` — każde wywołanie każdej klatki ma uzasadnienie i jest
-     potrzebne (próba: bez niego test usługi pada); zbędne usunięte; wynik w rejestrze. Tak samo prawa w Landlocku
-     i limity cgroup (pamięć, procesy, rozmiar pliku).
-  e. Testy: `test-m1` (nowe testy w systemie), `make testy-host`, sprawdzenie tabeli w testach czytelności; pełny komplet
-     w CI.
-  Dokumenty: ADR 0076, `AUDYT.md` (w docs) (nowy), TESTY (niezmiennik → test), SLOWNIK (rejestr ustaleń, granica zaufania —
-  jeśli brak), AGENTS.md (ustalenie audytu = wiersz rejestru, zasada D1), skill kons-dev (§7, §10).
+KROK 1: Adres w jednym miejscu; K1 zna drogę do nowego repozytorium    L · D1, D2, D5, T1–T3 · ADR 0077
+  a. Gdzie jest adres (Z KODU, 2026-11-30): `src/strefa/gosc/pobieranie.c` (`ADRES
+     "https://github.com/Conrad3k/Kons-OS/releases/"` — skąd strefa pobierania bierze ogłoszenie, paczkę i od 0.14.0
+     katalog Sklepu), `scripts/zbuduj-k1efi.sh` (sekcja `.sbat` — adres projektu), `.github/workflows/` (sprzątanie),
+     `narzedzia/claude-motyw/README.md`, AGENTS.md i skill (linki do wydań), ADR 0046 (opis). Hosty, które strefa
+     pobierania może odwiedzić (`K1_HOSTY_POBIERANIA` w `src/strefa/lacznik.h`: github.com i dwa hosty plików GitHuba)
+     — zostają, jeśli nowe repozytorium jest na GitHubie (D1).
+  b. Jedno miejsce (T1, zasada 5): tabela adresów wydań w `src/wspolne/` (np. `K1_ZRODLA_WYDAN`: kolejność, adres, od
+     której wersji, do której daty), z niej strefa pobierania i skrypty budowy (SBAT, linki w opisie wydania);
+     sprawdzenie w testach czytelności: adres repozytorium nie występuje nigdzie poza tabelą (oraz ADR-ami i CHANGELOG
+     jako historią).
+  c. Droga przejściowa (D5, T2): K1 od 0.15.0 pyta najpierw nowe repozytorium; gdy tam nie ma ogłoszenia (404 albo
+     brak wydania) — stare. Ogłoszenie i paczka są sprawdzane podpisem jak dziś (ADR 0046, 0056), więc to, **skąd**
+     przyszły, nie zmienia zaufania — tylko dostępność. Strefa pobierania dostaje listę adresów od K1 (dziś — Z KODU —
+     adres jest w programie strefy, a cel z `/proc/cmdline` strefy; NIEPEWNE: czy cel ma być adresem, czy numerem
+     z tabeli — T2). Zwłoka wydania 20 minut i termin ogłoszenia 7 dni (ADR 0056) — bez zmian; czas z nagłówka `Date`
+     — z serwera, który odpowiedział.
+  d. Jeśli D1 = „ta sama nazwa” (stare repozytorium przemianowane na archiwum, nowe pod starym adresem): ZE ŹRÓDEŁ do
+     potwierdzenia — GitHub przekierowuje adresy przemianowanego repozytorium, ale założenie nowego repozytorium pod
+     starą nazwą **kasuje przekierowanie**; wtedy K1 nie potrzebuje drogi przejściowej (adres się nie zmienia), a krok 1
+     obejmuje tylko punkt b. Krok sprawdza to w dokumentacji GitHuba i zapisuje w ADR.
+  e. Testy: `test-aktualizacja-siec` z dwoma serwerami testowymi (Z KODU: strefa pobierania ma `ADRES_TESTU
+     "https://10.0.2.2:8443/"` — dochodzi drugi): (1) tylko stary ma wydanie → K1 bierze ze starego; (2) oba → z nowego;
+     (3) nowy podaje wydanie podpisane innym kluczem → odrzucone, K1 nie wraca „po cichu” do starego z tym samym
+     numerem wersji (NEGATYWNY); (4) nowy niedostępny → stary. Host: tabela adresów (`test_zrodla_wydan`), fuzzing bez
+     zmian (formaty te same).
+  Dokumenty: ADR 0077 (korekta ADR 0046 o adresie), aktualizacja.md, sklep.md, strefa.md (strefa pobierania),
+  robot.md, RYZYKA (dwa źródła wydań — dostępność, nie zaufanie), SLOWNIK (źródło wydań).
 
-KROK 2: Analiza statyczna, pokrycie fuzzingu, nocny fuzzing                L · D2, T3, T4
-  a. Analiza statyczna (T3): Z KODU — w `Makefile`, `scripts/` i CI nie ma żadnego narzędzia analizy statycznej.
-     Dochodzi przy każdym PR-ze: GCC `-fanalyzer` (ten sam kompilator), clang `scan-build` albo `clang-tidy` (wybrane
-     sprawdzenia: bezpieczeństwo, `bugprone-*`, `clang-analyzer-*`), `cppcheck` — NIEPEWNE, które dają mało fałszywych
-     alarmów na naszym kodzie (próba na całości, zapis liczby w ustaleniach). Bez `src/zewnetrzne/`. Fałszywy alarm =
-     komentarz w kodzie z powodem (jak `/* k1: limit — … */`) albo wpis w pliku wyjątków z powodem; prawdziwy = wiersz
-     rejestru i naprawa. Punkt odniesienia w repo: CI pada tylko przy nowym ostrzeżeniu.
-  b. Pokrycie fuzzingu (T4): `llvm-cov` dla każdego z fuzzerów na jego korpusie (Z KODU: korpusy powstają w biegu, w repo
-     ich nie ma — NIEPEWNE, sprawdzić `make fuzz`); próg dla parserów z tabeli granic (propozycja T4: każda funkcja
-     parsera odwiedzona, gałęzie ≥ 80 %); poniżej progu — lepszy słownik, ziarna albo struktura fuzzera. Korpusy
-     minimalne (`-merge=1`) w repo (`testy/host/korpus/<fuzzer>/`), żeby każdy bieg zaczynał od tego, co już znalazł.
-  c. Nocny fuzzing (D2): workflow „Fuzzing nocny” — każdy fuzzer po kolei (np. łącznie 1–2 h dziennie, tyle procesorów
-     naraz, ile ma runner — jak testy QEMU, zasada z 2026-11-22), przy znalezisku: Issue „bezpieczeństwo” z przypadkiem
-     jako załącznik artefaktu i mapą do wiersza tabeli granic; nowe ciekawe przypadki — PR z korpusem raz w tygodniu albo
-     ręcznie. Akcje przypięte skrótem commita (ADR 0056). Dokument `fuzzing-nocny.md` (w katalogu komponentów) (jak robot.md).
-  d. Inne sanitizery na hoście, jeśli tanie: UBSan z `-fsanitize=integer` dla parserów (przepełnienia liczb bez znaku),
-     MSan (NIEPEWNE: wymaga całego kodu z MSan — testy na hoście są małe, może się udać).
-  e. Testy: CI na PR-ze z nowymi krokami; próba: wstawiony błąd (przepełnienie w kopii parsera) — analiza albo fuzzing go
-     łapie (zapis w ustaleniach, potem cofnięty).
-  Dokumenty: TESTY (warstwy 1, 4 — narzędzia, pokrycie, nocny fuzzing), ZALEZNOSCI (narzędzia budowy), komponenty
-  (`fuzzing-nocny.md`), AUDYT (ustalenia narzędzi).
+KROK 2: Dokumentacja od nowa (1): SPEC, decyzje, architektura, styl      L · D3, D8, T4, T7 · ADR 0078
+  a. SPEC w wersji 3 (T4): Z KODU — 21 dopisków „[korekta: ADR …]” w `docs/SPEC.md`; każdy wpisany w tekst (jak jest
+     dziś), §14 „Wersje” jako krótka lista tematów (szczegóły — CHANGELOG), bez historii zmian specyfikacji. Zasada
+     „SPEC zmienia się wyłącznie przez decyzję zapisaną w zbiorze decyzji (ADR)” zostaje.
+  b. Decyzje (D3): Z KODU — 69 ADR-ów (`docs/adr/`), część zastąpiona przez późniejsze (np. GRUB „tymczasowy” — ADR
+     0010 → 0058; mapy drogi 0035 → 0053 → 0064 → 0068 → 0069), wiele z odwołaniami do planów w `docs/archiwum/` (17
+     plików, ok. 880 KB). Według D3:
+       A (rekomendacja) — **zbiór decyzji obowiązujących**: jeden dokument na część systemu (start i aktualizacje,
+         klatki i nadzorca, skarbiec i pliki, sieć, strefy, grafika, dźwięk, wygląd, proces pracy) z decyzją, krótkim
+         „dlaczego” i odrzuconymi alternatywami — przepisane z ADR-ów, które dziś obowiązują; nowe decyzje od 0.15 —
+         nowe ADR-y (numeracja — T4); stare ADR-y i plany zostają w starym repozytorium (archiwum), a każdy dokument
+         decyzji ma na dole „historia: ADR 00xx w archiwum” z linkiem;
+       B — wszystkie ADR-y przechodzą bez zmian, archiwum planów też (dzisiejszy stan, ADR 0067 pkt 4);
+       C — ADR-y przechodzą, plany z archiwum — nie (odesłania do planów w ADR-ach prowadzą do starego repozytorium).
+     Tabela przejścia „ADR → dokument decyzji, punkt” w ADR 0078 — żadna obowiązująca decyzja nie może zniknąć
+     (sprawdzenie: każdy ADR ze statusem „Przyjęty” ma wiersz). Plany 0.16–0.18 (niezamknięte) przechodzą zawsze —
+     krok 3 przepisuje je w nowym stylu.
+  c. **Styl dokumentów i planów (D8, T7)** — zasada w AGENTS.md (jedno źródło, czytają ją Claude i Codex) i wzór
+     w tym planie:
+       - język bezosobowy: formy „należy”, „krok obejmuje”, „wymagane jest”, strona bierna; bez zwrotów do czytelnika
+         („Ty”, „Twoje decyzje”, „zgłoś”) w dokumentach, planach i komunikatach repozytorium (komunikaty w systemie K1
+         — dla użytkownika — bez zmian: tam zwrot do osoby przed ekranem zostaje);
+       - zamiast „decyzja właściciela (data)”, „D3 właściciela”, „prośba właściciela”: nomenklatura projektowa —
+         **decyzja projektowa** (produkt: wygląd, zachowanie, zakres, kolejność wersji) i **decyzja techniczna**
+         (rozwiązanie), każda z numerem i wpisem w zbiorze decyzji (D3), np. „(DP-17)”; źródłem jest dokument decyzji,
+         nie osoba;
+       - rola zamiast osoby: **opiekun projektu** (zarządza repozytorium, podejmuje decyzje projektowe, testuje na
+         sprzęcie) — w miejscach, gdzie dziś stoi „właściciel” jako uczestnik procesu;
+       - plany: punkt „Decyzje” dzieli się na „Decyzje projektowe” (do podjęcia — [!]) i „Decyzje techniczne”;
+         „Ustalenia z wykonania” zostają; cytaty z rozmów — tylko w zbiorze decyzji, nie w planach;
+       - sprawdzenie w `scripts/sprawdz-czytelnosc.py` (T7): zwroty „decyzja właściciela”, „decyzji właściciela”,
+         „D<n> właściciela” nie występują w żywych dokumentach, planach i komentarzach kodu (wyjątek: archiwum).
+  d. **README** (decyzja projektowa z rozmowy 2026-11-30): README nowego repozytorium pisze od nowa opiekun projektu.
+     Skutki: AGENTS.md — „README.md tworzy i zmienia wyłącznie opiekun projektu”; skill i plany bez punktów
+     „README: …”; `scripts/sprawdz-czytelnosc.py` bez sprawdzeń treści README (dziś: „Co już jest (<wersja>)” zgodne
+     z CHANGELOG i ścieżki `docs/…` w README — Z KODU) — stan wersji ma jedno miejsce: wiersz „Stan:”
+     w docs/DO_ZROBIENIA.txt; żaden test ani skrypt budowy nie czyta README.
+  e. ARCHITEKTURA, AGENTS.md, CLAUDE.md, skill kons-dev: opis tego, co jest (bez „od 0.10.9 krok 4b…” w zdaniach, które
+     opisują stan — wersja tylko tam, gdzie pomaga zrozumieć); skill — skrót, który odsyła do dokumentów (dziś 531
+     wierszy, dużo powtarza `docs/`); zasady pracy (Claude, Codex, robot) bez zmian treści, z nowym adresem i w stylu z c.
+  f. `docs/DO_ZROBIENIA.txt` na start nowego repozytorium: mapa drogi (0.16 Audyt, 0.17 Rozdzielczość, 0.18 Muzyka
+     i PDF, kolejne audyty → 1.0), „Później” przejrzane (co nieaktualne — usunięte), punkt 4 (testy na sprzęcie)
+     wyłącznie z tym, czego testy na sprzęcie jeszcze nie potwierdziły; styl z c.
+  g. Testy: `sprawdz-czytelnosc.py` (spis decyzji i ścieżki `docs/…` w nowym układzie, styl z c, README z d); bez
+     testów QEMU (same dokumenty).
+  Dokumenty: ADR 0078 (korekta ADR 0035 pkt o archiwum i ADR 0067 pkt 4), SPEC, nowe dokumenty decyzji (D3 = A),
+  ARCHITEKTURA, AGENTS, CLAUDE, skill, DO_ZROBIENIA.
 
-KROK 3: Próby ucieczki: klatki, strefy, sieć, nośniki, aktualizacje        L · T5, T6
-  a. Z klatki (T5): program testowy w klatce każdej usługi i aplikacji (Z KODU: `TEST_PROBA` jest, `t_proby` sprawdza
-     wybrane próby) — katalog prób jako tabela: wywołania spoza listy, ścieżki (Landlock), `/proc` innych procesów,
-     ptrace, sygnały do innych UID, memfd bez pieczęci, kanały innych usług (komunikat z cudzym UID), wyczerpanie pamięci,
-     procesów i deskryptorów, zapis pliku ponad limit, `execve` z memfd. Każda próba w każdej klatce — wynik: zablokowane
-     (kod 159 albo EPERM/EACCES), nigdy „udało się”. Klatka bez wiersza w katalogu = test pada.
-  b. Ze strefy (T6): złośliwy gość (Z KODU: tryby 1–4 `zlosliwy_gosc()` w strefie próbnej) — dochodzą tryby na urządzenia
-     bez fuzzera (L11): rejestry virtio-mmio poza zakresem, kolejki z pętlami i ogromnymi długościami na każdym urządzeniu,
-     polecenia 2D karty, dysk strefy (sektory poza dyskiem), wejście, konsola, vsock (porty spoza listy, zalew połączeń —
-     #208); pośrednik grafiki i dekoder filmów — prośby spoza tabel; strefa, która nie oddaje balonu. VMM nie może paść
-     inaczej niż kodem „złośliwy gość”, K1 żyje dalej, inne strefy też.
-  c. Z sieci: z drugiej maszyny w QEMU (Z KODU: `test-siec.sh` ma serwer DHCP po drugiej stronie) — skan portów TCP/UDP
-     (nic nie nasłuchuje, ADR 0039), złe pakiety DHCP i NTP (fuzzing jest — tu cały proces w klatce), ICMP (jądro nie
-     odpowiada), ARP; Wi-Fi z `mac80211_hwsim` — złośliwe ramki beacon i odpowiedzi (`test-wifi.sh`), EAPOL ze złym MIC.
-  d. Z nośnika: pendrive ze złośliwym FAT-em i obrazem (Z KODU: `test-pendrive.sh`, fuzzing `fat`, `pendrive`, `dekoder`)
-     — tu dochodzą: GPT pendrive'a z pułapkami (R34), pendrive, który znika w trakcie czytania, plik ponad limit.
-  e. Z aktualizacji: ogłoszenie i paczka podrobione, stare (replay), z przyszłości, z innej generacji, katalog Sklepu
-     i obraz aplikacji ze złym drzewem — Z KODU: część jest w `test-aktualizacja-siec`, `test-sklep`, `test-tpm`; brakujące
-     dopisane (lista w kroku), wynik w tabeli granic.
-  f. Testy: wszystkie próby jako testy w CI (nowe przebiegi w istniejących skryptach albo `scripts/test-proby.sh`), czas
-     całego kompletu w CI zapisany (zasada 2026-11-22: po tyle naraz, ile procesorów).
-  Dokumenty: TESTY (katalog prób), AUDYT (wyniki), RYZYKA (przy próbach, które coś zmieniły), komponenty dotkniętych usług.
+KROK 3: Dokumentacja od nowa (2) i ślady w kodzie                         L · D3, D7, D8, T5
+  a. Opisy komponentów (24 pliki `docs/komponenty/`), TESTY, WYGLAD, SLOWNIK, ZALEZNOSCI, RYZYKA: każdy przeczytany od
+     początku do końca i przepisany tam, gdzie opisuje drogę zamiast stanu („do 0.8.5 było…, od 0.10.1…”) — w stylu
+     z kroku 2c; WYGLAD (584 wiersze, 27 wzmianek „decyzja właściciela”) — obowiązujące ustalenia ułożone według części
+     ekranu, bez historii szkiców, z odesłaniami do decyzji projektowych; RYZYKA — bez 22 skreślonych wierszy
+     (zamknięte ryzyko → jedno zdanie w dokumencie części albo nic), numery zostają (R<n> nie zmienia znaczenia);
+     SLOWNIK — tylko pojęcia, które są w kodzie i dokumentach (sprawdzenie skryptem: pojęcie bez użycia), nowe
+     pojęcia: „decyzja projektowa”, „decyzja techniczna”, „opiekun projektu”, „źródło wydań”.
+  b. CHANGELOG (D3): Z KODU — 1363 wiersze; K1 czyta z niego opisy wersji od 0.10.5 (`scripts/opisy-wersji.py`, wiersze
+     „Opis w K1:” — ogłoszenie wydania niesie opisy wersji, których laptop jeszcze nie ma; NIEPEWNE: ile wstecz).
+     Według D3: A — w nowym repozytorium krótka historia „Wersje 0.1–0.14” (jak dziś „0.1–0.7”, ADR 0067 pkt 3) i pełne
+     wpisy od 0.15, ale opisy „Opis w K1:” wersji, które laptop może jeszcze pokazać, zostają (T5); B — cały CHANGELOG
+     przechodzi.
+  c. Ślady w kodzie (D7, D8): Z KODU — ok. 2470 odwołań „0.x.y step N” w komentarzach (`src/`, `testy/`, `scripts/`),
+     ok. 170 nazw etapów M, 5 wzmianek „decyzja właściciela” w kodzie i skryptach (`src/nadzorca/tpm.c`,
+     `scripts/test-wzorce.sh`, `scripts/sprawdz-czytelnosc.py`, `jadro/k1.config`); skrypty testów `test-m1.sh`,
+     `test-m4.sh`, `test-m5.sh`, `test-m5f.sh`, `test-m6.sh` (nazwy z etapów). Według D7: A — skrypty testów nazwane
+     częściami (np. `test-start.sh`, `test-pulpit.sh`, `test-usb.sh`, `test-przerwanie.sh`, `test-aktualizacja.sh` —
+     T5), komentarze: „step N” usunięte tam, gdzie odsyłają do planu, wersja zostaje, gdy mówi „od kiedy”
+     (rekomendacja; zmiana mechaniczna skryptem, przegląd, pełne testy); B — kod bez zmian (ADR 0067: „zysk dla
+     czytelnika mały”). Wzmianki „decyzja właściciela” w kodzie — zmieniane niezależnie od D7 (D8).
+  d. Plany 0.16.0, 0.17.0, 0.18.0 (napisane 2026-11-30 jako 0.15–0.17, przesunięte przez ADR 0069): przepisane w stylu
+     z kroku 2c — „Decyzje projektowe” / „Decyzje techniczne”, odesłania do zbioru decyzji zamiast numerów ADR
+     (D3 = A), przewidywane numery decyzji według T4, punkty „README: …” usunięte (krok 2d), ścieżki skryptów testów
+     według D7. Zakres kroków planów się nie zmienia (ADR 0035) — wyłącznie język i odesłania.
+  e. Testy: pełny komplet w CI (D7 = A — zmiana nazw skryptów, CI, `docs/TESTY.md`, `testy.sh`, mapa „która część —
+     który skrypt”), `sprawdz-czytelnosc.py`, `sprawdz-powtarzalnosc.sh` (komentarze nie zmieniają programów —
+     porównanie binariów przed i po: identyczne).
+  Dokumenty: wszystkie żywe dokumenty; TESTY (nowe nazwy skryptów), `.github/workflows/k1.yml` (nazwy kroków), skill
+  (§7), plany 0.16–0.18.
 
-KROK 4: Przegląd ryzyk i zgłoszeń; naprawy małe; propozycja serii audytów   L · D3–D5, T7 · ADR 0077
-  a. Przegląd: każdy wiersz `docs/RYZYKA.md` z terminem „0.15” (Z KODU: 35 wierszy) i każde zgłoszenie „bezpieczeństwo”
-     (#231 jądro, #232 VMM i łącznik, #233 poprawki Firefoksa, #234 nadzorca jako root, #237 obcy kod obok K1, #238 sieć)
-     oraz punkty z DO_ZROBIENIA („0.15 Audyt”) dostają decyzję (T7): **teraz** (mała zmiana, ten krok), **następny audyt**
-     (temat i szacowany rozmiar) albo **zaakceptowane** (powód, kto zdecydował — właściciel przy decyzji produktowej).
-  b. Naprawy małe — propozycje do przeglądu w kroku (NIEPEWNE — rozmiar ocenia krok): #182 (test „tylko przekazane
-     deskryptory” zawsze mówi „OK”), radio Wi-Fi przy kablu (D4), koniec ogłoszenia formatu 1 (D5, ADR 0056 T1),
-     Bank i Prywatna bez sieci lokalnej (#238 p. 3 — reguła w `k1_siec_dla_strefy`), węższe listy pośrednika grafiki
-     (R100), wyniki kroków 1–3 o wadze „średnia”.
-  c. Duże — tylko plan, nie kod (następne audyty): nadzorca w klatce (własny seccomp, mniej capabilities, dane z zewnątrz
-     w usługach — #234), łącznik SOCKS5/DNS i GPU 3D w osobnych procesach (#232), kCFI w jądrze (ADR 0062 pkt 2, R11),
-     DNS przez TLS (#238 p. 1), wymiana albo wyłączenie i965 (#237 p. 3), pilne wydanie przy poprawce Firefoksa (#233),
-     ścieżka klawiszy hasła (#236 p. 3).
-  d. Propozycja serii (D3): kolejne audyty z tematami z rejestru (np. „Audyt — izolacja” po 0.18: nadzorca w klatce,
-     osobne procesy w VMM; „Audyt — jądro”: kCFI, opcje osiągalne z zewnątrz, mniej sterowników; „Audyt — zewnętrzny”:
-     przegląd kogoś spoza projektu, jeśli właściciel zechce) i warunek 1.0 (ADR 0068 pkt 2) — do decyzji właściciela;
-     zapis w `docs/DO_ZROBIENIA.txt` (mapa drogi).
-  e. Testy: każda naprawa z testem, który bez niej pada; test-m1, skrypty zmienianej części, pełny komplet w CI.
-  Dokumenty: ADR 0077, RYZYKA (każdy przejrzany wiersz: nowy termin albo „zaakceptowane”), AUDYT, DO_ZROBIENIA (mapa
-  drogi z propozycją serii, „0.15 Audyt” → „Następne audyty”), zgłoszenia na GitHubie (komentarz z decyzją, zamknięcie
-  tych naprawionych).
+KROK 4: Próba przeprowadzki w testach; porządki; wydanie 0.15.0           L · D4, T6
+  a. Próba generalna (T6): w QEMU z dwoma serwerami testowymi (krok 1e) cała droga: K1 0.14.5.x (obraz z poprzedniego
+     wydania, jak dziś `test-aktualizacja-siec` bierze starszą wersję) → 0.15.0 ze „starego” → 0.15.1 z „nowego”; dane
+     w skarbcu, hasło, TPM (generacja bez zmian), Sklep (katalog z nowego miejsca, zainstalowana aplikacja aktualizuje
+     obraz), „Wróć do poprzedniej wersji”. Secure Boot: ten sam certyfikat (pochodzi z sekretu) — sprawdzenie skrótu
+     certyfikatu w obu budowach (bez prawdziwego sekretu — klucz deweloperski w obu „repozytoriach”).
+  b. Stare „Ogłoszenie dnia” po przeprowadzce (D4): workflow w starym repozytorium podpisuje ogłoszenie **ostatniego
+     wydania starego repozytorium (0.15.0)** przez czas z D4 — K1, które tam zaglądają (wersje sprzed 0.15), dostają
+     0.15.0 i od niego już nowe repozytorium. Format 1 ogłoszenia (K1 do 0.12.x, ADR 0056 T1) czytają wyłącznie K1, które
+     pytają stare repozytorium — w nowym „Ogłoszenie dnia” podpisuje oba formaty jak dziś, koniec formatu 1 rozstrzyga
+     D5 planu 0.16.0. Opis w robot.md / aktualizacja.md.
+  c. Porządki (zasada 2 — MINOR): przegląd „Tymczasowe” (np. droga przejściowa — termin z D4), co usunąć przed
+     przeprowadzką (stare workflow, nieużywane skrypty, `narzedzia/` — sprawdzenie użycia każdego pliku); wynik
+     w CHANGELOG.
+  d. Wydanie 0.15.0: lista „co sprawdzić” (aktualizacja przez sieć na laptopach — przed przeprowadzką: bez zmian;
+     po kroku 5: przejście samoczynne), plan do docs/archiwum/ (albo do archiwum starego repozytorium — D3), CHANGELOG
+     z „Opis w K1:”, VERSION 0.15.0 (jeśli robot zajął numer — następny wolny).
+  Dokumenty: aktualizacja.md (stare „Ogłoszenie dnia”), robot.md, TESTY, CHANGELOG. README — bez zmian (krok 2d);
+  informacja dla opiekuna projektu w raporcie.
 
-KROK 5: Zależności i znane luki; dokumentacja zgodna z kodem; porządki; wydanie   L · T8
-  a. Spis zależności (T8): każda obca część z wersją i źródłem — `docs/ZALEZNOSCI.md` ma je opisem; dochodzi plik
-     maszynowy (np. `zaleznosci.txt` (w docs) albo SBOM w formacie SPDX/CycloneDX — wybiera T8) budowany z tabel, które już
-     są (`jadro/wersja.env`, `musl/wersja.env`, `strefy/baza.txt`, `strefy/przegladarka.txt`, `src/zewnetrzne/*/zrodla.txt`,
-     `jadro/oprogramowanie-kart.txt`) — zasada 5, bez przepisywania.
-  b. Znane luki: sprawdzanie spisu w bazie znanych luk (ZE ŹRÓDEŁ do potwierdzenia: OSV.dev ma API i dane Debiana; jądro —
-     CVE linii stabilnej) — w nocnym workflow z kroku 2 albo w robocie; wynik: Issue przy luce w części, której robot nie
-     aktualizuje (Wuffs, Monocypher, Mesa, FFmpeg, libva/i965, musl). NIEPEWNE: dostęp z CI do bazy (sieć Actions —
-     otwarta; z kontenera Claude — nie).
-  c. Dokumentacja zgodna z kodem: każdy `docs/komponenty/*.md` porównany z kodem (kanały, klatka, uprawnienia, testy —
-     to, co sprawdza `sprawdz-czytelnosc`, plus treść), SLOWNIK (pojęcia z kodu bez wiersza), TESTY (mapa skryptów),
-     ARCHITEKTURA; rozbieżności — poprawione, ważne — wiersz rejestru.
-  d. Porządki (zasada 2 — MINOR): co usunąć, scalić, uprościć; przegląd „Tymczasowe”; wynik w CHANGELOG („Porządki”).
-  e. Wydanie: lista „co sprawdzić” w DO_ZROBIENIA punkt 4 (audyt prawie niewidoczny — tylko to, co zmieniły naprawy:
-     np. Wi-Fi przy kablu), plan do docs/archiwum/, CHANGELOG z „Opis w K1:”, VERSION 0.15.0 (jeśli robot zajął numer —
-     następny wolny), raport audytu dla właściciela (podsumowanie rejestru: ile ustaleń, ile naprawionych, co dalej).
-  Dokumenty: ZALEZNOSCI, AUDYT, komponenty, SLOWNIK, TESTY, ARCHITEKTURA, README („Co już jest”: audyt 0.15), skill
-  kons-dev (narzędzia audytu w §7), CHANGELOG.
+KROK 5: Przeprowadzka                                                    M · D6
+  a. Działania administracyjne (D6, po kolei — czat podaje listę i czeka): nowe repozytorium (nazwa i właściciel
+     konta z D1, publiczne — ADR 0040), sekret `K1_KLUCZ_PODPISU` (ten sam co w starym — dodaje go wyłącznie opiekun
+     projektu), uprawnienia Actions („Allow GitHub Actions to create and approve pull requests” — robot), etykiety
+     („testy”, „robot”, „bezpieczeństwo”, „feedback”, „błąd”, „pomysł”), Dependabot, ochrona `main` (opcjonalnie),
+     dostęp Claude (aplikacja Claude na GitHubie dla nowego repozytorium, środowisko Claude Code z nowym
+     repozytorium) i Codexa, „Watch → Releases”; **README.md** — nowy, napisany przez opiekuna projektu (przed
+     pierwszym wydaniem albo po nim — nic w budowie i testach od niego nie zależy, krok 2d).
+  b. Treść: według D2 — kod i dokumenty z kroków 2–3 jako pierwszy commit („Kons K1 0.15.0”) albo pełna historia
+     (`git push` wszystkich gałęzi i tagów); w obu wariantach **bez README.md starego repozytorium** (nowy pisze opiekun
+     projektu). Tagi wydań i pliki wydań (ISO, USB) — tylko ostatnie wydanie (0.15.0) jako punkt startu; starsze zostają
+     w starym repozytorium.
+  c. Otwarte zgłoszenia (Issues): przeniesione (D6; ZE ŹRÓDEŁ do potwierdzenia — przeniesienie zgłoszenia między
+     repozytoriami tego samego właściciela konta jest w interfejsie GitHuba; przez API REST — NIEPEWNE) albo założone
+     od nowa z odnośnikiem; zamknięte zostają w starym.
+  d. Pierwsze wydanie z nowego repozytorium (0.15.1, PATCH): CI buduje, podpisuje, wydaje; „Ogłoszenie dnia” w nowym;
+     laptopy z 0.15.0 przechodzą samoczynnie (sprawdzenie na sprzęcie: Ustawienia → Aktualizacje → „Sprawdź teraz”);
+     robot włączony w nowym, wyłączony w starym. Stare repozytorium: informacja o przeniesieniu w jego README (działanie
+     opiekuna projektu — README to jego dokument), „Ogłoszenie dnia” dalej przez czas z D4, potem archiwum
+     (Settings → Archive).
+  e. AGENTS.md, CLAUDE.md, skill: nowy adres, gałęzie, linki do wydań w raporcie (`…/releases/download/k1-v<wersja>/…`).
+  Dokumenty: AGENTS, skill, CHANGELOG (0.15.1; wpis o przeniesieniu: „przeniesione z … w wersji 0.15”).
 
 
 4. DECYZJE
 ----------
-Podjęte przez właściciela (2026-11-30, rozmowa): 0.15 to pierwszy z serii audytów, „weryfikacja wstępna” (ADR 0068).
-[!] D1 (krok 1) Opis znalezionych luk w publicznym repo: A — luka „wysoka” trafia do rejestru dopiero po naprawie
-    (do tego czasu: prywatne zgłoszenie GitHub Security Advisory albo sama informacja w czacie); średnie i niskie — od razu
-    (rekomendacja: repo jest publiczne — opis otwartej luki to instrukcja dla innych); B — wszystko od razu do rejestru.
-[!] D2 (krok 2) Nocny fuzzing w GitHub Actions: A — codziennie, łącznie ok. 1–2 h (rekomendacja: minuty bezpłatne dla
-    publicznego repo, fuzzing znajduje błędy z czasem); B — tylko ręcznie przed wydaniem MINOR.
-[!] D3 (krok 4) Seria audytów: ile jeszcze, o czym i kiedy 1.0 — czat pokaże propozycję z rejestru; Ty wybierasz.
-[!] D4 (krok 4) Wi-Fi przy kablu (#231 p. 4): A — gdy kabel jest podłączony i działa, radio Wi-Fi wyłącza się samo,
-    po wyjęciu kabla wraca (rekomendacja: mniej kodu jądra słucha powietrza, mniej prądu); B — zostaje jak dziś.
-[!] D5 (krok 4) Koniec ogłoszenia formatu 1 (`k1-ogloszenie.bin`, dla K1 do 0.12.x — ADR 0056 T1): A — od 0.15.0
-    „Ogłoszenie dnia” podpisuje już tylko format 2 (rekomendacja, jeśli żaden Twój komputer nie ma już K1 0.12.x —
-    taki K1 trzeba będzie zaktualizować z pendrive'a); B — zostaje do przeprowadzki (0.18).
+Decyzje projektowe przyjęte (rozmowa 2026-11-30; ADR 0068, 0069): przeprowadzka do nowego, docelowego repozytorium,
+dokumentacja bez nagromadzonych śladów; przeprowadzka jako 0.15.0, zaraz po 0.14.5; dokumenty i plany w stylu
+bezosobowym, bez wzmianek „decyzja właściciela”; README nowego repozytorium pisze od nowa opiekun projektu.
 
-Decyzje techniczne (ADR — decyduje czat kroku, Ty dostajesz krótkie wyjaśnienie):
-  T1 (krok 1) Rejestr ustaleń: `AUDYT.md` (w docs), kolumny, wagi, numeracja A<n> wspólna dla całej serii, związek z RYZYKA.
-  T2 (krok 1) Tabela granic zaufania: gdzie (dokument czytany przez skrypt czy tabela w kodzie testów), jak skrypt
-     znajduje parsery w `src/` (funkcje `*_sprawdz`, grupy `k1_kom_*`, urządzenia VMM).
-  T3 (krok 2) Narzędzia analizy statycznej: które, z jakimi sprawdzeniami, punkt odniesienia, format wyjątków.
-  T4 (krok 2) Pokrycie fuzzingu: narzędzie, próg, korpusy w repo (rozmiar), słowniki.
-  T5 (krok 3) Katalog prób ucieczki z klatki: tabela prób × klatki w programie testowym.
-  T6 (krok 3) Nowe tryby złośliwego gościa: które urządzenia, jak test rozpoznaje „VMM się obronił”.
-  T7 (krok 4) Kryteria „teraz / następny audyt / zaakceptowane” (rozmiar zmiany, waga, czy zmienia architekturę).
-  T8 (krok 5) Format spisu zależności i źródło danych o znanych lukach.
+Decyzje projektowe do podjęcia:
+[!] D1 (przed krokiem 1) Nowe repozytorium: nazwa i właściciel konta (konto osobiste czy organizacja, np. „kons/k1”),
+    dalej na GitHubie (rekomendacja: tak — wydania, robot, CI i hosty K1 zostają bez zmian). Wariant: nowe
+    repozytorium **pod tą samą nazwą**, a stare przemianowane na archiwum — wtedy K1 nie zmienia adresu (krok 1d).
+[!] D2 (przed krokiem 1) Historia git w nowym repozytorium: A — nowa historia od jednego commita „Kons K1 0.15.0”,
+    pełna historia zostaje w starym (archiwum) (rekomendacja: „bez śmieci” — nowy czytelnik nie przegląda 280 PR-ów);
+    B — pełna historia przeniesiona.
+[!] D3 (kroki 2–3) Decyzje (ADR), zamknięte plany i CHANGELOG: A — zbiór decyzji obowiązujących według części
+    systemu, plany i stare ADR-y w archiwum starego repozytorium, CHANGELOG skrócony do „Wersje 0.1–0.14” + nowe wpisy
+    (rekomendacja); B — wszystko przechodzi bez zmian; C — ADR-y przechodzą, plany nie. Opis w kroku 2b i 3b.
+[!] D4 (krok 4) Jak długo stare repozytorium podpisuje „Ogłoszenie dnia”: A — 6 miesięcy (rekomendacja: laptop
+    wyłączony dłużej niż pół roku aktualizuje się z pendrive'a); B — 12 miesięcy; C — bez końca (stare repozytorium
+    nigdy nie archiwizowane).
+[!] D5 (krok 1) Kolejność źródeł w K1 0.15.0: A — najpierw nowe, potem stare (rekomendacja); B — wyłącznie nowe od dnia
+    przeprowadzki (wymaga, żeby wszystkie K1 miały już 0.15.0 — trudne do sprawdzenia).
+[!] D6 (krok 5, działanie administracyjne) Ustawienia nowego repozytorium (lista w kroku 5a), README, przeniesienie
+    otwartych zgłoszeń.
+[!] D7 (krok 3) Ślady historii w kodzie: A — skrypty testów nazwane częściami, komentarze bez odesłań do kroków
+    planów (rekomendacja; zmiana mechaniczna z pełnymi testami); B — kod bez zmian.
+[!] D8 (krok 2) Nomenklatura w miejsce „decyzja właściciela”: A — „decyzja projektowa DP-<n>” i „decyzja techniczna
+    DT-<n>” w zbiorze decyzji, rola „opiekun projektu” (rekomendacja: odróżnia rodzaj decyzji, nie osobę, i daje
+    jedno miejsce do odesłania); B — sam numer decyzji (ADR) bez rozróżnienia rodzaju, rola „opiekun projektu”;
+    C — „ustalenie U-<n>” dla wszystkiego, rola „zespół projektu”.
+
+Decyzje techniczne (ADR — rozstrzyga czat kroku, z krótkim uzasadnieniem w raporcie):
+  T1 (krok 1) Tabela adresów wydań: gdzie, jakie kolumny, jak sprawdzić, że adres nie występuje poza nią.
+  T2 (krok 1) Jak strefa pobierania dostaje listę adresów (cel z linii poleceń strefy, numer z tabeli); zachowanie
+     przy 404, błędzie podpisu, innym numerze wersji.
+  T3 (krok 1) SBAT (`k1,<generacja>,…,adres`) — adres w SBAT nie wpływa na odwoływanie (generacja tak) — nowy adres od
+     0.15.
+  T4 (krok 2) Numeracja decyzji w nowym repozytorium (od 0001 czy dalej od 0079), format dokumentu decyzji, tabela
+     przejścia; przewidywane numery w planach 0.16–0.18 (dziś 0079–0084) — według tej numeracji.
+  T5 (krok 3) Nowe nazwy skryptów testów; ile opisów „Opis w K1:” musi zostać w CHANGELOG (ile wersji wstecz
+     ogłoszenie niesie opisy).
+  T6 (krok 4) Próba przeprowadzki w QEMU: dwa serwery, obrazy trzech wersji, klucz deweloperski w obu.
+  T7 (krok 2) Sprawdzenie stylu w `sprawdz-czytelnosc.py`: lista zakazanych zwrotów, zakres plików, wyjątki
+     (archiwum, cytaty w dokumentach decyzji).
 
 
-5. LUKI (co dziś brakuje — Z KODU, 2026-11-30, chyba że napisano inaczej; krok 1 sprawdza je po 0.14.5 jeszcze raz)
-------------------------------------------------------------------------------------------------------------------
+5. LUKI (stan dziś — Z KODU, 2026-11-30, chyba że napisano inaczej; krok 1 sprawdza je po 0.14.5 jeszcze raz)
+--------------------------------------------------------------------------------------------------------
 Krok 1:
-  L1 Nie ma rejestru ustaleń audytu (zapis audytu 0.8.5 usunięty przez ADR 0067); ryzyka są w RYZYKA (118 wierszy, 35
-     z terminem „0.15”).
-  L2 Nie ma jednej tabeli granic zaufania; fuzzery (41) i testy (80) są, ale nic nie sprawdza, że każdy parser ma swój.
-  L3 SKILL §4 mówi „każdego niezmiennika pilnuje test” — nie ma mapy niezmiennik → test ani próby, że test naprawdę pada.
-  L4 Listy wywołań klatek (`profile.c`) rosły z każdą wersją — nikt nie sprawdził całości, czy każde jest jeszcze potrzebne.
-  L5 SPEC §13 wymienia rodzaje testów — nie ma zestawienia, które części mają które.
+  L1 Adres repozytorium wpisany w program strefy pobierania (`pobieranie.c`, `ADRES`) — K1 zna tylko jedno źródło
+     wydań.
+  L2 Adres także w SBAT (`zbuduj-k1efi.sh`), workflow, dokumentach — bez jednego miejsca.
+  L3 Test aktualizacji przez sieć z jednym serwerem (`ADRES_TESTU`).
+  L4 NIEPEWNE: zachowanie GitHuba przy nowym repozytorium pod starą nazwą (przekierowania).
 Krok 2:
-  L6 Brak analizy statycznej (Makefile, skrypty, CI).
-  L7 Pokrycie fuzzingu niezmierzone; korpusy nie w repo (NIEPEWNE).
-  L8 Fuzzing biegnie tylko krótko w testach (NIEPEWNE: jak długo każdy — sprawdzić `make fuzz`); brak długich biegów.
-  L9 Brak sprawdzenia przepełnień liczb bez znaku (UBSan `integer`) — NIEPEWNE, sprawdzić flagi testów na hoście.
+  L5 SPEC z 21 dopiskami korekt; §14 z historią tematów.
+  L6 69 ADR-ów, część zastąpiona; brak dokumentu „co dziś obowiązuje” dla części systemu (trzeba czytać kilka ADR-ów
+     z korektami).
+  L7 `docs/archiwum/`: 17 zamkniętych planów (ok. 880 KB), do których odsyłają ADR-y.
+  L8 Skill kons-dev (531 wierszy) powtarza dużo z `docs/` (mapa kodu, pułapki — część to historia).
+  L20 Styl: ok. 113 wzmianek „decyzja właściciela” / „D<n> właściciela” w żywych dokumentach (najwięcej: WYGLAD 27,
+      skill 10, AGENTS 6), ok. 450 wystąpień słowa „właściciel”, plany i DO_ZROBIENIA pisane w drugiej osobie („Twoje
+      decyzje”); README sprawdzany skryptem (`sprawdz-czytelnosc.py`: „Co już jest”, ścieżki `docs/…`).
 Krok 3:
-  L10 Próby z klatki (`t_proby`) obejmują wybrane wywołania — nie każdą klatkę i nie każdy rodzaj próby.
-  L11 Fuzzery VMM: kolejki, vsock, balon, polecenia 3D, dźwięk, pliki strefy, łącznik — bez fuzzera (NIEPEWNE, część może
-      być pokryta przez `fuzz_virtq`): polecenia 2D karty, dysk strefy, wejście, konsola, rejestry mmio (#232).
-  L12 Brak testu „zalewu” połączeń ze strefy po naprawie #208 (awaria gościa przy 48 połączeniach).
-  L13 Brak skanu portów i złośliwych ramek Wi-Fi z zewnątrz w CI (NIEPEWNE: `test-wifi` może mieć część).
-  L14 Testy podrobionej aktualizacji rozproszone w kilku skryptach — brak listy, co jest sprawdzone.
+  L9 WYGLAD 584 wiersze z historią szkiców; komponenty z drogą „od wersji … do wersji …”.
+  L10 RYZYKA: 22 skreślone wiersze (zamknięte ryzyka).
+  L11 CHANGELOG 1363 wiersze.
+  L12 Ok. 2470 odwołań do kroków planów i ok. 170 nazw etapów M w komentarzach; skrypty `test-m*.sh`.
+  L13 SLOWNIK — NIEPEWNE, czy są pojęcia bez użycia.
+  L21 Plany 0.16–0.18 w starym stylu (druga osoba, „Podjęte przez właściciela”, numery ADR, punkty „README”).
 Krok 4:
-  L15 35 wierszy RYZYKA z terminem „0.15” i 7 zgłoszeń „bezpieczeństwo” bez decyzji, co dalej.
-  L16 #182 otwarte (test mówi „OK” przy błędzie); #272, #208 (strefy w CI) — sprawdzić, czy to błąd w K1.
-  L17 Mapa drogi po 0.18 to „kolejne audyty” bez tematów (ADR 0068).
+  L14 Brak próby całej przeprowadzki w testach.
+  L15 „Ogłoszenie dnia” podpisuje tylko najnowsze wydanie repozytorium, w którym działa (`ogloszenie.yml`) — po
+      przeprowadzce stare repozytorium nie ma nowych wydań: podpisuje ostatnie (0.15.0) — do sprawdzenia, że to
+      wystarcza.
+  L16 Porządki MINOR, CHANGELOG, VERSION.
 Krok 5:
-  L18 `docs/ZALEZNOSCI.md` opisuje zależności prozą; brak spisu maszynowego i sprawdzania znanych luk dla części, których
-      robot nie aktualizuje.
-  L19 Opisy komponentów sprawdzane tylko co do istnienia i kanałów — treść mogła zostać w tyle.
-  L20 Porządki MINOR, CHANGELOG, VERSION, README.
+  L17 Brak nowego repozytorium, sekretu, ustawień, dostępu Claude i Codexa.
+  L18 Otwarte zgłoszenia w starym repozytorium.
+  L19 Robot i workflow tylko w starym.
 
 
-6. NIE W TEJ WERSJI (→ następne audyty albo „Później” w docs/DO_ZROBIENIA.txt)
-------------------------------------------------------------------------------
-  - Przebudowy izolacji: nadzorca w klatce (#234), łącznik i GPU 3D w osobnych procesach (#232), wymiana i965 (#237).
-  - Jądro: kCFI (ADR 0062), mniej sterowników osiągalnych z zewnątrz (#231), ochrona „piętro niżej” (po 1.0).
-  - DNS przez TLS/HTTPS w łączniku (#238 p. 1); pilne wydanie przy poprawce Firefoksa (#233).
-  - Audyt zewnętrzny (ktoś spoza projektu) — jeśli właściciel zechce (D3).
-  - Formalna weryfikacja parserów (np. przepisanie na Wuffs albo Rust — SPEC §2.7 dopuszcza Rust przez ADR).
+6. NIE W TEJ WERSJI (→ „Później” w docs/DO_ZROBIENIA.txt)
+---------------------------------------------------------
+  - Własny serwer wydań albo drugi, zapasowy host poza GitHubem (lustro) — zmienia `K1_HOSTY_POBIERANIA` i ADR 0046.
+  - Strona internetowa projektu, dokumentacja po angielsku.
+  - Treść README (dokument opiekuna projektu — krok 2d).
+  - Zmiana licencji (Apache-2.0 zostaje); nowy znak towarowy.
 
 
 7. RYZYKA (wiersze w docs/RYZYKA.md — zmienia krok, który je dotyka)
 -------------------------------------------------------------------
-  - Audyt może znaleźć lukę „wysoką” w części, której naprawa to przebudowa (np. nadzorca) — wtedy najmniejsze
-    zabezpieczenie od razu (wyłączenie funkcji, dodatkowe sprawdzenie), przebudowa w następnym audycie; decyzja z
-    właścicielem.
-  - Nowe kroki CI (analiza, pokrycie) wydłużają czas PR-a — zmierzyć; analiza tylko zmienionych plików, jeśli za długo.
-  - Fałszywe alarmy narzędzi kuszą, żeby je wyłączać hurtem — każdy wyjątek z powodem w kodzie (zasada z kroku 2).
-  - Publiczny rejestr: opis luki przed naprawą (D1).
+  - Przerwany łańcuch wydań: K1 na laptopie, który nie dostanie 0.15.0 przed archiwizacją starego repozytorium, nie
+    znajdzie aktualizacji — ochrona: droga przejściowa (krok 1), stare ogłoszenie przez czas z D4, komunikat K1 po
+    7 dniach bez ogłoszenia („Nie mogę sprawdzić, czy masz najnowszą wersję” — jest od 0.13.0), pendrive jako ostatnia
+    droga.
+  - Inny sekret w nowym repozytorium = wydania odrzucane przez K1 (dobrze dla bezpieczeństwa, źle dla przeprowadzki) —
+    sprawdzenie: odcisk klucza w pierwszym wydaniu z nowego repozytorium równy staremu (log CI, bez sekretu).
+  - Przepisanie dokumentacji może zgubić decyzję albo „dlaczego” — tabela przejścia ADR → nowe miejsce (krok 2b);
+    zmiana stylu (D8) nie może zmienić treści decyzji — przegląd różnic w PR-ze.
+  - Mechaniczna zmiana komentarzy (D7) w ~2500 miejscach — porównanie binariów przed i po (identyczne) i przegląd.
+  - Przeprowadzka przed audytem (ADR 0069): audyt 0.16 sprawdza już nowe repozytorium — droga przejściowa i tabela
+    źródeł wydań wchodzą do jego tabeli granic zaufania.
 
 
 USTALENIA Z WYKONANIA (dopisuje czat po każdym kroku)

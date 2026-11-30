@@ -15,8 +15,8 @@ o nagrywaniu, L16 część o znaku) przechodzą do wersji 0.13.5 „Mikrofon” 
 planem. Tu w kroku 4 zostają: zgoda „mikrofon” w wierszu aplikacji (D5 — Discord dostaje wejście drogą z 0.13.5) i UDP
 w Raptor Bridge. 0.13.5 zajmie ADR 0065 — numery ADR w tabeli niżej przesuwają się o jeden.
 Plik jest planem, nie specyfikacją: każdy krok ze zmianą architektury ustala swój ADR (od 0065, kolejne wolne — 0061 i
-0062 bierze plan 0.13.0, 0063 plan 0.13.2; 0067 i 0068 wzięły dokumentacja i mapa drogi — kroki 3 i 4 biorą 0069, 0070,
-ADR 0068 pkt 4).
+0062 bierze plan 0.13.0, 0063 plan 0.13.2; 0067, 0068 i 0069 wzięły dokumentacja i mapa drogi — kroki 3 i 4 biorą 0070, 0071,
+ADR 0068 pkt 4, ADR 0069 pkt 4).
 
 
 CEL WERSJI (jednym akapitem)
@@ -125,9 +125,9 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
 [ ]  2b Sklep (punkty c–e): aktualizacje obrazów w tle,         L8               2a          —              M        0066
         Ustawienia → Aplikacje, robot
         (krok 2 podzielony 2026-11-29 za zgodą właściciela; w nowym czacie: „wykonaj Krok 2b z docs/PLAN-0.14.0.txt”)
-[ ]  3  Discord: obraz, program startowy z pobieraniem,        L10–L13          2           D4, T7–T9      L        0069
+[ ]  3  Discord: obraz, program startowy z pobieraniem,        L10–L13          2           D4, T7–T9      L        0070
         Electron w kompozytorze strefy, 500 MiB, ikona
-[ ]  4  Rozmowy głosowe: zgoda „mikrofon” aplikacji (mikrofon   L14–L16          3, 0.13.5   D5, T11        M–L      0070
+[ ]  4  Rozmowy głosowe: zgoda „mikrofon” aplikacji (mikrofon   L14–L16          3, 0.13.5   D5, T11        M–L      0071
         i znak — 0.13.5), UDP w Raptor Bridge
 [ ]  5  Porządki; wydanie 0.14.0                               L17              1–4         —              S–M      —
 (ADR: 0065 to następny wolny po 0064; kolejne numery biorą kroki po kolei — numer w tabeli jest przewidywany.)
@@ -203,7 +203,7 @@ KROK 2: Sklep                                                           L · D1�
   Dokumenty: ADR 0066, nowy sklep.md (w katalogu komponentów), aplikacje.md, aktualizacja.md, robot.md, AGENTS.md (robot),
   WYGLAD (Sklep), SLOWNIK (Sklep, katalog Sklepu), RYZYKA.
 
-KROK 3: Discord                                                         L · D4, T7–T9 · ADR 0069
+KROK 3: Discord                                                         L · D4, T7–T9 · ADR 0070
   a. Obraz Discorda: warstwa na obrazie bazowym z bibliotekami, których potrzebuje Discord na Linuksie (Electron: NSS,
      GTK 3, libasound, libnotify… — dokładna lista z `ldd` paczki Discorda i z zależności jego paczki .deb, NIEPEWNE).
      **Bez plików Discorda** (licencja — ADR 0064 pkt 5). Wiersz: zgody — internet, głośniki (mikrofon — krok 4);
@@ -232,10 +232,10 @@ KROK 3: Discord                                                         L · D4,
      testowym (paczka udająca Discorda: pobranie, nowsza wersja, ta sama wersja — bez pobierania, paczka uszkodzona albo
      z `..` w ścieżce — odrzucona, brak sieci — wersja z dysku); host: czytnik tar.gz (test, fuzzing). Discord —
      właściciel na laptopie (lista w DO_ZROBIENIA punkt 4).
-  Dokumenty: ADR 0069, strefa.md (program startowy), aplikacje.md (wiersz Discorda), strefy/README.md, WYGLAD (ikona),
+  Dokumenty: ADR 0070, strefa.md (program startowy), aplikacje.md (wiersz Discorda), strefy/README.md, WYGLAD (ikona),
   RYZYKA (aplikacja zamknięta pobierana od producenta).
 
-KROK 4: Rozmowy głosowe                                                 L · D5, D6, T10, T11 · ADR 0070
+KROK 4: Rozmowy głosowe                                                 L · D5, D6, T10, T11 · ADR 0071
   a. Mikrofon w K1 (T10): usługa dźwięku nagrywa z karty (Z KODU: dziś tylko odtwarzanie — ADR 0054, D1 = A; nowe
      ioctl ALSA dla wejścia w `KLATKA_DZWIEK` z uzasadnieniem), jeden format jak przy odtwarzaniu; karta virtio-snd strefy
      dostaje strumień wejścia (Z KODU: `src/strefa/dzwiek.c` — jeden strumień wyjścia); tylko strefa ze zgodą „mikrofon”
@@ -252,7 +252,7 @@ KROK 4: Rozmowy głosowe                                                 L · D5
      z testowego źródła w usłudze dźwięku), strefa próbna z trybem „nagrywaj” (bez zgody — gość nie widzi wejścia,
      NEGATYWNE), znak mikrofonu w opisie ekranu, test-most z serwerem echa UDP (strefa bez zgody — odmowa, datagram za duży
      — odrzucony, adres w sieci lokalnej — odmowa), fuzzing ramek UDP mostu. Rozmowa w Discordzie — właściciel na laptopie.
-  Dokumenty: ADR 0070, dzwiek.md, strefa.md, raptor-bridge.md, gui.md / ekran (znak), WYGLAD (znak mikrofonu), RYZYKA
+  Dokumenty: ADR 0071, dzwiek.md, strefa.md, raptor-bridge.md, gui.md / ekran (znak), WYGLAD (znak mikrofonu), RYZYKA
   (mikrofon; UDP w moście), SLOWNIK (znak mikrofonu).
 
 KROK 5: Porządki; wydanie 0.14.0                                        S–M
