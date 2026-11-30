@@ -221,5 +221,5 @@ Szczegóły: [`docs/ARCHITEKTURA.md`](docs/ARCHITEKTURA.md), [`docs/TESTY.md`](d
 - [`CHANGELOG.md`](CHANGELOG.md) — co się zmieniło w każdej wersji
 
 ## Feedback
-Napisz w czacie z Claude albo załóż zgłoszenie: **Issues → New issue** (szablony: *Feedback z testu*,
+Załóż zgłoszenie: **Issues → New issue** (szablony: *Feedback z testu*,
 *Błąd*, *Pomysł*).
