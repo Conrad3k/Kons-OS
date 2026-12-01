@@ -3,6 +3,14 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.13.6] — 2026-12-01
+
+<!-- k1: poprawki -->
+**Poprawki** (robot, ADR 0047): nowe wersje tego, co K1 bierze z zewnątrz — bez zmian w kodzie K1.
+
+### Zmienione
+- **Jądro Linux 7.3.7** — poprawki bezpieczeństwa i błędów (było 7.3.6).
+
 ## [0.13.5] — 2026-11-28
 
 **Mikrofon** (krok tematów 0.12 Dźwięk i „Laptop”; Twoja prośba z 2026-11-28). Laptop ma mikrofon — wbudowany albo
