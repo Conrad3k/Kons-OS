@@ -529,7 +529,8 @@ pasku** („da się ją odpiąć — jak każdą”), usuwanie z **pytaniem o da
   „(logowanie i ustawienia)”, „Anuluj” i „Usuń” (akcent) 88 × 32 w prawym dolnym rogu.
 - **Ustawienia → Miejsce**: część „Aplikacje” (obrazy aplikacji ze Sklepu) w kolorze `#6a8d8a` (szary turkus).
 - Bez żadnej aplikacji w Sklepie (brak katalogu): po prawej tytuł „Aplikacje w osobnych maszynach” (Serif 22), pod nim
-  „Aplikacje pojawią się tutaj, gdy K1 sprawdzi Sklep (potrzebny internet).” i dwa wiersze o osobnych maszynach (Sans 13);
+  „Aplikacje pojawią się tutaj, gdy K1 sprawdzi Sklep (potrzebny internet).” (dwa wiersze) i dwa wiersze o osobnych
+  maszynach (Sans 13);
   kafelek „Wkrótce” z kroku 2a usunięty w kroku 3.
 
 ## Discord (0.14.0 krok 3, ADR 0070)

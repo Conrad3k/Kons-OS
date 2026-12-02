@@ -81,6 +81,10 @@ Co ustaliliśmy próbą (2026-12-02, kontener; hosty discord.com, updates.discor
    z kroku 2a) usunięty.
 
 ## Konsekwencje
+- **Testy aplikacji poza kompletem** (decyzja właściciela 2026-12-02: „aplikacja, którą się pobiera — nie testujmy jej
+  razem z całym systemem; ani żadnej innej nie wbudowanej”): `test-discord.sh` uruchamia czat pracujący nad Discordem,
+  nie `scripts/testy.sh` ani CI. Testy części K1 pod nim (`test_rozpakuj`, `test_przekaznik_http`, fuzzing, `test-sklep`)
+  zostają w komplecie.
 - Prawdziwego Discorda CI nie uruchamia (konto, internet, ADR 0064). `scripts/test-discord.sh`: instalacja ze Sklepu,
   serwer testowy udaje discord.com, w paczce program „udający Discorda” (`testy/strefa/discord_probny.c`, mówi kodem
   wyjścia); NEGATYWNE: pierwszy start bez sieci, paczka z `..`, przekierowanie na obcy host, brak odpowiedzi — wersja z

@@ -160,10 +160,10 @@ def pulpit(motyw):
         else:
             q.sprawdz(f"{apl} otwarte", False)
     # 0.14.0 step 2a (D2: B): the Sklep — from the Start menu (not on the bar); no network here: the catalog not checked,
-    # only the tile "Wkrótce" (the temporary until step 3)
+    # no tile (step 3: the tile "Wkrótce" gone) — the window as it is before K1 checks the Sklep
     q.klik_w("Pasek", "Start", "ikona")
     if q.czekaj_na_element("Menu Start", "Wyłącz", czas=30) and q.klik_w("Menu Start", "Sklep", "wiersz") and \
-            q.czekaj_na_element("Sklep", "Wkrótce", czas=120):
+            q.czekaj_na_element("Sklep", czas=120):
         q.wzorzec(f"sklep-{motyw}", "Sklep")
         zamknij("Sklep")
     else:

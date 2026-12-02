@@ -19,8 +19,7 @@ fi
 # The longest first (CI run 310: test-aktualizacja-siec 16 min, test-most, test-strefa 8 min…): with a few at a time the
 # whole set ends soonest that way. 0.13.0 step 4: test-ratunek (step 3 ran it only locally) and test-wydanie; 0.14.0
 # step 1b: test-sklep — last: its test server shares port 8443 with test-aktualizacja-siec (serwer_8443 in wspolne.sh);
-# 0.14.0 step 3: test-discord after it (the same port).
-TESTY="test-aktualizacja-siec test-most test-strefa test-pobrane test-pliki test-m4 test-wzorce test-dzwiek test-pendrive test-m5f test-ratunek test-wydanie test-m6 test-wifi test-skarbiec test-siec test-m5 test-tpm test-sklep test-discord"
+TESTY="test-aktualizacja-siec test-most test-strefa test-pobrane test-pliki test-m4 test-wzorce test-dzwiek test-pendrive test-m5f test-ratunek test-wydanie test-m6 test-wifi test-skarbiec test-siec test-m5 test-tpm test-sklep"
 [ -z "${K1_TESTY_TYLKO:-}" ] || TESTY=$K1_TESTY_TYLKO
 # How many at once: as many as the processors (each QEMU has 2 of them, zones run nested inside): all 14 at once on
 # the 4 processors of a GitHub runner (0.11.1, PR #207) slowed everything down sevenfold — zones missed their times,

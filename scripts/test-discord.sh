@@ -16,7 +16,9 @@
 #   5. paczka 1.0.2 — pobrana, start, HTTP CONNECT przez przekaźnik i Raptor Bridge (kod 42)
 #   6. bez odpowiedzi producenta — wersja z dysku 1.0.2 (kod 42)
 #   + w logu K1 żadnego adresu serwera (niezmiennik 8), K1 żyje.
-# Bez KVM (emulacja QEMU, kontener) — ten sam scenariusz, wolniej. Dowody: build/testy/discord.log.
+# Poza pełnym kompletem (scripts/testy.sh, CI): test aplikacji ze Sklepu uruchamia czat, który nad nią pracuje (decyzja
+# właściciela 2026-12-02 — AGENTS.md, „Środowisko i testy”). Bez KVM (emulacja QEMU, kontener) — ten sam scenariusz,
+# wolniej (ok. 15 min). Dowody: build/testy/discord.log.
 . "$(dirname "$0")/wspolne.sh"
 serwer_8443 # the test server's port, one test at a time (wspolne.sh)
 TESTY=$K1_BUDOWA/testy
