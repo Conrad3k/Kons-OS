@@ -34,7 +34,6 @@ int widok_kafelki(int *nr)
     for (int z = 1; z <= K1_STREFY_MAKS; z++)
         if (stany[z].znany && stany[z].stan != K1_SKLEP_BRAK)
             nr[n++] = z;
-    nr[n++] = WKROTCE; /* k1: tymczasowe — usunąć w 0.14.0 krok 3 (Discord's own row) */
     return n;
 }
 
@@ -112,22 +111,15 @@ static void kafelki(struct k1_obraz *o, const struct k1_motyw *m)
     char t[32];
     for (int i = 0; i < n; i++) {
         int32_t x, y;
-        int wkrotce = nr[i] == WKROTCE;
-        const char *nazwa = wkrotce ? "Wkrótce" : k1_strefa(nr[i])->tytul;
+        const char *nazwa = k1_strefa(nr[i])->tytul;
         kafelek_xy(i, &x, &y);
         k1_zaokraglony(o, (float)x, (float)y, KAF_W, KAF_H, 10,
                        k1_kolor(nr[i] == wybrana ? m->zaznaczenie : najechany == W_KAFELEK + i ? m->najechanie : m->pole, 255));
         k1_obrys(o, (float)x, (float)y, KAF_W, KAF_H, 10, 1, k1_kolor(m->linia, 255));
-        if (wkrotce) {
-            k1_obrys(o, (float)x + 30, (float)y + 16, 48, 48, 12, 1, k1_kolor(m->linia, 255));
-            srodkiem(o, K1_CZ_TEKST_MOCNA, x, KAF_W, y + 46, "…", k1_kolor(m->tekst3, 255));
-        } else {
-            ikona(o, nr[i], x + 30, y + 16, 48);
-        }
-        srodkiem(o, K1_CZ_MALA_MOCNA, x, KAF_W, y + 88, nazwa, k1_kolor(wkrotce ? m->tekst3 : m->tekst, 255));
-        snprintf(t, sizeof t, "%d MB", (int)(wkrotce ? 0 : stany[nr[i]].mib));
-        if (!wkrotce)
-            srodkiem(o, K1_CZ_MALA, x, KAF_W, y + 106, t, k1_kolor(m->tekst3, 255));
+        ikona(o, nr[i], x + 30, y + 16, 48);
+        srodkiem(o, K1_CZ_MALA_MOCNA, x, KAF_W, y + 88, nazwa, k1_kolor(m->tekst, 255));
+        snprintf(t, sizeof t, "%d MB", (int)stany[nr[i]].mib);
+        srodkiem(o, K1_CZ_MALA, x, KAF_W, y + 106, t, k1_kolor(m->tekst3, 255));
         k1_el(K1_EL_KAFELEK, nazwa, x, y, KAF_W, KAF_H, nr[i] == wybrana ? K1_EL_WYBRANY : 0);
     }
 }
@@ -222,14 +214,16 @@ static void szczegoly(struct k1_obraz *o, const struct k1_motyw *m)
     sekcja(o, m, y, "Po zamknięciu", t, 1, 0);
 }
 
-static void wkrotce(struct k1_obraz *o, const struct k1_motyw *m)
+/* No application chosen — the Sklep has none to show yet (no catalog: no network, or the first check still to come) */
+static void pusto(struct k1_obraz *o, const struct k1_motyw *m)
 {
-    k1_tekst(o, K1_CZ_TYTUL, PRAWA_X, 90, "Wkrótce: Discord", k1_kolor(m->tekst, 255), 0);
-    k1_tekst(o, K1_CZ_MALA, PRAWA_X, 124, "Pierwsza aplikacja Sklepu przyjdzie z aktualizacją K1.", k1_kolor(m->tekst2, 255),
-             apl.szer - PRAWA_X - 24);
-    k1_tekst(o, K1_CZ_MALA, PRAWA_X, 146, "Każda aplikacja działa w osobnej maszynie i ma dostęp tylko do tego,",
-             k1_kolor(m->tekst3, 255), apl.szer - PRAWA_X - 24);
-    k1_tekst(o, K1_CZ_MALA, PRAWA_X, 166, "co pokazuje Sklep.", k1_kolor(m->tekst3, 255), apl.szer - PRAWA_X - 24);
+    int32_t w = apl.szer - PRAWA_X - 24;
+    k1_tekst(o, K1_CZ_TYTUL, PRAWA_X, 90, "Aplikacje w osobnych maszynach", k1_kolor(m->tekst, 255), w);
+    k1_tekst(o, K1_CZ_MALA, PRAWA_X, 124, "Aplikacje pojawią się tutaj, gdy K1 sprawdzi Sklep (potrzebny internet).",
+             k1_kolor(m->tekst2, 255), w);
+    k1_tekst(o, K1_CZ_MALA, PRAWA_X, 166, "Każda aplikacja działa w osobnej maszynie i ma dostęp tylko do tego,",
+             k1_kolor(m->tekst3, 255), w);
+    k1_tekst(o, K1_CZ_MALA, PRAWA_X, 186, "co pokazuje Sklep.", k1_kolor(m->tekst3, 255), w);
 }
 
 static void okienko_pytania(struct k1_obraz *o, const struct k1_motyw *m)
@@ -267,7 +261,7 @@ void widok_rysuj(struct k1_obraz *o, const struct k1_motyw *m)
     if (wybrana >= 1 && wybrana <= K1_STREFY_MAKS && stany[wybrana].znany && stany[wybrana].stan != K1_SKLEP_BRAK)
         szczegoly(o, m);
     else
-        wkrotce(o, m);
+        pusto(o, m);
     if (pytanie)
         okienko_pytania(o, m);
     n = przyciski(p, rodzaj);

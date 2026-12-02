@@ -83,7 +83,12 @@ int sterowanie_linia(const char *l)
         lz.sa = 1;
     } else if (linia_liczby(l, "kto", w, 3, 999))
         kto(w);
-    else if (strcmp(l, "gotowa") == 0)
+    else if (linia_liczby(l, "etap pobieranie", w, 1, 100)) /* 0.14.0 step 3: an application's package (ADR 0070) */
+        okno_pobieranie((int)w[0]);
+    else if (strcmp(l, "etap bez-sieci") == 0) {
+        okno_etap(OKNO_ETAP_BEZ_SIECI);
+        k1_log(TAG, "gość: aplikacja bez pakietu i bez sieci — czeka na internet");
+    } else if (strcmp(l, "gotowa") == 0)
         k1_log(TAG, "gość gotowy (kanał sterujący) po %.1f s", k1_teraz() - mz.start_t);
     else if (strcmp(l, "etap start") == 0) { /* 0.10.2 step 1: the start screen stays until "etap okno" */
         okno_etap(OKNO_ETAP_START);

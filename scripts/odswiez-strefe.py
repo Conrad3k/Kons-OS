@@ -38,14 +38,19 @@ OBRAZY = [("baza", ["libc-bin", "curl", "ca-certificates", "libdrm2", "libva2", 
 # leży na samej bazie (nie na przeglądarce), więc z jej zależności odpada tylko to, co jest w bazie. Pierwsza — Discord
 # (krok 3). Robot odświeża je razem z bazą; błąd jednej (np. pakiet zniknął z Debiana) nie zatrzymuje jądra, bazy ani
 # przeglądarki — robot zakłada Issue z nazwą aplikacji (ADR 0064 pkt 6), a jej tabela zostaje.
-APLIKACJE = []
+# Discord (0.14.0 krok 3, ADR 0070): biblioteki Electrona spoza bazy (NSS — sprawdzone `readelf -d` na Electronie 37),
+# i te, które wymienia pakiet .deb Discorda (libxss1, libxtst6, libnotify4); samego Discorda w warstwie nie ma (ADR 0064
+# pkt 5) — pobiera go program startowy w strefie (gosc/aplikacja.c).
+APLIKACJE = [("discord", ["libnss3", "libxss1", "libxtst6", "libnotify4"],
+              "warstwy Discorda na obrazie bazowym — biblioteki bez samego Discorda (0.14.0 krok 3, ADR 0070)")]
 # Czego nie bierzemy, choć pakiety tego chcą: demony i narzędzia systemu (w strefie nie ma init-u Debiana ani
 # instalatora pakietów), powłoka i narzędzia, które jej używają (S14: strefa bez powłoki).
 POMIN = {"debconf", "dpkg", "perl-base", "systemd", "systemd-sysv", "dbus", "dbus-user-session", "dbus-bin",
          "dbus-daemon", "dbus-system-bus-common", "dbus-session-bus-common", "libpam-systemd", "procps", "adduser",
          "base-files", "gawk", "mawk", "debianutils", "dash", "bash", "coreutils", "libc-dev-bin", "sensible-utils",
          "init-system-helpers", "passwd", "login",
-         "openssl"}  # ca-certificates wants it only for its script (the bundle is made by zbuduj-strefe.sh)
+         "openssl",  # ca-certificates wants it only for its script (the bundle is made by zbuduj-strefe.sh)
+         "x11-common", "lsb-base", "sysvinit-utils"}  # 0.14.0 step 3: libxss1/libxtst6 want them only for X11's scripts
 
 
 def pobierz(url):

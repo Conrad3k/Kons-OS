@@ -306,6 +306,11 @@ int main(void)
     loguj("start (tryb %d)", t);
     tryb_jednorazowy(t);
     pamiec_zram(); /* 0.10.0 step 3: compressed memory (the test zone too: test-strefa sees it in the log) */
+    if (aplikacja_jest()) { /* 0.14.0 step 3 (ADR 0070): an application from the Sklep — its package from its maker */
+        ster = sterowanie();
+        aplikacja(ster, t == TRYB_APLIKACJA);
+        wylacz();
+    }
     if (przegladarka_jest()) {
         ster = sterowanie();
         przegladarka(ster);

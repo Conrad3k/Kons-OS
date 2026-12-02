@@ -270,6 +270,8 @@ jobs:
         # aktualizacji (k1-X.Y.Z.k1a) i ogłoszenie (k1-ogloszenie.bin) — K1 czyta ogłoszenie najnowszego wydania
         # (releases/latest/download/k1-ogloszenie.bin), dlatego --latest. 0.13.0 (ADR 0056): też k1-ogloszenie2.bin
         # (format 2 z czasem podpisu — czyta je K1 od 0.13; workflow „Ogłoszenie dnia” podpisuje je co dzień od nowa).
+        # 0.14.0 krok 3 (ADR 0070): też warstwy aplikacji ze Sklepu (k1-sklep-<obraz>.img — adres składa K1 z wersji
+        # z katalogu Sklepu i nazwy obrazu z wiersza; scripts/aplikacje-sklepu.py).
         if: github.ref == 'refs/heads/main' && steps.tag.outputs.pomin != '1'
         continue-on-error: true
         env:
@@ -282,6 +284,7 @@ jobs:
             gh release create "$TAG" "build/wynik/k1-${K1_WERSJA}.iso" "build/wynik/k1-${K1_WERSJA}.iso.sha256" \
               "build/wynik/k1-${K1_WERSJA}-usb.img.xz" "build/wynik/k1-${K1_WERSJA}-usb.img.xz.sha256" \
               "build/wynik/k1-${K1_WERSJA}.k1a" build/wynik/k1-ogloszenie.bin build/wynik/k1-ogloszenie2.bin build/wynik/k1-sklep.bin \
+              $(python3 -I scripts/aplikacje-sklepu.py | while read -r _ o; do echo "build/wynik/k1-sklep-$o.img"; done) \
               build/wynik/SHA256SUMS --title "Kons K1 ${K1_WERSJA}" --latest \
               --notes "k1-${K1_WERSJA}-usb.img.xz — na pendrive ≥ 2 GB (laptop, UEFI): system i zaszyfrowane miejsce na dane (Rufus/balenaEtcher). k1-${K1_WERSJA}.iso — do maszyny wirtualnej (UEFI albo BIOS), bez zapisu danych. Instrukcja: README.md. Zmiany: CHANGELOG.md. System: ${K1_PODPIS}."
           fi

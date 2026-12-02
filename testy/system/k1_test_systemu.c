@@ -24,6 +24,8 @@ int main(int argc, char **argv)
         return t_strefy_scenariusz();
     if (znak_dysku("k1-test-mostu")) /* 0.10.5 step 5: Raptor Bridge, the scenario of scripts/test-most.sh */
         return t_most_scenariusz();
+    if (znak_dysku("k1-test-discord")) /* 0.14.0 step 3: Discord's starting program, scripts/test-discord.sh */
+        return t_discord_scenariusz();
     if (znak_dysku("k1-test-sklep")) /* 0.14.0 step 1b: the test application, the scenario of scripts/test-sklep.sh */
         return t_sklep_scenariusz();
     if (znak_dysku("k1-test-pobranych")) /* 0.11.0 step 2: files from a zone, the scenario of scripts/test-pobrane.sh */

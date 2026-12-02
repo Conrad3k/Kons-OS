@@ -130,6 +130,7 @@ int t_pobrane_scenariusz(void);
 int t_most_scenariusz(void);
 int jest_adres(void);         /* t_most.c: K1 has an IPv4 address (DHCP from QEMU's router) */
 int t_sklep_scenariusz(void); /* 0.14.0 step 1b: the test application from the Sklep (scripts/test-sklep.sh) */
+int t_discord_scenariusz(void); /* 0.14.0 step 3: Discord's starting program (scripts/test-discord.sh) */
 void t_opis(void);              /* 0.10.2 step 2 (ADR 0045): the screen's description */
 void t_filmy(void);             /* 0.10.9 step 2 (ADR 0049): the film decoder (t_filmy.c) */
 void t_posrednik(void);         /* 0.10.9 step 5 (ADR 0049): the graphics broker (t_posrednik.c) */

@@ -92,10 +92,12 @@ obraz() {
     info "gotowe: $wynik ($(du -k "$wynik" | cut -f1) KiB z drzewem dm-verity)"
 }
 
+APLIKACJE=$(python3 -I "$K1_REPO/scripts/aplikacje-sklepu.py" | cut -d' ' -f2) # 0.14.0 step 3: Discord
 info "pakiety stref ($(cat "$K1_REPO/strefy/baza.txt" "$K1_REPO/strefy/przegladarka.txt" | grep -vc '^#') z tabel)"
 mkdir -p "$PAKIETY"
 pobierz "$K1_REPO/strefy/baza.txt"
 pobierz "$K1_REPO/strefy/przegladarka.txt"
+for a in $APLIKACJE; do pobierz "$K1_REPO/strefy/$a.txt"; done
 
 info "drzewo obrazu bazowego"
 rozpakuj "$K1_REPO/strefy/baza.txt" "$B"
@@ -144,17 +146,21 @@ install -m 0444 "$K1_REPO/strefy/przegladarka/k1.js" "$W/etc/firefox-esr/k1.js"
 install -m 0444 "$K1_REPO/strefy/przegladarka/policies.json" "$W/usr/share/firefox-esr/distribution/policies.json"
 # 0.13.2 step 2 (ADR 0063 pkt 7): our FFmpeg — H.264 (Firefox's built-in ffvpx has VP8, VP9 and AV1 only)
 cp -a "$K1_BUDOWA/ffmpeg/inst/usr/lib/x86_64-linux-gnu/." "$WLIB/"
-# The layer lies over the base: what the base's lists were made from it must not change, and no file in both
-for k in usr/share/mime/packages usr/share/glib-2.0/schemas usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0 \
-    usr/share/ca-certificates etc/ssl; do
-    [ ! -e "$W/$k" ] || blad "warstwa przeglądarki zmienia spis obrazu bazowego: /$k"
-done
-for l in bin lib lib64 sbin; do [ ! -e "$W/$l" ] || blad "warstwa przeglądarki zasłoniłaby /$l obrazu bazowego"; done
-(cd "$B" && find . ! -type d | LC_ALL=C sort) > "$B.pliki"
-(cd "$W" && find . ! -type d | LC_ALL=C sort) > "$W.pliki"
-OBA=$(LC_ALL=C comm -12 "$B.pliki" "$W.pliki")
-rm -f "$B.pliki" "$W.pliki"
-[ -z "$OBA" ] || blad "pliki w obrazie bazowym i w warstwie przeglądarki: $(echo "$OBA" | head -3 | tr '\n' ' ')"
+# warstwa_dobra KATALOG NAZWA — the layer lies over the base: what the base's lists were made from it must not change,
+# and no file in both (0.14.0 step 3: for the browser and every application from the Sklep)
+warstwa_dobra() {
+    for k in usr/share/mime/packages usr/share/glib-2.0/schemas usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0 \
+        usr/share/ca-certificates etc/ssl; do
+        [ ! -e "$1/$k" ] || blad "warstwa $2 zmienia spis obrazu bazowego: /$k"
+    done
+    for l in bin lib lib64 sbin; do [ ! -e "$1/$l" ] || blad "warstwa $2 zasłoniłaby /$l obrazu bazowego"; done
+    (cd "$B" && find . ! -type d | LC_ALL=C sort) > "$1.pliki-bazy"
+    (cd "$1" && find . ! -type d | LC_ALL=C sort) > "$1.pliki"
+    OBA=$(LC_ALL=C comm -12 "$1.pliki-bazy" "$1.pliki")
+    rm -f "$1.pliki-bazy" "$1.pliki"
+    [ -z "$OBA" ] || blad "pliki w obrazie bazowym i w warstwie $2: $(echo "$OBA" | head -3 | tr '\n' ' ')"
+}
+warstwa_dobra "$W" przeglądarki
 
 info "oba razem (stanowisko) i sprawdzenie"
 rm -rf "$D"; mkdir -p "$D"
@@ -169,3 +175,27 @@ done
 obraz "$W" przegladarka 0
 obraz "$B" baza "$(stat -c %s "$K1_WYNIK/strefa-przegladarka.img")"
 [ "$K1_OBRAZY_STREF" = "baza przegladarka" ] || blad "K1_OBRAZY_STREF: inna kolejność niż ta, którą zna ta budowa"
+
+# 0.14.0 step 3 (ADR 0070): the layers of the applications from the Sklep (scripts/aplikacje-sklepu.py: the rows of
+# K1_STREFY from the Sklep with a table strefy/<obraz>.txt) — build/wynik/k1-sklep-<obraz>.img, a release's asset, and its
+# line (.linia: what the catalog of the Sklep names, ADR 0066 pkt 5); not in the A/B slot. Only libraries: the application
+# itself comes from its maker's site (gosc/aplikacja.c, ADR 0064 pkt 5). build/strefa-<obraz> — the base and the layer
+# together (the stand: scripts/stanowisko.sh).
+for a in $APLIKACJE; do
+    info "warstwa aplikacji ze Sklepu: $a"
+    WA=$K1_BUDOWA/strefa-obraz-$a
+    rozpakuj "$K1_REPO/strefy/$a.txt" "$WA"
+    warstwa_dobra "$WA" "$a"
+    wynik=$K1_WYNIK/k1-sklep-$a.img
+    rm -f "$wynik" "$wynik.skrot" "$wynik.linia"
+    mksquashfs "$WA" "$wynik" -quiet -no-progress -noappend -comp zstd -Xcompression-level 22 -b 128K -all-root -no-xattrs \
+        >/dev/null
+    bloki=$(( ($(stat -c %s "$wynik") + 4095) / 4096 ))
+    verity "$wynik"
+    printf '%s %s %s 0\n' "$(cat "$wynik.skrot")" "$bloki" "$(stat -c %s "$wynik")" > "$wynik.linia"
+    rm -f "$wynik.skrot"
+    chmod 0444 "$wynik" "$wynik.linia"
+    rm -rf "$K1_BUDOWA/strefa-$a"; mkdir -p "$K1_BUDOWA/strefa-$a"
+    cp -a "$B/." "$WA/." "$K1_BUDOWA/strefa-$a/"
+    info "gotowe: $wynik ($(du -k "$wynik" | cut -f1) KiB z drzewem dm-verity)"
+done
