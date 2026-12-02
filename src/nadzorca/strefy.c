@@ -141,6 +141,15 @@ static void zdarzenia_start(int nr)
 }
 
 int strefa_mikrofon[K1_STREFY_MAKS + 1];
+static int ostatni_tryb[K1_STREFY_MAKS + 1], ostatni_test[K1_STREFY_MAKS + 1];
+
+/* 0.14.0 step 2b: an application from the Sklep whose new image failed its first start opens again with the old one —
+ * as it was asked to start (the test program's guest mode too) */
+void strefa_uruchom_znowu(int nr)
+{
+    if (nr >= 1 && nr <= K1_STREFY_MAKS)
+        strefa_uruchom(nr, ostatni_tryb[nr], ostatni_test[nr]);
+}
 
 void strefa_uruchom(int nr, int tryb, int z_testu)
 {
@@ -156,6 +165,7 @@ void strefa_uruchom(int nr, int tryb, int z_testu)
             k1_log(TAG, "strefa %d już działa", nr);
         return;
     }
+    ostatni_tryb[nr] = tryb, ostatni_test[nr] = z_testu;
     powod = otworz(z, fd);
     if (powod == 0) {
         fd[0] = z->okno ? kanal_do_ekranu(K1_ROLA_STREFA, nr, z->uid) : dup(zero); /* no window: no channel to ekran */
@@ -236,10 +246,12 @@ void strefa_koniec(int nr, int status, int cicho)
         powod = K1_STREFA_KONIEC_PAMIEC_K1, cicho = 0;
     k1_log(TAG, "strefa %d: pamięć klatki — szczyt %lld MiB (od startu K1), limit osiągnięty %lld, zabite %lld", nr,
            szczyt >= 0 ? szczyt >> 20 : -1, r.oom, r.oom_kill);
+    if (sklep_strefa_zakonczona(nr, powod)) /* 0.14.0 step 2b: a new image's failed first start — K1 goes back */
+        cicho = 1;                          /* to the old one and opens it again: nothing to tell */
+    else if (z->zrodlo == K1_OBRAZ_SKLEP && powod == K1_STREFA_KONIEC_OBRAZ) /* step 1b: a wrong image goes — */
+        cicho = 0;                                                         /* …and the user hears it, also in a test */
     if (powod == 0)
         return;
-    if (z->zrodlo == K1_OBRAZ_SKLEP && powod == K1_STREFA_KONIEC_OBRAZ) /* 0.14.0 step 1b: a wrong image goes — */
-        sklep_obraz_zly(nr), cicho = 0;                                  /* …and the user hears it, also in a test */
     k1_log(TAG, "strefa %d zakończyła się sama (powód %d)%s", nr, powod, cicho ? " — bez okienka" : "");
     if (!cicho)
         zglos(nr, powod);

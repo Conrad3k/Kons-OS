@@ -1,15 +1,17 @@
 /* K1 strefa — the layer of an application from the Sklep, read from skarbiec (0.14.0 step 1b, ADR 0066 pkt 4, T4).
  * Its device is WARSTWA as the browser's layer (blk.c: the same id "k1-strefa-warstwa", read only — the guest lays it
  * over the base image the same way), but its bytes are not a file under dm-verity: they are pieces in skarbiec
- * (K1_OB_OBRAZ + i, K1_OBRAZ_KAWALEK each, written by nadzorca when the image was installed) and the VMM checks them
+ * (k1_ob_obrazu(m, i), K1_OBRAZ_KAWALEK each, written by nadzorca when the image was installed) and the VMM checks them
  * itself (drzewo.c), as dm-verity would:
  *   fd 11 (FD_WARSTWA) — a channel to skarbiec, the zone's profile the owner; skarbiec lets it read the image, never
  *                       write it (strefy_wolno);
  *   fd 12 (FD_LINIA_OBRAZU) — a sealed memfd with the image's line (k1_obraz_strefy.h: root hash, data blocks, bytes)
  *                       K1 vouches for (step 1b: the test core; step 2: the signed catalog of the Sklep) — never the
  *                       image's own word.
- * At the start (before the guest): the line installed with the image (K1_OB_OBRAZ_SKROT) must be this line — else the
- * application is not installed (exit code K1_STREFA_BRAK_OBRAZU); the whole tree is read and checked from the root
+ * At the start (before the guest): the line installed with the image must be this line — else the application is not
+ * installed (exit code K1_STREFA_BRAK_OBRAZU). Since 0.14.0 step 2b (ADR 0066 pkt 6) skarbiec may hold two images of the
+ * application (the one it runs and a new one on its first start, k1_ob_obrazu): the VMM reads the place whose line is
+ * the one from K1 — nadzorca picks the image by the line it gives; the whole tree is read and checked from the root
  * hash — a wrong one, or a piece missing: K1_STREFA_KONIEC_OBRAZ. While it runs: a piece is checked block by block when
  * it comes from skarbiec, before the guest gets any of it; a wrong block (or a piece skarbiec no longer has) ends the
  * machine with K1_STREFA_KONIEC_OBRAZ — nadzorca then deletes the image (sklep.c). A locked or failing vault is not a
@@ -49,6 +51,7 @@ static struct {
     struct drzewo d;
     uint8_t *wezly;
     uint32_t kawalki;            /* pieces of the whole image (data and tree) */
+    uint32_t baza;               /* the object of piece 0 of its place (k1_ob_obrazu) */
     struct {
         int64_t nr;              /* -1: empty */
         uint64_t uzyte;
@@ -125,18 +128,25 @@ int warstwa_skarb_start(void)
     char t[160], s[160];
     ssize_t n = pread(FD_LINIA_OBRAZU, t, sizeof t, 0);
     uint64_t od, drzewo_bajty;
-    int r;
+    unsigned m;
+    int r = -1;
     if (n <= 0 || k1_memfd_sprawdz(FD_LINIA_OBRAZU, (size_t)n) != 0 || k1_obraz_strefy_czytaj(t, (size_t)n, &ws.linia) != 0 ||
         ws.linia.za != 0) {
         k1_log(TAG, "warstwa ze skarbca: brak linii obrazu od K1");
         return K1_STREFA_BRAK_OBRAZU;
     }
-    /* the line installed with the image: this very line, or the application is not (or not this version) installed */
-    r = czytaj_obiekt(K1_OB_OBRAZ_SKROT, (uint8_t *)s, (uint32_t)n);
-    if (r != 0 || memcmp(s, t, (size_t)n) != 0) {
+    /* the line installed with the image: this very line in one of the two places, or the application is not (or not
+     * this version) installed */
+    for (m = 0; m < K1_OBRAZ_MIEJSCA; m++) {
+        r = czytaj_obiekt(k1_ob_obrazu(m, K1_OBRAZ_KAWALKI), (uint8_t *)s, (uint32_t)n);
+        if (r == -1 || (r == 0 && memcmp(s, t, (size_t)n) == 0))
+            break;
+    }
+    if (m == K1_OBRAZ_MIEJSCA || r != 0) {
         k1_log(TAG, "warstwa ze skarbca: %s", r == -1 ? "skarbiec nie odpowiada" : "aplikacja nie jest zainstalowana");
         return K1_STREFA_BRAK_OBRAZU;
     }
+    ws.baza = k1_ob_obrazu(m, 0);
     ws.kawalki = (uint32_t)((ws.linia.bajty + K1_OBRAZ_KAWALEK - 1) / K1_OBRAZ_KAWALEK);
     drzewo_bajty = ws.linia.bajty - ws.linia.bloki * DRZEWO_BLOK;
     if (ws.kawalki > K1_OBRAZ_KAWALKI || drzewo_start(&ws.d, ws.linia.skrot, ws.linia.bloki) != 0 ||
@@ -151,7 +161,7 @@ int warstwa_skarb_start(void)
     od = ws.linia.bloki * DRZEWO_BLOK;
     for (uint32_t k = (uint32_t)(od / K1_OBRAZ_KAWALEK); k < ws.kawalki; k++) {
         uint64_t p = (uint64_t)k * K1_OBRAZ_KAWALEK, z = p < od ? od - p : 0;
-        if ((r = czytaj_obiekt(K1_OB_OBRAZ + k, bufor, dl_kawalka(k))) != 0) {
+        if ((r = czytaj_obiekt(ws.baza + k, bufor, dl_kawalka(k))) != 0) {
             k1_log(TAG, "warstwa ze skarbca: kawałek %u drzewa %s", k, r == -1 ? "nieczytelny" : "brakuje go");
             return r == -1 ? K1_STREFA_KONIEC_BLAD : K1_STREFA_KONIEC_OBRAZ;
         }
@@ -167,8 +177,8 @@ int warstwa_skarb_start(void)
             return K1_STREFA_KONIEC_BLAD;
     }
     mz.warstwa_sektory = ws.linia.bloki * (DRZEWO_BLOK / SEKTOR);
-    k1_log(TAG, "warstwa ze skarbca: %u kawałków, drzewo sprawdzone (%llu bloków danych)", ws.kawalki,
-           (unsigned long long)ws.linia.bloki);
+    k1_log(TAG, "warstwa ze skarbca: %u kawałków, drzewo sprawdzone (%llu bloków danych, miejsce %u)", ws.kawalki,
+           (unsigned long long)ws.linia.bloki, m);
     return 0;
 }
 
@@ -187,7 +197,7 @@ static const uint8_t *kawalek(uint32_t nr, int *zly)
             wolne = i;
     }
     ws.m[wolne].nr = -1;
-    if ((r = czytaj_obiekt(K1_OB_OBRAZ + nr, ws.m[wolne].dane, dl_kawalka(nr))) != 0) {
+    if ((r = czytaj_obiekt(ws.baza + nr, ws.m[wolne].dane, dl_kawalka(nr))) != 0) {
         *zly = r == K1_SKARB_BRAK;
         return NULL;
     }

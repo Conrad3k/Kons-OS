@@ -140,3 +140,32 @@ uint64_t k1_sklep_zwloka_zostalo(const struct k1_sklep_zwloka *z, uint64_t teraz
         return K1_OGL_ZWLOKA;
     return teraz - z->widziane >= K1_OGL_ZWLOKA ? 0 : K1_OGL_ZWLOKA - (teraz - z->widziane);
 }
+
+/* The order of the jobs (nadzorca's sklep.c) makes every stop readable: an update writes the mark first, then the new
+ * place's line last; the switch deletes the old line first, then the mark; a rollback the new line first. */
+void k1_sklep_miejsca(const int linia[2], int nowy, struct k1_sklep_miejsca *m)
+{
+    *m = (struct k1_sklep_miejsca){ -1, -1, { 0, 0 }, 0 };
+    if (nowy == 0 || nowy == 1) {
+        int s = 1 - nowy;
+        if (linia[nowy] && linia[s]) { /* downloaded, waits for its first start */
+            m->biezace = s, m->nowe = nowy;
+            return;
+        }
+        m->znacznik = 1;
+        if (linia[nowy]) /* the switch stopped after the old line went: the new image is the one */
+            m->biezace = nowy, m->sprzatac[s] = 1;
+        else if (linia[s]) /* the download stopped (or a rollback after the new line went): the old one stays */
+            m->biezace = s, m->sprzatac[nowy] = 1;
+        else
+            m->sprzatac[0] = m->sprzatac[1] = 1;
+        return;
+    }
+    m->znacznik = nowy >= 0; /* a mark of no place: wrong, deleted */
+    if (linia[0] || linia[1]) {
+        m->biezace = linia[0] ? 0 : 1; /* both without a mark cannot happen: the place 0's stays */
+        m->sprzatac[1 - m->biezace] = 1; /* what a switch left of the old place */
+    } else {
+        m->sprzatac[0] = m->sprzatac[1] = 1;
+    }
+}

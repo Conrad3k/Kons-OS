@@ -391,6 +391,10 @@ void obsluz_ustawienia(void)
             sesje_prosba(&k, 0);
             continue;
         }
+        if (w == K1_ODB_JEST && k.typ == K1_KOM_URUCHOM_STREFE && k.c == K1_STREFA_USUN) {
+            sklep_prosba(k.a, k.c, 0, k.d); /* 0.14.0 step 2b: Aplikacje → "Ze Sklepu" → "Usuń" (sklep_obrazy.c) */
+            continue;
+        }
         if (w != K1_ODB_JEST || (k.typ != K1_KOM_WIFI_WLACZ && k.typ != K1_KOM_WIFI_SZUKAJ)) {
             k1_log(TAG, "odrzucono prośbę Ustawień");
             continue;

@@ -87,7 +87,8 @@ static void wklej(const char *t, size_t n)
 static void nadzorca_dane(void)
 {
     int l[S_LICZBA], n = na_liscie(l);
-    if (bateria_odbierz() && (sekcja == S_BATERIA || sekcja == S_SIEC || sekcja == S_CZAS || sekcja == S_PRZEGLADARKA))
+    if (bateria_odbierz() && (sekcja == S_BATERIA || sekcja == S_SIEC || sekcja == S_CZAS || sekcja == S_PRZEGLADARKA ||
+                              sekcja == S_APLIKACJE)) /* 0.14.0 step 2b: the applications from the Sklep */
         k1_apl_odswiez(&apl);
     if (bateria_znana()) {
         loguj_liste();
@@ -182,6 +183,7 @@ void ustawienia_pokaz(int s)
     if (s != sekcja) {
         wifi_zamknij(); /* a typed Wi-Fi password is wiped */
         przegladarka_zamknij();
+        sklep_ust_zamknij();
     }
     if (s != S_DZWIEK)
         dzwiek_ukryty(); /* 0.13.5: the microphone's test stops */

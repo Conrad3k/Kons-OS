@@ -267,6 +267,11 @@ void akt_prosba(int a)
     wyslij(0);
 }
 
+int akt_sam(void)
+{
+    return sam && akt_ustawienie_wczytane();
+}
+
 void akt_ustawienie(int wlaczone)
 {
     sam = wlaczone;

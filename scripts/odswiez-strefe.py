@@ -5,6 +5,9 @@
 #   strefy/przegladarka.txt — warstwa przeglądarki: Firefox i to, czego z jego zależności nie ma w bazie.
 #
 #   python3 -I scripts/odswiez-strefe.py            — najnowsze wersje z Debiana 13 (trixie, -updates, -security)
+#   … --bledy-aplikacji PLIK                         — (robot, 0.14.0 krok 2b) błąd tabeli aplikacji ze Sklepu nie
+#                                                      przerywa reszty: jej tabela zostaje, błąd trafia do PLIKU
+#   … --aplikacje                                    — same nazwy tabel aplikacji ze Sklepu (po jednej w wierszu)
 #
 # Łańcuch zaufania: InRelease każdej gałęzi sprawdza gpgv kluczami Debiana 13 z repo (strefy/klucze/debian-trixie.gpg,
 # skąd są — strefy/README.md); spis pakietów (Packages.xz) — sumą SHA-256 z podpisanego InRelease; każdy pakiet — sumą
@@ -31,6 +34,11 @@ OBRAZY = [("baza", ["libc-bin", "curl", "ca-certificates", "libdrm2", "libva2", 
            "obrazu bazowego stref (0.14.0 krok 1, ADR 0066)"),
           ("przegladarka", ["firefox-esr", "firefox-esr-l10n-pl"],
            "warstwy przeglądarki na obrazie bazowym (0.10.0 krok 2, ADR 0043; warstwa od 0.14.0 krok 1, ADR 0066)")]
+# 0.14.0 krok 2b (ADR 0066 pkt 6): warstwy aplikacji ze Sklepu — (nazwa = obraz z wiersza K1_STREFY, korzenie, opis); każda
+# leży na samej bazie (nie na przeglądarce), więc z jej zależności odpada tylko to, co jest w bazie. Pierwsza — Discord
+# (krok 3). Robot odświeża je razem z bazą; błąd jednej (np. pakiet zniknął z Debiana) nie zatrzymuje jądra, bazy ani
+# przeglądarki — robot zakłada Issue z nazwą aplikacji (ADR 0064 pkt 6), a jej tabela zostaje.
+APLIKACJE = []
 # Czego nie bierzemy, choć pakiety tego chcą: demony i narzędzia systemu (w strefie nie ma init-u Debiana ani
 # instalatora pakietów), powłoka i narzędzia, które jej używają (S14: strefa bez powłoki).
 POMIN = {"debconf", "dpkg", "perl-base", "systemd", "systemd-sysv", "dbus", "dbus-user-session", "dbus-bin",
@@ -124,26 +132,46 @@ def rozwiaz(pakiety, korzenie, juz):
     return wybrane
 
 
+def zapisz(nazwa, opis, wybrane, chwila):
+    tabela = os.path.join(REPO, "strefy", f"{nazwa}.txt")
+    with open(tabela, "w", encoding="utf-8") as t:
+        t.write(f"# Pakiety Debiana 13 {opis}. Nie edytuj ręcznie:\n"
+                "# python3 -I scripts/odswiez-strefe.py. Budowa: scripts/zbuduj-strefe.sh (suma każdego pliku).\n"
+                f"# migawka {chwila} (zapasowe źródło: snapshot.debian.org/archive/<archiwum>/{chwila}/)\n"
+                "# pakiet wersja archiwum sha256 plik\n")
+        for n in sorted(wybrane):
+            p = wybrane[n]
+            t.write(f"{n} {p['Version']} {p['_archiwum']} {p['SHA256']} {p['Filename']}\n")
+    print(f"{nazwa}: {len(wybrane)} pakietów, {sum(int(p['Size']) for p in wybrane.values()) >> 20} MiB → {tabela}")
+
+
 def main():
+    if sys.argv[1:] == ["--aplikacje"]:
+        for nazwa, _, _ in APLIKACJE:
+            print(nazwa)
+        return
+    bledy = sys.argv[2] if sys.argv[1:2] == ["--bledy-aplikacji"] and len(sys.argv) == 3 else None
     pakiety = {}
     for archiwum, adres, galaz in GALEZIE:
         for p in wpisy(spis(adres, galaz), archiwum):
             pakiety[p["Package"]] = p
     chwila = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-    juz = {}
+    juz, baza = {}, {}
     for nazwa, korzenie, opis in OBRAZY:
         wybrane = rozwiaz(pakiety, korzenie, juz)
-        tabela = os.path.join(REPO, "strefy", f"{nazwa}.txt")
-        with open(tabela, "w", encoding="utf-8") as t:
-            t.write(f"# Pakiety Debiana 13 {opis}. Nie edytuj ręcznie:\n"
-                    "# python3 -I scripts/odswiez-strefe.py. Budowa: scripts/zbuduj-strefe.sh (suma każdego pliku).\n"
-                    f"# migawka {chwila} (zapasowe źródło: snapshot.debian.org/archive/<archiwum>/{chwila}/)\n"
-                    "# pakiet wersja archiwum sha256 plik\n")
-            for n in sorted(wybrane):
-                p = wybrane[n]
-                t.write(f"{n} {p['Version']} {p['_archiwum']} {p['SHA256']} {p['Filename']}\n")
-        print(f"{nazwa}: {len(wybrane)} pakietów, {sum(int(p['Size']) for p in wybrane.values()) >> 20} MiB → {tabela}")
+        zapisz(nazwa, opis, wybrane, chwila)
         juz.update(wybrane)
+        if nazwa == "baza":
+            baza = dict(wybrane)
+    for nazwa, korzenie, opis in APLIKACJE:  # 0.14.0 step 2b: each on the base alone; an error keeps its table
+        try:
+            zapisz(nazwa, opis, rozwiaz(pakiety, korzenie, dict(baza)), chwila)
+        except SystemExit as e:
+            if bledy is None:
+                raise
+            with open(bledy, "a", encoding="utf-8") as b:
+                b.write(f"{nazwa}\t{e}\n")
+            print(f"{nazwa}: BŁĄD — {e} (tabela bez zmian)")
 
 
 if __name__ == "__main__":

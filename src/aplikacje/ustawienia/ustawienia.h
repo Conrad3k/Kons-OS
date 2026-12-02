@@ -1,6 +1,7 @@
 /* K1 Ustawienia — state shared by the modules (0.7.5 split): main.c (sections, Wygląd, Ekran, Mysz,
  * Data i czas), wyglad.c (Wygląd: the wallpapers; Ekran: the screen modes — 0.13.0 step 4), bateria.c (Bateria: from nadzorca, fd 4), haslo.c (Hasło: through skarbiec, fd 5),
- * aplikacje.c (Aplikacje: the default application of a file type, 0.8.0), miejsce.c (Miejsce: the room for files and
+ * aplikacje.c (Aplikacje: the default application of a file type, 0.8.0; aplikacje_sklep.c — the applications from
+ * the Sklep, 0.14.0 step 2b), miejsce.c (Miejsce: the room for files and
  * what takes it, K1-DANE to the end of the stick — 0.8.5), siec.c (Sieć: the tabs and the network cards — 0.9.0),
  * wifi.c (Sieć → Wi-Fi: the radio and the networks around — 0.9.1), wifi_haslo.c (joining one: 0.9.1 step 2),
  * przegladarka.c (Przeglądarka: the browser's sessions, 0.10.0 step 5),
@@ -204,5 +205,13 @@ void aplikacje_rysuj(struct k1_obraz *o, const struct k1_motyw *m);
 int aplikacje_najechanie(int32_t x, int32_t y); /* 1 = redraw */
 int aplikacje_klik(int32_t x, int32_t y);       /* 1 = handled */
 void aplikacje_loguj(void);                     /* the tests click by this line */
+/* aplikacje_sklep.c (0.14.0 step 2b): Aplikacje → "Ze Sklepu" — the installed applications from the Sklep */
+void sklep_ust_odbierz(const struct k1_komunikat *k); /* SKLEP_STAN, STREFY_STAN, STREFY_GRAFIKA, POSR_KARTA */
+int sklep_ust_zakladki(void); /* 1: one is installed — the tabs "Ze Sklepu | Otwieranie plików" */
+int sklep_ust_pliki(void);    /* 1: the default applications of file types are shown (no tabs, or that tab) */
+void sklep_ust_rysuj(struct k1_obraz *o, const struct k1_motyw *m);
+int sklep_ust_najechanie(int32_t x, int32_t y); /* x < 0: the pointer left; 1 = redraw */
+int sklep_ust_klik(int32_t x, int32_t y);       /* 1 = handled */
+void sklep_ust_zamknij(void);                   /* leaving the section: the question goes */
 
 #endif

@@ -1,6 +1,6 @@
 /* K1 skarbiec — the disks of the zones that remember (0.10.0 step 5, ADR 0042 T11) and, since 0.14.0 step 1b (ADR 0066
- * pkt 4), the images of the applications from the Sklep: objects K1_OB_OBRAZ + piece and K1_OB_OBRAZ_SKROT of the zone's
- * owner, written and deleted only by nadzorca's image channel (SKARB_KLIENT e = K1_SKARB_KL_OBRAZ, which names nothing
+ * pkt 4), the images of the applications from the Sklep: objects K1_OB_OBRAZ .. K1_OB_OBRAZ_KONIEC of the zone's owner
+ * (since step 2b two places — k1_ob_obrazu), written and deleted only by nadzorca's image channel (SKARB_KLIENT e = K1_SKARB_KL_OBRAZ, which names nothing
  * else), read by the zone's VMM. "Wyczyść dane sesji" leaves them. A zone's VMM is a client like an
  * application: its owner is the profile of its row of K1_STREFY (nadzorca says so in SKARB_KLIENT), its disk is the
  * objects K1_OB_DYSK + piece (pieces of K1_STREFA_DYSK_KAWALEK). Only a zone's owner may name those objects — another
@@ -18,7 +18,7 @@
 
 int strefy_wolno(int wl, uint32_t obiekt, int obraz, int zapis)
 {
-    int obiekt_obrazu = obiekt >= K1_OB_OBRAZ && obiekt <= K1_OB_OBRAZ_SKROT;
+    int obiekt_obrazu = obiekt >= K1_OB_OBRAZ && obiekt <= K1_OB_OBRAZ_KONIEC; /* 0.14.0 step 2b: both places */
     if (obraz)
         return obiekt_obrazu && k1_profil_strefy(wl);
     if (obiekt_obrazu)
@@ -81,7 +81,7 @@ uint64_t strefy_bajty(uint32_t *kawalki)
     *kawalki = 0;
     for (int p = 1; p <= K1_PROFIL_MAKS; p++)
         if (k1_profil_strefy(p))
-            b += ob_bajty(p, kawalki) - ob_bajty_zakres(p, K1_OB_OBRAZ, K1_OB_OBRAZ_SKROT, &obrazy);
+            b += ob_bajty(p, kawalki) - ob_bajty_zakres(p, K1_OB_OBRAZ, K1_OB_OBRAZ_KONIEC, &obrazy);
     *kawalki -= obrazy;
     return b;
 }
@@ -92,6 +92,6 @@ uint64_t aplikacje_bajty(uint32_t *kawalki)
     *kawalki = 0;
     for (int p = 1; p <= K1_PROFIL_MAKS; p++)
         if (k1_profil_strefy(p))
-            b += ob_bajty_zakres(p, K1_OB_OBRAZ, K1_OB_OBRAZ_SKROT, kawalki);
+            b += ob_bajty_zakres(p, K1_OB_OBRAZ, K1_OB_OBRAZ_KONIEC, kawalki);
     return b;
 }

@@ -1,14 +1,15 @@
 /* K1 nadzorca — the Sklep window's channel (0.14.0 step 2a, ADR 0066 pkt 5; KANAL_SKLEPU, the window's fd 4). nadzorca
  * tells the window the catalog's state and each application's (SKLEP_KATALOG, SKLEP_STAN) and takes its two requests: URUCHOM_STREFE c = INSTALUJ / USUN
  * (d = 1: the application's data too — the owner's D3: A). The applications' states go to gui too (its fd 5, the channel
- * of the battery): the Start menu and the bar show what is installed (the owner's D2). Each state is sent when it
+ * of the battery): the Start menu and the bar show what is installed (the owner's D2); since step 2b to Ustawienia too
+ * (its fd 4: Aplikacje → "Ze Sklepu", which may ask for USUN as well — wifi.c takes it). Each state is sent when it
  * changes; a new channel (the window opened, gui restarted) gets them all. Part of nadzorca. */
 #include "nadzorca.h"
 
 int sklep_kanal = -1;
 
-static struct k1_komunikat do_okna[K1_STREFY_MAKS + 1], do_gui[K1_STREFY_MAKS + 1], katalog;
-static int gui_fd = -1;
+static struct k1_komunikat do_okna[K1_STREFY_MAKS + 1], do_gui[K1_STREFY_MAKS + 1], do_ust[K1_STREFY_MAKS + 1], katalog;
+static int gui_fd = -1, ust_fd = -1;
 
 static int gui(void)
 {
@@ -34,6 +35,7 @@ static void stan(int nr)
     k = k1_komunikat_nowy(K1_KOM_SKLEP_STAN, 0, nr, st, mib, d, sklep_apl[nr].blad);
     wyslij(sklep_kanal, &do_okna[nr], &k);
     wyslij(gui(), &do_gui[nr], &k);
+    wyslij(ustaw_kanal, &do_ust[nr], &k); /* 0.14.0 step 2b: Ustawienia → Aplikacje */
 }
 
 void sklep_okno_katalog(void)
@@ -86,6 +88,10 @@ void sklep_okno_okresowe(void)
     if (gui() != gui_fd) { /* gui (re)started: every state again */
         gui_fd = gui();
         memset(do_gui, 0, sizeof do_gui);
+    }
+    if (ustaw_kanal != ust_fd) { /* Ustawienia opened again (step 2b) */
+        ust_fd = ustaw_kanal;
+        memset(do_ust, 0, sizeof do_ust);
     }
     sklep_okno_wszystko(); /* only what changed goes (the minutes of a waiting, the percent of a download) */
 }

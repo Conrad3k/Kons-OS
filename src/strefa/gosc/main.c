@@ -272,6 +272,8 @@ static void tryb_jednorazowy(int t)
         wylacz();
     }
     if (t == TRYB_SKLEP) { /* 0.14.0 step 1b: the test application from the Sklep (sklep.c), then the end */
+        if (obraz_start() == 0) /* step 2b: a picture first — its first start counts by it (a new image's) */
+            obraz_rysuj(0, 0, -1, -1);
         sklep_proba();
         wylacz();
     }

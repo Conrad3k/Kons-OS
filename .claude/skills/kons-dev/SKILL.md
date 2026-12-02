@@ -76,7 +76,12 @@ nadzorca usuwa obraz; test `scripts/test-sklep.sh`. Od 0.14.0 krok 2a (ADR 0066 
 ogłoszenie, 7 dni, odświeża „Ogłoszenie dnia”) — sprawdza program zapisujący (tryb `K1_INST_SIEC_SKLEP`), nadzorca
 `sklep_katalog.c` (zwłoka obrazu 20 min, inna baza) instaluje tylko potwierdzony obraz; spis zainstalowanych raz po starcie;
 **okno Sklepu** (aplikacja 10, `KANAL_SKLEPU`, szkic B „Kafelki”), gui `sklep.c` (menu Start, pasek; `SKLEP_STAN`,
-`SKLEP_KATALOG`). Od wersji 2 komunikatu (zaraz po kroku 2a) **typ ma 16 bitów** — nowe typy od 256 (`K1_KOM_TYP_MAKS`). W testach z rdzeniem na `/dev/vda` — dyski virtio od 0x1b
+`SKLEP_KATALOG`). Od 0.14.0 krok 2b (ADR 0066 pkt 6) **dwa miejsca obrazu** w skarbcu (`k1_ob_obrazu(m, i)`, znacznik
+`K1_OB_OBRAZ_NOWY`): nowy obraz z katalogu pobierany w tle („Sprawdzaj sam”), przy następnym otwarciu pierwszy start — pierwszy
+obraz w oknie (`STREFA_OBRAZ_W_OKNIE`, typ 258) zostawia nowy, zły obraz albo awaria — powrót do starego (`sklep_obrazy.c`;
+prace jako listy kroków `sklep.c`, spis i sprzątanie `sklep_spis.c`, czysta reguła `k1_sklep_miejsca`); Ustawienia →
+Aplikacje → „Ze Sklepu” (`aplikacje_sklep.c`, ustawienia jak sesje — `sesja_jest`); robot odświeża tabele aplikacji
+(`APLIKACJE` w `odswiez-strefe.py`, błąd → Issue). Od wersji 2 komunikatu (zaraz po kroku 2a) **typ ma 16 bitów** — nowe typy od 256 (`K1_KOM_TYP_MAKS`). W testach z rdzeniem na `/dev/vda` — dyski virtio od 0x1b
 (`uruchom-qemu.sh --obraz-strefy PLIK[,PLIK…]`). ISO nie ma obrazu przeglądarki (jądro bez napędu CD). ISO/USB mają GRUB-a — zostaje (ADR 0058; „tymczasowy do 0.13” z ADR 0010 zamknięty).
 
 **System plików po starcie** (ADR 0004): `/` — tmpfs tylko do odczytu z trzema katalogami: `rdzen`

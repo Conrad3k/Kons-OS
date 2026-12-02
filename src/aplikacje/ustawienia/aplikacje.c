@@ -2,8 +2,9 @@
  * it with — the types of one family in one row ("Obrazy (PNG, JPEG, GIF, BMP, WebP)"). A type two or more applications
  * open has a choice (k1_dok_aplikacje, the table K1_OTWIERANIE); one with a single application names it; one with none
  * says K1 has none yet. Pliki is not an application to open with (it shows every file). The choice is a setting of
- * ekran (K1_UST_OTWIERANIE + type), like the theme: saved in skarbiec, sent to every client. Part of Ustawienia
- * (ustawienia.h). */
+ * ekran (K1_UST_OTWIERANIE + type), like the theme: saved in skarbiec, sent to every client. 0.14.0 step 2b: with an
+ * application from the Sklep installed, this is the tab "Otwieranie plików" beside "Ze Sklepu" (aplikacje_sklep.c).
+ * Part of Ustawienia (ustawienia.h). */
 #include <stdio.h>
 #include <string.h>
 
@@ -51,10 +52,10 @@ static const char *nazwa_wiersza(int typ, char *buf, size_t n)
     return buf;
 }
 
-/* The top of row i (the rows with a choice are higher). */
+/* The top of row i (the rows with a choice are higher; 0.14.0 step 2b: under the tabs when there are any). */
 static int32_t wiersz_y(const int *typy, int i)
 {
-    int32_t y = seg_y();
+    int32_t y = sklep_ust_zakladki() ? SIEC_Y : seg_y();
     int a[K1_APL_MAKS];
     for (int j = 0; j < i; j++)
         y += k1_dok_aplikacje(typy[j], a) >= 2 ? WYBOR_H : WIERSZ_H;
@@ -67,6 +68,10 @@ void aplikacje_rysuj(struct k1_obraz *o, const struct k1_motyw *m)
     int32_t prawy = apl.szer - 24; /* the right edge of the rows */
     char nazwa[96];
     naglowek(o, m, "Aplikacje");
+    if (sklep_ust_zakladki()) /* 0.14.0 step 2b: "Ze Sklepu | Otwieranie plików" */
+        sklep_ust_rysuj(o, m);
+    if (!sklep_ust_pliki())
+        return;
     for (int i = 0; i < n; i++) {
         int a[K1_APL_MAKS], na = k1_dok_aplikacje(typy[i], a), wybrana = 0;
         int teraz = k1_dok_czym_otworzyc(typy[i], apl.k.ustawienia[K1_UST_OTWIERANIE + typy[i] - 1]);
@@ -106,7 +111,9 @@ static int wybor_pod(const int *typy, int n, int32_t x, int32_t y, int *seg)
 /* Hover; 1 when it changed. */
 int aplikacje_najechanie(int32_t x, int32_t y)
 {
-    int typy[K1_TYPY_MAKS], n = wiersze(typy), s, t = wybor_pod(typy, n, x, y, &s);
+    int typy[K1_TYPY_MAKS], n = sklep_ust_pliki() ? wiersze(typy) : 0, s, t = wybor_pod(typy, n, x, y, &s);
+    if (sklep_ust_najechanie(sklep_ust_pliki() ? -1 : x, y))
+        return 1;
     if (t == najechany_typ && s == najechany_seg)
         return 0;
     najechany_typ = t;
@@ -117,8 +124,11 @@ int aplikacje_najechanie(int32_t x, int32_t y)
 /* The choice for a row: for its type and every type of its family (k1_menu_zawsze — as "Zawsze otwieraj"). */
 int aplikacje_klik(int32_t x, int32_t y)
 {
-    int typy[K1_TYPY_MAKS], n = wiersze(typy), s, i = wybor_pod(typy, n, x, y, &s), a[K1_APL_MAKS];
+    int typy[K1_TYPY_MAKS], n = wiersze(typy), s, i, a[K1_APL_MAKS];
     struct k1_komunikat ust[K1_TYPY_MAKS];
+    if (sklep_ust_klik(x, y)) /* 0.14.0 step 2b: the tabs, the cards of "Ze Sklepu" */
+        return 1;
+    i = sklep_ust_pliki() ? wybor_pod(typy, n, x, y, &s) : -1;
     if (i < 0)
         return 0;
     k1_dok_aplikacje(typy[i], a);

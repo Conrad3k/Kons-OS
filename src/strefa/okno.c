@@ -42,6 +42,16 @@ static struct k1_powierzchnia okno;
 static uint32_t szer, wys;
 static struct prost brud[2];  /* what each half lacks of the guest's picture (under mz.zamek) */
 static int obraz_gosc;        /* the guest has shown a picture (the "Uruchamiam …" text is gone) */
+
+/* The guest's picture is in the window now (once): nadzorca hears it — 0.14.0 step 2b (ADR 0066 pkt 6), a new image of an
+ * application from the Sklep has started well. */
+static void obraz_w_oknie(void)
+{
+    struct k1_komunikat k = k1_komunikat_nowy(K1_KOM_STREFA_OBRAZ_W_OKNIE, 0, 0, 0, 0, 0, 0);
+    obraz_gosc = 1;
+    if (k1_kanal_wyslij(FD_NADZORCA, &k, sizeof k, -1) != 0)
+        mz.nieznane++;
+}
 static unsigned long klatki;
 static int czeka_okna, okno_gosc; /* "etap start" / "etap okno" from the guest (under mz.zamek) */
 static int obraz_przed_oknem;     /* its first picture came while the start screen stays (logged once) */
@@ -229,7 +239,7 @@ static void obraz_z_karty(void)
     if (brud[1].x1 > brud[1].x0) /* after a new size one half was committed black: what either half lacks */
         dodaj(&r, brud[1].x0, brud[1].y0, brud[1].x1, brud[1].y1);
     if (!obraz_gosc) {
-        obraz_gosc = 1;
+        obraz_w_oknie();
         r = (struct prost){ 0, 0, szer, wys };
         k1_log(TAG, "%s z bufora karty", obraz_przed_oknem ? "ekran startu zniknął: obraz gościa" : "pierwszy obraz gościa");
     }
@@ -299,7 +309,7 @@ void okno_obraz(void)
     if (!obraz_gosc) { /* the start screen goes: the whole window */
         k1_wyczysc(o, 0xff000000u);
         brud[1 - pol] = r;
-        obraz_gosc = 1;
+        obraz_w_oknie();
         if (obraz_przed_oknem)
             k1_log(TAG, "ekran startu zniknął: %s po %.1f s", okno_gosc ? "okno programu strefy" : "limit czasu",
                    k1_teraz() - mz.start_t);

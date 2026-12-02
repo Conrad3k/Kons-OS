@@ -205,29 +205,39 @@ int akt_gniazdo(void);            /* the download zone asks for its end (once): 
 void akt_strefa_koniec(void);     /* the download zone ended */
 void akt_ustawienie(int wlaczone); /* "Sprawdzaj sam" as read from skarbiec */
 int akt_ustawienie_wczytane(void);
+int akt_sam(void);                 /* 0.14.0 step 2b: "Sprawdzaj sam" is on (and read) — the Sklep's updates too */
 void akt_zapisz_ustawienie(int wlaczone);
 void akt_ustawienie_okresowe(void);
 
-/* sklep.c — the images of the applications from the Sklep in skarbiec (0.14.0 step 1b, ADR 0066 pkt 4) */
+/* sklep.c — the jobs on the images of the applications from the Sklep in skarbiec (0.14.0 step 1b, ADR 0066 pkt 4; step
+ * 2b — two places: sklep_spis.c, sklep_obrazy.c; what they share: sklep_wew.h) */
 extern int sklep_czytaj, sklep_skarb; /* the download's socket while we take bytes; the image channel (main.c polls) */
-/* K1_STREFA_INSTALUJ / _USUN zone nr's image (z_danymi: its disk in skarbiec too — 0.14.0 step 2a, D3): 0 started,
- * -1 refused */
-int sklep_prosba(int nr, int praca, int z_testu, int z_danymi);
-int sklep_linia(int nr);       /* a sealed memfd with the line of zone nr's installed image (its VMM's fd 12), -1 */
 int sklep_zajety(void);        /* 1: a job runs (also the reading of what is installed) */
-int sklep_spis_gotowy(void);   /* 1: what is installed is known (sklep_spis) */
 int sklep_praca(int nr);       /* K1_STREFA_INSTALUJ / _USUN while zone nr's job runs, else 0 */
-void sklep_spis(void);         /* once after the start: the installed lines from skarbiec (step 2a) */
 int sklep_gniazdo(void);       /* the download zone asks for its end (once): the fd, or -1 */
 void sklep_strefa_koniec(void); /* the download zone ended */
-void sklep_obraz_zly(int nr);  /* zone nr's VMM said its image is wrong: it is deleted */
 void obsluz_sklep_pobrane(void);
 void obsluz_sklep_skarb(void);
 void sklep_okresowe(double t);
+/* sklep_spis.c — what skarbiec holds, once after the start (step 2a); what stopped jobs left (step 2b) */
+int sklep_spis_gotowy(void);   /* 1: what is installed is known */
+void sklep_spis(void);
+/* sklep_obrazy.c — which image an application runs (step 2b, ADR 0066 pkt 6) */
+/* K1_STREFA_INSTALUJ / _USUN zone nr's image (z_danymi: its disk in skarbiec too — 0.14.0 step 2a, D3): 0 started (or,
+ * not from the test program, waiting for another job), -1 refused */
+int sklep_prosba(int nr, int praca, int z_testu, int z_danymi);
+int sklep_linia(int nr);       /* a sealed memfd with the line of the image zone nr starts with (its VMM's fd 12), -1 */
+void sklep_obraz_w_oknie(int nr); /* zone nr's VMM: the guest's first picture is in the window */
+int sklep_strefa_zakonczona(int nr, int powod); /* zone nr ended (K1_STREFA_* or 0): 1 — K1 handles it, no window */
+void sklep_obrazy_okresowe(double t);
 /* sklep_katalog.c — the Sklep's catalog and what K1 knows of each application from the Sklep (0.14.0 step 2a) */
 #include "k1_obraz_strefy.h"
 struct sklep_apl {
-    char linia[161]; /* the installed image's line ("": not installed) — sklep.c */
+    char linia[161]; /* the line of the image it runs ("": not installed) — sklep_spis.c, sklep_obrazy.c */
+    char nowa[161];  /* step 2b: a new image's line, waiting for its first start ("": none) */
+    char odrzucona[161]; /* step 2b: a new image whose first start failed — not again until the catalog has another */
+    int miejsce, nowe; /* step 2b: their places in skarbiec (k1_ob_obrazu), -1: none */
+    int proba;       /* step 2b: its VMM started with the new image */
     int blad;        /* K1_SKLEP_BL_* of its last job */
     int procent;     /* while its image downloads */
 };
@@ -268,6 +278,7 @@ void dekoder_koniec(void);
 /* strefy.c (0.10.0, ADR 0042): the VMM of zone `nr` (its row of K1_STREFY); tryb: the guest's test mode (test only);
  * z_testu: the test program asked — the test decides its balloon, not the rozdzielacz (but in test mode 10) */
 void strefa_uruchom(int nr, int tryb, int z_testu);
+void strefa_uruchom_znowu(int nr); /* 0.14.0 step 2b: as it was started last (its tryb, the test program's or not) */
 int strefa_pobierania(const char *cel, int test); /* 0.10.5 step 2b: the download zone, downloading `cel`; 1 started */
 /* The VMM of zone nr ended with `status` (waitpid): unless the user closed it, gui says why (0.10.0 step 3, S26);
  * `cicho` — K1 stopped it itself, or a test's hostile guest: only the log. */
