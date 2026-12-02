@@ -856,7 +856,9 @@ enum { K1_STREFA_TRYB_FILMY = 23, K1_STREFA_TRYB_FILMY_ZLE = 24 };
 enum { K1_STREFA_TRYB_MIKROFON = 25, K1_STREFA_TRYB_MIKROFON_BEZ = 26 };
 /* 0.14.0 step 1b: the test application from the Sklep — its layer read through, no network, no sound (gosc/sklep.c) */
 enum { K1_STREFA_TRYB_SKLEP = 27 };
-#define K1_STREFA_TRYB_MAKS 27
+/* 0.14.0 step 3 (ADR 0070): an application's starting program asks the test server, not its maker (gosc/aplikacja.c) */
+enum { K1_STREFA_TRYB_APLIKACJA = 28 };
+#define K1_STREFA_TRYB_MAKS 28
 /* 0.10.5 step 4 (D8): the smallest picture of a zone's window the user can drag it to */
 #define K1_OKNO_MIN_SZER 640
 #define K1_OKNO_MIN_WYS 480

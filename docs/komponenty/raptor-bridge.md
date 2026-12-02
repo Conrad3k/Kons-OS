@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | ZAIMPLEMENTOWANE (0.10.0 krok 2, ADR 0043; strefa pobierania — 0.10.5 krok 2, ADR 0046); PRZETESTOWANE (0.10.5 krok 5): na hoście (`test_lacznik`, `fuzz_lacznik`, `fuzz_virtq`, `fuzz_vsock` — cała droga pakietu ze stanem połączeń), w QEMU **w strefie** (`scripts/test-most.sh`: prawdziwe bajty przez cały most do serwera na „routerze”, także w emulacji bez KVM) |
-| **Części** | przekaźnik `src/strefa/przekaznik/main.c` (w strefie) · vsock `src/strefa/vsock.c` · łącznik `src/strefa/lacznik.c` (protokoły, czyste) + `src/strefa/polaczenia.c` (stan połączeń) · nadzorca `src/nadzorca/strefy_siec.c` (zasada D3, gniazda) · reguła D3 `k1_siec_dla_strefy` (`src/wspolne/k1_siec.c`) |
+| **Części** | przekaźnik `src/strefa/przekaznik/main.c` (w strefie; od 0.14.0 krok 3 też HTTP CONNECT — `http.c`) · vsock `src/strefa/vsock.c` · łącznik `src/strefa/lacznik.c` (protokoły, czyste) + `src/strefa/polaczenia.c` (stan połączeń) · nadzorca `src/nadzorca/strefy_siec.c` (zasada D3, gniazda) · reguła D3 `k1_siec_dla_strefy` (`src/wspolne/k1_siec.c`) |
 | **Decyzje** | ADR 0043 (łącznik w VMM, gniazda tylko u nadzorcy), ADR 0039 (sieć: IPv4, gniazdo otwiera nadzorca), D3 planu 0.10.0 (internet i router, bez reszty sieci domowej), D9 planu 0.10.5 (nazwa) |
 
 ## W skrócie (dla właściciela)
@@ -28,7 +28,10 @@ nigdy K1.
                                                    └──────────────────────────────────────┘
 ```
 1. Program w strefie łączy się z przekaźnikiem (127.0.0.1:1080, SOCKS5 — Firefox ma to w zablokowanych ustawieniach,
-   `strefy/przegladarka/k1.js`; curl — `--socks5-hostname`).
+   `strefy/przegladarka/k1.js`; curl — `--socks5-hostname`). Od 0.14.0 krok 3 (ADR 0070) także **HTTP CONNECT na
+   127.0.0.1:1081** — instalator Discorda zna tylko proxy HTTP: przekaźnik czyta `CONNECT host:port HTTP/1.x`
+   (`przekaznik/http.c`, czysty) i wysyła do VMM-a **to samo zapytanie SOCKS5**, które wysłałby program; po odpowiedzi
+   łącznika mówi klientowi „200 Connection established” (albo 502; zwykłe `GET http://…` — 400). Strona K1 bez zmian.
 2. Przekaźnik otwiera **jedno połączenie vsock** do VMM (port 2) na każde połączenie programu i przepycha bajty w obie strony,
    bez czytania ich. Łączy się bez czekania (od 0.10.5 krok 5).
 3. VMM (`vsock.c`) przyjmuje połączenie w jednym ze 128 miejsc (`polaczenia.c`), każde z kredytem 64 KiB w obie strony.
@@ -117,7 +120,8 @@ wynik z KVM; tanie poprawki — gdy pomiar pokaże potrzebę (wpis w `DO_ZROBIEN
 1. Wiersz w `K1_STREFY` (`k1_uslugi.h`) — nadzorca daje każdej strefie kanał połączeń (fd 7), nic więcej nie trzeba.
 2. W obrazie strefy przekaźnik `/usr/lib/k1/przekaznik` (jak w `scripts/zbuduj-strefe.sh`), pętla zwrotna włączona
    (`petla_zwrotna()` w `gosc`), program strefy ustawiony na SOCKS5 127.0.0.1:1080 z nazwami po stronie K1
-   (`socks5h`, „remote DNS”) — inaczej będzie próbował DNS sam i nie znajdzie sieci.
+   (`socks5h`, „remote DNS”) albo na proxy HTTP 127.0.0.1:1081 (`HTTPS_PROXY`, jak Discord — `gosc/aplikacja.c`) — inaczej
+   będzie próbował DNS sam i nie znajdzie sieci.
 3. Gdy strefa ma mieć węższy dostęp niż D3 (jak strefa pobierania) — reguła w `lacznik_cel` (tabela hostów, jak
    `K1_HOSTY_POBIERANIA`), z testem w `test_lacznik`.
 4. Test: tryb gościa w `test-most.sh` albo własny scenariusz na `testy/qemu/k1qemu.py` z serwerem na „routerze”.
@@ -125,6 +129,6 @@ wynik z KVM; tanie poprawki — gdy pomiar pokaże potrzebę (wpis w `DO_ZROBIEN
 ## Testy
 | Warstwa | Co |
 |---|---|
-| host | `test_lacznik` (SOCKS5, DNS, D3, cele strefy pobierania), `fuzz_lacznik`, `fuzz_virtq`, **`fuzz_vsock`** (0.10.5 krok 5: pakiety gościa z dowolnymi nagłówkami, odpowiedzi nadzorcy, gniazda — para gniazd zamiast TCP, reset urządzenia; nic nie wychodzi poza bufor, miejsc nie więcej niż 128) |
+| host | `test_przekaznik_http`, `fuzz_przekaznik_http` (0.14.0 krok 3: HTTP CONNECT w przekaźniku — zapytanie, SOCKS5 z niego, odpowiedzi łącznika; NEGATYWNE: inne metody, porty, IPv6, znaki sterujące, za długie) · `test_lacznik` (SOCKS5, DNS, D3, cele strefy pobierania), `fuzz_lacznik`, `fuzz_virtq`, **`fuzz_vsock`** (0.10.5 krok 5: pakiety gościa z dowolnymi nagłówkami, odpowiedzi nadzorcy, gniazda — para gniazd zamiast TCP, reset urządzenia; nic nie wychodzi poza bufor, miejsc nie więcej niż 128) |
 | w systemie | `t_most.c` — scenariusz `test-most.sh` (dysk `k1-test-mostu`) |
-| QEMU | **`scripts/test-most.sh`** (0.10.5 krok 5, T15): strefa próbna jest własnym klientem (`gosc/most.c`, `most_fazy.c`): 1 bajt, 3 MiB, echo 1 MiB, 48 naraz, półzamknięcia w obie strony, przerwane w połowie (klient, reset serwera, klient bez bajtu), odmowy D3 i łącznika obok udanych, nazwy; NEGATYWNE: zły SOCKS5 wprost do VMM, 140 połączeń na 128 miejsc, złośliwy gość vsock (ponad kredyt, cudzy adres — `gosc/zlosliwy.c`); liczniki gościa, serwera, VMM i nadzorcy zgodne; drugi przebieg po złośliwych; żadnego adresu w logu K1. `test-aktualizacja-siec.sh` — strefa pobierania przez most (HTTPS) |
+| QEMU | **`scripts/test-most.sh`** (0.10.5 krok 5, T15): strefa próbna jest własnym klientem (`gosc/most.c`, `most_fazy.c`): 1 bajt, 3 MiB, echo 1 MiB, 48 naraz, półzamknięcia w obie strony, przerwane w połowie (klient, reset serwera, klient bez bajtu), odmowy D3 i łącznika obok udanych, nazwy; NEGATYWNE: zły SOCKS5 wprost do VMM, 140 połączeń na 128 miejsc, złośliwy gość vsock (ponad kredyt, cudzy adres — `gosc/zlosliwy.c`); liczniki gościa, serwera, VMM i nadzorcy zgodne; drugi przebieg po złośliwych; żadnego adresu w logu K1. `test-aktualizacja-siec.sh` — strefa pobierania przez most (HTTPS); `test-discord.sh` (0.14.0 krok 3) — HTTP CONNECT przez przekaźnik i łącznik do serwera na „routerze” |

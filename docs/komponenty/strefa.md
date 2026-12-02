@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | ZAIMPLEMENTOWANE (0.10.0 krok 1: strefa próbna, tylko w obrazie testowym; krok 2: przeglądarka — sesje Ogólna, Bank, Prywatna, ADR 0043; krok 5: sesje, które pamiętają — dysk strefy w skarbcu); PRZETESTOWANE na hoście (`test_virtio`, `test_strefa_start`, `fuzz_virtq`), w systemie (`t_kvm`, `t_strefa_klatka`, próba w klatce `t_proby`) i w QEMU (`scripts/test-strefa.sh`: okno w ramce, wejście, pasek tytułu K1, zamykanie, 4 złośliwe tryby gościa, komputer bez wirtualizacji) — w emulacji AMD SVM; na prawdziwym sprzęcie — po wydaniu (krok 3) |
-| **Pliki** | `src/strefa/`: `main.c` (start, pętla wątku głównego, koniec), `kvm.c` (maszyna, procesory, wyjścia), `start.{c,h}` (start jądra bez firmware: strona zerowa, e820, tablice stron, GDT, tablica MP), `virtq.{c,h}` (kolejka virtio), `mmio.{c,h}` (rejestry virtio-mmio), stróż `stroz.c`, powiadomienia kolejek `powiadomienia.c` (0.11.2), urządzenia `blk.c`, `konsola.c`, `rng.c`, `wejscie.c`, `gpu.c` (obraz gościa z pamięci przez czyste `tlo.{c,h}` — każdy adres przez `gp_wsk`, także ponad 4 GiB; do 0.10.5 kopia z górnej części pamięci szła spod złego adresu: czarne okno przeglądarki na X230 z 8 GB, test `test_tlo`), `vsock.c`, dysk strefy `dane.c` + `dysk.{c,h}` (0.10.0 krok 5), okno `okno.{c,h}`; wspólne `strefa.h` (tabela urządzeń `K1_URZADZENIA`); gość `src/strefa/gosc/` (`main.c`, `obraz.c`, `zlosliwy.c`, `przegladarka.c`, `pamiec.c`, `dysk.c`; 0.10.5 krok 5: test Raptor Bridge `most.{c,h}`, `most_fazy.c`); nadzorca `src/nadzorca/strefy.c`, `profile.c` (`KLATKA_STREFA`), sesje `strefy_ust.c` + `sesje.{c,h}`; ekran `src/ekran/strefy.c` (ramka); tabela stref `K1_STREFY` w `src/wspolne/k1_uslugi.h`; jądro strefy `jadro/strefa.config` |
+| **Pliki** | `src/strefa/`: `main.c` (start, pętla wątku głównego, koniec), `kvm.c` (maszyna, procesory, wyjścia), `start.{c,h}` (start jądra bez firmware: strona zerowa, e820, tablice stron, GDT, tablica MP), `virtq.{c,h}` (kolejka virtio), `mmio.{c,h}` (rejestry virtio-mmio), stróż `stroz.c`, powiadomienia kolejek `powiadomienia.c` (0.11.2), urządzenia `blk.c`, `konsola.c`, `rng.c`, `wejscie.c`, `gpu.c` (obraz gościa z pamięci przez czyste `tlo.{c,h}` — każdy adres przez `gp_wsk`, także ponad 4 GiB; do 0.10.5 kopia z górnej części pamięci szła spod złego adresu: czarne okno przeglądarki na X230 z 8 GB, test `test_tlo`), `vsock.c`, dysk strefy `dane.c` + `dysk.{c,h}` (0.10.0 krok 5), okno `okno.{c,h}`; wspólne `strefa.h` (tabela urządzeń `K1_URZADZENIA`); gość `src/strefa/gosc/` (`main.c`, `obraz.c`, `zlosliwy.c`, `przegladarka.c`, sesja z oknem `sesja.c` + `sesja_petla.c` (0.14.0 krok 3), program startowy aplikacji `aplikacja.c` + `aplikacja_paczka.c` i czytnik paczki producenta `rozpakuj.c` + `gzip.c` (0.14.0 krok 3, ADR 0070), `pamiec.c`, `dysk.c`; 0.10.5 krok 5: test Raptor Bridge `most.{c,h}`, `most_fazy.c`); nadzorca `src/nadzorca/strefy.c`, `profile.c` (`KLATKA_STREFA`), sesje `strefy_ust.c` + `sesje.{c,h}`; ekran `src/ekran/strefy.c` (ramka); tabela stref `K1_STREFY` w `src/wspolne/k1_uslugi.h`; jądro strefy `jadro/strefa.config` |
 | **Decyzje** | ADR 0042 (T1–T6, T10, zaufana ramka), ADR 0020 (kierunek), decyzje właściciela D1 (szkic B2, S1; krok 3: szkic A — pełny pasek tytułu), D4 (testy w emulacji) |
 
 ## Cel
@@ -107,8 +107,8 @@ Kody klawiszy nigdy nie trafiają do logu: gosc loguje tylko liczniki.
   próśb, …; wejście→obraz …; mapy karty WB …, UC …, WC …`. Same liczby (niezmiennik 8); jak mierzyć na laptopie — `docs/TESTY.md`.
 - **Kto się skończył** (0.10.1 krok 1, S15): gdy przeglądarka albo kompozytor skończy się sam, `gosc` wysyła przed
   „koniec …” linię „kto P K R” — P 1 przeglądarka / 2 kompozytor, K kod wyjścia albo 128 + sygnał, R numer reguły
-  kompozytora, którą przeglądarka złamała ostatnio (0: żadnej). VMM loguje `gość: przeglądarka zakończony (kod 1) —
-  kompozytor odrzucił przeglądarkę (reguła 28)`. Linie z liczbami sprawdza `linia.c` (czyste, `test_virtio`): słowo,
+  kompozytora, którą przeglądarka złamała ostatnio (0: żadnej). VMM loguje `gość: program strefy zakończony (kod 1) —
+  kompozytor odrzucił program strefy (reguła 28)`. Linie z liczbami sprawdza `linia.c` (czyste, `test_virtio`): słowo,
   potem dokładnie tyle liczb dziesiętnych, każda w limicie — nic więcej; tekstu gościa nie ma w logu.
 
 ## Urządzenia virtio-mmio (`K1_URZADZENIA`, okno 4 KiB od 0xd0000000, linia przerwania od 5)
@@ -231,7 +231,10 @@ początku **ekran startu**: „Uruchamiam: <tytuł> · <sesja>…” z ikoną st
 kolorze strefy (0.10.2 krok 1, D1 właściciela: szkic A; VMM rysuje go co 100 ms, nazwę sesji dostaje od nadzorcy jako
 `argv[4]` i sprawdza jak każdą nazwę — `k1_strefa_nazwa_dobra`). Zostaje do „etap okno” od gościa, który powiedział „etap
 start” (przeglądarka: jej pierwsze okno — kompozytor pokazuje swoje tło kilkadziesiąt sekund wcześniej, S1, T1), a gość
-bez „etap start” (strefa próbna) — do swojego pierwszego obrazu; najwyżej 5 min, potem obraz gościa. Obraz gościa — zmienione
+bez „etap start” (strefa próbna) — do swojego pierwszego obrazu; najwyżej 5 min, potem obraz gościa. Od 0.14.0 krok 3
+(ADR 0070) program startowy aplikacji ze Sklepu mówi „etap pobieranie N” (ekran startu: „Pobieram: <tytuł>… N %” z paskiem
+pobranej części; przy 100 % znowu „Uruchamiam…”) i „etap bez-sieci” („<tytuł> potrzebuje internetu przy pierwszym
+uruchomieniu”, bez paska); w obu ekran startu zostaje bez limitu 5 min. Obraz gościa — zmienione
 prostokąty kopiowane do wolnej połówki powierzchni (nieprzezroczyste). Klawisze i wskaźnik od ekranu (tylko przy fokusie)
 → urządzenia wejścia; utrata fokusu puszcza wszystko. Przewijanie (`PRZEWIN`, krok 4) przychodzi do okna pod kursorem,
 także bez fokusu: VMM ustawia najpierw położenie wskaźnika (gość przewija to, co jest pod nim), potem kółko. Ramkę — pasek tytułu nad obrazem i obwódkę (krok 3, szkic A; od 0.10.7 w kolorach okna K1, kolor strefy w kropce i linii pod paskiem — ADR 0048) —
@@ -270,6 +273,27 @@ VMM czyta to miejsce, którego linia jest linią od K1 (fd 12) — który obraz,
 „drzewo sprawdzone (… bloków danych, miejsce m)”. Pierwszy obraz gościa w oknie VMM zgłasza nadzorcy
 (`STREFA_OBRAZ_W_OKNIE`): przy pierwszym starcie nowego obrazu to znak, że jest dobry.
 
+## Aplikacja ze Sklepu od producenta: Discord (0.14.0 krok 3, ADR 0070)
+Wiersz „Discord” (strefa 7, profil 27, UID 306): warstwa `discord` na obrazie bazowym (tylko biblioteki: `strefy/discord.txt` —
+NSS, NSPR, SQLite, libXss, libXtst, libnotify; obraz `k1-sklep-discord.img` w wydaniu), zgody internet i głośniki, pamięta,
+768 MiB na start, kolor #5865F2, ikona — logo Discorda (D4). Samego Discorda w warstwie nie ma (ADR 0064 pkt 5):
+- VMM dopisuje gościowi `k1.aplikacja=<obraz>` (wiersz `SKLEP`); `gosc` wybiera wiersz tabeli `K1_APL_STREFY`
+  (`gosc/aplikacja.h`) i robi sesję jak przeglądarki (`sesja.c`: dom na dysku strefy, przekaźnik, agent, kompozytor).
+- **Program startowy** (`aplikacja_paczka.c`): curl przez przekaźnik pyta adres z wiersza o najnowszą paczkę; przekierowania
+  śledzi sam (każde: https, host z wiersza — `discord.com`, `discordapp.net` i ich subdomeny — znaki adresu); wersja z
+  ostatniego adresu (`…/<wersja>/Discord.tar.gz`). Inna niż na dysku (`/home/k1/.k1/discord/wersja`) — pobranie (postęp:
+  „etap pobieranie N”), czytnik `rozpakuj.c` (gzip — Wuffs, tar — własne reguły, najpierw całość, potem zapis) do `nowa/`,
+  zamiana `rename` na `obecna/`, plik wersji na końcu. Bez odpowiedzi albo zła paczka — wersja z dysku; bez wersji na dysku —
+  „etap bez-sieci” i pytanie co 10 s. Log gościa: wersje i numery błędów, nigdy adres.
+- Raz zapisuje ustawienia Discorda (`~/.config/discord/settings.json`: `MINIMIZE_TO_TRAY: false` — strefa nie ma zasobnika)
+  i uruchamia `discord --ozone-platform=wayland` (bez szybkiej grafiki też `--disable-gpu`) jako użytkownik 1000 z
+  `HTTPS_PROXY=http://127.0.0.1:1081` (HTTP CONNECT w przekaźniku — instalator Discorda nie zna SOCKS5; `raptor-bridge.md`).
+- Discord 1.0.x: paczka to program uruchamiający i instalator Discorda, który sam pobiera aplikację (Electron, ok. 100 MB)
+  z `updates.discord.com` do `~/.config/discord` i sam ją aktualizuje. Okna instalatora („Discord Setup”, „Discord Updater”)
+  i Discorda rysują się w kompozytorze strefy bez zmian w nim (T8; stanowisko: `testy/stanowisko/discord.py`).
+- Zamknięcie: jak przeglądarka (okna zamknięte przez kompozytor), SIGTERM po 5 s (Chromium zapisuje dane przy SIGTERM).
+- Pomiar (stanowisko, PSS procesów Discorda): instalator ok. 400 MiB, ekran logowania ok. 530 MiB.
+
 ## Przeglądarka (0.10.0 krok 2, ADR 0043)
 Wiersze `K1_STREFY` „Ogólna” (szałwia, w menu Start jako „Przeglądarka”), „Bank” (łupek), „Prywatna” (wrzos): obraz
 przeglądarki — od 0.10.9 krok 4 poza rdzeniem (ADR 0050): w miejscu A/B zaraz za k1.efi, z drzewem dm-verity; w rdzeniu
@@ -286,7 +310,8 @@ ADR 0044), wszystkie procesory komputera do `K1_STREFA_PROCESORY_MAKS` = 254 (0.
   (`scripts/zbuduj-ffmpeg.sh`: `libavcodec.so.61` i `libavutil.so.59`, tylko H.264 i VA-API — ADR 0063 pkt 7) z libva
   z tabeli (`libva2`, `libva-drm2`): Firefox gra filmy H.264 procesorem (wcześniej nie grał ich wcale; VP8, VP9, AV1 —
   jego wbudowane ffvpx); kartą (VA-API) — od kroku 4, w sesji z filmami kartą.
-- **`gosc`** (tryb przeglądarki, `gosc/przegladarka.c`): tmpfs na `/tmp`, `/run`, `/home`, `/dev/shm`, pętla zwrotna, nowy
+- **`gosc`** (tryb przeglądarki, `gosc/przegladarka.c`; od 0.14.0 krok 3 część wspólna z aplikacjami ze Sklepu w `sesja.c`
+  i `sesja_petla.c`): tmpfs na `/tmp`, `/run`, `/home`, `/dev/shm`, pętla zwrotna, nowy
   `machine-id`; przekaźnik, kompozytor, Firefox jako użytkownik 1000; koniec przeglądarki = koniec maszyny; „zamknij” →
   zamknięcie okien (krok 5): `gosc` daje kompozytorowi SIGUSR1, ten wysyła każdemu oknu `xdg_toplevel.close` — Firefox
   kończy się jak po kliknięciu krzyżyka i **zapisuje dane sesji** (ciasteczka, logowania); po SIGTERM kończył się w 0,3 s
@@ -527,3 +552,6 @@ krok 2 tryby 6–8 — VMM wkłada tam balon: strona poza pamięcią (pompowanie
 | `test_lacznik`: SOCKS5 (powitanie, prośby, odmowy: BIND, UDP, IPv6, port 0, zła nazwa, 0.0.0.0, pętla zwrotna), DNS (pytanie; odpowiedzi: inny identyfikator, inne pytanie, ucięte, NXDOMAIN, CNAME, adres prywatny, wskaźniki), reguła D3, komunikaty `STREFA_*` | funkcjonalny, negatywny |
 | `fuzz_lacznik`: dowolna prośba SOCKS5 i odpowiedź DNS | fuzzing |
 | `scripts/test-strefa.sh` | QEMU, funkcjonalny i negatywny (opis w `docs/TESTY.md`); od 0.10.9 krok 6: tryby 16 i 17 gościa próbnego (`gosc/grafika.c`) — most szybkiej grafiki z silnikiem testowym pośrednika („pamięć karty” od nadzorcy): capset, kontekst, pamięć wspólna, prośba z płotem, bufor zmapowany w pamięci gościa (zapis i odczyt), paczka pracy; złośliwy gość: nieznana prośba, relokacje, zalew, bufory ponad limit, „zawieszenie karty” — koniec pośrednika, strefa żyje |
+| `test_rozpakuj` (0.14.0 krok 3, ADR 0070): czytnik paczki producenta — dobre paczki (GNU i POSIX ustar, prefiks, długie nazwy GNU i pax), prawdziwa paczka Discorda (przy pisaniu); NEGATYWNE: `..`, `/` na początku, inny folder, dowiązania, urządzenia, suma nagłówka, ucięte, bez końca, bajty po końcu, powtórzenia, plik bez folderu, za dużo wpisów; gzip — zła suma CRC, bajty po nim, dwa człony, za duży; zła paczka nie daje ani jednego wpisu; `fuzz_rozpakuj` | funkcjonalny, negatywny, fuzzing |
+| `scripts/test-discord.sh` (0.14.0 krok 3): Discord ze Sklepu, serwer testowy udaje discord.com, w paczce program „udający Discorda” (`testy/strefa/discord_probny.c`); pierwszy start bez sieci, pobranie, ta sama wersja, NEGATYWNE: paczka z `..`, przekierowanie na obcy host, brak odpowiedzi — wersja z dysku; HTTP CONNECT przez przekaźnik i łącznik; żadnego adresu w logu K1 | QEMU, funkcjonalny, negatywny |
+| stanowisko (`scripts/stanowisko.sh` z `testy/stanowisko/electron.py`, `discord.py`): Electron 37 i prawdziwy Discord w kompozytorze strefy na hoście (nie w CI) | ręcznie |

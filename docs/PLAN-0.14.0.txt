@@ -125,8 +125,8 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
 [x]  2b Sklep (punkty c–e): aktualizacje obrazów w tle,         L8               2a          —              M        0066
         Ustawienia → Aplikacje, robot — PR #286
         (krok 2 podzielony 2026-11-29 za zgodą właściciela; w nowym czacie: „wykonaj Krok 2b z docs/PLAN-0.14.0.txt”)
-[ ]  3  Discord: obraz, program startowy z pobieraniem,        L10–L13          2           D4, T7–T9      L        0070
-        Electron w kompozytorze strefy, 500 MiB, ikona
+[x]  3  Discord: obraz, program startowy z pobieraniem,        L10–L13          2           D4, T7–T9      L        0070
+        Electron w kompozytorze strefy, 768 MiB, ikona — PR #287
 [ ]  4  Rozmowy głosowe: zgoda „mikrofon” aplikacji (mikrofon   L14–L16          3, 0.13.5   D5, T11        M–L      0071
         i znak — 0.13.5), UDP w Raptor Bridge
 [ ]  5  Porządki; wydanie 0.14.0                               L17              1–4         —              S–M      —
@@ -276,7 +276,8 @@ się ją odpiąć jak każdą; D3: A (pytanie „Usuń też dane aplikacji”, d
     tylko do menu Start, przypinasz sam — jak dziś aplikacje K1 poza pierwszym startem).
 [x] D3 (krok 2) „Usuń” a dane aplikacji (logowanie, ustawienia): A — pytanie „Usunąć też dane aplikacji?” z domyślnym
     „Zostaw” (rekomendacja: po ponownej instalacji jesteś dalej zalogowany); B — zawsze usuwa wszystko.
-[!] D4 (krok 3) Ikona Discorda — szkice do wyboru.
+[x] D4 (krok 3) Ikona Discorda — szkice do wyboru. Decyzja 2026-12-02: logo Discorda („dostarczamy po prostu ich aplikację,
+    więc ich logo”) — wariant D, wypełniona sylwetka; kolor ramki #5865F2.
 [!] D5 (krok 4) Mikrofon: A — tylko aplikacje, które mają zgodę w swoim wierszu, na start: Discord (rekomendacja);
     B — także przeglądarka (rozmowy na stronach), z osobnym przełącznikiem przy każdej sesji.
 [!] D6 (krok 4) Znak „mikrofon włączony” — szkice (kolor, miejsce na górnym pasku i na pasku okna).
@@ -461,3 +462,27 @@ Krok 2b (2026-12-02, ADR 0066 pkt 6):
     podstawiona 26.2.8, bez commita) — do decyzji: Mesa 26.2.8 albo zapasowe źródło snapshot.debian.org.
   - Testy lokalne (kontener, bez KVM): test-sklep 33/33 (ok. 10 min), test-m1 12/12 (w systemie 311/311), testy na hoście.
   - CI przebieg na PR-ze #286 (47d0ce7): budowa i wszystkie testy zaliczone za pierwszym razem.
+Krok 3 (2026-12-02, ADR 0070; decyzje właściciela: D4 — logo Discorda, pamięć na start 768 MiB, testy aplikacji poza kompletem):
+  - Discord na Linuksie od 1.0.x to MAŁA paczka (4,6 MB: program uruchamiający i instalator), która sama pobiera aplikację
+    (Electron, ~100 MB) z updates.discord.com do ~/.config/discord i sama ją aktualizuje — plan zakładał pełną paczkę.
+    Adres: discord.com/api/download?platform=linux&format=tar.gz → (2 przekierowania) → stable.dl2.discordapp.net/…/<wersja>/
+    Discord.tar.gz; wersja z adresu. T7: program startowy `gosc/aplikacja.c` + `aplikacja_paczka.c` (tabela K1_APL_STREFY),
+    czytnik `rozpakuj.c` + `gzip.c` (Wuffs), test i fuzzing; postęp na ekranie startu K1 („etap pobieranie N”, „etap bez-sieci”).
+  - T8: kompozytor bez zmian — stanowisko z Electronem 37.6 (okno, klik, pisanie, xdg_popup) i z prawdziwym Discordem
+    (instalator, okno startowe, ekran logowania; zrzut). Piaskownica Chromium działa w strefie (USER_NS; gosc ustawia korzeń jak
+    switch_root); na stanowisku (chroot) — `--no-sandbox`.
+  - T9: internet (D3), nie lista hostów — Discord łączy się m.in. z remote-auth-gateway.discord.gg (logowanie QR), sentry.io.
+  - Instalator Discorda zna tylko proxy HTTP: przekaźnik strefy dostał HTTP CONNECT na 127.0.0.1:1081 (`przekaznik/http.c`,
+    to samo SOCKS5 do łącznika — K1 bez zmian; fuzzing od razu znalazł odczyt poza krótkim zapytaniem — poprawione).
+  - Dysk domowy aplikacji ze Sklepu bez `noexec` (Discord uruchamia to, co sam instaluje; pierwszy przebieg test-discord: kod 127);
+    przeglądarka i strefa próbna — z `noexec` jak dotąd.
+  - Pamięć (stanowisko, PSS procesów): instalator ~400 MiB, ekran logowania ~530 MiB → właściciel: 768 MiB na start.
+  - Warstwa Discorda: strefy/discord.txt (6 pakietów, 2 MiB), k1-sklep-discord.img w zasobach wydania, katalog wydania ma
+    Discorda (scripts/aplikacje-sklepu.py). Kafelek „Wkrótce” usunięty; „Brak internetu” zamiast „Bez internetu. Sklep
+    sprawdzę później.” (właściciel); wzorce sklep-* i pasek-dolny-* przyjęte przez właściciela.
+  - Testy lokalne (kontener, bez KVM): test-m1 (11/12 — fuzz_vsock bez atrapy okno_pobieranie, poprawione, 43 fuzzery
+    czyste), test-discord 13/13 (pierwszy przebieg: kod 127 i źle ułożona zła paczka), test-most, test-sklep, test-strefa,
+    test-wzorce (po przyjęciu wzorców), testy na hoście.
+  - test-discord.sh poza scripts/testy.sh i CI (decyzja właściciela: testy aplikacji pobieranych uruchamia czat, który nad
+    nimi pracuje — AGENTS.md).
+  - CI przebieg 46939069034 na PR-ze #287: budowa i wszystkie testy zaliczone za pierwszym razem.

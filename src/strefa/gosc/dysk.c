@@ -18,7 +18,7 @@
 
 #include "gosc.h"
 
-int dysk_montuj(const char *gdzie)
+int dysk_montuj(const char *gdzie, int wykonywalny)
 {
     uint64_t bajty = 0;
     char dysk[32] = "";
@@ -31,7 +31,9 @@ int dysk_montuj(const char *gdzie)
         loguj("dysk: brak — sesja zapomina po zamknięciu");
         return -1;
     }
-    if (mount(dysk, gdzie, "ext4", MS_NOSUID | MS_NODEV | MS_NOEXEC | MS_NOATIME, "errors=remount-ro") != 0) {
+    /* 0.14.0 step 3: an application from the Sklep runs what it installs in its home (Discord installs itself into
+     * ~/.config/discord) — its disk without noexec; the browser and the test zone keep noexec */
+    if (mount(dysk, gdzie, "ext4", MS_NOSUID | MS_NODEV | (wykonywalny ? 0 : MS_NOEXEC) | MS_NOATIME, "errors=remount-ro") != 0) {
         loguj("dysk: montowanie nieudane (%s) — dane tylko w pamięci", strerror(errno));
         return -1;
     }

@@ -69,7 +69,9 @@ static void wypisz(void)
     linia[dl] = '\0';
     if (t[0] == '[' && strchr(t, ']') != NULL) /* the guest kernel's "[   0.123456] ": K1's log has its own time */
         t = strchr(t, ']') + 1 + (strchr(t, ']')[1] == ' ');
-    if (linie < LINIE_MAKS && mz.opis != NULL && mz.opis->log_goscia)
+    /* 0.14.0 step 3: also an application's starting program in the test of its package (test-discord.sh: versions and
+     * error numbers, never an address — gosc/aplikacja_paczka.c) */
+    if (linie < LINIE_MAKS && mz.opis != NULL && (mz.opis->log_goscia || mz.tryb == K1_STREFA_TRYB_APLIKACJA))
         k1_log(TAG, "gość: %s", t);
     else if (linie == LINIE_MAKS)
         k1_log(TAG, "gość: dalsze wiersze tylko liczone");

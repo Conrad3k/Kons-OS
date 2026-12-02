@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>start</title></head>
+<body style="margin:0;background:#313338;color:#fff;font:16px sans-serif">
+<div style="height:32px;background:#1e1f22;-webkit-app-region:drag">K1 — próba Electrona</div>
+<input id="t" style="margin:40px;width:400px;font-size:18px" autofocus>
+<div id="k" style="margin:40px;height:200px;background:#5865f2">kliknij</div>
+<script>
+let n = 0;
+document.getElementById("k").onclick = () => { document.title = "klik " + (++n); };
+document.getElementById("t").oninput = (e) => { document.title = "tekst " + e.target.value; };
+</script></body></html>

@@ -54,6 +54,9 @@ static void obraz_w_oknie(void)
 }
 static unsigned long klatki;
 static int czeka_okna, okno_gosc; /* "etap start" / "etap okno" from the guest (under mz.zamek) */
+/* 0.14.0 step 3 (ADR 0070): the program of an application from the Sklep downloads its package ("etap pobieranie N":
+ * N %, -1 none) or has none and no network ("etap bez-sieci") — the start screen says so and stays (under mz.zamek) */
+static int pobieranie = -1, bez_sieci;
 static int obraz_przed_oknem;     /* its first picture came while the start screen stays (logged once) */
 static int schowane;              /* closed by the user: the surface is gone, the machine ends in the background */
 static double anim_t;             /* the start screen's last frame (k1_teraz) */
@@ -118,7 +121,11 @@ static void rysuj_start(float faza)
     if (o == NULL)
         return;
     k1_wyczysc(o, k1_kolor(m->tlo, 255));
-    if (sesja[0])
+    if (bez_sieci)
+        snprintf(t, sizeof t, "%s potrzebuje internetu przy pierwszym uruchomieniu", mz.opis->tytul);
+    else if (pobieranie >= 0)
+        snprintf(t, sizeof t, "Pobieram: %s… %d %%", mz.opis->tytul, pobieranie);
+    else if (sesja[0])
         snprintf(t, sizeof t, "Uruchamiam: %s · %s…", mz.opis->tytul, sesja);
     else
         snprintf(t, sizeof t, "Uruchamiam: %s…", mz.opis->tytul);
@@ -126,7 +133,10 @@ static void rysuj_start(float faza)
     k1_ikona(o, (enum k1_ikona)mz.opis->ikona, (float)szer / 2 - 20, (float)wys / 2 - 70, 40, k1_kolor(m->tekst3, 255));
     k1_tekst(o, K1_CZ_TEKST, ((int32_t)szer - tw) / 2, (int32_t)wys / 2 + 4, t, k1_kolor(m->tekst, 255), 0);
     k1_zaokraglony(o, bx, by, PASEK_W, 4, 2, k1_kolor(m->tekst, 24));
-    k1_zaokraglony(o, bx + faza * (PASEK_W - ODCINEK_W), by, ODCINEK_W, 4, 2, k1_kolor(mz.opis->kolor, 255));
+    if (pobieranie >= 0 && !bez_sieci) /* the part downloaded */
+        k1_zaokraglony(o, bx, by, (float)PASEK_W * (float)pobieranie / 100.0f, 4, 2, k1_kolor(mz.opis->kolor, 255));
+    else if (!bez_sieci)
+        k1_zaokraglony(o, bx + faza * (PASEK_W - ODCINEK_W), by, ODCINEK_W, 4, 2, k1_kolor(mz.opis->kolor, 255));
     if (anim_n++ < 2)
         k1_pow_zatwierdz(&kl, &okno);
     else
@@ -149,7 +159,8 @@ static void animuj(void)
  * has not yet — within START_MAKS_S. */
 static int start_trwa(int jest_obraz)
 {
-    return !jest_obraz || (czeka_okna && !okno_gosc && k1_teraz() - mz.start_t < START_MAKS_S);
+    return !jest_obraz ||
+           (czeka_okna && !okno_gosc && (pobieranie >= 0 || bez_sieci || k1_teraz() - mz.start_t < START_MAKS_S));
 }
 
 void okno_etap(int etap)
@@ -158,6 +169,19 @@ void okno_etap(int etap)
         czeka_okna = 1;
     else if (etap == OKNO_ETAP_OKNO)
         okno_gosc = 1;
+    else if (etap == OKNO_ETAP_BEZ_SIECI)
+        bez_sieci = 1;
+    anim_n = 0; /* new text: whole frames again */
+    obudz();
+}
+
+void okno_pobieranie(int procent)
+{
+    if (procent == pobieranie)
+        return;
+    pobieranie = procent >= 100 ? -1 : procent; /* the whole package: "Uruchamiam …" again, until the window */
+    bez_sieci = 0;
+    anim_n = 0;
     obudz();
 }
 

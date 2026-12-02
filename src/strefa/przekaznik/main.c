@@ -4,7 +4,10 @@
  * lacznik in K1. The relay reads nothing of what passes: SOCKS5 is checked by lacznik, the data is the browser's own
  * (mostly TLS). The zone has no network card and no address — this is its only way out. Our code, static with musl and
  * the flags of SPEC §11. Part of Raptor Bridge (docs/komponenty/raptor-bridge.md). The vsock connection is made without
- * waiting (0.10.5 step 5, S36): a slow answer of the VMM used to stop every other connection for up to 2 s. */
+ * waiting (0.10.5 step 5, S36): a slow answer of the VMM used to stop every other connection for up to 2 s.
+ * 0.14.0 step 3 (ADR 0070): also HTTP CONNECT on 127.0.0.1:1081 (Discord's updater knows no SOCKS5): the request is read
+ * here (http.c) and sent on as the same SOCKS5 request — K1's lacznik checks it as every other; after its answer the
+ * client hears "200 Connection established" (or 502) and the bytes pass as through the SOCKS5 port. */
 #include <errno.h>
 #include <fcntl.h>
 #include <netinet/in.h>
@@ -18,8 +21,11 @@
 
 #include <linux/vm_sockets.h>
 
+#include "http.h"
+
 #define TAG "K1-PRZEKAZNIK"
 #define PORT_SOCKS 1080
+#define PORT_HTTP 1081  /* 0.14.0 step 3: HTTP CONNECT */
 #define PORT_POLACZEN 2 /* the VMM's port for connections (src/strefa/vsock.c) */
 #define POLACZENIA_MAKS 128
 #define BUFOR 16384
@@ -30,9 +36,16 @@ struct kierunek {
     size_t n, od;
     int koniec;          /* z gave EOF */
 };
+/* An HTTP CONNECT connection before its bytes pass: its request, then the SOCKS5 greeting's and request's answers */
+enum { H_BRAK = 0, H_ZADANIE, H_METODA, H_ODPOWIEDZ };
 struct polaczenie {
     int uzyte, laczy;     /* laczy: the vsock connection not yet made (nothing is read or written until it is) */
+    int http;             /* H_*: H_BRAK — the bytes pass (SOCKS5, or HTTP after its answer) */
     struct kierunek k[2]; /* 0: browser → VMM, 1: VMM → browser */
+    char we[HTTP_NAGLOWEK_MAKS]; /* the HTTP request, then the SOCKS5 answers (b) */
+    size_t wn;
+    char host[HTTP_HOST_MAKS + 1];
+    uint16_t port;
 };
 static struct polaczenie pol[POLACZENIA_MAKS];
 
@@ -47,14 +60,16 @@ static void loguj(const char *fmt, ...)
     dprintf(2, TAG ": %s\n", b);
 }
 
-static int nasluch(void)
+static int nasluch(int port)
 {
-    struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons(PORT_SOCKS),
+    struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons((uint16_t)port),
                              .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
     int on = 1, fd = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
     if (fd < 0 || setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &on, sizeof on) != 0 ||
         bind(fd, (struct sockaddr *)&a, sizeof a) != 0 || listen(fd, 64) != 0) {
-        loguj("127.0.0.1:%d: %s", PORT_SOCKS, strerror(errno));
+        loguj("127.0.0.1:%d: %s", port, strerror(errno));
+        if (fd >= 0)
+            close(fd);
         return -1;
     }
     return fd;
@@ -79,7 +94,7 @@ static void zamknij(struct polaczenie *p)
     memset(p, 0, sizeof *p);
 }
 
-static void przyjmij(int g)
+static void przyjmij(int g, int http)
 {
     int i, s = accept4(g, NULL, NULL, SOCK_NONBLOCK | SOCK_CLOEXEC), v;
     if (s < 0)
@@ -93,6 +108,7 @@ static void przyjmij(int g)
     memset(&pol[i], 0, sizeof pol[i]);
     pol[i].uzyte = 1;
     pol[i].laczy = 1;
+    pol[i].http = http ? H_ZADANIE : H_BRAK;
     pol[i].k[0].z = s, pol[i].k[0].do_ = v;
     pol[i].k[1].z = v, pol[i].k[1].do_ = s;
 }
@@ -119,25 +135,107 @@ static int przepchnij(struct kierunek *k, short we, short wy)
     return 0;
 }
 
+/* HTTP CONNECT (0.14.0 step 3): the client gets `t` and the connection ends */
+static void http_koniec(struct polaczenie *c, const char *t)
+{
+    if (write(c->k[0].z, t, strlen(t)) < 0)
+        loguj("http: odpowiedź nie wysłana");
+    zamknij(c);
+}
+
+static int wyslij(int fd, const void *b, size_t n)
+{
+    return write(fd, b, n) == (ssize_t)n ? 0 : -1; /* a few bytes into an empty socket: whole, or the connection is gone */
+}
+
+/* One step of an HTTP connection before its bytes pass; `a`, `b`: what poll said of the client and of the VMM. */
+static void http_krok(struct polaczenie *c, short a, short b)
+{
+    ssize_t r;
+    int n;
+    if (c->http == H_ZADANIE && (a & (POLLIN | POLLHUP))) {
+        r = read(c->k[0].z, c->we + c->wn, sizeof c->we - c->wn);
+        if (r <= 0 && !(r < 0 && errno == EAGAIN)) {
+            zamknij(c);
+            return;
+        }
+        c->wn += r > 0 ? (size_t)r : 0;
+        n = http_connect(c->we, c->wn, c->host, &c->port);
+        if (n < 0) {
+            http_koniec(c, "HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n");
+            return;
+        }
+        if (n > 0) { /* bytes after the request (a client that did not wait): they go after the answer */
+            memcpy(c->k[0].b, c->we + n, c->wn - (size_t)n);
+            c->k[0].n = c->wn - (size_t)n, c->k[0].od = 0;
+            c->wn = 0;
+            c->http = H_METODA;
+            if (!c->laczy && wyslij(c->k[1].z, "\x05\x01\x00", 3) != 0)
+                zamknij(c);
+        }
+        return;
+    }
+    if (c->http == H_ZADANIE || !(b & (POLLIN | POLLHUP)))
+        return;
+    r = read(c->k[1].z, c->we + c->wn, sizeof c->we - c->wn);
+    if (r <= 0 && !(r < 0 && errno == EAGAIN)) {
+        http_koniec(c, "HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n");
+        return;
+    }
+    c->wn += r > 0 ? (size_t)r : 0;
+    if (c->http == H_METODA) {
+        uint8_t p[7 + HTTP_HOST_MAKS];
+        if (c->wn < 2)
+            return;
+        if (c->we[0] != 5 || c->we[1] != 0 || wyslij(c->k[1].z, p, http_socks_prosba(c->host, c->port, p)) != 0) {
+            http_koniec(c, "HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n");
+            return;
+        }
+        memmove(c->we, c->we + 2, c->wn - 2);
+        c->wn -= 2;
+        c->http = H_ODPOWIEDZ;
+    }
+    n = http_socks_odpowiedz((const uint8_t *)c->we, c->wn);
+    if (n < 0) { /* K1 refused (the zone's permissions, D3) or could not reach it */
+        http_koniec(c, "HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n");
+        return;
+    }
+    if (n == 0)
+        return;
+    if (wyslij(c->k[0].z, "HTTP/1.1 200 Connection established\r\n\r\n", 39) != 0) {
+        zamknij(c);
+        return;
+    }
+    memcpy(c->k[1].b, c->we + n, c->wn - (size_t)n); /* the first bytes of the server, if they came with the answer */
+    c->k[1].n = c->wn - (size_t)n, c->k[1].od = 0;
+    c->http = H_BRAK;
+}
+
 int main(void)
 {
-    int g = nasluch(), i;
+    int g = nasluch(PORT_SOCKS), h = nasluch(PORT_HTTP), i;
     signal(SIGPIPE, SIG_IGN);
     if (g < 0)
         return 1;
-    loguj("gotowy");
+    loguj("gotowy%s", h < 0 ? " (bez HTTP CONNECT)" : "");
     for (;;) {
-        struct pollfd p[1 + 2 * POLACZENIA_MAKS];
-        int idx[POLACZENIA_MAKS] = { 0 }, n = 1;
+        struct pollfd p[2 + 2 * POLACZENIA_MAKS];
+        int idx[POLACZENIA_MAKS] = { 0 }, n = 2;
         p[0] = (struct pollfd){ g, POLLIN, 0 };
+        p[1] = (struct pollfd){ h, POLLIN, 0 }; /* negative: ignored */
         for (i = 0; i < POLACZENIA_MAKS; i++) {
             struct polaczenie *c = &pol[i];
             if (!c->uzyte)
                 continue;
             idx[i] = n;
-            if (c->laczy) { /* only the vsock connection's answer */
-                p[n++] = (struct pollfd){ c->k[0].z, 0, 0 };
+            if (c->laczy) { /* only the vsock connection's answer (and an HTTP client's request) */
+                p[n++] = (struct pollfd){ c->k[0].z, c->http == H_ZADANIE ? POLLIN : 0, 0 };
                 p[n++] = (struct pollfd){ c->k[1].z, POLLOUT, 0 };
+                continue;
+            }
+            if (c->http != H_BRAK) { /* 0.14.0 step 3: the HTTP request, then K1's SOCKS5 answers */
+                p[n++] = (struct pollfd){ c->k[0].z, c->http == H_ZADANIE ? POLLIN : 0, 0 };
+                p[n++] = (struct pollfd){ c->k[1].z, c->http == H_ZADANIE ? 0 : POLLIN, 0 };
                 continue;
             }
             p[n++] = (struct pollfd){ c->k[0].z, (short)((c->k[0].n == 0 && !c->k[0].koniec ? POLLIN : 0) |
@@ -148,13 +246,20 @@ int main(void)
         if (poll(p, (nfds_t)n, -1) < 0 && errno != EINTR)
             return 1;
         if (p[0].revents & POLLIN)
-            przyjmij(g);
+            przyjmij(g, 0);
+        if (p[1].revents & POLLIN)
+            przyjmij(h, 1);
         for (i = 0; i < POLACZENIA_MAKS; i++) {
             struct polaczenie *c = &pol[i];
             short a, b;
             if (!c->uzyte || idx[i] == 0)
                 continue;
             a = p[idx[i]].revents, b = p[idx[i] + 1].revents;
+            if (c->laczy && c->http == H_ZADANIE && (a & (POLLIN | POLLHUP))) {
+                http_krok(c, a, 0);
+                if (!c->uzyte)
+                    continue;
+            }
             if (c->laczy) {
                 int e = 0;
                 socklen_t l = sizeof e;
@@ -165,6 +270,12 @@ int main(void)
                     continue;
                 }
                 c->laczy = 0;
+                if (c->http == H_METODA && wyslij(c->k[1].z, "\x05\x01\x00", 3) != 0) /* the request came first */
+                    zamknij(c);
+                continue;
+            }
+            if (c->http != H_BRAK) {
+                http_krok(c, a, b);
                 continue;
             }
             if (przepchnij(&c->k[0], a, b) != 0 || przepchnij(&c->k[1], b, a) != 0 ||

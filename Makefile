@@ -82,7 +82,12 @@ PROGRAMY := $(BIN)/k1-initramfs $(BIN)/init $(BIN)/nadzorca $(addprefix $(BIN)/,
 VA_STREFY := $(sort $(wildcard src/strefa/gosc/va/*.c))
 VA_STREFY_SO := $(BUDOWA)/strefa-va/virtio_gpu_drv_video.so
 
-all: $(PROGRAMY) $(GEN)/start.png $(OBJ)/podpisz $(OBJ)/wydanie $(GEN)/sb/k1_sb_cert.h $(OBJ)/proba_fortify $(VA_STREFY_SO)
+# 0.14.0 step 3: the program that plays Discord in scripts/test-discord.sh (versions 1 and 2; never in an image of K1)
+DISCORD_PROBNY := $(OBJ)/discord-probny-1 $(OBJ)/discord-probny-2
+all: $(PROGRAMY) $(GEN)/start.png $(OBJ)/podpisz $(OBJ)/wydanie $(GEN)/sb/k1_sb_cert.h $(OBJ)/proba_fortify $(VA_STREFY_SO) \
+     $(DISCORD_PROBNY)
+$(OBJ)/discord-probny-%: testy/strefa/discord_probny.c | $(OBJ) $(MUSL)
+	$(CC_K1) $(CFLAGS_K1) -DWERSJA=$* -o $@ $< $(LDFLAGS_K1)
 
 # Our musl (0.9.0 step 4): built when musl/ changes; every program is built again with a new one.
 $(MUSL): musl/wersja.env $(wildcard musl/latki/*.patch) scripts/zbuduj-musl.sh
@@ -221,15 +226,16 @@ STREFA_PRZYB := src/przybornik/k1_rysuj.c src/przybornik/k1_ikony.c src/przyborn
 $(BIN)/strefa: $(STREFA) $(wildcard src/strefa/*.h) $(STREFA_PRZYB) $(WSPOLNE) $(USLUGI) $(NAGL) $(NAGL_P) | $(BIN)
 	$(CC_K1) $(CFLAGS_K1) -o $@ $(STREFA) $(STREFA_PRZYB) $(WSPOLNE) $(USLUGI) $(LDFLAGS_K1)
 GOSC := $(sort $(wildcard src/strefa/gosc/*.c)) src/wspolne/k1_pliki_strefy.c src/wspolne/k1_schowek.c src/wspolne/k1_stopka.c
-$(BIN)/gosc: $(GOSC) $(wildcard src/strefa/gosc/*.h) src/wspolne/k1_pliki_strefy.h src/wspolne/k1_stopka.h | $(BIN)
-	$(CC_K1) $(CFLAGS_K1) -o $@ $(GOSC) $(LDFLAGS_K1)
+# 0.14.0 step 3 (ADR 0070): gosc reads an application's package (gosc/rozpakuj.c) — gzip with Wuffs (gosc/gzip.c)
+$(BIN)/gosc: $(GOSC) $(wildcard src/strefa/gosc/*.h) src/wspolne/k1_pliki_strefy.h src/wspolne/k1_stopka.h $(WUFFS) | $(BIN)
+	$(CC_K1) $(CFLAGS_K1) -Isrc/zewnetrzne/wuffs -o $@ $(GOSC) $(LDFLAGS_K1)
 # 0.10.0 step 2 (ADR 0043): the browser zone's own programs — the Wayland compositor (with gosc's display, kms.c) and
 # the relay of the browser's connections; they run inside the machine, built like gosc
 KOMPOZYTOR := $(sort $(wildcard src/strefa/kompozytor/*.c)) src/strefa/gosc/kms.c src/wspolne/k1_pomiar.c src/wspolne/k1_schowek.c
 $(BIN)/kompozytor: $(KOMPOZYTOR) $(wildcard src/strefa/kompozytor/*.h) src/strefa/gosc/kms.h src/wspolne/k1_pomiar.h | $(BIN)
 	$(CC_K1) $(CFLAGS_K1) -Isrc/strefa/gosc -o $@ $(KOMPOZYTOR) $(LDFLAGS_K1)
-$(BIN)/przekaznik: src/strefa/przekaznik/main.c | $(BIN)
-	$(CC_K1) $(CFLAGS_K1) -o $@ src/strefa/przekaznik/main.c $(LDFLAGS_K1)
+$(BIN)/przekaznik: src/strefa/przekaznik/main.c src/strefa/przekaznik/http.c src/strefa/przekaznik/http.h | $(BIN)
+	$(CC_K1) $(CFLAGS_K1) -o $@ src/strefa/przekaznik/main.c src/strefa/przekaznik/http.c $(LDFLAGS_K1)
 # 0.11.0 step 2 (ADR 0052): the agent of the zone's files (in the browser zone, like the relay)
 AGENT := $(sort $(wildcard src/strefa/agent/*.c)) src/wspolne/k1_pliki_strefy.c src/wspolne/k1_schowek.c
 $(BIN)/agent: $(AGENT) $(wildcard src/strefa/agent/*.h) src/wspolne/k1_pliki_strefy.h | $(BIN)
@@ -306,6 +312,13 @@ $(OBJ)/test_pamiec_stref: testy/host/test_pamiec_stref.c src/nadzorca/pamiec_str
 # 0.10.9 step 4 (ADR 0050): the zone image outside the core
 # 0.14.0 step 1b (ADR 0066 pkt 4, T4): the hash tree of an application's image, checked in the VMM (images made by
 # veritysetup: testy/host/obrazy_drzewa.sh; fuzzing: fuzz_drzewo)
+# 0.14.0 step 3 (ADR 0070): HTTP CONNECT in the zone's relay (Discord's updater)
+$(OBJ)/test_przekaznik_http: testy/host/test_przekaznik_http.c src/strefa/przekaznik/http.c src/strefa/przekaznik/http.h testy/host/k1_test_host.h | $(OBJ)
+	$(CC_HOST) $(CFLAGS_HOST) -Isrc/strefa/przekaznik -o $@ testy/host/test_przekaznik_http.c src/strefa/przekaznik/http.c
+# 0.14.0 step 3 (ADR 0070 T7): the reader of an application's package (gosc/rozpakuj.c, gzip.c with Wuffs)
+ROZPAKUJ := src/strefa/gosc/rozpakuj.c src/strefa/gosc/gzip.c
+$(OBJ)/test_rozpakuj: testy/host/test_rozpakuj.c $(ROZPAKUJ) src/strefa/gosc/rozpakuj.h testy/host/k1_test_host.h | $(OBJ)
+	$(CC_HOST) $(CFLAGS_HOST) -Isrc/strefa/gosc -Isrc/zewnetrzne/wuffs -o $@ testy/host/test_rozpakuj.c $(ROZPAKUJ)
 $(OBJ)/test_drzewo: testy/host/test_drzewo.c src/strefa/drzewo.c src/strefa/drzewo.h src/wspolne/k1_sha256.c testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/strefa -o $@ testy/host/test_drzewo.c src/strefa/drzewo.c src/wspolne/k1_sha256.c
 $(OBJ)/test_obraz_strefy: testy/host/test_obraz_strefy.c src/wspolne/k1_obraz_strefy.c src/wspolne/k1_obraz_strefy.h testy/host/k1_test_host.h | $(OBJ)
@@ -600,7 +613,7 @@ $(addprefix $(OBJ)/,test_bat_arch test_bateria test_cmdline test_efi test_instal
 # took most of test-m1's time); `-O` keeps the output of each one together. The slow ones come first, so they start
 # first. A plain test (no arguments, no files): its name in TESTY_HOST. One that needs files: its own rule below,
 # named host-<name>, and the name in TESTY_HOST_PLIKI.
-TESTY_HOST := test_gpu_most test_va_strefy test_ogloszenie test_sklep test_paczka test_odcinki test_odcinki_pelny test_dokumenty test_indeks test_wpa test_krypto test_virtio \
+TESTY_HOST := test_rozpakuj test_przekaznik_http test_gpu_most test_va_strefy test_ogloszenie test_sklep test_paczka test_odcinki test_odcinki_pelny test_dokumenty test_indeks test_wpa test_krypto test_virtio \
 	test_strefa_start test_wifi_polacz test_wifi test_siec test_czas test_zalegle test_skarb_zalegle test_notatki \
 	test_rozmieszczenie test_kalkulator test_podglad test_manifest test_efi test_sha256 test_bat_arch test_odbior \
 	test_uevent test_cmdline test_log test_bateria test_zdarzenie test_komunikat test_przybornik test_menu \
@@ -670,7 +683,7 @@ host-podglad_grafiki: $(OBJ)/podglad_grafiki
 # inputs up to FUZZ_DL_<name> bytes. A new one: its .c file and these two lines.
 FUZZ := cmdline zdarzenie komunikat magazyn uevent bat_arch manifest uklad rozmieszczenie dokument fat pendrive dekoder fat32 dhcp sntp wifi eapol virtq \
         lacznik balon opis ogloszenie paczka vsock filmy posrednik gpu_most pliki_strefy schowek dzwiek mikrofon virtio_dzwiek korektor przestrzen stopka tpm raport \
-        va_strefy drzewo sklep
+        va_strefy drzewo sklep rozpakuj przekaznik_http
 FUZZ_ZR_cmdline   := src/wspolne/k1_cmdline.c
 FUZZ_DL_cmdline   := 8192
 FUZZ_ZR_zdarzenie := src/wspolne/k1_zdarzenie.c
@@ -753,10 +766,14 @@ FUZZ_DL_virtio_dzwiek := 4096
 FUZZ_DL_gpu_most  := 8192
 FUZZ_ZR_drzewo    := src/strefa/drzewo.c src/wspolne/k1_sha256.c
 FUZZ_DL_drzewo    := 20000
+FUZZ_ZR_przekaznik_http := src/strefa/przekaznik/http.c
+FUZZ_DL_przekaznik_http := 5000
+FUZZ_ZR_rozpakuj  := $(ROZPAKUJ)
+FUZZ_DL_rozpakuj  := 65536
 FUZZ_ZR_va_strefy := src/strefa/gosc/va/h264.c src/strefa/gosc/va/sprawdz.c src/wspolne/k1_filmy.c
 FUZZ_DL_va_strefy := 16384
 FUZZ_FLAGI := -std=c11 -O1 -g -D_GNU_SOURCE -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all \
-              -Isrc/wspolne -Isrc/grafika -Isrc/przybornik -Isrc/nadzorca -Isrc/skarbiec -Isrc/gui -Isrc/czytnik -Isrc/dekoder -Isrc/instalator -Isrc/siec -Isrc/strefa -Isrc/strefa/gosc/va -Isrc/zewnetrzne/monocypher \
+              -Isrc/wspolne -Isrc/grafika -Isrc/przybornik -Isrc/nadzorca -Isrc/skarbiec -Isrc/gui -Isrc/czytnik -Isrc/dekoder -Isrc/instalator -Isrc/siec -Isrc/strefa -Isrc/strefa/gosc/va -Isrc/strefa/gosc -Isrc/strefa/przekaznik -Isrc/zewnetrzne/monocypher \
               -Isrc/zewnetrzne/wuffs
 
 $(OBJ)/fuzz_%: testy/host/fuzz_%.c $$(FUZZ_ZR_$$*) $(NAGL) $(wildcard src/nadzorca/*.h src/skarbiec/*.h src/gui/*.h src/czytnik/*.h src/dekoder/*.h src/siec/*.h src/strefa/*.h) | $(OBJ)

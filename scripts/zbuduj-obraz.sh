@@ -136,6 +136,10 @@ warstwa_aplikacji_probnej "$K1_WYNIK/strefa-aplikacja-probna-2.img" 2 # step 2b:
 "$K1_BUDOWA/obj/wydanie" sklep "$K1_WERSJA" "$K1_WYNIK/strefa-baza.skrot" "$SOURCE_DATE_EPOCH" \
     "$K1_WYNIK/sklep-test-2.bin" 6 "$K1_WYNIK/strefa-aplikacja-probna-2.img.linia" \
     >/dev/null || blad "drugi katalog Sklepu dla testu (aktualizacja obrazu, krok 2b)"
+# 0.14.0 step 3 (ADR 0070): the catalog of scripts/test-discord.sh — Discord's layer as the release builds it (zbuduj-strefe.sh)
+"$K1_BUDOWA/obj/wydanie" sklep "$K1_WERSJA" "$K1_WYNIK/strefa-baza.skrot" "$SOURCE_DATE_EPOCH" \
+    "$K1_WYNIK/sklep-test-discord.bin" 7 "$K1_WYNIK/k1-sklep-discord.img.linia" \
+    >/dev/null || blad "katalog Sklepu dla testu Discorda"
 squashfs "$K1_BUDOWA/rdzen-test" "$K1_WYNIK/rdzen-test.squashfs"
 
 cp "$K1_REPO/jadro/cmdline" "$K1_WYNIK/cmdline"

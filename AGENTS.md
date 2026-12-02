@@ -94,6 +94,10 @@ czerwone wydanie), `VERSION`, `CHANGELOG.md`, na gałęziach `robot/…`. Dział
   błędy, a Claude odtwarza je na stanowisku (`scripts/stanowisko.sh`) i poprawia; testy części K1 pod nią (strefa, łącznik,
   dysk sesji, kompozytor) zostają w CI. Nie dodawaj z powrotem testu QEMU z Firefoksem bez decyzji właściciela. Pełny
   `scripts/testy.sh` w kontenerze (bez KVM ok. 40 min) — tylko gdy CI nie działa. Sama dokumentacja — bez testów.
+- **Testy aplikacji ze Sklepu** (pobieranych, nie wbudowanych — np. Discord, `scripts/test-discord.sh`; decyzja właściciela
+  2026-12-02): uruchamia je lokalnie czat, który pracuje nad tą aplikacją; **nie wchodzą** do pełnego kompletu
+  (`scripts/testy.sh`, CI). Testy części K1, z których aplikacje korzystają (Sklep, obraz bazowy, przekaźnik, czytnik
+  paczki producenta — także na hoście), zostają w komplecie.
 - Nie edytuj skryptów ani kodu, gdy budowanie albo testy działają w tle.
 - **Zrzuty wzorcowe** (0.10.2, decyzja właściciela D3): wygląd okien K1 pilnuje `scripts/test-wzorce.sh` (`testy/wzorce/`).
   Wzorce zmienia się dopiero po „OK” właściciela na obrazy „przed / po” (`scripts/przyjmij-wzorce.sh`, `docs/TESTY.md`).

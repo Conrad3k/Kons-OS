@@ -32,11 +32,38 @@ void zlosliwy_dzwiek(void); /* zlosliwy.c: TRYB_DZWIEK_ZLY — a format K1 refus
 int warstwa_naloz(void);
 int dysk_o_id(const char *id, char *urz, size_t n); /* the virtio disk with that id ("/dev/vdX" into urz): 1, 0 none */
 
+/* sesja.c, sesja_petla.c — a session with a window (0.14.0 step 3: split from przegladarka.c): the program of the session
+ * (the browser, an application from the Sklep) runs as SESJA_UZYTKOWNIK with its home SESJA_DOM */
+#define SESJA_UZYTKOWNIK 1000
+#define SESJA_DOM "/home/k1"
+#define SESJA_POBRANE SESJA_DOM "/Pobrane" /* the folder of downloads the agent watches (strefy/przegladarka/k1.js) */
+#define SESJA_Z_K1 SESJA_DOM "/Z K1"       /* 0.11.0 step 3: files from Pliki ("Wyślij do…", "Otwórz w…") */
+struct sesja {
+    int ster, dysk, grafika; /* ster: the control channel (-1: none); dysk: the home on the session's disk */
+    int okno[2];             /* the compositor's lines */
+    pid_t komp;
+};
+int sesja_kompozytor_jest(void);        /* 1: the image has the compositor */
+void sesja_przygotuj(struct sesja *s, int ster, int wykonywalny); /* "etap start", tmpfs, the home (wykonywalny: without
+                                          * noexec — an application from the Sklep), the loopback, the sound nodes */
+void sesja_kompozytor(struct sesja *s); /* the relay, the agent, the compositor (waits for its socket) */
+pid_t sesja_uruchom(const char *program, char *const argv[], char *const env[], uid_t uid, int fd3); /* fd3 -1: none */
+int sesja_katalog(const char *sciezka); /* a folder of the user (0700): 0, -1 (logged) */
+int sesja_z_linii(const char *opcja);   /* 1: `opcja` (" k1.grafika=1") is on the kernel's command line */
+void sesja_petla(struct sesja *s, pid_t glowny, int zamknij_okna_ms); /* until the program ends or the VMM closes */
+void sesja_koniec(struct sesja *s);     /* every process killed, the session's disk unmounted */
+void katalog_tmpfs(const char *gdzie, const char *opcje, uid_t wlasciciel); /* a tmpfs mounted there */
+void petla_zwrotna(void);               /* the loopback up (the relay listens on 127.0.0.1) */
+
 /* przegladarka.c — the browser zone (0.10.0 step 2): the image has the compositor and the browser */
 int przegladarka_jest(void);
 void przegladarka(int ster);            /* returns when the machine should end */
-void katalog_tmpfs(const char *gdzie, const char *opcje, uid_t wlasciciel); /* a tmpfs mounted there */
-void petla_zwrotna(void);               /* the loopback up (the relay listens on 127.0.0.1) */
+
+/* aplikacja.c — the program that starts an application from the Sklep (0.14.0 step 3, ADR 0070): k1.aplikacja=<obraz>
+ * from the VMM names its row of K1_APL_STREFY; the application's package from its maker's site (rozpakuj.h), then the
+ * application in a session */
+int aplikacja_jest(void);               /* 1: this machine is such an application */
+void aplikacja(int ster, int test);     /* returns when the machine should end; test: the test server of test-sklep */
 
 /* pobieranie.c — the download zone (0.10.5 step 2, ADR 0046): one file over HTTPS (curl) to K1 */
 int pobieranie_cel(char *cel, size_t n); /* 1: k1.pobierz=<what> on the command line (copied into cel) */
@@ -51,7 +78,8 @@ void pamiec_kolejnosc(uid_t uid, pid_t glowny); /* every other process of uid go
 
 /* dysk.c — the disk of a zone that remembers (0.10.0 step 5): the virtio disk "k1-strefa-dane" (0.14.0 step 1: by its
  * id, not as /dev/vdb — a layer is another disk), ext4 */
-int dysk_montuj(const char *gdzie);     /* 0: mounted; -1: none (a zone that forgets) or it failed (logged) */
+int dysk_montuj(const char *gdzie, int wykonywalny); /* 0: mounted (wykonywalny: without noexec); -1: none (a zone that
+                                        * forgets) or it failed (logged) */
 void dysk_odmontuj(const char *gdzie);  /* synced and unmounted */
 int dysk_licznik(const char *gdzie);    /* the test zone: the counter of starts on the disk, +1; logged */
 void dysk_zamkniecie(const char *gdzie); /* the test zone, when it closes: "zamkniecie" on the disk, synced; logged */
@@ -74,7 +102,8 @@ enum { TRYB_ZWYKLY = 0, TRYB_ZLY_ADRES = 1, TRYB_PETLA = 2, TRYB_DLUGOSC = 3, TR
        TRYB_DZWIEK = 21, TRYB_DZWIEK_ZLY = 22 /* 0.12.0 step 3: a tone (dzwiek.c) / hostile to the sound card (zlosliwy.c) */,
        TRYB_FILMY = 23, TRYB_FILMY_ZLE = 24 /* 0.13.2 step 3: the film context, honest / hostile (filmy.c) */,
        TRYB_MIKROFON = 25, TRYB_MIKROFON_BEZ = 26 /* 0.13.5 step 2: the microphone / NEGATIVE: none (mikrofon.c) */,
-       TRYB_SKLEP = 27 /* 0.14.0 step 1b: the test application from the Sklep (sklep.c) */ };
+       TRYB_SKLEP = 27 /* 0.14.0 step 1b: the test application from the Sklep (sklep.c) */,
+       TRYB_APLIKACJA = 28 /* 0.14.0 step 3: an application's starting program with the test server (aplikacja.c) */ };
 #define OKNO_PO_S 8
 #define ZAMYKANIE_S 6
 int zlosliwy(int tryb);                 /* returns only when the VMM did not stop the machine */

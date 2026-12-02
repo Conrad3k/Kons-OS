@@ -6,7 +6,7 @@
 #include <math.h>
 #include <stddef.h>
 
-enum { P_KRESKA = 1, P_OKRAG, P_PROST, P_KOLO, P_LUK };
+enum { P_KRESKA = 1, P_OKRAG, P_PROST, P_KOLO, P_LUK, P_DISCORD };
 struct prym {
     int typ;
     float a, b, c, d, e; /* kreska: x0 y0 x1 y1; okrag/kolo: cx cy r; prost: x y w h r; luk: cx cy r od do (deg) */
@@ -136,6 +136,33 @@ static const struct prym ik_w_gore[] = { { P_KRESKA, 12, 19, 12, 5.5f, 0 }, { P_
 static const struct prym ik_mikrofon[] = { MIKROFON };
 static const struct prym ik_mikrofon_wyciszony[] = { MIKROFON, { P_KRESKA, 4.5f, 3.5f, 19.5f, 20.5f, 0 } };
 
+/* 0.14.0 step 3 (D4 — the owner 2026-12-02: "we deliver their application, so their logo"): Discord's face, filled, its
+ * eyes cut out (sketch D) — the only filled icon: a polygon with rounded corners (its outline at 0.9) minus two ovals */
+static const float discord_obrys[][2] = { { 6.6f, 5.0f },   { 9.6f, 6.4f },   { 14.4f, 6.4f }, { 17.4f, 5.0f },
+                                          { 19.6f, 8.6f },  { 21.4f, 15.8f }, { 17.7f, 18.9f }, { 16.2f, 17.0f },
+                                          { 7.8f, 17.0f },  { 6.3f, 18.9f },  { 2.6f, 15.8f },  { 4.4f, 8.6f } };
+static const struct prym ik_discord[] = { { P_DISCORD, 0, 0, 0, 0, 0 } };
+
+static float sd_oko(float x, float y, float cx)
+{
+    float dx = (x - cx) / 1.55f, dy = (y - 12.3f) / 1.8f;
+    return (sqrtf(dx * dx + dy * dy) - 1) * 1.55f;
+}
+
+static float sd_discord(float x, float y)
+{
+    const int n = (int)(sizeof discord_obrys / sizeof discord_obrys[0]);
+    float d = 1e9f;
+    int w = 0;
+    for (int i = 0, j = n - 1; i < n; j = i++) {
+        const float *a = discord_obrys[j], *b = discord_obrys[i];
+        d = fminf(d, k1_rw_sd_kreska(x, y, a[0], a[1], b[0], b[1]));
+        if ((b[1] > y) != (a[1] > y) && x < (a[0] - b[0]) * (y - b[1]) / (a[1] - b[1]) + b[0])
+            w = !w;
+    }
+    return fmaxf((w ? -d : d) - 0.9f, -fminf(sd_oko(x, y, 9.1f), sd_oko(x, y, 14.9f)));
+}
+
 static float sd_prym(const struct prym *p, float x, float y, float g)
 {
     switch (p->typ) {
@@ -164,6 +191,8 @@ static float sd_prym(const struct prym *p, float x, float y, float g)
                    g / 2;
         }
     }
+    case P_DISCORD:
+        return sd_discord(x, y);
     default:
         return 1e9f;
     }
@@ -196,7 +225,7 @@ void k1_ikona(struct k1_obraz *o, enum k1_ikona ik, float x, float y, float rozm
         [K1_IK_KARTA] = IK(ik_karta),
         [K1_IK_GLOSNIK_CICHO] = IK(ik_glosnik_cicho), [K1_IK_GLOSNIK_WYCISZONY] = IK(ik_glosnik_wyciszony),
         [K1_IK_MIKROFON] = IK(ik_mikrofon),   [K1_IK_MIKROFON_WYCISZONY] = IK(ik_mikrofon_wyciszony),
-        [K1_IK_SKLEP] = IK(ik_sklep),
+        [K1_IK_SKLEP] = IK(ik_sklep),       [K1_IK_DISCORD] = IK(ik_discord),
     };
     float s = rozmiar / 24.0f, g = 1.6f;
     int32_t x0, y0, x1, y1, i, j;

@@ -11,8 +11,12 @@
 . "$(dirname "$0")/wspolne.sh"
 SCEN=${1:-$K1_REPO/testy/stanowisko/palce.py}
 WYNIK=$K1_BUDOWA/stanowisko
+# 0.14.0 step 3 (T8): K1_ELECTRON=<rozpakowany Electron z wydania na GitHubie> — Electron (silnik Discorda) zamiast
+# Firefoksa, na obrazie bazowym z warstwą Discorda (build/strefa-discord); scenariusz testy/stanowisko/electron.py
 OBRAZ=$K1_BUDOWA/strefa-przegladarka
-[ -x "$OBRAZ/usr/bin/firefox-esr" ] || { echo "[k1] brak obrazu strefy: najpierw scripts/zbuduj.sh"; exit 1; }
+[ -z "${K1_ELECTRON:-}${K1_DISCORD:-}" ] || OBRAZ=$K1_BUDOWA/strefa-discord
+[ -x "$OBRAZ/usr/bin/firefox-esr" ] || [ -n "${K1_ELECTRON:-}${K1_DISCORD:-}" ] || { echo "[k1] brak obrazu strefy: najpierw scripts/zbuduj.sh"; exit 1; }
+[ -d "$OBRAZ/usr/lib/k1" ] || { echo "[k1] brak obrazu strefy: najpierw scripts/zbuduj.sh"; exit 1; }
 rm -rf "$WYNIK"; mkdir -p "$WYNIK"
 gcc -std=c11 -g -O1 -D_GNU_SOURCE -fsanitize=address,undefined -fno-omit-frame-pointer \
     -I"$K1_REPO/src/strefa/kompozytor" -I"$K1_REPO/src/strefa/gosc" -I"$K1_REPO/src/wspolne" -I"$K1_BUDOWA/naglowki/include" \
@@ -21,7 +25,7 @@ gcc -std=c11 -g -O1 -D_GNU_SOURCE -fsanitize=address,undefined -fno-omit-frame-p
 gcc -std=c11 -O1 -Wall -Wextra -o "$WYNIK/patrz" "$K1_REPO/testy/stanowisko/patrz.c" # 0.11.0: inotify for pobrane.py
 echo "[k1] stanowisko: kompozytor strefy na hoście + Firefox z obrazu strefy ($(basename "$SCEN"))"
 r=0
-K1_KOMPOZYTOR="$WYNIK/kompozytor" K1_AGENT="$K1_BUDOWA/bin/agent" PATRZ="$WYNIK/patrz" timeout --kill-after=10 600 unshare -m --propagation private \
+K1_ELECTRON="${K1_ELECTRON:-}" K1_DISCORD="${K1_DISCORD:-}" K1_PROXY="${K1_PROXY:-}" K1_CA="${K1_CA:-}" K1_KOMPOZYTOR="$WYNIK/kompozytor" K1_AGENT="$K1_BUDOWA/bin/agent" PATRZ="$WYNIK/patrz" timeout --kill-after=10 "${K1_STANOWISKO_CZAS:-600}" unshare -m --propagation private \
     python3 -I "$K1_REPO/testy/stanowisko/stanowisko.py" "$OBRAZ" "$WYNIK" "$SCEN" || r=1
 if [ $r -eq 0 ]; then info "stanowisko: wszystko zaliczone"; else echo "[k1] stanowisko: BŁĄD (logi: $WYNIK)"; fi
 exit $r

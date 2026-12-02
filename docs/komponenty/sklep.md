@@ -18,7 +18,9 @@ bazowym), a to, który obraz jest właściwy, mówi **katalog Sklepu** — podpi
 - Adresu obrazu w katalogu nie ma: K1 składa go z wersji i nazwy obrazu z wiersza —
   `download/k1-v<wersja>/k1-sklep-<obraz>.img` (żaden tekst z sieci nie trafia do adresu).
 - Buduje go `scripts/zbuduj-usb.sh` (`wydanie sklep`) dla każdego wydania; workflow „Ogłoszenie dnia” podpisuje go co dzień
-  od nowa (`wydanie odswiez-sklep`), jak ogłoszenie formatu 2. Do kroku 3 katalog wydania nie ma żadnej aplikacji.
+  od nowa (`wydanie odswiez-sklep`), jak ogłoszenie formatu 2. Od kroku 3 (ADR 0070) katalog wydania ma warstwę każdej aplikacji
+  ze Sklepu, którą to wydanie buduje (`scripts/aplikacje-sklepu.py`: wiersze `SKLEP` z tabelą `strefy/<obraz>.txt` — dziś Discord);
+  obrazy `k1-sklep-<obraz>.img` buduje `scripts/zbuduj-strefe.sh`, a workflow wydania dodaje je do zasobów wydania.
 
 ## Sprawdzanie katalogu (nadzorca `sklep_katalog.c`)
 1. **Kiedy:** 60 s po tym, jak K1 ma sieć, potem co 6 godzin; gdy otwiera się okno Sklepu, a ostatnie sprawdzenie było

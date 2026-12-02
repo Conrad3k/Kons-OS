@@ -57,7 +57,8 @@ asystentów — skill `kons-dev`, §3.
 | `zbuduj-ffmpeg.sh` | FFmpeg dla strefy przeglądarki (0.13.2 krok 2, ADR 0063 pkt 7): źródła z sumą w `src/zewnetrzne/ffmpeg/zrodla.txt`; tylko `libavcodec.so.61` i `libavutil.so.59` (H.264, VA-API, LGPL, bez programów) → `build/ffmpeg/inst`; ok. 1–2 min, pomija budowę przy tym samym znaku |
 | `zbuduj-va.sh` | biblioteki dekodera filmów (0.10.9 krok 2): libdrm, libva, i965 z pakietów Debiana (sumy w `src/zewnetrzne/va/zrodla.txt`), statycznie z naszym musl → `build/va`; woła go `make` |
 | `zbuduj-strefe.sh` | obraz bazowy stref i warstwa przeglądarki z pakietów Debiana z `strefy/baza.txt` i `strefy/przegladarka.txt` (sumy; 0.14.0 krok 1) |
-| `odswiez-strefe.py` | odświeża tabele pakietów stref (`strefy/baza.txt`, `strefy/przegladarka.txt`) — najnowsze wersje z Debiana; używa go też robot |
+| `odswiez-strefe.py` | odświeża tabele pakietów stref (`strefy/baza.txt`, `strefy/przegladarka.txt`, warstwy aplikacji ze Sklepu — `strefy/discord.txt`) — najnowsze wersje z Debiana; używa go też robot |
+| `aplikacje-sklepu.py` | (0.14.0 krok 3) aplikacje ze Sklepu, które buduje wydanie: numer strefy i obraz z `K1_STREFY` (wiersze `SKLEP` z tabelą `strefy/<obraz>.txt`) — dla `zbuduj-strefe.sh`, `zbuduj-usb.sh` (katalog Sklepu) i `k1.yml` (zasoby wydania) |
 | `zbuduj-k1efi.sh` | zamknięte jądro `k1.efi` (linia poleceń z `jadro/cmdline-wydanie` i rdzeń w środku), podpis Secure Boot (ADR 0022); od 0.13.0 krok 4 (ADR 0059) także `k1-test.efi` z `console=ttyS0` — tylko do kopii testowej wydania |
 | `zbuduj-usb.sh` | obraz na pendrive: K1-EFI w formacie 2 (A/B, grubenv, blok układu) + K1-DANE (ADR 0016, 0022); `--test`: `k1-<wersja>-test-usb.img` z `k1-test.efi` (bez paczki i ogłoszeń) |
 | `zbuduj-iso.sh` | obraz ISO do maszyn wirtualnych (GRUB UEFI/BIOS → `k1.efi`; ADR 0010); `--test`: `k1-<wersja>-test.iso` z `k1-test.efi` |

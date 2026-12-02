@@ -33,7 +33,7 @@ static void wybor(void)
     for (int i = 0; i < n; i++)
         if (nr[i] == wybrana)
             return;
-    wybrana = nr[0];
+    wybrana = n > 0 ? nr[0] : 0;
     pytanie = 0;
 }
 
@@ -134,6 +134,5 @@ int main(void)
     apl.zamykanie = zamykanie;
     apl.kanaly[0].fd = FD_NADZORCA;
     apl.kanaly[0].dane = odbierz;
-    wybrana = WKROTCE;
     k1_apl_uruchom(&apl);
 }
