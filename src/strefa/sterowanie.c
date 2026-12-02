@@ -58,8 +58,9 @@ void vsock_podsumowanie(void)
     liczniki_loguj(" przy końcu");
 }
 
-/* "kto <1 browser|2 compositor> <code> <rule>" (0.10.1 step 1, S15): who of the guest's programs ended by itself —
- * numbers only, logged once (the first one counts, as "koniec"). */
+/* "kto <1 the program|2 compositor> <code> <rule>" (0.10.1 step 1, S15): who of the guest's programs ended by itself —
+ * numbers only, logged once (the first one counts, as "koniec"). 0.14.0 step 3: the program of the session is the browser
+ * or an application from the Sklep — "program strefy". */
 static void kto(const uint32_t *w)
 {
     static int byl;
@@ -67,10 +68,10 @@ static void kto(const uint32_t *w)
         return;
     byl = 1;
     if (w[2] > 0)
-        k1_log(TAG, "gość: %s zakończony (kod %u) — kompozytor odrzucił przeglądarkę (reguła %u)",
-               w[0] == 1 ? "przeglądarka" : "kompozytor", w[1], w[2]);
+        k1_log(TAG, "gość: %s zakończony (kod %u) — kompozytor odrzucił program strefy (reguła %u)",
+               w[0] == 1 ? "program strefy" : "kompozytor", w[1], w[2]);
     else
-        k1_log(TAG, "gość: %s zakończony (kod %u)", w[0] == 1 ? "przeglądarka" : "kompozytor", w[1]);
+        k1_log(TAG, "gość: %s zakończony (kod %u)", w[0] == 1 ? "program strefy" : "kompozytor", w[1]);
 }
 
 int sterowanie_linia(const char *l)

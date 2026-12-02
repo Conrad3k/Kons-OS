@@ -387,9 +387,8 @@ Twoje ustalenia, które obowiązują (szczegóły w ADR-ach i docs/WYGLAD.md):
 ---------------------------------------------------------------------------------------------------
     Każde miejsce w kodzie ma komentarz `k1: tymczasowe — usunąć w <termin>` i jest wymienione tutaj;
     scripts/sprawdz-czytelnosc.py (testy) pilnuje, żeby żadne nie zostało bez wpisu.
-    [ ] src/aplikacje/sklep/widok.c (0.14.0 krok 2a) — kafelek „Wkrótce” i szczegóły „Wkrótce: Discord” w oknie Sklepu,
-        póki w K1 nie ma żadnej aplikacji ze Sklepu z wydania (sam Sklep bez aplikacji byłby pusty). Termin: 0.14.0 krok 3
-        (wiersz Discorda w K1_STREFY — wtedy kafelek znika, a Sklep pokazuje Discorda z katalogu).
+    [x] src/aplikacje/sklep/widok.c (0.14.0 krok 2a) — kafelek „Wkrótce” i szczegóły „Wkrótce: Discord” w oknie Sklepu:
+        usunięte w kroku 3 (wiersz Discorda w K1_STREFY; bez katalogu okno mówi, że aplikacje pojawią się po sprawdzeniu).
     [x] src/gui/gui.h (0.14.0 krok 1b) — powierzchnia dolnego paska liczona tylko na strefy z wydania: usunięte w kroku 2a
         (aplikacja ze Sklepu liczy się na pasku, nowe wzorce `pasek-dolny-*` po „OK” właściciela).
     [x] przegląd przy porządkach 0.13.5 (2026-11-28): w kodzie nie ma żadnego rozwiązania tymczasowego.

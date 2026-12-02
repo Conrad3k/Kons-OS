@@ -90,8 +90,11 @@ elif os.environ.get("K1_DISCORD"):
             env_d["SSL_CERT_FILE"] = "/tmp/ca.crt"
             os.makedirs(f"{ROOT}/home/k1/.pki/nssdb")
             sh("certutil", "-N", "-d", f"sql:{ROOT}/home/k1/.pki/nssdb", "--empty-password")
-            sh("certutil", "-A", "-d", f"sql:{ROOT}/home/k1/.pki/nssdb", "-n", "stanowisko", "-t", "C,,", "-i",
-               os.environ["K1_CA"])
+            pem = open(os.environ["K1_CA"]).read().split("-----END CERTIFICATE-----")
+            for i, c in enumerate(x + "-----END CERTIFICATE-----\n" for x in pem if "BEGIN CERTIFICATE" in x):
+                open(f"{praca}/ca-{i}.pem", "w").write(c[c.index("-----BEGIN"):])  # certutil takes one per file
+                sh("certutil", "-A", "-d", f"sql:{ROOT}/home/k1/.pki/nssdb", "-n", f"stanowisko-{i}", "-t", "C,,", "-i",
+                   f"{praca}/ca-{i}.pem")
             sh("chown", "-R", "1000:1000", f"{ROOT}/home/k1/.pki")
     # --no-sandbox only on the stand: in a chroot the kernel gives no user namespace (in the zone gosc moves the root as
     # switch_root does, which is not a chroot to the kernel — Chromium's sandbox works there)

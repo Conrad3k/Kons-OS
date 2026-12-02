@@ -82,7 +82,12 @@ PROGRAMY := $(BIN)/k1-initramfs $(BIN)/init $(BIN)/nadzorca $(addprefix $(BIN)/,
 VA_STREFY := $(sort $(wildcard src/strefa/gosc/va/*.c))
 VA_STREFY_SO := $(BUDOWA)/strefa-va/virtio_gpu_drv_video.so
 
-all: $(PROGRAMY) $(GEN)/start.png $(OBJ)/podpisz $(OBJ)/wydanie $(GEN)/sb/k1_sb_cert.h $(OBJ)/proba_fortify $(VA_STREFY_SO)
+# 0.14.0 step 3: the program that plays Discord in scripts/test-discord.sh (versions 1 and 2; never in an image of K1)
+DISCORD_PROBNY := $(OBJ)/discord-probny-1 $(OBJ)/discord-probny-2
+all: $(PROGRAMY) $(GEN)/start.png $(OBJ)/podpisz $(OBJ)/wydanie $(GEN)/sb/k1_sb_cert.h $(OBJ)/proba_fortify $(VA_STREFY_SO) \
+     $(DISCORD_PROBNY)
+$(OBJ)/discord-probny-%: testy/strefa/discord_probny.c | $(OBJ) $(MUSL)
+	$(CC_K1) $(CFLAGS_K1) -DWERSJA=$* -o $@ $< $(LDFLAGS_K1)
 
 # Our musl (0.9.0 step 4): built when musl/ changes; every program is built again with a new one.
 $(MUSL): musl/wersja.env $(wildcard musl/latki/*.patch) scripts/zbuduj-musl.sh

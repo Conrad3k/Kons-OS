@@ -111,9 +111,9 @@ enum k1_zgoda { K1_ZGODY(K1_X_ZGODA) };
  * forgets (the test zone remembers: test-strefa checks the disk). 0.14.0 step 1b: the test application — the first row from
  * the Sklep (the test image only: its root hash is in the test core, /rdzen/strefy/<obraz>.sklep), no permissions at
  * all (test-sklep: no network, no sound). 0.14.0 step 3 (ADR 0070): Discord — the internet (Raptor Bridge, as the
- * browser: D3, no local network) and the speakers; it remembers (its login), 500 MiB to start with (the owner's
- * decision, ADR 0064 pkt 7), its colour; its layer has only libraries — Discord itself comes from its maker's site
- * (gosc/aplikacja.c, ADR 0064 pkt 5). Its profile took 27 — FILMY 28, POSREDNIK 36 (they own no data). */
+ * browser: D3, no local network) and the speakers; it remembers (its login), 768 MiB to start with (the owner's
+ * decision 2026-12-02 after the measurement — ADR 0064 pkt 7 said 500), its colour; its layer has only libraries —
+ * Discord itself comes from its maker's site (gosc/aplikacja.c, ADR 0064 pkt 5). Its profile took 27 — FILMY 28, POSREDNIK 36 (they own no data). */
 /* 0.11.3: the most processors of one zone — its MP table gives each an 8-bit APIC id (0..253; the I/O APIC 254, 255
  * means "all"); the zone kernel's NR_CPUS (jadro/strefa.config) is at least this */
 #define K1_STREFA_PROCESORY_MAKS 254
@@ -133,7 +133,7 @@ enum k1_zgoda { K1_ZGODY(K1_X_ZGODA) };
       0, 0, "ze strefy pobierania", "baza", K1_ZGODA_HOSTY, WYDANIE, "")                                        \
     X(APLIKACJA_PROBNA, 6, 25, 305, "aplikacja-probna", "Aplikacja próbna", "", 128, 1, 0x6A8D8A, JEDNORAZOWA, EKRAN, \
       1, "Aplikacja ze Sklepu do testów", 1, 0, "z aplikacji próbnej", "baza", 0, SKLEP, "Strefa próbna jako aplikacja ze Sklepu (tylko testy)") \
-    X(DISCORD, 7, 27, 306, "discord", "Discord", "", 500, K1_STREFA_PROCESORY_MAKS, 0x5865F2, STALA, DISCORD, 0,       \
+    X(DISCORD, 7, 27, 306, "discord", "Discord", "", 768, K1_STREFA_PROCESORY_MAKS, 0x5865F2, STALA, DISCORD, 0,       \
       "Czat i serwery w osobnej maszynie", 1, 0, "z Discorda", "baza", K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI, SKLEP,   \
       "Czat i serwery Discorda. Przy pierwszym uruchomieniu K1 pobiera Discorda od jego twórców (ok. 100 MB), potem każdą nową wersję.")
 

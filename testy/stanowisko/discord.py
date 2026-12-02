@@ -32,13 +32,13 @@ for _ in range(300):
     time.sleep(0.1)
 time.sleep(3)
 zrzut("discord-instalator")
-sprawdz("okno instalatora Discorda", "Discord Setup" in tytuly())
+sprawdz("okno instalatora albo startu Discorda", any(x in ("Discord Setup", "Discord Updater") for x in tytuly()))
 if os.environ.get("K1_PROXY"):
     pomiary = open(f"{praca}/discord-pamiec.txt", "w")
     for i in range(60):  # up to 10 minutes: the download of Discord, its start, its login screen
         t = tytuly()
         print(f"{i * 10} s: {pamiec()} MiB, tytuły {t[-3:]}", file=pomiary, flush=True)
-        if any(x not in ("Discord Setup",) and "Discord" in x for x in t) and i > 3:
+        if any(x not in ("Discord Setup", "Discord Updater") and "Discord" in x for x in t):
             break
         time.sleep(10)
     time.sleep(20)
@@ -46,4 +46,4 @@ if os.environ.get("K1_PROXY"):
     for i in range(6):
         print(f"po oknie +{i * 10} s: {pamiec()} MiB", file=pomiary, flush=True)
         time.sleep(10)
-    sprawdz("okno Discorda (logowanie)", any(x != "Discord Setup" and "Discord" in x for x in tytuly()))
+    sprawdz("okno Discorda (logowanie)", any(x not in ("Discord Setup", "Discord Updater") and "Discord" in x for x in tytuly()))

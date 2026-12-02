@@ -153,6 +153,10 @@ static int najnowsza(const struct apl_pobieranie *p, char *adres, char *wersja)
             loguj("aplikacja: pytanie o najnowszą wersję — curl %d", kod);
             return 0;
         }
+        if (b[0] == '\0') { /* an answer with no redirection (404, an error page): no package named */
+            loguj("aplikacja: producent nie wskazał paczki");
+            return 0;
+        }
         if (!apl_adres_dobry(p->a, b, p->test)) {
             loguj("aplikacja: odpowiedź z nieznanego adresu — odrzucona");
             return 0;

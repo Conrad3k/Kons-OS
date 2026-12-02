@@ -528,7 +528,19 @@ pasku** („da się ją odpiąć — jak każdą”), usuwanie z **pytaniem o da
   Medium 15, dwa wiersze Sans 13, pole 16 px „Usuń też dane aplikacji” (zaznaczone: wypełnione akcentem z ✓) z dopiskiem
   „(logowanie i ustawienia)”, „Anuluj” i „Usuń” (akcent) 88 × 32 w prawym dolnym rogu.
 - **Ustawienia → Miejsce**: część „Aplikacje” (obrazy aplikacji ze Sklepu) w kolorze `#6a8d8a` (szary turkus).
-- Kafelek „Wkrótce” (obwódka i „…”) i „Wkrótce: Discord” po prawej — tymczasowo, do kroku 3 (wiersz Discorda).
+- Bez żadnej aplikacji w Sklepie (brak katalogu): po prawej tytuł „Aplikacje w osobnych maszynach” (Serif 22), pod nim
+  „Aplikacje pojawią się tutaj, gdy K1 sprawdzi Sklep (potrzebny internet).” i dwa wiersze o osobnych maszynach (Sans 13);
+  kafelek „Wkrótce” z kroku 2a usunięty w kroku 3.
+
+## Discord (0.14.0 krok 3, ADR 0070)
+- **Ikona (D4 — decyzja właściciela 2026-12-02: „dostarczamy po prostu ich aplikację, więc ich logo”):** logo Discorda —
+  wypełniona sylwetka (wielokąt na siatce 24 × 24 z zaokrągleniem 0,9) z wyciętymi oczami (owale 1,55 × 1,8), `K1_IK_DISCORD`;
+  jedyna wypełniona ikona K1, rysowana kolorem podanym jak każda (menu, pasek, kafelek Sklepu, ramka okna). Szkice A–C
+  (liniowe: pad, dymek, słuchawki) odrzucone.
+- **Kolor strefy:** #5865F2 (niebieski Discorda) — kropka i linia ramki, kafelek w Sklepie.
+- **Ekran startu strefy** przy pobieraniu paczki producenta: „Pobieram: Discord… N %” (Sans 13, `tekst`), pod nim pasek
+  160 × 4 z pobraną częścią w kolorze strefy (zamiast przesuwającego się odcinka); pierwszy start bez sieci: „Discord
+  potrzebuje internetu przy pierwszym uruchomieniu”, sam pusty pasek.
 
 ## Motywy okien
 
