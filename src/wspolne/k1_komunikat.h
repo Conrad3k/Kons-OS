@@ -598,13 +598,17 @@ enum k1_komunikat_typ {
                                    * (k1_siec_serwer_dobry), b=port 1..65535, c=K1_STREFA_TCP; the DNS server: a=b=0,
                                    * c=K1_STREFA_DNS; 0.10.5: the download zone's way to the writing program: a=b=0,
                                    * c=K1_STREFA_POBRANE; 0.13.2 step 3 (ADR 0063 pkt 4): the zone's film decoder:
-                                   * obiekt=0, a=b=0, c=K1_STREFA_FILMY; d=e=0 */
+                                   * obiekt=0, a=b=0, c=K1_STREFA_FILMY; 0.14.0 step 4 (ADR 0071): a UDP socket for the
+                                   * zone's flow obiekt=1..K1_STREFA_UDP_MAKS: a=IPv4 address (k1_siec_serwer_dobry),
+                                   * b=port 1..65535, c=K1_STREFA_UDP; d=e=0 */
     K1_KOM_STREFA_GNIAZDO = 166,  /* to the VMM: obiekt=the connection (FILMY: 0), a=K1_STREFA_TCP/DNS/POBRANE/FILMY,
                                    * b..e=0; + 1 fd: a TCP socket connecting (non-blocking), a UDP socket connected to the
                                    * DNS server, port 53, (POBRANE) a stream socket to the writing program, or (FILMY) the
-                                   * client's end of the channel to the zone's film decoder (it speaks FILMY_*) */
+                                   * client's end of the channel to the zone's film decoder (it speaks FILMY_*), or
+                                   * (UDP, 0.14.0 step 4) a UDP socket connected to the address and port asked */
     K1_KOM_STREFA_ODMOWA = 167,   /* to the VMM: obiekt=the connection (0: the film decoder), a=K1_STREFA_ODM_* why not,
-                                   * b..e=0 (no fd) */
+                                   * b=what was asked (POLACZ c: K1_STREFA_TCP..K1_STREFA_UDP — 0.14.0 step 4: a UDP flow
+                                   * and a connection may have the same number), c..e=0 (no fd) */
     /* 0.10.1 step 2 (ADR 0044 T3): the zone's memory and its balloon — on the same channel (VMM's fd 7) */
     K1_KOM_STREFA_PAMIEC = 175,   /* from the VMM, at most once a second: obiekt=0, a=the guest's memory K1 holds now (MiB),
                                    * b=available in the guest by its own statistics (-1: none yet), c=in the balloon,
@@ -868,7 +872,9 @@ enum { K1_STREFA_TRYB_APLIKACJA = 28 };
 #define K1_STREFA_POLACZENIA_MAKS 128 /* at once in one zone (the relay in the zone has as many) */
 enum { K1_STREFA_TCP = 0, K1_STREFA_DNS = 1, K1_STREFA_POBRANE = 2 /* 0.10.5: the download zone's bytes to K1 */,
        K1_STREFA_FILMY = 3 /* 0.13.2 step 3: the channel to the zone's film decoder (every type number of k1_komunikat
-                            * is taken — ADR 0063 pkt 4) */ };
+                            * is taken — ADR 0063 pkt 4) */,
+       K1_STREFA_UDP = 4 /* 0.14.0 step 4 (ADR 0071): a UDP flow of a zone with K1_ZGODA_ROZMOWY */ };
+#define K1_STREFA_UDP_MAKS 32 /* UDP flows of one zone at once (src/strefa/udp.c; a voice call needs one or two) */
 enum { K1_STREFA_ODM_ADRES = 1,  /* not allowed (D3: the home network) */
        K1_STREFA_ODM_SIEC = 2,   /* K1 has no network (or no DNS server from the router) */
        K1_STREFA_ODM_LIMIT = 3,  /* too many connections in a short time */

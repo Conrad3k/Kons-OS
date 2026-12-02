@@ -221,7 +221,7 @@ void sklep_obrazy_koniec(void)
         a->miejsce = dobrze ? 0 : -1;
         snprintf(a->linia, sizeof a->linia, "%s", dobrze ? sk.linia : "");
         if (dobrze)
-            a->blad = 0;
+            a->blad = 0, sesja_zainstalowana(nr); /* 0.14.0 step 4 (D5): the microphone's switch as after installing */
         break;
     case P_USUN:
         k1_log(TAG, "sklep: %s — %s (%.0f s)", tytul, dobrze ? "obraz usunięty ze skarbca" : "usuwanie nieudane", s);

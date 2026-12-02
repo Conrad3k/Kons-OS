@@ -41,6 +41,15 @@ static inline int sesja_jest(int nr)
     return z != NULL && (z->sesja[0] != '\0' || z->zrodlo == K1_OBRAZ_SKLEP);
 }
 
+/* 0.14.0 step 4 (ADR 0071, the owner's D5): the switch "Mikrofon" at first — on for an application from the Sklep whose
+ * row lets it hear the microphone (Discord: calls work after the installation; K1's sign shows when it listens), off
+ * for the browser's sessions (0.13.5, D1: A — a page asks anyway). */
+static inline int sesje_mikrofon_domyslnie(int nr)
+{
+    const struct k1_strefa_opis *z = k1_strefa(nr);
+    return z->zrodlo == K1_OBRAZ_SKLEP && k1_strefa_moze(z, K1_ZGODA_MIKROFON);
+}
+
 /* The defaults of every zone (index = its number; 0 unused): from its row of K1_STREFY. */
 void sesje_domyslne(struct sesja s[K1_STREFY_MAKS + 1]);
 /* The saved bytes over `s` (the defaults already there): how many entries were taken, or -1 (an unknown format —

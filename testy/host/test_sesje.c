@@ -18,6 +18,7 @@ int main(void)
     EXPECT(s[K1_STREFA_PRYWATNA].trwalosc == K1_JEDNORAZOWA && s[K1_STREFA_PROBNA].nazwa[0] == '\0');
     EXPECT(s[K1_STREFA_OGOLNA].grafika == 1 && s[K1_STREFA_BANK].grafika == 0 && s[K1_STREFA_PRYWATNA].grafika == 0);
     EXPECT(!s[K1_STREFA_OGOLNA].mikrofon && !s[K1_STREFA_BANK].mikrofon && !s[K1_STREFA_PRYWATNA].mikrofon); /* 0.13.5: D1 A */
+    EXPECT(s[K1_STREFA_DISCORD].mikrofon && !s[K1_STREFA_APLIKACJA_PROBNA].mikrofon); /* 0.14.0 step 4: D5 — row's mic */
     /* saved and read back: only the zones with a session */
     s[K1_STREFA_BANK].trwalosc = K1_JEDNORAZOWA;
     s[K1_STREFA_BANK].grafika = 1, s[K1_STREFA_OGOLNA].grafika = 0;

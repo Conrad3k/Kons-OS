@@ -90,7 +90,9 @@ otwierają co najmniej dwie aplikacje, ma przyciski wyboru (dziś żaden), wybó
 aplikacją do otwierania — pokazują każdy plik; ustawienie ekranu `K1_UST_OTWIERANIE` + typ, zapisane w skarbcu; dopisek
 odsyła do „Otwórz za pomocą”; od 0.14.0 krok 2b, gdy jest zainstalowana aplikacja ze Sklepu — zakładki „Ze Sklepu |
 Otwieranie plików”, w pierwszej karta każdej aplikacji ze Sklepu: miejsce, zgody, „Pamięta | Zapomina”, „Szybka grafika
-i filmy”, „Usuń…” z „Usuń też dane aplikacji” — `aplikacje_sklep.c`, `docs/komponenty/sklep.md`), Miejsce (0.8.5 krok 3, `miejsce.c`; decyzje właściciela D1–D3, szkic B w `docs/WYGLAD.md`): miejsce na pliki
+i filmy”, od 0.14.0 krok 4 „Mikrofon” (tylko aplikacja ze zgodą na mikrofon — Discord; włączony po instalacji, D5; karta
+z opisem w dwóch wierszach: „Zajmuje ok. … MB.”, „Ma dostęp do: …”), „Usuń…” z „Usuń też dane aplikacji” —
+`aplikacje_sklep.c`, `docs/komponenty/sklep.md`), Miejsce (0.8.5 krok 3, `miejsce.c`; decyzje właściciela D1–D3, szkic B w `docs/WYGLAD.md`): miejsce na pliki
 w K1-DANE (nie pamięć RAM — ta jest w Zasobach; bez K1-DANE: „Pliki są tylko w pamięci do wyłączenia komputera”):
 „Wolne: X z Y”, szeroki pasek podzielony na części w kolorach (największy folder — akcent, Kosz i „System” — szare,
 mała część co najmniej 3 px), pod nim legenda w dwóch kolumnach (kolor, nazwa, rozmiar jak w Plikach) — foldery stałe,

@@ -18,6 +18,10 @@
 #   9. NEGATYWNE: złośliwy gość vsock (sam steruje urządzeniem): 200 połączeń, pakiety bez połączenia i nieznane — VMM
 #      odmawia i żyje; potem ponad kredyt — koniec tylko tej maszyny; pakiet z cudzym adresem — koniec tylko tej maszyny
 #  10. po złośliwych most działa jak przedtem (drugi pełny przebieg); w logu K1 żadnego adresu ani nazwy (niezmiennik 8)
+#  11. UDP (0.14.0 krok 4, ADR 0071; serwer echa UDP na routerze, port 8791): port UDP VMM-a wprost — zła ramka zamyka
+#      połączenie, dobra wraca; przez kartę k1udp strefy: echo 1…1472 B, 8 przepływów naraz po 20 datagramów; NEGATYWNE:
+#      adres w sieci domowej (D3) i TCP z pominięciem przekaźnika — „nieosiągalny” od razu; 40 przepływów na 32 miejsca —
+#      32 echa, 8 odmów; datagramy u serwera = wysłane przez gościa
 # Dowody: build/testy/most.log (czasy i MiB/s — liczby do docs/komponenty/raptor-bridge.md). Wymaga: scripts/zbuduj.sh.
 . "$(dirname "$0")/wspolne.sh"
 TESTY=$K1_BUDOWA/testy
@@ -38,7 +42,7 @@ from k1qemu import Maszyna
 repo, out, limit, cmdline, znak, emulacja = sys.argv[1], sys.argv[2], float(sys.argv[3]), sys.argv[4], sys.argv[5], sys.argv[6:]
 PORT = 8790  # MOST_PORT (src/strefa/gosc/most.h)
 WZOR = bytes(((i * 7 + (i >> 9) + 13) & 255) for i in range((4 << 20) + 65536))  # most_wzor()
-stan = {"przyjete": 0, "d": 0, "e": 0, "h": 0, "c": 0, "h_dobre": 0, "h_zle": 0, "przerwane": 0, "wyslane": 0,
+stan = {"udp": 0, "przyjete": 0, "d": 0, "e": 0, "h": 0, "c": 0, "h_dobre": 0, "h_zle": 0, "przerwane": 0, "wyslane": 0,
         "odebrane": 0}
 zamek = threading.Lock()
 
@@ -90,6 +94,13 @@ class Obsluga(socketserver.BaseRequestHandler):
             s.close()
 
 
+class Echo(socketserver.BaseRequestHandler):  # 0.14.0 step 4: UDP — every datagram back
+    def handle(self):
+        dane, s = self.request
+        licz("udp")
+        s.sendto(dane, self.client_address)
+
+
 class Serwer(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
     daemon_threads = True
@@ -98,6 +109,8 @@ class Serwer(socketserver.ThreadingTCPServer):
 
 serwer = Serwer(("127.0.0.1", PORT), Obsluga)
 threading.Thread(target=serwer.serve_forever, daemon=True).start()
+echo = socketserver.UDPServer(("127.0.0.1", PORT + 1), Echo)  # MOST_PORT_UDP (src/strefa/gosc/most_udp.c)
+threading.Thread(target=echo.serve_forever, daemon=True).start()
 
 SIEC = "-netdev user,id=n0 -device e1000e,netdev=n0"
 ZNAK = (f"-drive if=none,id=znak,file={znak},format=raw,readonly=on -device virtio-blk-pci,drive=znak,"
@@ -116,7 +129,8 @@ FAZY = ["jeden bajt", "3 MiB w dół", "echo 1 MiB", "48 naraz", "półzamknięc
 
 
 VMM = r"K1-STREFA: połączenia przeglądarki: (\d+), nazwy (\d+), odmowy (\d+) .*zajęte na końcu (\d+)"
-NADZ = r"K1-NADZORCA: strefa 1: połączenia (\d+), odmowy (\d+)"
+NADZ = r"K1-NADZORCA: strefa 1: połączenia (\d+), odmowy (\d+), z nich UDP (\d+)"
+UDP_VMM = r"K1-STREFA: rozmowy: przepływy UDP (\d+) .*odmowy (\d+), utracone (\d+), za duże (\d+), złamania zasad (\d+)"
 
 
 KONIEC13 = r"K1-TEST: strefy: strefa skończyła się \(tryb 13\)"
@@ -132,11 +146,19 @@ def albo_koniec(wzor, czas, od, kon):
 
 def przebieg(nr):
     """One run of the honest bridge test (gosc TRYB_MOST); its numbers for the comparison."""
-    od_vmm, od_nadz, kon = q.ile(VMM), q.ile(NADZ), q.ile(KONIEC13)
+    od_vmm, od_nadz, kon, od_udp = q.ile(VMM), q.ile(NADZ), q.ile(KONIEC13), q.ile(UDP_VMM)
+    udp_serwer = stan["udp"]
     wzory = [rf"K1-GOSC: most: {re.escape(f)}: ok (\d+)/(\d+), ([\d.]+) s, ([\d.]+) MiB/s" for f in FAZY] + [
         r"K1-GOSC: most: zły SOCKS5 wprost do VMM: ok (\d+)/(\d+)",
         r"K1-GOSC: most: więcej połączeń niż miejsc: odpowiedź (\d+), odmowa (\d+), inne (\d+)",
-        r"K1-GOSC: most: wynik (\S+): połączenia do serwera (\d+), odmowy D3 (\d+)"]
+        r"K1-GOSC: most: wynik (\S+): połączenia do serwera (\d+), odmowy D3 (\d+)",
+        r"K1-GOSC: most: port UDP wprost: zła ramka — (.*), dobra ramka — (\S+)",
+        r"K1-GOSC: most: UDP echo 1…1472 B: ok (\d+)/(\d+)",
+        r"K1-GOSC: most: UDP 8 przepływów naraz po 20: ok (\d+)/(\d+)",
+        r"K1-GOSC: most: UDP odmowy: sieć domowa (\S+), TCP z pominięciem przekaźnika (\S+)",
+        r"K1-GOSC: most: UDP więcej przepływów niż miejsc: echo (\d+), odmowa (\d+), inne (\d+)",
+        r"K1-GOSC: most: UDP wynik (\S+): datagramy do serwera (\d+)"]
+    W, U = wzory[:-6], wzory[-6:]
     od = {w: q.ile(w) for w in wzory}  # this run's lines only (the first run's are in the log already)
 
     def linia(w, czas):
@@ -145,25 +167,49 @@ def przebieg(nr):
     sprawdz(f"[{nr}] strefa próbna w trybie mostu: przekaźnik w strefie gotowy, klient startuje",
             czekaj(r"K1-TEST: strefy: strefa próbna uruchomiona \(tryb 13\)", od=nr - 1, czas=limit * 0.3) and
             czekaj(r"K1-GOSC: most: start", od=nr - 1, czas=300))
-    for f, wf in zip(FAZY, wzory):
+    m = linia(U[0], 300)
+    sprawdz(f"[{nr}] NEGATYWNY: port UDP VMM-a wprost — zła ramka zamyka połączenie, dobra ramka wraca od serwera",
+            m and m.groups() == ("połączenie zamknięte", "echo"), m.group(0) if m else "brak")
+    for f, wf in zip(FAZY[:-1], W):
         m = linia(wf, 900)
         sprawdz(f"[{nr}] {f}: wszystkie połączenia jak trzeba", m and m.group(1) == m.group(2),
                 m.group(0) if m else "brak")
+    # 0.14.0 step 4: UDP through the card k1udp, after the refusals and before the hostile part
+    m = linia(U[1], 600)
+    sprawdz(f"[{nr}] UDP: echo 1, 100, 1000 i 1472 bajtów przez kartę k1udp", m and m.group(1) == m.group(2) == "4",
+            m.group(0) if m else "brak")
+    m = linia(U[2], 600)
+    sprawdz(f"[{nr}] UDP: 8 przepływów naraz po 20 datagramów — każdy wrócił zgodny", m and m.group(1) == m.group(2) == "8",
+            m.group(0) if m else "brak")
+    m = linia(U[3], 300)
+    sprawdz(f"[{nr}] NEGATYWNY: UDP do sieci domowej (D3) i TCP z pominięciem przekaźnika — „nieosiągalny” od razu",
+            m and m.groups() == ("tak", "tak"), m.group(0) if m else "brak")
+    m = linia(U[4], 600)
+    sprawdz(f"[{nr}] NEGATYWNY: 40 przepływów UDP na 32 miejsca — 32 echa, 8 odmów, nic nie wisi",
+            m and m.groups() == ("32", "8", "0"), m.group(0) if m else "brak")
+    u = linia(U[5], 300)
+    sprawdz(f"[{nr}] UDP: wynik gościa OK", u and u.group(1) == "OK", u.group(0) if u else "brak")
+    m = linia(W[len(FAZY) - 1], 900)  # "po złych"
+    sprawdz(f"[{nr}] po złych: wszystkie połączenia jak trzeba", m and m.group(1) == m.group(2), m.group(0) if m else "brak")
     if nr == 1:
-        m = linia(wzory[-3], 300)
+        m = linia(wzory[-9], 300)
         sprawdz("NEGATYWNY: zły SOCKS5 wprost do VMM (SOCKS4, BIND, IPv6, port 0, zła nazwa, bajt zarezerwowany) — "
                 "łącznik odpowiada odmową i zamyka", m and m.group(1) == m.group(2) == "6", m.group(0) if m else "brak")
-        m = linia(wzory[-2], 300)
+        m = linia(wzory[-8], 300)
         sprawdz("NEGATYWNY: 140 połączeń naraz — 128 miejsc dostaje odpowiedź, 12 odmowę (RST), żadne nie wisi",
                 m and m.groups() == ("128", "12", "0"), m.group(0) if m else "brak")
-    w = linia(wzory[-1], 600)
+    w = linia(wzory[-7], 600)
     sprawdz(f"[{nr}] wynik gościa OK", w and w.group(1) == "OK", w.group(0) if w else "brak")
     k = czekaj(VMM, od=od_vmm, czas=120)
     sprawdz(f"[{nr}] VMM na końcu strefy: żadne miejsce połączenia nie zostało zajęte", k and k.group(4) == "0",
             k.group(0) if k else "brak")
     n = czekaj(NADZ, od=od_nadz, czas=60)
-    sprawdz(f"[{nr}] odmowy u nadzorcy = odmowy D3 u gościa", n and w and n.group(2) == w.group(3),
+    sprawdz(f"[{nr}] odmowy u nadzorcy = odmowy D3 u gościa (z UDP)", n and w and n.group(2) == w.group(3),
             f"{n.group(0) if n else 'brak'} / {w.group(0) if w else 'brak'}")
+    v = czekaj(UDP_VMM, od=od_udp, czas=60)
+    sprawdz(f"[{nr}] UDP: serwer dostał tyle datagramów, ile wysłał gość; VMM: złamanie zasad 1 (zła ramka), nic za dużego",
+            u and v and stan["udp"] - udp_serwer == int(u.group(2)) and v.group(5) == "1" and v.group(4) == "0",
+            f"serwer {stan['udp'] - udp_serwer}, gość {u.group(2) if u else 'brak'}; {v.group(0) if v else 'brak'}")
     return int(w.group(2)) if w else -1
 
 

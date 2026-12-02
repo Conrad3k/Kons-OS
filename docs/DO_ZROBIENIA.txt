@@ -20,7 +20,8 @@ D4 niepotrzebna — oczekujemy mikrofonu w kodeku HD Audio). Trzy kroki w jednym
 dokończ całą tę wersję i ją wydaj”), PR #270, #271 i #273. Wydana przed Twoim testem na laptopach — lista w punkcie 4,
 „Najpierw — nowe w 0.13.5”. Gdyby mikrofon coś psuł: „Wycisz mikrofon” (znak na pasku albo klawisz laptopa), przełącznik
 „Mikrofon” w sesji wyłączony — i zgłoś to z raportem (Ustawienia → Informacje → „Zapisz raport na pendrive”).
-Rozmowy na stronach (Meet, Teams) jeszcze nie — potrzebują UDP w Raptor Bridge (plan 0.14.0, krok 4).
+Rozmowy na stronach (Meet, Teams) jeszcze nie: od 0.14.0 krok 4 UDP w Raptor Bridge ma tylko Discord (zgoda „rozmowy”,
+ADR 0071); UDP dla przeglądarki — „Później”, Twoja decyzja, gdy będzie potrzebne.
 
 Plan następnej: docs/PLAN-0.14.0.txt „Aplikacje” (ADR 0064: Sklep w K1, obraz bazowy, Discord z rozmowami głosowymi —
 mikrofon już z 0.13.5). Co wpisać w nowym czacie:
@@ -135,7 +136,8 @@ Później (bez wersji — wejdą do planu którejś wersji, gdy będą potrzebne
   Dźwięk (z planu 0.12.0, punkt 6): HDMI, karty i słuchawki USB, Bluetooth (mikrofon — w 0.13.5), budzik w Zegarze (korektor i dźwięk przestrzenny — 0.12.3). Z planu 0.12.3, punkt 6: śledzenie ruchu głowy, zbiory HRTF z pomiarów,
     kształtowanie szumu, 96/192 kHz, korektor i scena dla każdej sesji osobno, wyrównywanie głośności, kompresor,
     dźwięk 5.1 z filmów. Z planu 0.13.5, punkt 6: tłumienie echa i szumu, automatyczny poziom mikrofonu; mikrofon USB
-    i Bluetooth; kamera; mikrofon dla aplikacji ze Sklepu — plan 0.14.0, krok 4.
+    i Bluetooth; kamera; [x] mikrofon dla aplikacji ze Sklepu — 0.14.0 krok 4 (Discord). UDP dla przeglądarki (rozmowy na
+    stronach: Meet, Teams) — Twoja decyzja (ADR 0071: dziś tylko zgoda „rozmowy” w wierszu Discorda).
     [ ] usypianie kodeka dźwięku (PM w jądrze — zmienia też USB, i915, sieć): najpierw pomiar poboru w Zasobach na X230
         i IdeaPadzie (plan 0.12.0 krok 2, T8; ADR 0054 pkt 12)
   Aktualizacje (z planu 0.10.5): aktualizacja pendrive'a przez sieć; wznawianie przerwanego pobierania; kompresja paczki
@@ -165,8 +167,8 @@ aktualizacja: Ustawienia → Aktualizacje → „Sprawdź teraz”). Potwierdzon
 0.10.9 od nowa (2026-11-20), przeglądarka i szybka grafika na IdeaPadzie (Speedometer, 2026-11-22), filmy kartą na
 IdeaPadzie (0.13.2: YouTube 1080p płynnie, laptop bierze 12,7 W — 2026-11-28).
 [!] Raz na każdym laptopie: wirtualizacja w BIOS-ie (README, punkt 8) — bez niej przeglądarka nie ruszy.
-Najpierw — Discord (0.14.0 krok 3; przyjdzie z najbliższym wydaniem z main; oba laptopy, rozmowy głosowe — krok 4):
-    [ ] Sklep (menu Start): kafelek „Discord” z logo; „Ma dostęp do: internetu, głośników”; „Zainstaluj” (najwcześniej
+Najpierw — Discord (0.14.0 kroki 3 i 4; przyjdzie z najbliższym wydaniem z main; oba laptopy):
+    [ ] Sklep (menu Start): kafelek „Discord” z logo; „Ma dostęp do: internetu, głośników, mikrofonu, rozmów głosowych”; „Zainstaluj” (najwcześniej
         20 minut po tym, jak K1 pierwszy raz zobaczył obraz — zwłoka) → postęp → Discord na dolnym pasku
     [ ] pierwsze otwarcie: ekran startu „Pobieram: Discord… N %”, potem okno instalatora Discorda (ok. 100 MB — kilka
         minut), potem ekran logowania; zaloguj się (hasło albo kod QR z telefonu); bez internetu przy pierwszym otwarciu —
@@ -176,6 +178,12 @@ Najpierw — Discord (0.14.0 krok 3; przyjdzie z najbliższym wydaniem z main; o
     [ ] Zasoby: ile pamięci bierze strefa Discorda po zalogowaniu i z kanałem z obrazkami (podaj liczby — 768 MiB na start)
     [ ] plik: „Wyślij do → Discord” z Plików (trafia do „Z K1”), plik pobrany w Discordzie — okienko „Zapisać w Pobranych?”
         z pochodzeniem „z Discorda”; dźwięk powiadomień Discorda słychać
+    [ ] rozmowa głosowa (krok 4): Ustawienia → Aplikacje → karta Discorda — „Mikrofon” włączony; w Discordzie wejdź na
+        kanał głosowy albo zadzwoń do kogoś: Discord łączy się („Połączono z głosem”, nie „Łączenie RTC…”), słyszycie się
+        nawzajem; na górnym pasku i na pasku okna Discorda terakotowy znak mikrofonu; kliknięcie znaku wycisza (rozmówca
+        Cię nie słyszy); „Mikrofon” wyłączony w Ustawieniach i Discord otwarty od nowa — Discord nie widzi mikrofonu
+    [ ] rozmowa kilka minut: dźwięk bez przerw; Zasoby — pamięć strefy Discorda w rozmowie (podaj liczbę); jeśli rozmowa
+        się nie łączy — raport (Ustawienia → Informacje → „Zapisz raport na pendrive”: liczniki „rozmowy” VMM-a)
 Potem — nowe w 0.13.5 (mikrofon — X230 i IdeaPad; gładzik — MacBook; ładowanie — Y700):
     [ ] Ustawienia → Dźwięk → „Powiedz coś”: mówisz — pasek się rusza; źródło „Wbudowany”; włóż słuchawki z mikrofonem —
         „W słuchawkach” samo; na górnym pasku terakotowa pigułka z mikrofonem, póki próba trwa; „Zatrzymaj” — znika

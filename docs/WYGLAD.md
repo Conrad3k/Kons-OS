@@ -542,6 +542,10 @@ pasku** („da się ją odpiąć — jak każdą”), usuwanie z **pytaniem o da
 - **Ekran startu strefy** przy pobieraniu paczki producenta: „Pobieram: Discord… N %” (Sans 13, `tekst`), pod nim pasek
   160 × 4 z pobraną częścią w kolorze strefy (zamiast przesuwającego się odcinka); pierwszy start bez sieci: „Discord
   potrzebuje internetu przy pierwszym uruchomieniu”, sam pusty pasek.
+- **Ustawienia → Aplikacje, karta aplikacji (0.14.0 krok 4, ADR 0071):** karta 128 px wysokości (co 134 px; było 108 / 114):
+  opis w dwóch wierszach Sans 13 `tekst2` — „Zajmuje ok. N MB.” (linia 50) i „Ma dostęp do: …” (linia 72; z czterema zgodami
+  Discorda nie mieścił się w jednym wierszu); „Mikrofon” z przełącznikiem pod „Szybka grafika i filmy” (y + 40, jak na
+  kartach sesji przeglądarki) — tylko aplikacja ze zgodą na mikrofon; przyciski i „Pamięta | Zapomina” na y + 94.
 
 ## Motywy okien
 

@@ -22,6 +22,7 @@
 #include "pliki.h"
 #include "filmy_lacze.h"
 #include "polaczenia.h"
+#include "udp.h"
 
 #define DNS_CZEKAJ 2.5 /* s before asking again; twice, then the name is not found */
 
@@ -371,6 +372,8 @@ static int nie_polaczenie(const struct k1_komunikat *k, int *fd)
         pliki_do_kawalek(k, *fd), vsock_wyslij();
     else if (k->typ == K1_KOM_DZWIEK_KANAL && *fd >= 0) /* 0.12.0 step 3: sound (dzwiek.c) */
         dzwiek_kanal(*fd);
+    else if (udp_od_nadzorcy(k, fd)) /* 0.14.0 step 4: a socket of a UDP flow (udp.c) */
+        ;
     else if (k->obiekt == 0 && (k->typ == K1_KOM_STREFA_GNIAZDO || k->typ == K1_KOM_STREFA_ODMOWA))
         filmy_od_nadzorcy(k->typ == K1_KOM_STREFA_GNIAZDO ? *fd : -1, k->a); /* 0.13.2 step 3: the film decoder */
     else if (k->typ == K1_KOM_STREFA_ZAMKNIJ) /* 0.10.2 step 1: K1 powers off (main.c closes) */
@@ -448,6 +451,7 @@ int pol_deskryptory(struct pollfd *p, int maks)
             z |= POLLIN;
         p[n++] = (struct pollfd){ z ? c->fd : -1, z, 0 };
     }
+    n += udp_deskryptory(p + n, maks - n); /* 0.14.0 step 4: after every connection's place */
     zamek_oddaj();
     return n;
 }
@@ -488,13 +492,15 @@ void pol_obsluz(const struct pollfd *p, int n)
         od_nadzorcy();
     if (dns_fd >= 0 && (p[1].revents & (POLLIN | POLLERR)))
         dns_odbierz(); /* an error (ICMP "port unreachable") is read too: left there, poll would wake at once forever */
-    for (i = 0; i + 2 < n; i++) {
+    for (i = 0; i < K1_STREFA_POLACZENIA_MAKS && i + 2 < n; i++) {
         struct polaczenie *c = &pol[i];
         if (p[i + 2].fd >= 0 && p[i + 2].revents)
             gniazdo(c, p[i + 2].revents);
         if (c->stan == NAZWA && c->dns_proby > 0 && t - c->dns_od > DNS_CZEKAJ)
             c->dns_proby < 2 ? nazwa_pytaj(c) : zamknij(c, SOCKS_BRAK_HOSTA);
     }
+    if (n > 2 + K1_STREFA_POLACZENIA_MAKS)
+        udp_obsluz(p + 2 + K1_STREFA_POLACZENIA_MAKS, n - 2 - K1_STREFA_POLACZENIA_MAKS); /* 0.14.0 step 4 */
     pliki_obsluz(); /* 0.11.0 step 2: a file of the zone, to nadzorca */
     vsock_wyslij(); /* what came from the sockets, to the guest */
     zamek_oddaj();
@@ -509,6 +515,7 @@ void pol_od_nadzorcy(void)
 
 void pol_podsumowanie(void)
 {
+    udp_podsumowanie(); /* 0.14.0 step 4 */
     for (int i = 0; i < K1_STREFA_POLACZENIA_MAKS; i++) /* a place still taken at the end: how it was left (S36) */
         if (pol[i].stan != WOLNE || pol[i].czeka_nadzorce) {
             k1_log(TAG, "połączenie %d zajęte na końcu: stan %d, czeka na nadzorcę %d, koniec gniazda %d/%d, gościa %d, "

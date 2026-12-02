@@ -78,7 +78,9 @@ Gdy jest zainstalowana choć jedna aplikacja ze Sklepu, sekcja Aplikacje ma zak�
 (bez niej wygląda jak dotąd). Karta każdej aplikacji (`aplikacje_sklep.c`): kolor i nazwa, „Zajmuje ok. N MB. Ma dostęp do:
 …” (zgody z wiersza, tylko do odczytu), „Pamięta | Zapomina” (dysk aplikacji w skarbcu — te same ustawienia co sesje
 przeglądarki: `STREFA_TRWALOSC`, `sesja_jest` w `sesje.h`; aplikacja ze Sklepu nie ma nazwy sesji), „Szybka grafika i
-filmy” (tylko gdzie karta może), „Usuń…” (na karcie: „Usuń też dane aplikacji”, domyślnie odznaczone — D3: A;
+filmy” (tylko gdzie karta może), od 0.14.0 krok 4 „Mikrofon” (tylko wiersz ze zgodą `MIKROFON` — Discord;
+`STREFA_GRAFIKA` b = `K1_PRZEL_MIKROFON` jak w sesjach przeglądarki; **włączony po każdej instalacji** — D5,
+`sesja_zainstalowana`; opis karty w dwóch wierszach: „Zajmuje ok. N MB.” i „Ma dostęp do: …”), „Usuń…” (na karcie: „Usuń też dane aplikacji”, domyślnie odznaczone — D3: A;
 `URUCHOM_STREFE` c = `USUN` na fd 4, przyjmuje `wifi.c` → `sklep_prosba`). Stan aplikacji (`SKLEP_STAN`) nadzorca wysyła
 też do Ustawień. Zmiana działa od następnego otwarcia aplikacji.
 

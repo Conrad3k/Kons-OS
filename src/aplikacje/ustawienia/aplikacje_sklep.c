@@ -1,9 +1,11 @@
 /* K1 Ustawienia — Aplikacje → "Ze Sklepu" (0.14.0 step 2b, ADR 0066 pkt 6; ADR 0020 pkt 2): every application from the
  * Sklep installed on this computer, a card each (as the sessions of Przeglądarka): its colour and name, what it takes on
  * the disk and what its row in K1 lets it use (only to read: the row sets it, never the image), whether it remembers or
- * forgets when closed (its disk in skarbiec), "Szybka grafika i filmy" (only where the card serves it) and "Usuń…" —
+ * forgets when closed (its disk in skarbiec), "Szybka grafika i filmy" (only where the card serves it), "Mikrofon" (0.14.0
+ * step 4, ADR 0071: only a row that may hear it; on after installing — the owner's D5) and "Usuń…" —
  * asked on the card, with "Usuń też dane aplikacji" unticked (as in the Sklep: the owner's D3: A). nadzorca keeps the
- * choices (fd 4: SKLEP_STAN, STREFY_STAN, STREFY_GRAFIKA, POSR_KARTA in; STREFA_TRWALOSC, STREFA_GRAFIKA and
+ * choices (fd 4: SKLEP_STAN, STREFY_STAN, STREFY_GRAFIKA (c: the microphones), POSR_KARTA in; STREFA_TRWALOSC,
+ * STREFA_GRAFIKA (b = K1_PRZEL_MIKROFON: the microphone's switch) and
  * URUCHOM_STREFE c = USUN out); a change works from the application's next start. The tabs "Ze Sklepu | Otwieranie
  * plików" are there only while one is installed: without it the section is as before (aplikacje.c). The names are the
  * rows' titles (code, not the user's text). Part of Ustawienia (ustawienia.h). */
@@ -16,14 +18,15 @@
 #include "k1_uslugi.h"
 #include "ustawienia.h"
 
-#define KARTA_H 108
-#define KARTA_KROK 114
+#define KARTA_H 128   /* 0.14.0 step 4: two lines of description (the size; what it may use) */
+#define KARTA_KROK 134
 #define SEG_PW 184 /* "Pamięta | Zapomina" */
 #define SEG_PH 28
 #define PRZ_H 26
 #define PRZEL_W 36
 #define PRZEL_H 20
 #define GRAFIKA_NAPIS "Szybka grafika i filmy"
+#define MIKROFON_NAPIS "Mikrofon" /* as on the browser's sessions (przegladarka.c) */
 
 static const char *const zgoda_slowa[] = {
 #define X_SLOWO(n, bit, slowo) [bit] = slowo,
@@ -34,7 +37,7 @@ static const char *const zgoda_slowa[] = {
 static struct {
     int zainstalowana[K1_STREFY_MAKS + 1];
     int32_t mib[K1_STREFY_MAKS + 1];
-    int32_t pamietaja, dysk, dzialaja, grafika;
+    int32_t pamietaja, dysk, dzialaja, grafika, mikrofon; /* STREFY_GRAFIKA a, c */
     int karta; /* POSR_KARTA a == UMIE */
 } sa;
 static int zakladka; /* 0 "Ze Sklepu", 1 "Otwieranie plików" */
@@ -53,7 +56,7 @@ void sklep_ust_odbierz(const struct k1_komunikat *k)
     } else if (k->typ == K1_KOM_STREFY_STAN) {
         sa.pamietaja = k->a, sa.dysk = k->c, sa.dzialaja = k->d;
     } else if (k->typ == K1_KOM_STREFY_GRAFIKA) {
-        sa.grafika = k->a;
+        sa.grafika = k->a, sa.mikrofon = k->c;
     } else if (k->typ == K1_KOM_POSR_KARTA) {
         sa.karta = k->a == K1_POSR_KARTA_UMIE;
     }
@@ -92,30 +95,47 @@ static void do_nadzorcy(struct k1_komunikat k)
 }
 
 /* Where everything of card i is: the only layout of the tab. */
-enum { P_KARTA, P_SEGMENT, P_USUN, P_GRAFIKA, P_DANE, P_TAK, P_NIE, P_LICZBA };
+enum { P_KARTA, P_SEGMENT, P_USUN, P_GRAFIKA, P_MIKROFON, P_DANE, P_TAK, P_NIE, P_LICZBA };
 static void uklad(int i, struct k1_przycisk p[P_LICZBA])
 {
-    int32_t w = apl.szer - TRESC_X - 24, y = SIEC_Y - 4 + i * KARTA_KROK, d = y + 74;
+    int32_t w = apl.szer - TRESC_X - 24, y = SIEC_Y - 4 + i * KARTA_KROK, d = y + 94;
     p[P_KARTA] = (struct k1_przycisk){ TRESC_X, y, w, KARTA_H, NULL, K1_PRZ_ZWYKLY };
     p[P_SEGMENT] = (struct k1_przycisk){ TRESC_X + w - 16 - SEG_PW, d - 2, SEG_PW, SEG_PH, NULL, K1_PRZ_ZWYKLY };
     p[P_USUN] = (struct k1_przycisk){ TRESC_X + 28, d, 80, PRZ_H, "Usuń…", K1_PRZ_NA_KARCIE };
     p[P_GRAFIKA] = (struct k1_przycisk){ TRESC_X + w - 16 - PRZEL_W, y + 12, PRZEL_W, PRZEL_H, NULL, K1_PRZ_ZWYKLY };
+    p[P_MIKROFON] = (struct k1_przycisk){ TRESC_X + w - 16 - PRZEL_W, y + 40, PRZEL_W, PRZEL_H, NULL, K1_PRZ_ZWYKLY };
     p[P_DANE] = (struct k1_przycisk){ TRESC_X + 28, d, 200, PRZ_H, NULL, K1_PRZ_ZWYKLY };
     p[P_TAK] = (struct k1_przycisk){ TRESC_X + w - 16 - 176, d, 84, PRZ_H, "Usuń", K1_PRZ_GLOWNY };
     p[P_NIE] = (struct k1_przycisk){ TRESC_X + w - 16 - 84, d, 84, PRZ_H, "Anuluj", K1_PRZ_ZWYKLY };
 }
 
-/* "Zajmuje ok. 3 MB. Ma dostęp do: internetu, głośników." */
+/* "Ma dostęp do: internetu, głośników." (the line under "Zajmuje ok. 3 MB.") */
 static void opis(int nr, char *t, size_t n)
 {
     const struct k1_strefa_opis *z = k1_strefa(nr);
-    size_t d = (size_t)snprintf(t, n, "Zajmuje ok. %d MB. ", (int)sa.mib[nr]);
+    size_t d = 0;
     int ile = 0;
     for (unsigned b = 0; b < sizeof zgoda_slowa / sizeof zgoda_slowa[0] && d < n; b++)
         if (zgoda_slowa[b] != NULL && (z->zgody >> b & 1u))
             d += (size_t)snprintf(t + d, n - d, "%s%s", ile++ ? ", " : "Ma dostęp do: ", zgoda_slowa[b]);
     if (d < n)
         snprintf(t + d, n - d, "%s", ile ? "." : "Ma dostęp tylko do swojego okna.");
+}
+
+static int z_mikrofonem(int nr)
+{
+    return k1_strefa_moze(k1_strefa(nr), K1_ZGODA_MIKROFON);
+}
+
+/* A switch with its label on the left, and its element for the tests (nazwa: "Szybka grafika 7"). */
+static void przelacznik(struct k1_obraz *o, const struct k1_motyw *m, const struct k1_przycisk *g, const char *napis,
+                        const char *nazwa, int wlaczony, int dostepny)
+{
+    int32_t tw = k1_tekst_szer(K1_CZ_MALA, napis);
+    k1_tekst(o, K1_CZ_MALA, g->x - 10 - tw, g->y + 15, napis, k1_kolor(dostepny ? m->tekst2 : m->tekst3, 255), 0);
+    k1_przelacznik(o, m, g->x, g->y, dostepny && wlaczony, !dostepny);
+    k1_el(K1_EL_PRZYCISK, nazwa, g->x - 10 - tw, g->y, tw + 10 + g->w, g->h,
+          (dostepny && wlaczony ? K1_EL_WYBRANY : 0) | (dostepny ? 0 : K1_EL_NIEDOSTEPNY));
 }
 
 static void pole_wyboru(struct k1_obraz *o, const struct k1_motyw *m, const struct k1_przycisk *p)
@@ -134,8 +154,7 @@ static void karta(struct k1_obraz *o, const struct k1_motyw *m, int i, int nr)
 {
     static const char *const etykiety[] = { "Pamięta", "Zapomina" };
     struct k1_przycisk p[P_LICZBA];
-    const struct k1_przycisk *k = &p[P_KARTA], *s = &p[P_SEGMENT], *g = &p[P_GRAFIKA];
-    int32_t tw = k1_tekst_szer(K1_CZ_MALA, GRAFIKA_NAPIS);
+    const struct k1_przycisk *k = &p[P_KARTA], *s = &p[P_SEGMENT];
     char t[160], el[40];
     uklad(i, p);
     k1_zaokraglony(o, (float)k->x, (float)k->y, (float)k->w, (float)k->h, 10, k1_kolor(m->pole, 255));
@@ -149,15 +168,18 @@ static void karta(struct k1_obraz *o, const struct k1_motyw *m, int i, int nr)
         k1_przycisk(o, m, &p[P_NIE], K1_CZ_MALA, najechany == i * P_LICZBA + P_NIE, 1);
         return;
     }
-    opis(nr, t, sizeof t);
+    snprintf(t, sizeof t, "Zajmuje ok. %d MB.", (int)sa.mib[nr]);
     k1_tekst(o, K1_CZ_MALA, k->x + 38, k->y + 50, t, k1_kolor(m->tekst2, 255), k->w - 54);
     zmienne("Miejsce aplikacji", k->y + 36, 20); /* the MB change with an update */
+    opis(nr, t, sizeof t);
+    k1_tekst(o, K1_CZ_MALA, k->x + 38, k->y + 72, t, k1_kolor(m->tekst2, 255), k->w - 54);
     k1_przycisk(o, m, &p[P_USUN], K1_CZ_MALA, najechany == i * P_LICZBA + P_USUN, !bit(sa.dzialaja, nr));
-    k1_tekst(o, K1_CZ_MALA, g->x - 10 - tw, g->y + 15, GRAFIKA_NAPIS, k1_kolor(sa.karta ? m->tekst2 : m->tekst3, 255), 0);
-    k1_przelacznik(o, m, g->x, g->y, sa.karta && bit(sa.grafika, nr), !sa.karta);
     snprintf(el, sizeof el, "Szybka grafika %d", nr);
-    k1_el(K1_EL_PRZYCISK, el, g->x - 10 - tw, g->y, tw + 10 + g->w, g->h,
-          (sa.karta && bit(sa.grafika, nr) ? K1_EL_WYBRANY : 0) | (sa.karta ? 0 : K1_EL_NIEDOSTEPNY));
+    przelacznik(o, m, &p[P_GRAFIKA], GRAFIKA_NAPIS, el, bit(sa.grafika, nr), sa.karta);
+    if (z_mikrofonem(nr)) { /* 0.14.0 step 4 */
+        snprintf(el, sizeof el, "Mikrofon %d", nr);
+        przelacznik(o, m, &p[P_MIKROFON], MIKROFON_NAPIS, el, bit(sa.mikrofon, nr), 1);
+    }
     k1_segment(o, m, s->x, s->y, s->w, s->h, etykiety, 2, sa.dysk && bit(sa.pamietaja, nr) ? 0 : 1, -1);
     if (!sa.dysk) /* without K1-DANE every application forgets: muted */
         k1_zaokraglony(o, (float)s->x, (float)s->y, (float)s->w, (float)s->h, 8, k1_kolor(m->pole, 130));
@@ -185,8 +207,11 @@ static int pod(int32_t x, int32_t y)
         uklad(i, p);
         for (int j = P_SEGMENT; j < P_LICZBA; j++) {
             int pytanie = j == P_DANE || j == P_TAK || j == P_NIE;
-            int32_t lewy = j == P_GRAFIKA ? p[j].x - 10 - k1_tekst_szer(K1_CZ_MALA, GRAFIKA_NAPIS) : p[j].x;
-            if (pytanie != (pytana == nr[i]) || (pytana == nr[i] && j == P_SEGMENT))
+            int32_t lewy = j == P_GRAFIKA    ? p[j].x - 10 - k1_tekst_szer(K1_CZ_MALA, GRAFIKA_NAPIS)
+                           : j == P_MIKROFON ? p[j].x - 10 - k1_tekst_szer(K1_CZ_MALA, MIKROFON_NAPIS)
+                                             : p[j].x;
+            if (pytanie != (pytana == nr[i]) || (pytana == nr[i] && j == P_SEGMENT) ||
+                (j == P_MIKROFON && !z_mikrofonem(nr[i])))
                 continue;
             if (x >= lewy && x < p[j].x + p[j].w && y >= p[j].y && y < p[j].y + p[j].h)
                 return i * P_LICZBA + j;
@@ -220,6 +245,13 @@ static void klik_karty(int nr, int j, int32_t x)
         if (sa.karta)
             do_nadzorcy(k1_komunikat_nowy(K1_KOM_STREFA_GRAFIKA, (uint32_t)nr, !bit(sa.grafika, nr), 0, 0, 0, 0));
         break;
+    case P_MIKROFON: { /* 0.14.0 step 4: from the application's next start */
+        int g = !bit(sa.mikrofon, nr);
+        k1_log(TAG, "aplikacje: %s — mikrofon %s", k1_strefa(nr)->tytul, g ? "włączony" : "wyłączony");
+        do_nadzorcy(k1_komunikat_nowy(K1_KOM_STREFA_GRAFIKA, (uint32_t)nr, g, K1_PRZEL_MIKROFON, 0, 0, 0));
+        sa.mikrofon = g ? sa.mikrofon | 1 << (nr - 1) : sa.mikrofon & ~(1 << (nr - 1));
+        break;
+    }
     case P_USUN:
         if (!bit(sa.dzialaja, nr))
             pytana = nr, z_danymi = 0;
