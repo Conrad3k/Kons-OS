@@ -372,7 +372,7 @@ szczegóły wybranej — ikona, nazwa, „ok. N MB na dysku”, co można teraz 
 — zwłoka nowego obrazu; „Potrzebna nowsza wersja K1”; „Pobieram… N %” z paskiem; **„Otwórz”** i **„Usuń”**; „Usuwam…”),
 co poszło źle (brak miejsca, pobieranie, uszkodzony obraz), opis, „Ma dostęp do” (słowa z tabeli `K1_ZGODY` — tylko zgody
 z wiersza aplikacji w K1), „Nie ma dostępu do”, „Pamięć na start”, „Po zamknięciu”. Pod kafelkami — stan katalogu
-(„Sprawdzam Sklep…”, „Bez internetu. Sklep sprawdzę później.”, „Nie udało się sprawdzić Sklepu.”). **„Usuń”** pyta
+(„Sprawdzam Sklep…”, „Brak internetu” (decyzja właściciela 2026-12-02), „Nie udało się sprawdzić Sklepu.”). **„Usuń”** pyta
 „Usunąć aplikację …?” z polem **„Usuń też dane aplikacji”** (logowanie i ustawienia — dysk strefy w skarbcu), domyślnie
 odznaczonym (D3: A — po ponownej instalacji jesteś dalej zalogowany); Esc albo kliknięcie obok = Anuluj. Pierwsza aplikacja
 to **Discord** (0.14.0 krok 3, ADR 0070: ikona — logo Discorda, D4). Gdy Sklep nie zna jeszcze żadnej aplikacji (brak

@@ -128,7 +128,7 @@ static void kafelki(struct k1_obraz *o, const struct k1_motyw *m)
 static const char *o_katalogu(void)
 {
     if (!siec && katalog != K1_SKLEP_KAT_DOBRY)
-        return "Bez internetu. Sklep sprawdzę później.";
+        return "Brak internetu" /* the owner 2026-12-02: just this */;
     return katalog == K1_SKLEP_KAT_SPRAWDZA ? "Sprawdzam Sklep…"
            : katalog == K1_SKLEP_KAT_STARY  ? "Spis Sklepu jest za stary."
            : katalog == K1_SKLEP_KAT_BLAD   ? "Nie udało się sprawdzić Sklepu."
