@@ -325,7 +325,8 @@ sprawdz("serwer: obraz aplikacji 8 razy, katalog co najmniej 5 razy",
 t = q.tekst()
 sprawdz("K1 żyje: bez paniki jądra, zabronionych wywołań i awarii usług", "Kernel panic" not in t and
         "zabronione wywołanie" not in t and "K1-TEST: sklep: koniec scenariusza" in t)
-sprawdz("w logu K1 żadnego adresu serwera (niezmiennik 8)", "10.0.2.2" not in t and "8443" not in t)
+# the port as a number of its own: the kernel's timestamps ("[    0.844392]") may hold the same digits
+sprawdz("w logu K1 żadnego adresu serwera (niezmiennik 8)", "10.0.2.2" not in t and re.search(r"(?<![\d.])8443(?!\d)", t) is None)
 q.monitor("quit")
 qemu.wait()
 sys.exit(0 if all(q.wyniki) else 1)
