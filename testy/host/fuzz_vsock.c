@@ -49,6 +49,7 @@ void obudz(void) {}
 void zamek_wez(const char *kto) { (void)kto; }
 void zamek_oddaj(void) {}
 void okno_etap(int etap) { (void)etap; }
+void okno_pobieranie(int procent) { (void)procent; } /* 0.14.0 step 3 */
 void okno_pelny(int tak) { (void)tak; } /* 0.11.0 step 1 */
 void okno_kopia(const uint8_t *t, uint32_t n) { (void)t, (void)n; } /* step 5: the clipboard */
 void wejscie_klawisz(int kod, int wartosc) { (void)kod, (void)wartosc; }
