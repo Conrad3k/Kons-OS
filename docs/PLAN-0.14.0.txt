@@ -122,8 +122,8 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
         (krok 1 podzielony 2026-11-29 — plan na to pozwala; w nowym czacie: „wykonaj Krok 1b z docs/PLAN-0.14.0.txt”)
 [x]  2a Sklep (punkty a, b, f; część „Aplikacje” w Miejscu):   L6, L7, L9       1           D1–D3, T5, T6  L        0066
         katalog, okno, instalacja, usuwanie — PR #277
-[ ]  2b Sklep (punkty c–e): aktualizacje obrazów w tle,         L8               2a          —              M        0066
-        Ustawienia → Aplikacje, robot [w toku: Claude, gałąź claude/clever-archimedes-hex8xm]
+[x]  2b Sklep (punkty c–e): aktualizacje obrazów w tle,         L8               2a          —              M        0066
+        Ustawienia → Aplikacje, robot — PR #286
         (krok 2 podzielony 2026-11-29 za zgodą właściciela; w nowym czacie: „wykonaj Krok 2b z docs/PLAN-0.14.0.txt”)
 [ ]  3  Discord: obraz, program startowy z pobieraniem,        L10–L13          2           D4, T7–T9      L        0070
         Electron w kompozytorze strefy, 500 MiB, ikona
@@ -440,3 +440,24 @@ Krok 2a (2026-11-29, ADR 0066 pkt 5; decyzje właściciela D1: A, D2: B, D3: A):
     robiony w kroku testów był niepodpisany: teraz robi go budowa, podpisany jak ogłoszenie), test-m5f (Ustawienia przez
     3. wiersz menu Start — po dodaniu „Sklep” ten wiersz jest nad widoczną częścią przewiniętej listy: teraz z paska,
     z ponowieniem), test-pendrive (część „Aplikacje” w Miejscu). Przebieg 461: budowa i wszystkie testy zaliczone.
+Krok 2b (2026-12-02, ADR 0066 pkt 6):
+  - Na start: czerwona budowa wydania robota 0.13.6 na main (nowy obraz runnera, apt brał spis pakietów z pamięci
+    podręcznej sprzed tygodnia — „held broken packages”) — poprawka PR #284 przed krokiem; 0.13.6 wydane.
+  - Aktualizacje w tle: dwa miejsca obrazu w skarbcu (k1_ob_obrazu) i znacznik K1_OB_OBRAZ_NOWY; praca nadzorcy = lista
+    kroków (sklep.c), spis i sprzątanie po starcie (sklep_spis.c, czysta reguła k1_sklep_miejsca — test_sklep),
+    decyzje (sklep_obrazy.c). Ten sam przełącznik co aktualizacje K1 („Sprawdzaj sam”), ta sama zwłoka 20 min.
+  - „Pierwszy udany start” = pierwszy obraz gościa w oknie: nowy typ STREFA_OBRAZ_W_OKNIE (258, VMM → nadzorca). Zły obraz
+    (9, 3) albo awaria (6, 7) przed nim — powrót do starego i ponowne otwarcie ze starym (strefa_uruchom_znowu), bez
+    okienka. Obraz po awarii nie jest pobierany znowu do zmiany katalogu (w pamięci), zły obraz — znowu za 10 min.
+  - „Widziane” zwłoki zostało w pamięci (zapowiedź z 2a odrzucona w ADR 0066 pkt 6: po restarcie tylko opóźnienie).
+  - Ustawienia → Aplikacje: zakładki „Ze Sklepu | Otwieranie plików” tylko z zainstalowaną aplikacją — zrzut wzorcowy
+    ustawienia-aplikacje bez zmian (obraz testowy wzorców nie ma aplikacji ze Sklepu); wygląd karty jak sesje
+    Przeglądarki (zrzut z test-sklep w raporcie). Ustawienia aplikacji ze Sklepu = ustawienia sesji (sesja_jest).
+  - Robot: lista APLIKACJE w odswiez-strefe.py jest pusta do kroku 3 — część (b2) robot.sh i krok Issue w robot.yml
+    zadziałają z pierwszą tabelą aplikacji (Discord). Budowę obrazów aplikacji w wydaniu dodaje krok 3.
+  - Przy okazji: test-sklep — „8443” w znaczniku czasu jądra (0.844392) dawało losowy błąd niezmiennika 8 (wzorzec portu
+    jako osobnej liczby); Ustawienia nie odświeżały sekcji Aplikacje po komunikatach nadzorcy.
+  - Zgłoszenie #285: źródła Mesy 26.2.6 zniknęły z deb.debian.org (CI ma je w pamięci podręcznej; lokalnie do testów
+    podstawiona 26.2.8, bez commita) — do decyzji: Mesa 26.2.8 albo zapasowe źródło snapshot.debian.org.
+  - Testy lokalne (kontener, bez KVM): test-sklep 33/33 (ok. 10 min), test-m1 12/12 (w systemie 311/311), testy na hoście.
+  - CI przebieg na PR-ze #286 (47d0ce7): budowa i wszystkie testy zaliczone za pierwszym razem.
