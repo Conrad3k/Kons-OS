@@ -225,6 +225,9 @@ static inline int k1_profil_strefy(int p)
 }
 /* The zone with number `nr` (1..K1_STREFY_MAKS), or NULL. */
 const struct k1_strefa_opis *k1_strefa(int nr);
+/* 0.14.0 (porządki): the words of zone nr's permissions, in the table's order ("internetu", "głośników"…, K1_ZGODY);
+ * how many (at most maks) — the Sklep and Ustawienia → Aplikacje say "Ma dostęp do: …" with them */
+int k1_zgody_slowa(int nr, const char **slowa, int maks);
 /* The zone whose VMM has profile `profil`, or NULL. */
 const struct k1_strefa_opis *k1_strefa_profilu(int profil);
 
