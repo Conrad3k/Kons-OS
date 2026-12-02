@@ -353,6 +353,20 @@ Krok 5:
 
 
 USTALENIA Z WYKONANIA (dopisuje czat po każdym kroku)
+Krok 4 (2026-12-02, ADR 0071; decyzja właściciela D5: mikrofon Discorda włączony po instalacji; D6 — w 0.13.5):
+  - Moduł głosu Discorda nie zna proxy (własne gniazda UDP do adresu z bramy) — SOCKS5 UDP ASSOCIATE nic by nie dał (T11).
+    Strefa ze zgodą „rozmowy” (nowy wiersz `K1_ZGODY`; Discord, strefa próbna — przeglądarka nie) dostaje kartę `k1udp`
+    (TUN, jądro strefy: NETDEVICES, NET_CORE, TUN; adres 100.64.0.2/32, trasa domyślna); przekaźnik przepuszcza tylko UDP
+    ramkami na port vsock 4, resztę kończy ICMP „zabronione” (program dostaje EHOSTUNREACH od razu).
+  - VMM `udp.c`: przepływy (port strefy, adres, port), gniazdo UDP połączone od nadzorcy (`STREFA_POLACZ` c = UDP, reguła D3,
+    limit 400/10 s razem z TCP), 32 przepływy, 4000 datagramów/s, ≤ 1472 B; `STREFA_ODMOWA` b = o co prosił VMM.
+  - Mikrofon: zgoda `MIKROFON` w wierszu Discorda, przełącznik sesji włączony po instalacji (`sesje_mikrofon_domyslnie`,
+    `sesja_zainstalowana`); karta aplikacji w Ustawieniach — „Mikrofon” pod „Szybka grafika i filmy”, opis w dwóch wierszach.
+  - Testy lokalne (kontener, bez KVM): testy na hoście, fuzzing (`fuzz_udp_strefy`, `fuzz_pakiety`, `fuzz_vsock` z portem 4),
+    test-m1 12/12, test-most (faza UDP; pierwszy przebieg: błąd wzoru danych w samym teście — poprawiony), test-sklep
+    (pierwszy przebieg: raz pulpit nie przypiął aplikacji po ponownej instalacji — część bez zmian, drugi przebieg czysty),
+    test-discord 15/15 (z kartą Discorda w Ustawieniach), test-strefa.
+  - UDP dla przeglądarki (Meet, Teams) — poza tym krokiem (zakres): „Później”, decyzja właściciela.
 -----------------------------------------------------
 Krok 1a (2026-11-29, ADR 0066):
   - T1: wiersz aplikacji = wiersz K1_STREFY z kolumnami `baza` i `zgody` (tabela K1_ZGODY: INTERNET, HOSTY, GLOSNIKI,

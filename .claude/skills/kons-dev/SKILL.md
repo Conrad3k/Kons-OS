@@ -81,7 +81,11 @@ ogłoszenie, 7 dni, odświeża „Ogłoszenie dnia”) — sprawdza program zapi
 obraz w oknie (`STREFA_OBRAZ_W_OKNIE`, typ 258) zostawia nowy, zły obraz albo awaria — powrót do starego (`sklep_obrazy.c`;
 prace jako listy kroków `sklep.c`, spis i sprzątanie `sklep_spis.c`, czysta reguła `k1_sklep_miejsca`); Ustawienia →
 Aplikacje → „Ze Sklepu” (`aplikacje_sklep.c`, ustawienia jak sesje — `sesja_jest`); robot odświeża tabele aplikacji
-(`APLIKACJE` w `odswiez-strefe.py`, błąd → Issue). Od wersji 2 komunikatu (zaraz po kroku 2a) **typ ma 16 bitów** — nowe typy od 256 (`K1_KOM_TYP_MAKS`). W testach z rdzeniem na `/dev/vda` — dyski virtio od 0x1b
+(`APLIKACJE` w `odswiez-strefe.py`, błąd → Issue). Od 0.14.0 krok 4 (ADR 0071) **rozmowy**: zgoda `ROZMOWY` w wierszu (Discord,
+strefa próbna; przeglądarka nie) — `gosc` zakłada kartę `k1udp` (TUN, `gosc/rozmowy.c`), przekaźnik przepuszcza tylko UDP
+ramkami na port vsock 4 (`przekaznik/udp.c`, `pakiety.c`; format `k1_udp_strefy.h`), resztę kończy ICMP; VMM `udp.c`
+(przepływy, 32 naraz) prosi nadzorcę o gniazdo UDP (`STREFA_POLACZ` c = `K1_STREFA_UDP`, D3); Discord ma też mikrofon —
+przełącznik włączony po instalacji (`sesja_zainstalowana`); test `test-most.sh` (faza UDP). Od wersji 2 komunikatu (zaraz po kroku 2a) **typ ma 16 bitów** — nowe typy od 256 (`K1_KOM_TYP_MAKS`). W testach z rdzeniem na `/dev/vda` — dyski virtio od 0x1b
 (`uruchom-qemu.sh --obraz-strefy PLIK[,PLIK…]`). ISO nie ma obrazu przeglądarki (jądro bez napędu CD). ISO/USB mają GRUB-a — zostaje (ADR 0058; „tymczasowy do 0.13” z ADR 0010 zamknięty).
 
 **System plików po starcie** (ADR 0004): `/` — tmpfs tylko do odczytu z trzema katalogami: `rdzen`

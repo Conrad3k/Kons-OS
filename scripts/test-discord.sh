@@ -15,6 +15,8 @@
 #   4. NEGATYWNE: przekierowanie na obcy host — odrzucone, zostaje 1.0.1 (kod 41)
 #   5. paczka 1.0.2 — pobrana, start, HTTP CONNECT przez przekaźnik i Raptor Bridge (kod 42)
 #   6. bez odpowiedzi producenta — wersja z dysku 1.0.2 (kod 42)
+#   7. (0.14.0 krok 4, ADR 0071, D5) Ustawienia → Aplikacje (opis ekranu, dysk „k1-test-opis”): karta Discorda ma
+#      przełącznik „Mikrofon”, włączony po instalacji; kliknięcie go wyłącza (nadzorca zapamiętuje)
 #   + w logu K1 żadnego adresu serwera (niezmiennik 8), K1 żyje.
 # Poza pełnym kompletem (scripts/testy.sh, CI): test aplikacji ze Sklepu uruchamia czat, który nad nią pracuje (decyzja
 # właściciela 2026-12-02 — AGENTS.md, „Środowisko i testy”). Bez KVM (emulacja QEMU, kontener) — ten sam scenariusz,
@@ -38,6 +40,7 @@ if [ -w /dev/kvm ] && grep -qsE '^(1|Y)$' /sys/module/kvm_intel/parameters/neste
 fi
 ZNAK=$TESTY/discord-znak.img
 dd if=/dev/zero of="$ZNAK" bs=1M count=1 status=none
+dd if=/dev/zero of="$TESTY/discord-opis.img" bs=1M count=1 status=none # 0.14.0 step 4: the screen's description
 DANE=$TESTY/discord-dane.img
 rm -f "$DANE"; truncate -s 260M "$DANE"
 printf 'label: gpt\nstart=2048, size=524288, name="K1-DANE"\n' | sfdisk -q "$DANE" >/dev/null
@@ -135,6 +138,8 @@ SIEC = "-netdev user,id=n0 -device e1000e,netdev=n0"
 DYSKI = (f"-drive if=none,id=znak,file={znak},format=raw,readonly=on -device virtio-blk-pci,drive=znak,"
          f"serial=k1-test-sklep,addr=0x1e -drive if=none,id=znak2,file={znak},format=raw,readonly=on "
          f"-device virtio-blk-pci,drive=znak2,serial=k1-test-discord,addr=0x1d "
+         f"-drive if=none,id=opis,file={znak.replace('-znak', '-opis')},format=raw,readonly=on "
+         f"-device virtio-blk-pci,drive=opis,serial=k1-test-opis,addr=0x1c "
          f"-drive if=none,id=dane,file={dane_img},format=raw -device ide-hd,drive=dane,bus=ide.0")
 log, mon = f"{out}/discord.log", f"{out}/discord.sock"
 qemu = subprocess.Popen([f"{repo}/scripts/uruchom-qemu.sh", "--obraz", f"{repo}/build/wynik/rdzen-test.squashfs",
@@ -179,6 +184,22 @@ sprawdz("start 6: bez odpowiedzi producenta — wersja z dysku 1.0.2",
         start(6, 42) and q.ile(r"K1-GOSC: aplikacja: bez odpowiedzi producenta — wersja z dysku 1\.0\.2") == 1)
 sprawdz("serwer: warstwa raz, paczki 1.0.1, 1.0.3 (zła) i 1.0.2 (nic z obcego hosta)",
         dane["obrazy"] == 1 and dane["paczki"] == ["1.0.1", "1.0.3", "1.0.2"], f"{dane}")
+# 0.14.0 step 4 (ADR 0071, the owner's D5): Discord's card in Ustawienia → Aplikacje (by names)
+czekaj(r"K1-TEST: discord: koniec scenariusza", czas=600)
+q.klik(*q.srodek(q.czekaj_na_element("Pasek", "Start", czas=60) or {"x": 0, "y": 0, "w": 0, "h": 0}))
+q.klik_w("Menu Start", "Ustawienia")
+for _ in range(3):  # the list may still change under the click (Bateria goes when nadzorca says there is none)
+    q.klik_w("Ustawienia", "Aplikacje", "zakladka", czas=60)
+    if q.czekaj_na(lambda: (q.element("Ustawienia", "Aplikacje", "zakladka") or {"stan": 0})["stan"] & 1, 10):
+        break
+m = q.czekaj_na_element("Ustawienia", "Mikrofon 7", czas=120)
+sprawdz("Ustawienia → Aplikacje: karta Discorda z przełącznikiem „Mikrofon” — włączony po instalacji (D5)",
+        m is not None and m["stan"] & 1 == 1, str(m))
+q.zrzut("discord-ustawienia")
+q.klik_w("Ustawienia", "Mikrofon 7")
+sprawdz("…kliknięcie go wyłącza — nadzorca zapamiętuje (od następnego otwarcia), przełącznik wyłączony",
+        czekaj(r"K1-NADZORCA: strefa 7: mikrofon wyłączony \(od następnego otwarcia\)", czas=60) and
+        q.czekaj_na(lambda: ((q.element("Ustawienia", "Mikrofon 7") or {"stan": 1})["stan"] & 1) == 0, 60))
 t = q.tekst()
 sprawdz("K1 żyje: bez paniki jądra, zabronionych wywołań i awarii usług", "Kernel panic" not in t and
         "zabronione wywołanie" not in t and "K1-TEST: discord: koniec scenariusza" in t)

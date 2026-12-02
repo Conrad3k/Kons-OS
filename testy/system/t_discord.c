@@ -3,7 +3,9 @@
  * empty K1-DANE and the test server, which plays the Sklep (a catalog with Discord's layer) and discord.com (the address
  * of the newest package redirects to …/<version>/Discord.tar.gz). This program installs Discord from the Sklep and starts
  * it again and again in the guest's mode TRYB_APLIKACJA (gosc/aplikacja.c asks the test server); the script decides
- * what the server answers each time and reads what the guest's starting program and the "Discord" in its package said. */
+ * what the server answers each time and reads what the guest's starting program and the "Discord" in its package said.
+ * 0.14.0 step 4: then the screen's description (the disk "k1-test-opis") — the script checks Discord's card in
+ * Ustawienia → Aplikacje (the switch "Mikrofon", on after installing). */
 #include "k1_test.h"
 
 #define APL K1_STREFA_DISCORD
@@ -46,6 +48,5 @@ int t_discord_scenariusz(void)
     for (i = 1; i <= 6; i++)
         uruchom(i);
     k1_log(TAG, "discord: koniec scenariusza");
-    for (;;) /* the script ends the machine */
-        pause();
+    return t_opis_scenariusz(); /* 0.14.0 step 4: the screen's description — the script clicks Ustawienia by names */
 }
