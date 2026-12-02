@@ -165,7 +165,18 @@ aktualizacja: Ustawienia → Aktualizacje → „Sprawdź teraz”). Potwierdzon
 0.10.9 od nowa (2026-11-20), przeglądarka i szybka grafika na IdeaPadzie (Speedometer, 2026-11-22), filmy kartą na
 IdeaPadzie (0.13.2: YouTube 1080p płynnie, laptop bierze 12,7 W — 2026-11-28).
 [!] Raz na każdym laptopie: wirtualizacja w BIOS-ie (README, punkt 8) — bez niej przeglądarka nie ruszy.
-Najpierw — nowe w 0.13.5 (mikrofon — X230 i IdeaPad; gładzik — MacBook; ładowanie — Y700):
+Najpierw — Discord (0.14.0 krok 3; przyjdzie z najbliższym wydaniem z main; oba laptopy, rozmowy głosowe — krok 4):
+    [ ] Sklep (menu Start): kafelek „Discord” z logo; „Ma dostęp do: internetu, głośników”; „Zainstaluj” (najwcześniej
+        20 minut po tym, jak K1 pierwszy raz zobaczył obraz — zwłoka) → postęp → Discord na dolnym pasku
+    [ ] pierwsze otwarcie: ekran startu „Pobieram: Discord… N %”, potem okno instalatora Discorda (ok. 100 MB — kilka
+        minut), potem ekran logowania; zaloguj się (hasło albo kod QR z telefonu); bez internetu przy pierwszym otwarciu —
+        „Discord potrzebuje internetu przy pierwszym uruchomieniu”, po podłączeniu kabla/Wi-Fi rusza sam
+    [ ] czat, serwery, obrazki; zamknij okno (krzyżyk Discorda albo ramki K1) i otwórz znowu — nadal zalogowany, bez
+        ponownego pobierania; po restarcie K1 też
+    [ ] Zasoby: ile pamięci bierze strefa Discorda po zalogowaniu i z kanałem z obrazkami (podaj liczby — 768 MiB na start)
+    [ ] plik: „Wyślij do → Discord” z Plików (trafia do „Z K1”), plik pobrany w Discordzie — okienko „Zapisać w Pobranych?”
+        z pochodzeniem „z Discorda”; dźwięk powiadomień Discorda słychać
+Potem — nowe w 0.13.5 (mikrofon — X230 i IdeaPad; gładzik — MacBook; ładowanie — Y700):
     [ ] Ustawienia → Dźwięk → „Powiedz coś”: mówisz — pasek się rusza; źródło „Wbudowany”; włóż słuchawki z mikrofonem —
         „W słuchawkach” samo; na górnym pasku terakotowa pigułka z mikrofonem, póki próba trwa; „Zatrzymaj” — znika
     [ ] pigułka → okienko „Mikrofon”: kto słucha, „Wycisz mikrofon” (pigułka szara, przekreślona, pasek stoi); przycisk
