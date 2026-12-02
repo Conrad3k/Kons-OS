@@ -249,12 +249,14 @@ int sklep_ust_klik(int32_t x, int32_t y)
         k1_log(TAG, "aplikacje: zakładka %s", b == 0 ? "Ze Sklepu" : "Otwieranie plików");
         if (b == 1)
             aplikacje_loguj();
+        k1_apl_odswiez(&apl);
         return 1;
     }
     if (zakladka != 0 || (b = pod(x, y)) < 0)
         return 0;
     zainstalowane(nr);
     klik_karty(nr[b / P_LICZBA], b % P_LICZBA, x);
+    k1_apl_odswiez(&apl); /* the question, the box: drawn now (a setting comes back from nadzorca anyway) */
     return 1;
 }
 
