@@ -25,6 +25,13 @@
 # sprawdza katalog jeszcze raz (w teście po 20 s) — dopiero wtedy instalacja (do tej pory prośba programu testowego jest
 # odrzucana, -2). Pulpit: po instalacji aplikacja na pasku, po usunięciu — zdjęta. Na końcu okno Sklepu (opis ekranu):
 # kafelek aplikacji, „Usuń” z polem „Usuń też dane aplikacji”, „Zainstaluj” — po nazwach.
+# 0.14.0 krok 2b (ADR 0066 pkt 6): aktualizacja obrazu w tle. Serwer podaje drugi katalog (sklep-test-2.bin: obraz 2
+# aplikacji próbnej — inne bajty pliku warstwy) i znów przesuwa Date (zwłoka); K1 pobiera nowy obraz w tle do drugiego
+# miejsca w skarbcu, aplikacja dalej startuje ze starego. Serwer daje go najpierw ze zmienionym blokiem drzewa:
+# „Otwórz” w oknie Sklepu = pierwszy start nowego obrazu — VMM odrzuca drzewo (9), K1 wraca do starego obrazu (bez
+# okienka) i otwiera aplikację znowu ze starym (NEGATYWNE); potem dobry: pierwszy start, pierwszy obraz w oknie — nowy
+# zostaje, stary znika ze skarbca. Na końcu Ustawienia → Aplikacje → „Ze Sklepu”: karta aplikacji, „Pamięta”, „Usuń…”
+# z „Usuń też dane aplikacji” — po nazwach.
 # Bez KVM (emulacja QEMU, kontener) — ten sam scenariusz, wolniej. Dowody: build/testy/sklep.log.
 . "$(dirname "$0")/wspolne.sh"
 serwer_8443 # the test server's port, one test at a time — before anything of the run is touched (wspolne.sh)
@@ -34,13 +41,15 @@ mkdir -p "$TESTY"; rm -f "$TESTY"/sklep*
 CMDLINE="$(cat "$K1_REPO/jadro/cmdline")"
 OBRAZ=$K1_WYNIK/strefa-aplikacja-probna.img
 LINIA=$K1_WYNIK/strefa-aplikacja-probna.img.linia
-for f in "$OBRAZ" "$LINIA" "$K1_WYNIK/rdzen-test.squashfs" "$K1_WYNIK/strefa-baza.img"; do
+OBRAZ2=$K1_WYNIK/strefa-aplikacja-probna-2.img # 0.14.0 step 2b: its update
+for f in "$OBRAZ" "$LINIA" "$OBRAZ2" "$K1_WYNIK/rdzen-test.squashfs" "$K1_WYNIK/strefa-baza.img"; do
     [ -f "$f" ] || blad "brak $f — najpierw scripts/zbuduj.sh"
 done
 command -v openssl >/dev/null || blad "brak openssl (certyfikat serwera testowego)"
 # 0.14.0 step 2a: the catalog made at the build (zbuduj-obraz.sh) — signed with the release key when the build has it
 KATALOG=$K1_WYNIK/sklep-test.bin
-[ -f "$KATALOG" ] || blad "brak $KATALOG — najpierw scripts/zbuduj.sh"
+KATALOG2=$K1_WYNIK/sklep-test-2.bin
+[ -f "$KATALOG" ] && [ -f "$KATALOG2" ] || blad "brak $KATALOG albo $KATALOG2 — najpierw scripts/zbuduj.sh"
 EMULACJA=--emulacja
 if [ -w /dev/kvm ] && grep -qsE '^(1|Y)$' /sys/module/kvm_intel/parameters/nested /sys/module/kvm_amd/parameters/nested; then
     EMULACJA=
@@ -55,13 +64,14 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj 
     -keyout "$TESTY/sklep-klucz.pem" -out "$TESTY/sklep-cert.pem" 2>/dev/null || blad "certyfikat testowy"
 
 cat > "$K1_BUDOWA/sklep.py" <<'PY'
-import http.server, os, ssl, subprocess, sys, threading
+import http.server, os, re, ssl, subprocess, sys, threading
 sys.path.insert(0, os.environ["K1_TESTY_PY"])
 from k1qemu import Maszyna
-repo, out, limit, cmdline, znak, dane_img, obraz, linia, katalog, wersja = sys.argv[1:11]
+repo, out, limit, cmdline, znak, dane_img, obraz, linia, katalog, wersja, obraz2, katalog2 = sys.argv[1:13]
 limit = float(limit)
-emulacja = sys.argv[11:]
+emulacja = sys.argv[13:]
 KATALOG = open(katalog, "rb").read()
+KATALOG2 = open(katalog2, "rb").read()  # 0.14.0 step 2b: image 2 of the test application (an update)
 ZLY_KATALOG = KATALOG[:100] + b"\x01" + KATALOG[101:]  # a reserved byte of the header: not a catalog
 SCIEZKA_KAT = "/latest/download/k1-sklep.bin"
 SCIEZKA_OBR = f"/download/k1-v{wersja}/k1-sklep-aplikacja-probna.img"
@@ -80,8 +90,18 @@ for c in PLIK:
     suma = ((suma ^ c) * 1099511628211) & 0xFFFFFFFFFFFFFFFF
 srodek = DOBRY.find(PLIK[2 << 20:(2 << 20) + 4096])  # a data block of the file in the middle of the image
 assert srodek > 0 and srodek + 4096 <= bloki * 4096
-ODPOWIEDZI = [DOBRY, DOBRY[: bajty // 2], zmieniony(srodek + 100), zmieniony(bloki * 4096 + 40), DOBRY, DOBRY]
-dane = {"zapytania": [], "katalogi": 0, "przesun": 0}
+# 0.14.0 step 2b: image 2 — the file's bytes one more (zbuduj-obraz.sh), the same size; its sum
+DRUGI = open(obraz2, "rb").read()
+skrot2, bloki2, bajty2, _ = open(obraz2 + ".linia").read().split()
+bloki2 = int(bloki2)
+assert len(DRUGI) == int(bajty2)
+suma2 = 1469598103934665603
+for c in PLIK:
+    suma2 = ((suma2 ^ ((c + 1) % 251)) * 1099511628211) & 0xFFFFFFFFFFFFFFFF
+DRUGI_ZLE_DRZEWO = DRUGI[:bloki2 * 4096 + 40] + bytes([DRUGI[bloki2 * 4096 + 40] ^ 0x5A]) + DRUGI[bloki2 * 4096 + 41:]
+ODPOWIEDZI = [DOBRY, DOBRY[: bajty // 2], zmieniony(srodek + 100), zmieniony(bloki * 4096 + 40), DOBRY, DOBRY,
+              DRUGI_ZLE_DRZEWO, DRUGI]
+dane = {"zapytania": [], "katalogi": 0, "przesun": 0, "katalog2": 0}
 
 class Serwer(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a):
@@ -95,6 +115,11 @@ class Serwer(http.server.BaseHTTPRequestHandler):
             b = ZLY_KATALOG if dane["katalogi"] == 1 else KATALOG
             if dane["katalogi"] == 3:
                 dane["przesun"] = 25 * 60
+            if dane["katalog2"]:      # step 2b: the second catalog — its image's waiting is over at its 2nd download
+                dane["katalog2"] += 1
+                b = KATALOG2
+                if dane["katalog2"] == 3:
+                    dane["przesun"] = 50 * 60
         else:
             n = len(dane["zapytania"])
             dane["zapytania"].append(self.path)
@@ -149,7 +174,8 @@ sprawdz("instalacja: strefa pobierania pobiera obraz, nadzorca zapisuje go w ska
 sprawdz("pulpit: zainstalowana aplikacja w menu Start i na pasku (D2)",
         czekaj(r"K1-GUI: sklep: zainstalowana aplikacja na pasku", czas=60))
 sprawdz("start: VMM sprawdza linię obrazu i całe drzewo skrótów ze skarbca",
-        czekaj(r"K1-STREFA: warstwa ze skarbca: \d+ kawałków, drzewo sprawdzone \(%d bloków danych\)" % bloki, czas=300))
+        czekaj(r"K1-STREFA: warstwa ze skarbca: \d+ kawałków, drzewo sprawdzone \(%d bloków danych, miejsce 0\)" % bloki,
+               czas=300))
 m = czekaj(r"K1-GOSC: aplikacja próbna: warstwa przeczytana — (\d+) bajtów, suma ([0-9a-f]{16})", czas=600)
 sprawdz("gość: warstwa nałożona na obraz bazowy, plik warstwy przeczytany w całości — suma zgodna z plikiem",
         m is not None and int(m.group(1)) == len(PLIK) and int(m.group(2), 16) == suma and
@@ -207,20 +233,108 @@ sprawdz("okno Sklepu: „Zainstaluj” — pobranie, zapis w skarbcu, aplikacja 
         czekaj(r"K1-GUI: sklep: zainstalowana aplikacja na pasku", od=4, czas=60) and
         q.czekaj_na_element("Sklep", "Otwórz", czas=60) is not None)
 q.zrzut("sklep-okno")
-sprawdz("serwer: obraz aplikacji 6 razy, katalog co najmniej 3 razy",
-        dane["zapytania"] == [SCIEZKA_OBR] * 6 and dane["katalogi"] >= 3, f"{dane['zapytania']} {dane['katalogi']}")
+# 0.14.0 step 2b: the update in the background, the first start of the new image, the way back
+OKNO_STREFY = r"K1-EKRAN: okno (\d+) \(strefa\) (\d+)x(\d+) w (\d+),(\d+)"
+PASEK = r"K1-EKRAN: strefa: pasek okna {} \(minimalizuj \d+,\d+, maksymalizuj \d+,\d+, zamknij (\d+),(\d+)\)"
+KONIEC_6 = r"K1-NADZORCA: strefa 6: pamięć klatki — szczyt"  # every end of its VMM
+MIEJSCE = r"K1-STREFA: warstwa ze skarbca: \d+ kawałków, drzewo sprawdzone \({} bloków danych, miejsce {}\)"
+PROBA = r"K1-NADZORCA: sklep: Aplikacja próbna — pierwszy start nowego obrazu"
+
+
+def otworz():  # "Otwórz" in the Sklep window: the application's window line (ekran's number, size, place) or None
+    n = q.ile(OKNO_STREFY)
+    q.klik_w("Sklep", "Otwórz", czas=120)
+    return czekaj(OKNO_STREFY, od=n, czas=600)
+
+
+def ostatnie_okno():  # the newest window of a zone ekran logged (the log may be ahead of a count taken a moment ago)
+    m = list(re.finditer(OKNO_STREFY, q.tekst()))
+    return m[-1] if m else None
+
+
+def zamknij(o):  # the pointer into its picture, then onto its bar (ekran logs its buttons): "zamknij"; its VMM ends
+    if o is None:
+        return False
+    nr, w_, x, y = int(o.group(1)), int(o.group(2)), int(o.group(4)), int(o.group(5))
+    n, k = q.ile(PASEK.format(nr)), q.ile(KONIEC_6)
+    q.idz(x + w_ // 2, y + 60)
+    q.idz(x + w_ // 2, y - 20)
+    p = czekaj(PASEK.format(nr), od=n, czas=60)
+    if p:
+        q.klik(int(p.group(1)), int(p.group(2)))
+    return p is not None and czekaj(KONIEC_6, od=k, czas=300) is not None
+
+
+dane["katalog2"] = 1
+okienka_9 = q.ile(r"K1-GUI: strefa 6 zamknęła się \(powód 9\): okienko")
+m0 = q.ile(MIEJSCE.format(bloki, 0))
+sprawdz("aktualizacja: drugi katalog ma nowy obraz — czeka (zwłoka), potem K1 pobiera go w tle do drugiego miejsca",
+        czekaj(r"K1-NADZORCA: sklep: Aplikacja próbna — nowa wersja obrazu gotowa \(aktualizacja w tle\)", czas=900) and
+        czekaj(r"K1-NADZORCA: sklep: Aplikacja próbna — nowa wersja obrazu w katalogu: pobieram ją w tle \(miejsce 1\)",
+               czas=300) and
+        czekaj(r"K1-NADZORCA: sklep: Aplikacja próbna — nowy obraz pobrany w tle", czas=limit * 0.2))
+DZIALA = r"K1-STREFA: strefa 6 \(Aplikacja próbna\): maszyna działa"
+n_dziala = q.ile(DZIALA)  # the first start of the new image never gets that far: the next one is the old image's
+q.klik_w("Sklep", "Otwórz", czas=120)  # the new image's first start: its VMM refuses the tree before the guest and its window
+wraca = czekaj(r"K1-NADZORCA: sklep: Aplikacja próbna — pierwszy start nowego obrazu nieudany \(powód 9\) — wracam do "
+               r"poprzedniego", czas=600)
+sprawdz("NEGATYWNE: pierwszy start nowego obrazu ze zmienionym drzewem — VMM go odrzuca (9), K1 wraca do starego bez okienka",
+        q.ile(PROBA + r" \(miejsce 1\)") == 1 and wraca is not None and
+        czekaj(r"K1-NADZORCA: sklep: Aplikacja próbna — nowy obraz usunięty, aplikacja zostaje przy poprzednim", czas=120) and
+        q.ile(r"K1-GUI: strefa 6 zamknęła się \(powód 9\): okienko") == okienka_9)
+sprawdz("…i otwiera aplikację znowu, ze starym obrazem (miejsce 0)",
+        czekaj(MIEJSCE.format(bloki, 0), od=m0, czas=600) and
+        czekaj(DZIALA, od=n_dziala, czas=120) and zamknij(ostatnie_okno()))
+m1 = q.ile(MIEJSCE.format(bloki2, 1))
+sprawdz("aktualizacja jeszcze raz (zły obraz nie jest odrzucony na stałe) — dobry obraz pobrany w tle",
+        czekaj(r"K1-NADZORCA: sklep: Aplikacja próbna — nowy obraz pobrany w tle", od=1, czas=limit * 0.2))
+o = otworz()
+sprawdz("pierwszy start nowego obrazu: VMM czyta drugie miejsce, pierwszy obraz w oknie — nowy obraz zostaje, stary znika",
+        czekaj(MIEJSCE.format(bloki2, 1), od=m1, czas=600) and
+        czekaj(r"K1-NADZORCA: sklep: Aplikacja próbna — nowy obraz uruchomił się \(pierwszy obraz w oknie\) — zostaje",
+               czas=600) and
+        czekaj(r"K1-NADZORCA: sklep: Aplikacja próbna — nowy obraz został, poprzedni usunięty", czas=300) and zamknij(o))
+o = otworz()
+sprawdz("następny start już bez próby — nowy obraz z miejsca 1",
+        czekaj(MIEJSCE.format(bloki2, 1), od=m1 + 1, czas=600) and q.ile(PROBA) == 3 and zamknij(o))
+# 0.14.0 step 2b: Ustawienia → Aplikacje → "Ze Sklepu" (by names)
+q.klik(*q.srodek(q.czekaj_na_element("Pasek", "Start", czas=60) or {"x": 0, "y": 0, "w": 0, "h": 0}))
+q.klik_w("Menu Start", "Ustawienia")
+for _ in range(3):  # the list may still change under the click (Bateria goes when nadzorca says there is none)
+    q.klik_w("Ustawienia", "Aplikacje", "zakladka", czas=60)
+    if q.czekaj_na(lambda: (q.element("Ustawienia", "Aplikacje", "zakladka") or {"stan": 0})["stan"] & 1, 10):
+        break
+sprawdz("Ustawienia → Aplikacje: zakładki „Ze Sklepu | Otwieranie plików”, karta zainstalowanej aplikacji",
+        q.czekaj_na_element("Ustawienia", "Ze Sklepu", czas=60) is not None and
+        q.czekaj_na_element("Ustawienia", "Usuń…", czas=60) is not None)
+q.klik_w("Ustawienia", "Pamięta")
+sprawdz("„Pamięta” — nadzorca zapamiętuje ustawienie aplikacji ze Sklepu (od następnego otwarcia)",
+        czekaj(r"K1-NADZORCA: strefa 6: pamięta \(od następnego otwarcia\)", czas=60))
+q.zrzut("sklep-ustawienia")
+q.klik_w("Ustawienia", "Usuń…")
+q.klik_w("Ustawienia", "Usuń też dane aplikacji")
+q.czekaj_na_element("Ustawienia", "Anuluj", czas=60)
+q.zrzut("sklep-ustawienia-usun")
+q.klik_w("Ustawienia", "Usuń")
+sprawdz("Ustawienia: „Usuń…” z „Usuń też dane aplikacji” — oba miejsca obrazu i dane usunięte, zakładki znikają",
+        czekaj(USUNIETY, od=4, czas=300) and czekaj(r"K1-NADZORCA: strefa 6: dane sesji usunięte", od=1, czas=60) and
+        czekaj(r"K1-USTAWIENIA: aplikacje: Aplikacja próbna usunięta", czas=60) and
+        q.czekaj_na(lambda: q.element("Ustawienia", "Ze Sklepu") is None, 60))
+sprawdz("serwer: obraz aplikacji 8 razy, katalog co najmniej 5 razy",
+        dane["zapytania"] == [SCIEZKA_OBR] * 8 and dane["katalogi"] >= 5, f"{dane['zapytania']} {dane['katalogi']}")
 t = q.tekst()
 sprawdz("K1 żyje: bez paniki jądra, zabronionych wywołań i awarii usług", "Kernel panic" not in t and
         "zabronione wywołanie" not in t and "K1-TEST: sklep: koniec scenariusza" in t)
-sprawdz("w logu K1 żadnego adresu serwera (niezmiennik 8)", "10.0.2.2" not in t and "8443" not in t)
+# the port as a number of its own: the kernel's timestamps ("[    0.844392]") may hold the same digits
+sprawdz("w logu K1 żadnego adresu serwera (niezmiennik 8)", "10.0.2.2" not in t and re.search(r"(?<![\d.])8443(?!\d)", t) is None)
 q.monitor("quit")
 qemu.wait()
 sys.exit(0 if all(q.wyniki) else 1)
 PY
 
-echo "[k1] test aplikacji ze Sklepu (0.14.0 krok 1b): obraz w skarbcu, drzewo skrótów w VMM-ie, zgody z wiersza"
+echo "[k1] test aplikacji ze Sklepu (0.14.0 krok 1b–2b): obraz w skarbcu, drzewo skrótów w VMM-ie, zgody z wiersza, aktualizacja"
 r=0
 K1_TESTY_PY="$K1_REPO/testy/qemu" python3 -I "$K1_BUDOWA/sklep.py" "$K1_REPO" "$TESTY" "$CZAS" "$CMDLINE" "$ZNAK" "$DANE" \
-    "$OBRAZ" "$LINIA" "$KATALOG" "$K1_WERSJA" $EMULACJA || r=1
+    "$OBRAZ" "$LINIA" "$KATALOG" "$K1_WERSJA" "$OBRAZ2" "$KATALOG2" $EMULACJA || r=1
 if [ $r -eq 0 ]; then info "sklep: wszystko zaliczone"; else echo "[k1] sklep: BŁĄD (log: $TESTY/sklep.log)"; fi
 exit $r

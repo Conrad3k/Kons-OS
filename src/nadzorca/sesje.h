@@ -30,15 +30,23 @@ struct sesja {
     int trwalosc;                     /* K1_STALA / K1_JEDNORAZOWA */
     int grafika;                      /* 1: fast graphics and films with the card (where the card can) */
     int mikrofon;                     /* 0.13.5 step 2: 1 its pages may hear the microphone (the browser asks too) */
-    char nazwa[K1_STREFA_NAZWA_MAKS]; /* zero padded; "" for a zone without a session (the test zone) */
+    char nazwa[K1_STREFA_NAZWA_MAKS]; /* zero padded; "" for a zone without a session (the test zone, the Sklep's) */
 };
+
+/* 0.14.0 step 2b (ADR 0066 pkt 6): a zone has settings — a browser's session (a name) or an application from the Sklep
+ * (no name: Ustawienia → Aplikacje sets whether it remembers and its fast graphics). */
+static inline int sesja_jest(int nr)
+{
+    const struct k1_strefa_opis *z = nr >= 1 && nr <= K1_STREFY_MAKS ? k1_strefa(nr) : NULL;
+    return z != NULL && (z->sesja[0] != '\0' || z->zrodlo == K1_OBRAZ_SKLEP);
+}
 
 /* The defaults of every zone (index = its number; 0 unused): from its row of K1_STREFY. */
 void sesje_domyslne(struct sesja s[K1_STREFY_MAKS + 1]);
 /* The saved bytes over `s` (the defaults already there): how many entries were taken, or -1 (an unknown format —
  * nothing changes). */
 int sesje_czytaj(const uint8_t *buf, size_t n, struct sesja s[K1_STREFY_MAKS + 1]);
-/* The bytes to save (the zones with a session); their length. */
+/* The bytes to save (the zones with settings: sesja_jest); their length. */
 size_t sesje_zapisz(const struct sesja s[K1_STREFY_MAKS + 1], uint8_t *buf, size_t maks);
 
 #endif

@@ -264,6 +264,12 @@ obrazu `K1_OB_OBRAZ_SKROT`. Pisze je tylko nadzorca (`sklep.c`, kanał obrazu), 
   zablokowany albo psujący się skarbiec to nie zły obraz — gość dostaje błąd odczytu, obraz zostaje;
 - urządzenie to ta sama `WARSTWA` (`k1-strefa-warstwa`), gość kładzie ją na obraz bazowy jak warstwę przeglądarki.
 
+**Dwa miejsca obrazu (0.14.0 krok 2b, ADR 0066 pkt 6):** skarbiec może trzymać dwa obrazy jednej aplikacji — ten, z którym
+startuje, i **nowy obraz** pobrany w tle (miejsce m: obiekty `k1_ob_obrazu(m, i)`, linia `k1_ob_obrazu(m, K1_OBRAZ_KAWALKI)`).
+VMM czyta to miejsce, którego linia jest linią od K1 (fd 12) — który obraz, wybiera nadzorca linią, którą daje; w logu
+„drzewo sprawdzone (… bloków danych, miejsce m)”. Pierwszy obraz gościa w oknie VMM zgłasza nadzorcy
+(`STREFA_OBRAZ_W_OKNIE`): przy pierwszym starcie nowego obrazu to znak, że jest dobry.
+
 ## Przeglądarka (0.10.0 krok 2, ADR 0043)
 Wiersze `K1_STREFY` „Ogólna” (szałwia, w menu Start jako „Przeglądarka”), „Bank” (łupek), „Prywatna” (wrzos): obraz
 przeglądarki — od 0.10.9 krok 4 poza rdzeniem (ADR 0050): w miejscu A/B zaraz za k1.efi, z drzewem dm-verity; w rdzeniu
@@ -458,6 +464,7 @@ Popupów gui o tej strefie nie ma (nadzorca `zglos` ją pomija). Cała droga: `d
 | `STREFY_STAN` | nadzorca → gui (fd 5), Ustawienia (fd 4), ekran (kanał sterujący) | krok 5: `a` bity stref, które pamiętają (bit nr−1), `b` = 1 komputer ma wirtualizację, `c` = 1 dane K1 na dysku (bez tego `a` = 0), `d` bity stref, które działają, `e` (0.10.2 krok 1) bity stref, które **zamykają się** w tle (tylko działające: `e` ⊆ `d`) |
 | `DZWIEK_KANAL` (0.12.0 krok 3) | nadzorca → VMM (fd 7, + 1 deskryptor) | wszystko 0 — kanał do usługi dźwięku (klient `STREFA` z numerem strefy; od nowa po restarcie usługi); tylko strefy z oknem (`dzwiek.md`) |
 | `STREFA_ZAMYKA` (0.10.2 krok 1) | VMM → nadzorca (fd 7) | obiekt 0, reszta 0 — użytkownik zamknął strefę: okna już nie ma, maszyna kończy się w tle |
+| `STREFA_OBRAZ_W_OKNIE` (0.14.0 krok 2b) | VMM → nadzorca (fd 7) | obiekt 0, reszta 0 — raz: pierwszy obraz gościa jest w oknie (`okno.c`); dla aplikacji ze Sklepu, która wystartowała z **nowym obrazem**, nadzorca uznaje go wtedy za dobry (`sklep_obrazy.c`, ADR 0066 pkt 6) |
 | `STREFA_ZAMKNIJ` (0.10.2 krok 1) | nadzorca → VMM (fd 7) | obiekt = strefa, reszta 0 — zamknij się jak po „zamknij” na pasku (K1 się wyłącza albo uruchamia ponownie: nadzorca czeka na strefy) |
 | `STREFA_NAZWA` | nadzorca → gui, Ustawienia, ekran; Ustawienia → nadzorca (nowa nazwa) | krok 5: obiekt = strefa, `a`…`e` = nazwa sesji, 20 bajtów UTF-8 dopełnione zerami (`k1_strefa_nazwa_dobra`: bez znaków sterujących, niewidocznych i zmieniających kierunek, bez spacji na brzegach); nigdy w logu |
 | `STREFA_TRWALOSC` | Ustawienia → nadzorca | krok 5: obiekt = strefa, `a` = `K1_STALA` / `K1_JEDNORAZOWA` (od następnego otwarcia), reszta 0 |

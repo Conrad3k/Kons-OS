@@ -64,8 +64,9 @@ int bateria_odbierz(void)
         }
         if (w == K1_ODB_JEST && (k.typ == K1_KOM_STREFY_STAN || k.typ == K1_KOM_STREFA_NAZWA ||
                                  k.typ == K1_KOM_STREFA_WYCZYSZCZONO || k.typ == K1_KOM_FILMY_KARTA ||
-                                 k.typ == K1_KOM_POSR_KARTA || k.typ == K1_KOM_STREFY_GRAFIKA)) {
+                                 k.typ == K1_KOM_POSR_KARTA || k.typ == K1_KOM_STREFY_GRAFIKA || k.typ == K1_KOM_SKLEP_STAN)) {
             przegladarka_odbierz(&k); /* 0.10.0 step 5: the browser's sessions (przegladarka.c) */
+            sklep_ust_odbierz(&k);    /* 0.14.0 step 2b: the applications from the Sklep (aplikacje_sklep.c) */
             zmiana = 1;
             continue;
         }

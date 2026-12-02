@@ -734,8 +734,11 @@ enum k1_komunikat_typ {
                                     * left 0..20, else 0, e=K1_SKLEP_BL_* what went wrong with its last job (0: nothing) */
     K1_KOM_SKLEP_KATALOG = 257,    /* to the Sklep window only: obiekt=0, a=K1_SKLEP_KAT_* the catalog, b=1 K1 has a network,
                                     * c..e=0 */
+    /* 0.14.0 step 2b (ADR 0066 pkt 6): the VMM → nadzorca (its fd 7, K1_KIER_DO_NADZORCY), once — the guest's first
+     * picture is in the window: a new image of an application from the Sklep started well (the old one may go) */
+    K1_KOM_STREFA_OBRAZ_W_OKNIE = 258, /* obiekt=0, all 0 */
 };
-#define K1_KOM_TYP_MAKS K1_KOM_SKLEP_KATALOG /* the highest type in use (the checks: test_komunikat) */
+#define K1_KOM_TYP_MAKS K1_KOM_STREFA_OBRAZ_W_OKNIE /* the highest type in use (the checks: test_komunikat) */
 
 /* What happened to the connection (SIEC_WIFI_ZDARZENIE a). */
 enum k1_wifi_zdarzenie {
@@ -942,12 +945,25 @@ _Static_assert(K1_TAPETY < K1_TAPETA_ZDJECIE, "k1_komunikat: the photo wallpaper
 #define K1_OBRAZ_KAWALEK (1u << 20) /* = K1_SKARB_MAKS */
 #define K1_OBRAZ_KAWALKI 1024u /* 1 GiB: K1_OBRAZ_STREFY_MAKS */
 #define K1_OB_OBRAZ_SKROT (K1_OB_OBRAZ + K1_OBRAZ_KAWALKI)
+/* 0.14.0 step 2b (ADR 0066 pkt 6): two places for an application's image — the one it runs and a new one downloaded in
+ * the background, which replaces it only after its first good start. Place m holds the objects
+ * k1_ob_obrazu(m, i): pieces i < K1_OBRAZ_KAWALKI, then its line (i = K1_OBRAZ_KAWALKI; place 0's line is
+ * K1_OB_OBRAZ_SKROT, as since step 1b). K1_OB_OBRAZ_NOWY (1 byte: 0 or 1) names the place of the new image while it is
+ * downloaded and tried; without it the place with a line is the image. */
+#define K1_OBRAZ_MIEJSCA 2u
+#define K1_OB_OBRAZ_MIEJSCE (K1_OBRAZ_KAWALKI + 1u) /* objects of one place */
+#define K1_OB_OBRAZ_NOWY (K1_OB_OBRAZ + K1_OBRAZ_MIEJSCA * K1_OB_OBRAZ_MIEJSCE)
+#define K1_OB_OBRAZ_KONIEC K1_OB_OBRAZ_NOWY /* the last object of an image */
+static inline uint32_t k1_ob_obrazu(unsigned miejsce, uint32_t i)
+{
+    return K1_OB_OBRAZ + miejsce * K1_OB_OBRAZ_MIEJSCE + i;
+}
 #define K1_SKARB_KL_OBRAZ 1 /* SKARB_KLIENT e: nadzorca's channel that writes the images of this zone's owner */
-/* An object id a client may name: 1..K1_OB_MAKS, a piece of a zone's disk, or a piece (and the line) of its image. */
+/* An object id a client may name: 1..K1_OB_MAKS, a piece of a zone's disk, or an object of its image (both places). */
 static inline int k1_ob_poprawny(uint32_t ob)
 {
     return (ob >= 1 && ob <= K1_OB_MAKS) || (ob >= K1_OB_DYSK && ob - K1_OB_DYSK < K1_STREFA_DYSK_KAWALKI) ||
-           (ob >= K1_OB_OBRAZ && ob <= K1_OB_OBRAZ_SKROT);
+           (ob >= K1_OB_OBRAZ && ob <= K1_OB_OBRAZ_KONIEC);
 }
 #define K1_SKARB_MAKS (1 << 20)   /* bytes in one object (Blob Vault limit) */
 /* The most bytes object `ob` may have: a piece of a zone's disk K1_STREFA_DYSK_KAWALEK, else K1_SKARB_MAKS (a piece of

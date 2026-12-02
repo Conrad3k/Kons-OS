@@ -8,8 +8,10 @@
 #   (b) przeglądarka: scripts/odswiez-strefe.py (podpis InRelease Debiana) → strefy/baza.txt (obraz bazowy stref, od
 #       0.14.0 krok 1) i strefy/przegladarka.txt (warstwa przeglądarki);
 #   (c) coś nowego → VERSION +1 PATCH, wpis w CHANGELOG.md ze znacznikiem robota (K1 pokazuje swoje stałe zdanie, D13).
-# Zmienia wyłącznie: jadro/wersja.env, strefy/baza.txt, strefy/przegladarka.txt, VERSION, CHANGELOG.md (robot.yml to
-# sprawdza, T8).
+#   (b2) aplikacje ze Sklepu (0.14.0 krok 2b): tabela warstwy każdej (strefy/<aplikacja>.txt — lista APLIKACJE w
+#       odswiez-strefe.py) osobno; błąd jednej → aplikacje_blad=1 i build/robot-aplikacje.md (Issue), reszta idzie dalej;
+# Zmienia wyłącznie: jadro/wersja.env, strefy/baza.txt, strefy/przegladarka.txt, tabele aplikacji ze Sklepu
+# (strefy/<aplikacja>.txt), VERSION, CHANGELOG.md (robot.yml to sprawdza, T8).
 # Wynik (dla robot.yml, także w $GITHUB_OUTPUT, gdy jest): co=nic|zmiana|pytanie, tytul=…, galaz=…, a przy „pytanie”
 # plik build/robot-pytanie.md (treść Issue: czego robot nie umie rozstrzygnąć sam). Kod ≠ 0: błąd źródła (zła suma,
 # zły podpis) — robot.yml zakłada Issue.
@@ -104,7 +106,10 @@ fi
 # --- (b) the browser's packages: the base image's and the browser layer's tables (0.14.0 step 1) ---
 cp strefy/baza.txt "$T/baza.txt"
 cp strefy/przegladarka.txt "$T/przegladarka.txt"
-python3 -I scripts/odswiez-strefe.py >/dev/null
+APLIKACJE=$(python3 -I scripts/odswiez-strefe.py --aplikacje)
+for a in $APLIKACJE; do cp "strefy/$a.txt" "$T/$a.txt"; done
+: > "$T/bledy-aplikacji.txt"
+python3 -I scripts/odswiez-strefe.py --bledy-aplikacji "$T/bledy-aplikacji.txt" >/dev/null
 pakiety() { cat "$1/baza.txt" "$1/przegladarka.txt" | grep -v '^#' | LC_ALL=C sort; }
 if diff <(pakiety "$T") <(pakiety strefy) >/dev/null 2>&1; then
     cp "$T/baza.txt" "$T/przegladarka.txt" strefy/ # only the snapshot lines moved: nothing new
@@ -120,6 +125,29 @@ else
         OPISY="${OPISY:+$OPISY
 }- **Przeglądarka:** biblioteki z Debiana 13 — poprawki bezpieczeństwa (pakietów zmienionych: $N)."
     fi
+fi
+
+# --- (b2) the applications from the Sklep (0.14.0 step 2b, ADR 0064 pkt 6, ADR 0066 pkt 6): each layer's table on its
+# own — a change is a line of the release (the release builds the images from the tables, the catalog names them, K1
+# downloads them in the background); an error of one is an Issue with its name and stops nothing else ---
+for a in $APLIKACJE; do
+    if diff <(grep -v '^#' "$T/$a.txt" | LC_ALL=C sort) <(grep -v '^#' "strefy/$a.txt" | LC_ALL=C sort) >/dev/null 2>&1; then
+        cp "$T/$a.txt" strefy/ # only the snapshot line moved
+    else
+        N=$(diff <(grep -v '^#' "$T/$a.txt" | LC_ALL=C sort) <(grep -v '^#' "strefy/$a.txt" | LC_ALL=C sort) | grep -c '^>' || true)
+        ZMIANY="${ZMIANY:+$ZMIANY-}$a"
+        OPISY="${OPISY:+$OPISY
+}- **Aplikacja ze Sklepu ($a):** biblioteki z Debiana 13 — poprawki bezpieczeństwa, nowy obraz w Sklepie (pakietów zmienionych: $N)."
+    fi
+done
+if [ -s "$T/bledy-aplikacji.txt" ]; then
+    wyjscie "aplikacje_blad=1"
+    wyjscie "aplikacje_tytul=Robot: tabela aplikacji ze Sklepu nie odświeżona — $(cut -f1 "$T/bledy-aplikacji.txt" | paste -sd ',' | sed 's/,/, /g')"
+    { echo "Robot nie odświeżył tabeli pakietów tych aplikacji ze Sklepu (ADR 0064 pkt 6 — reszta wydania idzie dalej, ich tabele"
+      echo "zostały bez zmian):"; echo
+      while IFS=$'\t' read -r a powod; do echo "- \`strefy/$a.txt\`: $powod"; done < "$T/bledy-aplikacji.txt"
+      echo; echo "Co zrobić: sprawdzić korzenie aplikacji w \`scripts/odswiez-strefe.py\` (APLIKACJE) i paczkę w Debianie 13."
+    } > build/robot-aplikacje.md
 fi
 
 # --- (c) a new PATCH version ---

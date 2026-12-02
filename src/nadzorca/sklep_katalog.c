@@ -11,8 +11,9 @@
  *   - an entry for a zone that is not a row with zrodlo SKLEP in this K1 is skipped; an image built for another base image
  *     (T6: the catalog's base hash against /rdzen/strefy/baza.skrot) waits for an update of K1 (INNA_BAZA).
  * The test image checks by itself only with the disk "k1-test-sklep" (scripts/test-sklep.sh: the test server; the zone in
- * test mode, a developer build takes the catalog unsigned). What K1 saw is kept in memory: after a restart an image that
- * is not installed yet waits again. Part of nadzorca. */
+ * test mode, a developer build takes the catalog unsigned; a check every CO_ILE_TEST s). What K1 saw is kept in memory:
+ * after a restart an image that is not installed yet (or a new image of an installed application — step 2b, the update
+ * in the background: sklep_obrazy.c) waits again. Part of nadzorca. */
 #include "nadzorca.h"
 
 #include <sys/socket.h>
@@ -24,6 +25,7 @@
 #define KAT_CEL "latest/download/" K1_SKLEP_PLIK
 #define PO_SIECI 60.0
 #define CO_ILE (6.0 * 3600)
+#define CO_ILE_TEST 60.0           /* step 2b: the test of the Sklep — a new catalog (an update) within a minute */
 #define SWIEZY (10.0 * 60)         /* the window opened: a check when the last one is older */
 #define WAZNY (24.0 * 3600)        /* "Zainstaluj" with a catalog accepted at most this long ago */
 #define POTWIERDZ_PO (K1_OGL_ZWLOKA + 60.0)
@@ -181,12 +183,16 @@ static void zwloki(void)
         const struct k1_sklep_wpis *w = wpis(nr);
         if (k1_strefa(nr)->zrodlo != K1_OBRAZ_SKLEP)
             continue;
+        int ten_sam = w != NULL && strcmp(w->linia, sklep_apl[nr].linia) == 0; /* step 2b: installed — an update? */
         k1_sklep_zwloka(&zw[nr], w != NULL ? w->linia : NULL, kat_czas);
-        if (w != NULL && !zw[nr].potwierdzone && !sklep_apl[nr].linia[0])
+        if (w != NULL && !zw[nr].potwierdzone && !ten_sam)
             czeka = 1;
         k1_log(TAG, "sklep: %s — %s", k1_strefa(nr)->tytul,
                w == NULL ? "nie ma jej w katalogu" : inna_baza() ? "obraz dla innego obrazu bazowego (czeka na K1)"
-               : zw[nr].potwierdzone ? "obraz gotowy do instalacji" : "nowy obraz czeka (zwłoka wydania)");
+               : ten_sam ? "zainstalowany obraz jest aktualny"
+               : zw[nr].potwierdzone ? (sklep_apl[nr].linia[0] ? "nowa wersja obrazu gotowa (aktualizacja w tle)"
+                                                              : "obraz gotowy do instalacji")
+                                     : "nowy obraz czeka (zwłoka wydania)");
     }
     potwierdz = czeka ? k1_teraz() + (sklep_test == 1 ? POTWIERDZ_TEST : POTWIERDZ_PO) : -1;
 }
@@ -228,7 +234,6 @@ void sklep_katalog_okresowe(double t)
         if (sklep_test)
             k1_log(TAG, "sklep: test Sklepu (dysk %s)", ZNAK_TESTU);
     }
-    sklep_spis(); /* once: what skarbiec holds (sklep.c) */
     siec = siec_dla_stref(&a, &p, &r, &d);
     if (siec && siec_od < 0)
         siec_od = t, nastepne = nastepne >= 0 && nastepne < t + PO_SIECI ? nastepne : t + PO_SIECI;
@@ -246,7 +251,7 @@ void sklep_katalog_okresowe(double t)
     if (!siec || zajete() || (access(TEST, X_OK) == 0 && sklep_test != 1))
         return;
     if (nastepne >= 0 && t >= nastepne) {
-        nastepne = t + CO_ILE;
+        nastepne = t + (sklep_test == 1 ? CO_ILE_TEST : CO_ILE);
         zacznij();
     } else if (potwierdz >= 0 && t >= potwierdz) {
         potwierdz = -1;

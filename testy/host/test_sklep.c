@@ -170,8 +170,33 @@ static void zwloka(void)
     EXPECT(k1_sklep_zwloka(&z, LINIA_B, 9600) == 0 && z.widziane == 9600); /* back: waits from the start */
 }
 
+/* 0.14.0 step 2b: the two places after a start — every state a stopped job can leave (the order of sklep_obrazy.c). */
+static int miejsca(int l0, int l1, int nowy, int biezace, int nowe, int s0, int s1, int znacznik)
+{
+    const int l[2] = { l0, l1 };
+    struct k1_sklep_miejsca m;
+    k1_sklep_miejsca(l, nowy, &m);
+    return m.biezace == biezace && m.nowe == nowe && m.sprzatac[0] == s0 && m.sprzatac[1] == s1 && m.znacznik == znacznik;
+}
+
+static void dwa_miejsca(void)
+{
+    EXPECT(miejsca(0, 0, -1, -1, -1, 1, 1, 0)); /* not installed: whatever pieces there are, go */
+    EXPECT(miejsca(1, 0, -1, 0, -1, 0, 1, 0));  /* installed in place 0: the other place is tidied */
+    EXPECT(miejsca(0, 1, -1, 1, -1, 1, 0, 0));  /* after a switch it runs from place 1 */
+    EXPECT(miejsca(1, 1, -1, 0, -1, 0, 1, 0));  /* NEGATIVE: two lines and no mark (never left) — place 0's stays */
+    EXPECT(miejsca(1, 1, 1, 0, 1, 0, 0, 0));    /* an update downloaded into place 1: waits for its first start */
+    EXPECT(miejsca(1, 1, 0, 1, 0, 0, 0, 0));    /* …into place 0, the application running from place 1 */
+    EXPECT(miejsca(1, 0, 1, 0, -1, 0, 1, 1));   /* the download into place 1 stopped (or a rollback after its line) */
+    EXPECT(miejsca(0, 1, 1, 1, -1, 1, 0, 1));   /* the switch stopped after the old line went: the new one is it */
+    EXPECT(miejsca(0, 0, 1, -1, -1, 1, 1, 1));  /* NEGATIVE: a mark and no line at all */
+    EXPECT(miejsca(1, 0, 2, 0, -1, 0, 1, 1));   /* NEGATIVE: a mark of no place — deleted */
+    EXPECT(miejsca(0, 0, 2, -1, -1, 1, 1, 1));
+}
+
 int main(void)
 {
+    dwa_miejsca();
     klucze();
     czytanie();
     negatywne();

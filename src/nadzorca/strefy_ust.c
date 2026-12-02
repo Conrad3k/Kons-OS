@@ -8,7 +8,8 @@
  * (STREFA_TRWALOSC, STREFA_NAZWA — from the zone's next start) or for "Wyczyść dane sesji" (STREFA_WYCZYSC: skarbiec
  * deletes the pieces of its disk, never while it runs). A zone remembers only when the vault is on a disk (K1-DANE):
  * with the data in memory every zone forgets. Until the saved sessions are read, every zone forgets (a session the
- * user made forget must never write a disk). Part of nadzorca (see main.c). */
+ * user made forget must never write a disk). 0.14.0 step 2b: an application from the Sklep has the same settings, without
+ * a name (sesja_jest — Ustawienia → Aplikacje). Part of nadzorca (see main.c). */
 #include "nadzorca.h"
 #include "sesje.h"
 
@@ -61,13 +62,13 @@ static int32_t bity(int jakie)
 
 int sesja_grafika(int nr)
 {
-    return nr >= 1 && nr <= K1_STREFY_MAKS && ses[nr].nazwa[0] != '\0' && ses[nr].grafika;
+    return sesja_jest(nr) && ses[nr].grafika;
 }
 
 /* 0.13.5 step 2 (ADR 0065, D1: A): the session's switch "Mikrofon" — its pages may hear the microphone (from its start) */
 int sesja_mikrofon(int nr)
 {
-    return nr >= 1 && nr <= K1_STREFY_MAKS && ses[nr].nazwa[0] != '\0' && ses[nr].mikrofon;
+    return sesja_jest(nr) && ses[nr].mikrofon;
 }
 
 static void zapisz(void)
@@ -202,7 +203,9 @@ void strefa_dane_usun(int nr)
 void sesje_prosba(const struct k1_komunikat *k, int z_testu)
 {
     int nr = (int)k->obiekt; /* 1..K1_STREFY_MAKS: checked by k1_komunikat_sprawdz */
-    if (ses[nr].nazwa[0] == '\0') { /* the test zone: no session to set (it may be cleared — by the test program) */
+    if (!sesja_jest(nr) || (k->typ == K1_KOM_STREFA_NAZWA && ses[nr].nazwa[0] == '\0')) {
+        /* the test zone: no session to set (it may be cleared — by the test program); an application from the Sklep
+         * (0.14.0 step 2b) has settings but no name */
         if (k->typ == K1_KOM_STREFA_WYCZYSC && z_testu)
             wyczysc(nr, 2);
         return;

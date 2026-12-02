@@ -66,7 +66,7 @@ jobs:
         run: |
           stop() { echo "$1"; echo "stop=1" >> "$GITHUB_OUTPUT"; exit 0; }
           for n in $(gh pr list --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("robot/") | not) | .number'); do
-            if gh pr diff "$n" --name-only | grep -qxE 'VERSION|jadro/wersja.env|strefy/baza.txt|strefy/przegladarka.txt'; then
+            if gh pr diff "$n" --name-only | grep -qxE 'VERSION|jadro/wersja.env|strefy/[a-z0-9-]+\.txt'; then
               stop "czekam na wydanie ludzi (PR #$n zmienia VERSION, jądro albo pakiety strefy)"
             fi
           done
@@ -103,7 +103,7 @@ jobs:
           cp build/k/.config build/wynik/jadro.config
           cp build/s/.config build/wynik/strefa-jadro.config
 
-      - name: Co nowego (jądro, przeglądarka)
+      - name: Co nowego (jądro, przeglądarka, aplikacje ze Sklepu)
         id: co
         if: steps.start.outputs.stop != '1'
         run: scripts/robot.sh
@@ -118,11 +118,22 @@ jobs:
             gh issue create --label robot --title "$TYTUL" --body-file build/robot-pytanie.md
           fi
 
+      # 0.14.0 step 2b (ADR 0064 pkt 6): an application's table the robot could not refresh — an Issue with its name; the
+      # kernel and the browser go on (its table stays as it was)
+      - name: Issue, gdy robot nie umie przy aplikacji ze Sklepu
+        if: steps.co.outputs.aplikacje_blad == '1'
+        env:
+          TYTUL: ${{ steps.co.outputs.aplikacje_tytul }}
+        run: |
+          if [ "$(gh issue list --state open --label robot --json title --jq "[.[] | select(.title == env.TYTUL)] | length")" = 0 ]; then
+            gh issue create --label robot --title "$TYTUL" --body-file build/robot-aplikacje.md
+          fi
+
       # T8: the robot changes numbers and sums only — any other file stops it
       - name: Tylko pliki z listy (T8)
         if: steps.co.outputs.co == 'zmiana' || steps.co.outputs.co == 'pytanie-i-zmiana'
         run: |
-          inne=$(git status --porcelain | awk '{print $2}' | grep -vxE 'jadro/wersja.env|strefy/baza.txt|strefy/przegladarka.txt|VERSION|CHANGELOG.md' || true)
+          inne=$(git status --porcelain | awk '{print $2}' | grep -vxE 'jadro/wersja.env|strefy/[a-z0-9-]+\.txt|VERSION|CHANGELOG.md' || true)
           if [ -n "$inne" ]; then echo "robot zmienił pliki spoza listy: $inne"; exit 1; fi
 
       - name: PR robota

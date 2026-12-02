@@ -84,4 +84,14 @@ int k1_sklep_zwloka(struct k1_sklep_zwloka *z, const char *linia, uint64_t teraz
 /* Seconds left of the waiting at `teraz` (0: none left or nothing waits). */
 uint64_t k1_sklep_zwloka_zostalo(const struct k1_sklep_zwloka *z, uint64_t teraz);
 
+/* 0.14.0 step 2b (ADR 0066 pkt 6): the two places of an application's image as skarbiec holds them after a start —
+ * `linia[m]` 1: place m has its line, `nowy` the place K1_OB_OBRAZ_NOWY names (-1: none). Which image the application
+ * runs (biezace, -1: not installed), which new one waits for its first start (nowe, -1: none) and what is left over to
+ * delete (the pieces of a place — sprzatac[m] — and the mark): a download, a switch or a deletion stopped half-way. */
+struct k1_sklep_miejsca {
+    int biezace, nowe;
+    int sprzatac[2], znacznik; /* 1: delete place m's pieces (and its line); delete K1_OB_OBRAZ_NOWY */
+};
+void k1_sklep_miejsca(const int linia[2], int nowy, struct k1_sklep_miejsca *m);
+
 #endif

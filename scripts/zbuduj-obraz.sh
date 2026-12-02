@@ -80,12 +80,13 @@ obraz_strefy_probnej() { # $1 = plik wynikowy
 # every zone image. The image itself is served by the test server of scripts/test-sklep.sh (build/wynik/
 # strefa-aplikacja-probna.img) with the catalog of the Sklep that names its line (strefa-aplikacja-probna.img.linia;
 # 0.14.0 step 2a: the test server's catalog — until step 1b the line was in the test core). Reproducible as the others.
-warstwa_aplikacji_probnej() { # $1 = plik wynikowy
+# 0.14.0 step 2b: $2 = the version of the test image (1, 2 — an update: the bytes (i*7 + i/4096 + version-1) mod 251)
+warstwa_aplikacji_probnej() { # $1 = plik wynikowy, $2 = wersja obrazu
     d=$K1_BUDOWA/strefa-aplikacja-probna
     rm -rf "$d"; mkdir -p "$d/k1-proba"
     python3 -I -c 'import sys
-n = int(sys.argv[2]) * 1024
-open(sys.argv[1], "wb").write(bytes((i * 7 + i // 4096) % 251 for i in range(n)))' "$d/k1-proba/dane" 3072
+n, w = int(sys.argv[2]) * 1024, int(sys.argv[3]) - 1
+open(sys.argv[1], "wb").write(bytes((i * 7 + i // 4096 + w) % 251 for i in range(n)))' "$d/k1-proba/dane" 3072 "$2"
     printf 'Aplikacja próbna K1 — warstwa ze Sklepu (test).\n' > "$d/k1-proba/opis"
     chmod 0755 "$d" "$d/k1-proba"; chmod 0444 "$d/k1-proba/dane" "$d/k1-proba/opis"
     touch -h -d "@$SOURCE_DATE_EPOCH" "$d" "$d/k1-proba" "$d/k1-proba/dane" "$d/k1-proba/opis"
@@ -124,13 +125,17 @@ install -m 0555 "$K1_BUDOWA/bin/k1-test-systemu" "$K1_BUDOWA/rdzen-test/system/t
 printf '#!/rdzen/system/test-systemu --echo\n' > "$K1_BUDOWA/rdzen-test/system/skrypt-testowy"
 chmod 0555 "$K1_BUDOWA/rdzen-test/system/skrypt-testowy"
 obraz_strefy_probnej "$K1_BUDOWA/rdzen-test/strefy/probna.img"
-warstwa_aplikacji_probnej "$K1_WYNIK/strefa-aplikacja-probna.img" # 0.14.0 step 1b (its line: the catalog, step 2a)
+warstwa_aplikacji_probnej "$K1_WYNIK/strefa-aplikacja-probna.img" 1 # 0.14.0 step 1b (its line: the catalog, step 2a)
+warstwa_aplikacji_probnej "$K1_WYNIK/strefa-aplikacja-probna-2.img" 2 # step 2b: its update (the second catalog)
 # 0.14.0 step 2a: the test server's catalog of the Sklep (scripts/test-sklep.sh) — made here, at the build, signed with the
 # release key when the build has it (CI: the key is in the build's step only, and a K1 with the key takes nothing
 # unsigned); the test application and zone 9 (no such row: skipped). Signed at the build's time, as the announcement.
 "$K1_BUDOWA/obj/wydanie" sklep "$K1_WERSJA" "$K1_WYNIK/strefa-baza.skrot" "$SOURCE_DATE_EPOCH" \
     "$K1_WYNIK/sklep-test.bin" 6 "$K1_WYNIK/strefa-aplikacja-probna.img.linia" 9 "$K1_WYNIK/strefa-aplikacja-probna.img.linia" \
     >/dev/null || blad "katalog Sklepu dla testu"
+"$K1_BUDOWA/obj/wydanie" sklep "$K1_WERSJA" "$K1_WYNIK/strefa-baza.skrot" "$SOURCE_DATE_EPOCH" \
+    "$K1_WYNIK/sklep-test-2.bin" 6 "$K1_WYNIK/strefa-aplikacja-probna-2.img.linia" \
+    >/dev/null || blad "drugi katalog Sklepu dla testu (aktualizacja obrazu, krok 2b)"
 squashfs "$K1_BUDOWA/rdzen-test" "$K1_WYNIK/rdzen-test.squashfs"
 
 cp "$K1_REPO/jadro/cmdline" "$K1_WYNIK/cmdline"

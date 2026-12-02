@@ -28,7 +28,7 @@ int sesje_czytaj(const uint8_t *buf, size_t n, struct sesja s[K1_STREFY_MAKS + 1
         uint32_t nr = k1_c32(w), t = k1_c32(w + 4), cechy = z2 ? k1_c32(w + 8) : 0;
         char nazwa[K1_STREFA_NAZWA_MAKS];
         memcpy(nazwa, w + (z2 ? 12 : 8), sizeof nazwa);
-        if (nr < 1 || nr > K1_STREFY_MAKS || s[nr].nazwa[0] == '\0') /* unknown, or a zone without a session */
+        if (nr < 1 || nr > K1_STREFY_MAKS || !sesja_jest((int)nr)) /* unknown, or a zone without settings */
             continue;
         if (t == K1_STALA || t == K1_JEDNORAZOWA)
             s[nr].trwalosc = (int)t;
@@ -51,7 +51,7 @@ size_t sesje_zapisz(const struct sesja s[K1_STREFY_MAKS + 1], uint8_t *buf, size
     memcpy(buf, "K1Z2", 4);
     for (int nr = 1; nr <= K1_STREFY_MAKS; nr++) {
         uint8_t *w = buf + 8 + (size_t)ile * SESJE_WPIS;
-        if (s[nr].nazwa[0] == '\0' || 8 + (size_t)(ile + 1) * SESJE_WPIS > maks)
+        if (!sesja_jest(nr) || 8 + (size_t)(ile + 1) * SESJE_WPIS > maks)
             continue;
         k1_z32(w, (uint32_t)nr);
         k1_z32(w + 4, (uint32_t)s[nr].trwalosc);

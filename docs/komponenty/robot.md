@@ -12,12 +12,14 @@ i wydania; drugi raz od kroku 4 planu 0.10.9, który zmienił to, co niesie aktu
 | jądro Linux — ta sama linia | `www.kernel.org/releases.json` (stable, longterm) | `sha256sums.asc` podpisany kluczem z `jadro/klucze/` | `jadro/wersja.env` |
 | jądro — nowsza linia długoterminowa | jw., `longterm`, po 7 dniach spokoju | jw. + `scripts/porownaj-jadro.sh` (T19) | `jadro/wersja.env` |
 | pakiety przeglądarki (Firefox ESR, biblioteki, curl) | Debian 13 (trixie, -updates, -security) | `InRelease` kluczami z `strefy/klucze/` (`scripts/odswiez-strefe.py`) | `strefy/baza.txt` (obraz bazowy stref, od 0.14.0 krok 1 — ADR 0066), `strefy/przegladarka.txt` (warstwa przeglądarki) |
+| pakiety aplikacji ze Sklepu (0.14.0 krok 2b, ADR 0066 pkt 6; pierwsza — Discord, krok 3) | jw. | jw. (lista `APLIKACJE` w `scripts/odswiez-strefe.py`, każda osobno) | `strefy/<aplikacja>.txt`; błąd jednej — jej tabela bez zmian i Issue „robot” z jej nazwą (ADR 0064 pkt 6), reszta idzie dalej |
 
 Przy zmianie robot podbija `VERSION` (tylko PATCH) i dopisuje wpis w `CHANGELOG.md` ze znacznikiem `<!-- k1: poprawki -->`
 (K1 pokazuje swoje zdanie „Ta aktualizacja zawiera istotne poprawki dotyczące bezpieczeństwa i jakości.”).
 
 ## Czego nie rusza
-- **Pliki:** wszystko poza `jadro/wersja.env`, `strefy/baza.txt`, `strefy/przegladarka.txt`, `VERSION`, `CHANGELOG.md` — workflow przerywa
+- **Pliki:** wszystko poza `jadro/wersja.env`, tabelami pakietów stref (`strefy/<nazwa>.txt`: baza, przeglądarka, aplikacje ze
+  Sklepu), `VERSION`, `CHANGELOG.md` — workflow przerywa
   przy każdym innym pliku. W szczególności: kod, skrypty, `jadro/k1.config`, `jadro/strefa.config`, listy odrzuconych opcji,
   workflow.
 - **Wersje:** nigdy MINOR ani MAJOR.
@@ -27,6 +29,8 @@ Przy zmianie robot podbija `VERSION` (tylko PATCH) i dopisuje wpis w `CHANGELOG.
   - gdy na main trwa budowa.
 
 ## Kiedy prosi człowieka (Issue z etykietą „robot”)
+- **Tabela aplikacji ze Sklepu nie odświeżona (0.14.0 krok 2b):** np. pakiet zniknął z Debiana — tytuł z nazwą aplikacji,
+  treść z powodem (`build/robot-aplikacje.md`); jądro i przeglądarka idą w tym samym biegu dalej.
 - **Nowa linia jądra z pytaniami o konfigurację:** lista opcji z opisem z Kconfig. Każdą rozstrzyga człowiek: do fragmentu
   albo do `jadro/*-odrzucone.txt` z powodem. Następny bieg robota rusza dalej.
 - **Koniec krótkiej linii jądra (T20, 0.10.5 krok 7):** K1 może stać na linii „stable”, która nie jest długoterminowa (od

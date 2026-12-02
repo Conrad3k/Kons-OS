@@ -132,6 +132,10 @@ static void obsluz(int nr)
             strefa_pamiec(nr, &k);
             continue;
         }
+        if (w == K1_ODB_JEST && k.typ == K1_KOM_STREFA_OBRAZ_W_OKNIE) { /* 0.14.0 step 2b: sklep_obrazy.c */
+            sklep_obraz_w_oknie(nr);
+            continue;
+        }
         if (w == K1_ODB_JEST && k.typ == K1_KOM_STREFA_ZAMYKA) { /* 0.10.2 step 1: strefy_zamyk.c */
             strefa_zamyka(nr);
             continue;

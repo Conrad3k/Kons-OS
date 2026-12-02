@@ -1,7 +1,8 @@
 # 0066. Obraz bazowy, warstwa aplikacji i zgody w wierszu strefy
 
 - Status: Przyjęty; wdrożony (plan 0.14.0: krok 1a — punkty 1–3, T1–T3; krok 1b — punkt 4, T4, obraz aplikacji w skarbcu;
-  krok 2a — punkt 5, T5, T6, katalog i okno Sklepu)
+  krok 2a — punkt 5, T5, T6, katalog i okno Sklepu; krok 2b — punkt 6, aktualizacje obrazów w tle, Ustawienia →
+  Aplikacje, robot)
 - Data: 2026-11-29
 - Dotyczy: ADR 0064 (aplikacje ze Sklepu: pkt 3 — wiersz w kodzie K1, pkt 8 — obraz bazowy), ADR 0050 (obraz przeglądarki
   w miejscu A/B), ADR 0042 (VMM strefy, urządzenia virtio), ADR 0043 (przeglądarka w strefie, łącznik), ADR 0046 (strefa
@@ -147,6 +148,34 @@ razy, a pamięć K1 liczy się do klatki strefy, która czytała pierwsza.
    - **Ustawienia → Miejsce:** obrazy aplikacji to osobna część „Aplikacje” (`K1_CZESC_APLIKACJE`), już nie „Strefy”.
    - W kroku 2b: aktualizacje obrazów w tle (stary obraz do pierwszego udanego startu nowego), Ustawienia → Aplikacje,
      robot dla obrazów aplikacji.
+6. **Krok 2b — aktualizacje obrazów aplikacji w tle, Ustawienia → Aplikacje, robot** (2026-12-02):
+   - **Dwa miejsca obrazu w skarbcu** (`k1_ob_obrazu(m, i)`, m = 0, 1; miejsce 0 to obiekty z kroku 1b — bez zmiany
+     formatu) i znacznik `K1_OB_OBRAZ_NOWY` (1 bajt: miejsce nowego obrazu, tylko w czasie pobierania i próby). Kolejność
+     zapisów sprawia, że każdy stan po przerwie da się odczytać (czysta reguła `k1_sklep_miejsca`, `test_sklep`):
+     aktualizacja — znacznik, linia nowego miejsca na końcu; zamiana — najpierw linia starego, potem znacznik; powrót —
+     najpierw linia nowego. Kawałki usuwa się od ostatniego w dół, więc to, co zostaje, zawsze zaczyna się od kawałka 0.
+     Po starcie nadzorca czyta linie i znacznik (`sklep_spis.c`) i sprząta po przerwanej pracy.
+   - **Kiedy:** przyjęty katalog ma dla zainstalowanej aplikacji inną linię (ten sam obraz bazowy, po zwłoce 20 minut) i
+     włączone jest „Sprawdzaj sam” (ADR 0046 — jedno ustawienie dla K1 i aplikacji). Pobiera strefa pobierania, jak przy
+     instalacji; aplikacja działa w tym czasie ze starego obrazu.
+   - **Pierwszy udany start = pierwszy obraz gościa w oknie.** Nowy typ komunikatu `STREFA_OBRAZ_W_OKNIE` (258, VMM →
+     nadzorca, raz). Przy następnym otwarciu nadzorca daje VMM-owi linię nowego obrazu; VMM wybiera miejsce po linii
+     (`warstwa_skarb.c` — format fd 11 i 12 bez zmian). Obraz w oknie → zamiana (stary usunięty); kod 9 albo 3 (zły obraz)
+     i 6, 7 (awaria) przed obrazem → powrót do starego i ponowne otwarcie ze starym, bez okienka (użytkownik widzi swoją
+     aplikację, nie błąd). Obraz po awarii nie jest pobierany znowu, póki katalog nie poda innego — w pamięci nadzorcy
+     (rzadkie; po restarcie jedna próba więcej). Zamknięcie przez użytkownika przed obrazem i brak pamięci — nie liczą się.
+   - **„Widziane” zwłoki zostaje w pamięci** (zapowiedź z pkt 5 odrzucona): po restarcie obraz czeka 20 minut od nowa —
+     także nowy obraz zainstalowanej aplikacji; to tylko opóźnienie, aplikacja działa ze starego.
+   - **Ustawienia → Aplikacje:** zakładka „Ze Sklepu” (tylko gdy coś jest zainstalowane — bez tego sekcja i jej zrzut
+     wzorcowy bez zmian) z kartą każdej aplikacji: miejsce, zgody (tylko do odczytu), „Pamięta | Zapomina”, „Szybka grafika
+     i filmy”, „Usuń…” z „Usuń też dane aplikacji” (D3: A). Ustawienia aplikacji ze Sklepu to te same ustawienia co sesji
+     przeglądarki (`sesje.h`: `sesja_jest` — wpis w `K1Z2` bez nazwy); starszy K1 je pomija (zna tylko strefy z nazwą).
+   - **Robot:** tabele warstw aplikacji ze Sklepu (`APLIKACJE` w `odswiez-strefe.py`) odświeża razem z bazą, każdą osobno;
+     błąd jednej — Issue „robot” z jej nazwą, jej tabela bez zmian, reszta wydania idzie dalej (ADR 0064 pkt 6). Lista plików
+     robota: `strefy/<tabela>.txt` (AGENTS.md, `robot.yml`). Obrazy aplikacji buduje wydanie z tabel (od kroku 3).
+   - Odrzucone: jedno miejsce i pobieranie dopiero przy zamkniętej aplikacji (bez powrotu po złym starcie); kopiowanie
+     nowego obrazu na miejsce starego po próbie (1 GiB zapisu drugi raz); osobna zgoda na aktualizacje aplikacji (dwa
+     przełączniki robiące to samo); sprawdzanie „udanego startu” po czasie działania (aplikacja może działać bez okna).
 
 ## Konsekwencje
 - Robot (ADR 0047) odświeża obie tabele (`scripts/robot.sh`) i może zmieniać `strefy/baza.txt`; lista plików robota
@@ -163,3 +192,6 @@ razy, a pamięć K1 liczy się do klatki strefy, która czytała pierwsza.
 - (krok 2a) Każde wydanie ma `k1-sklep.bin` (do kroku 3 bez aplikacji); „Ogłoszenie dnia” odświeża go jak ogłoszenie.
   Aplikacja ze Sklepu jest gotowa do instalacji najwcześniej 20 minut po tym, jak K1 pierwszy raz zobaczył jej obraz.
   Opis: `docs/komponenty/sklep.md`; testy: `test_sklep`, `fuzz_sklep`, `test-sklep.sh` (katalog, zwłoka, okno Sklepu).
+- (krok 2b) Aplikacja ze Sklepu może zajmować w skarbcu dwa razy tyle co jej obraz — przez czas między pobraniem nowego
+  obrazu a jego pierwszym startem. Opis: `docs/komponenty/sklep.md` (aktualizacje, Ustawienia → Aplikacje, robot); test
+  aktualizacji i powrotu: `test-sklep.sh`.

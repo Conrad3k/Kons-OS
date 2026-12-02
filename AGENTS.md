@@ -56,7 +56,8 @@ wymaga), ale każda jest mała, robi jedną rzecz i wygląda jak pozostałe.
 ## Robot aktualizacji (ADR 0047)
 Trzeci „asystent”: `.github/workflows/robot.yml` (opis: `docs/komponenty/robot.md`). Raz dziennie wydaje sam wersje PATCH
 z poprawionym jądrem Linux i pakietami przeglądarki — zmienia tylko `jadro/wersja.env`, `strefy/baza.txt`, `strefy/przegladarka.txt`,
-`VERSION`, `CHANGELOG.md`, na gałęziach `robot/…`. Działa w pełnym trybie (scala i wydaje sam).
+tabele aplikacji ze Sklepu (`strefy/<aplikacja>.txt`, od 0.14.0 krok 2b — ADR 0066 pkt 6; błąd przy aplikacji to Issue, nie
+czerwone wydanie), `VERSION`, `CHANGELOG.md`, na gałęziach `robot/…`. Działa w pełnym trybie (scala i wydaje sam).
 - Na start pracy sprawdź też otwarte PR-y robota (etykieta „robot”), Issue „robot” i ostatni bieg workflow „Robot”;
   Issue robota naprawiasz jak czerwone CI.
 - Przed scaleniem PR-a, który zmienia `VERSION`: zaktualizuj gałąź z `main` tuż przed scaleniem i sprawdź `VERSION` na

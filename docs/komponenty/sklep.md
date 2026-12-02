@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | ZAIMPLEMENTOWANE (0.14.0 krok 2a); PRZETESTOWANE: `scripts/test-sklep.sh`, `test_sklep`, `fuzz_sklep`, `test_komunikat` |
-| **Kod** | nadzorca `src/nadzorca/sklep_katalog.c` (katalog, zwłoka, stan), `sklep.c` (obraz w skarbcu, spis zainstalowanych), `sklep_okno.c` (kanał okna Sklepu i gui); program zapisujący `src/instalator/siec.c` (tryb `SKLEP`); format `src/wspolne/k1_sklep.{h,c}`, `k1_sklep_podpis.c`; okno `src/aplikacje/sklep/`; pulpit `src/gui/sklep.c`; narzędzie `narzedzia/wydanie.c` (`sklep`, `odswiez-sklep`) |
-| **Decyzje** | ADR 0064 (aplikacje ze Sklepu), ADR 0066 pkt 4 (obraz w skarbcu, drzewo w VMM-ie) i pkt 5 (katalog, T5, T6; D1–D3), ADR 0056 (łańcuch wydań: podpis, 7 dni, zwłoka 20 minut) |
+| **Status** | ZAIMPLEMENTOWANE (0.14.0 krok 2a; krok 2b — aktualizacje obrazów w tle, Ustawienia → Aplikacje, robot); PRZETESTOWANE: `scripts/test-sklep.sh`, `test_sklep`, `fuzz_sklep`, `test_komunikat`, `test_sesje` |
+| **Kod** | nadzorca `src/nadzorca/sklep_katalog.c` (katalog, zwłoka, stan), `sklep.c` (prace na obrazie w skarbcu — kroki), `sklep_spis.c` (spis zainstalowanych, sprzątanie po przerwanej pracy), `sklep_obrazy.c` (z którym obrazem startuje aplikacja: instalacja, usunięcie, aktualizacja w tle, pierwszy start nowego obrazu), `sklep_okno.c` (kanał okna Sklepu, gui i Ustawień); czyste `k1_sklep_miejsca` (`k1_sklep.c`); Ustawienia `src/aplikacje/ustawienia/aplikacje_sklep.c`; robot `scripts/robot.sh` (część b2); program zapisujący `src/instalator/siec.c` (tryb `SKLEP`); format `src/wspolne/k1_sklep.{h,c}`, `k1_sklep_podpis.c`; okno `src/aplikacje/sklep/`; pulpit `src/gui/sklep.c`; narzędzie `narzedzia/wydanie.c` (`sklep`, `odswiez-sklep`) |
+| **Decyzje** | ADR 0064 (aplikacje ze Sklepu), ADR 0066 pkt 4 (obraz w skarbcu, drzewo w VMM-ie), pkt 5 (katalog, T5, T6; D1–D3) i pkt 6 (aktualizacje obrazów w tle, Ustawienia → Aplikacje, robot), ADR 0056 (łańcuch wydań: podpis, 7 dni, zwłoka 20 minut), ADR 0046 („Sprawdzaj sam”) |
 
 ## Cel
 Jedyna droga obcej aplikacji do K1 (ADR 0064 pkt 2). Aplikacja ze Sklepu to wiersz `K1_STREFY` z kolumną `zrodlo` =
@@ -46,6 +46,46 @@ bazowym), a to, który obraz jest właściwy, mówi **katalog Sklepu** — podpi
   linię daje VMM-owi (fd 12) przy starcie aplikacji: przyszła z podpisanego katalogu przy instalacji i pisze ją tylko
   nadzorca, więc aplikacja startuje także bez sieci. Zanim spis jest gotowy, nadzorca nie mówi gui ani oknu nic o stanie.
 - **Otwórz:** okno Sklepu prosi `URUCHOM_STREFE` c = 0 — tylko dla zainstalowanej aplikacji ze Sklepu.
+- **Prace** (od kroku 2b): każda praca to lista kroków na obiektach obrazu (`sklep_wew.h`): usuń obiekt, usuń kawałki
+  miejsca (od ostatniego w dół — przerwa zostawia kawałki 0..k, nigdy dziurę), zapisz znacznik, pobierz do miejsca
+  (linia na końcu), przeczytaj obiekt. Jedna naraz, nigdy razem ze strefą pobierania ani programem zapisującym.
+  „Zainstaluj” i „Usuń” z okna albo z Ustawień, gdy trwa inna praca (np. aktualizacja w tle), czekają na jej koniec.
+
+## Aktualizacje obrazów w tle (krok 2b, ADR 0066 pkt 6)
+- **Dwa miejsca** w skarbcu (`k1_ob_obrazu(m, i)`, m = 0, 1): obraz, z którym aplikacja startuje, i **nowy obraz**.
+  Znacznik `K1_OB_OBRAZ_NOWY` (1 bajt: miejsce nowego) jest tylko w czasie pobierania i próby.
+- **Kiedy:** przyjęty katalog ma dla zainstalowanej aplikacji inną linię obrazu (dla tego obrazu bazowego, po zwłoce
+  20 minut — ta sama zwłoka co przy instalacji) i włączone jest „Sprawdzaj sam” (to samo ustawienie co aktualizacje K1,
+  ADR 0046). Nadzorca zapisuje znacznik, potem pobiera obraz do drugiego miejsca (linia na końcu); aplikacja w tym czasie
+  działa ze starego. Nieudane pobranie — kawałki i znacznik usunięte, następna próba za 10 minut.
+- **Pierwszy start nowego obrazu:** przy następnym otwarciu nadzorca daje VMM-owi linię nowego obrazu (VMM sam znajduje
+  miejsce po linii). Pierwszy obraz gościa w oknie (`STREFA_OBRAZ_W_OKNIE`) = dobry: **zamiana** — linia starego,
+  znacznik, kawałki starego usunięte. Zły obraz (kod 9 albo 3) albo awaria maszyny (6, 7) przed pierwszym obrazem —
+  **powrót**: nowy obraz usunięty, aplikacja otwiera się od razu ze starym, bez okienka. Obraz po awarii nie jest
+  pobierany znowu, póki katalog nie poda innego (w pamięci: po restarcie K1 próbuje raz jeszcze); zły obraz — znowu za
+  10 minut. Zamknięcie przed pierwszym obrazem albo brak pamięci — próba przy następnym otwarciu.
+- **Katalog ma jeszcze inny obraz** niż czekający (albo wrócił do zainstalowanego): czekający jest usuwany, potem
+  pobierany ten z katalogu.
+- **Po starcie** (`sklep_spis.c`, czysta reguła `k1_sklep_miejsca`): nadzorca czyta linie obu miejsc i znacznik; z nich
+  wie, z którym obrazem aplikacja startuje i czy nowy czeka na próbę. Co zostało po przerwanej pracy (wyłączony prąd), usuwa
+  (`P_SPRZATAJ`; kawałki miejsca bez linii tylko, gdy jest kawałek 0).
+- Okno Sklepu i pulpit tego nie pokazują (aplikacja jest „zainstalowana” przez cały czas); log nadzorcy — tak.
+
+## Ustawienia → Aplikacje (krok 2b)
+Gdy jest zainstalowana choć jedna aplikacja ze Sklepu, sekcja Aplikacje ma zakładki „Ze Sklepu | Otwieranie plików”
+(bez niej wygląda jak dotąd). Karta każdej aplikacji (`aplikacje_sklep.c`): kolor i nazwa, „Zajmuje ok. N MB. Ma dostęp do:
+…” (zgody z wiersza, tylko do odczytu), „Pamięta | Zapomina” (dysk aplikacji w skarbcu — te same ustawienia co sesje
+przeglądarki: `STREFA_TRWALOSC`, `sesja_jest` w `sesje.h`; aplikacja ze Sklepu nie ma nazwy sesji), „Szybka grafika i
+filmy” (tylko gdzie karta może), „Usuń…” (na karcie: „Usuń też dane aplikacji”, domyślnie odznaczone — D3: A;
+`URUCHOM_STREFE` c = `USUN` na fd 4, przyjmuje `wifi.c` → `sklep_prosba`). Stan aplikacji (`SKLEP_STAN`) nadzorca wysyła
+też do Ustawień. Zmiana działa od następnego otwarcia aplikacji.
+
+## Robot (krok 2b, ADR 0064 pkt 6)
+Tabele warstw aplikacji ze Sklepu (`strefy/<aplikacja>.txt`, lista `APLIKACJE` w `scripts/odswiez-strefe.py` — pierwsza
+w kroku 3) robot odświeża razem z bazą i przeglądarką, każdą osobno: zmiana = wiersz w CHANGELOG wydania robota (wydanie
+buduje obrazy z tabel, katalog je nazywa, K1 pobiera je w tle); błąd jednej (np. pakiet zniknął z Debiana) — jej tabela
+zostaje, Issue „robot” z nazwą aplikacji, jądro i przeglądarka idą dalej. Zmiana obrazu bazowego zmienia skrót bazy
+w katalogu — obrazy aplikacji buduje wtedy to samo wydanie.
 
 ## Stan aplikacji (`SKLEP_STAN`)
 Do okna Sklepu (fd 4) i do gui (fd 5), gdy się zmienia: `BRAK` (nie ma w katalogu i nie jest zainstalowana — okno jej nie
@@ -67,6 +107,12 @@ z polem d (z danymi) zostaje.
   kolejność i powtórzenie stref, strefa 0 i ponad 255, zła linia, linia miejsca A/B, NUL w linii, bajty za linią, za dużo
   wpisów; świeżość; skrót bazy; zwłoka: nowy obraz czeka 20 minut, ten sam potwierdzony, zmieniony czeka od nowa, wycofany
   zapomniany, zegar cofnięty), `fuzz_sklep`, `test_komunikat` (pola d `URUCHOM_STREFE`, `STREFA_STAN` Sklepu i katalogu).
+- Host (krok 2b): `test_sklep` — `k1_sklep_miejsca` (każdy stan, który zostawia przerwana praca; NEGATYWNE: znacznik bez
+  miejsca, dwie linie bez znacznika), `test_sesje` (ustawienia aplikacji ze Sklepu), `test_komunikat`
+  (`STREFA_OBRAZ_W_OKNIE`, obiekty drugiego miejsca i znacznika).
 - QEMU: `scripts/test-sklep.sh` — katalog z serwera testowego (NEGATYWNE: zepsuty — odrzucony; wpis strefy spoza K1 —
   pominięty), zwłoka (serwer przesuwa Date o 25 minut), instalacja, start, usunięcie, NEGATYWNE obrazy z kroku 1b,
-  aplikacja na pasku po instalacji i zdjęta po usunięciu, okno Sklepu po nazwach („Usuń” z danymi, „Zainstaluj”).
+  aplikacja na pasku po instalacji i zdjęta po usunięciu, okno Sklepu po nazwach („Usuń” z danymi, „Zainstaluj”); od kroku 2b
+  aktualizacja w tle (drugi katalog, zwłoka, pobranie do miejsca 1), NEGATYWNE: nowy obraz ze złym drzewem — powrót do
+  starego i otwarcie ze starym (bez okienka), potem dobry: pierwszy obraz w oknie, stary usunięty, następny start bez próby;
+  Ustawienia → Aplikacje po nazwach („Ze Sklepu”, „Pamięta”, „Usuń…” z danymi).
