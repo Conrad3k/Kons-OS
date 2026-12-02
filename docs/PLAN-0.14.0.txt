@@ -123,7 +123,7 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
 [x]  2a Sklep (punkty a, b, f; część „Aplikacje” w Miejscu):   L6, L7, L9       1           D1–D3, T5, T6  L        0066
         katalog, okno, instalacja, usuwanie — PR #277
 [ ]  2b Sklep (punkty c–e): aktualizacje obrazów w tle,         L8               2a          —              M        0066
-        Ustawienia → Aplikacje, robot
+        Ustawienia → Aplikacje, robot [w toku: Claude, gałąź claude/clever-archimedes-hex8xm]
         (krok 2 podzielony 2026-11-29 za zgodą właściciela; w nowym czacie: „wykonaj Krok 2b z docs/PLAN-0.14.0.txt”)
 [ ]  3  Discord: obraz, program startowy z pobieraniem,        L10–L13          2           D4, T7–T9      L        0070
         Electron w kompozytorze strefy, 500 MiB, ikona
