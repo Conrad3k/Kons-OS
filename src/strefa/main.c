@@ -129,7 +129,7 @@ static int przygotuj(void)
      * single key a minute or more later; with KVM on a real processor (and in CI) the zone keeps them. 0.11.3: the
      * guest's halt polling (jadro/strefa.config: HALTPOLL_CPUIDLE) only on a real processor — in the emulation the
      * polling processor would only take the emulator's time */
-    snprintf(linia + p, sizeof linia - p, " " LINIA_GOSCIA "%s k1.tryb=%d%s%s%s%s%s%s%s",
+    snprintf(linia + p, sizeof linia - p, " " LINIA_GOSCIA "%s k1.tryb=%d%s%s%s%s%s%s%s%s",
              emulacja_qemu() ? " highres=off" : " cpuidle_haltpoll.force=1", mz.tryb,
              zlosliwy_gosc() ? " memmap=1M$0x3f00000" : "", /* the hostile test guest's queue (gosc/zlosliwy.c) */
              gpu_lacze_jest() ? " k1.grafika=1" : "", /* 0.10.9 step 6: the guest's browser draws with the card */
@@ -137,7 +137,9 @@ static int przygotuj(void)
              mz.pobierz[0] ? " k1.pobierz=" : "", mz.pobierz, /* 0.10.5 step 2: the download zone (gosc/pobieranie.c) */
              /* 0.14.0 step 3 (ADR 0070): an application from the Sklep — its row's image names the guest's starting
               * program (gosc/aplikacja.c; a name from K1's table, never from the guest) */
-             mz.opis->zrodlo == K1_OBRAZ_SKLEP ? " k1.aplikacja=" : "", mz.opis->zrodlo == K1_OBRAZ_SKLEP ? mz.opis->obraz : "");
+             mz.opis->zrodlo == K1_OBRAZ_SKLEP ? " k1.aplikacja=" : "", mz.opis->zrodlo == K1_OBRAZ_SKLEP ? mz.opis->obraz : "",
+             /* 0.14.0 step 4 (ADR 0071): voice calls — the guest makes the card k1udp for the relay (gosc/rozmowy.c) */
+             k1_strefa_moze(mz.opis, K1_ZGODA_ROZMOWY) ? " k1.rozmowy=1" : "");
     jadro = wczytaj_jadro(&dl);
     if (jadro == NULL) {
         k1_log(TAG, "brak jądra strefy");
@@ -199,7 +201,7 @@ static void zamknij(const char *kto)
 static void petla(void)
 {
     while (!mz.koniec) {
-        struct pollfd p[3 + 2 + K1_STREFA_POLACZENIA_MAKS] = { { mz.budzik, POLLIN, 0 }, { okno_fd(), POLLIN, 0 },
+        struct pollfd p[3 + 2 + K1_STREFA_POLACZENIA_MAKS + K1_STREFA_UDP_MAKS] = { { mz.budzik, POLLIN, 0 }, { okno_fd(), POLLIN, 0 },
                                                                 { dzwiek_fd(), POLLIN, 0 } };
         int czas = zamknij_do > 0 ? 500 : 1000, n;
         if (okno_czas_ms() >= 0)
@@ -209,7 +211,7 @@ static void petla(void)
         if (dzwiek_czas_ms() >= 0 && dzwiek_czas_ms() < czas)
             czas = dzwiek_czas_ms(); /* 0.12.0 step 3: the sound card's own clock (no sound service) */
         petla_krok("deskryptory połączeń");
-        n = 3 + pol_deskryptory(p + 3, 2 + K1_STREFA_POLACZENIA_MAKS);
+        n = 3 + pol_deskryptory(p + 3, 2 + K1_STREFA_POLACZENIA_MAKS + K1_STREFA_UDP_MAKS);
         petla_krok("poll");
         if (poll(p, (nfds_t)n, czas) < 0 && errno != EINTR)
             koniec("poll nieudane");

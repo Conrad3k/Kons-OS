@@ -7,7 +7,8 @@
  * waiting (0.10.5 step 5, S36): a slow answer of the VMM used to stop every other connection for up to 2 s.
  * 0.14.0 step 3 (ADR 0070): also HTTP CONNECT on 127.0.0.1:1081 (Discord's updater knows no SOCKS5): the request is read
  * here (http.c) and sent on as the same SOCKS5 request — K1's lacznik checks it as every other; after its answer the
- * client hears "200 Connection established" (or 502) and the bytes pass as through the SOCKS5 port. */
+ * client hears "200 Connection established" (or 502) and the bytes pass as through the SOCKS5 port.
+ * 0.14.0 step 4 (ADR 0071): with the argument "udp" also the zone's datagrams — the card k1udp on fd 3 (udp.c). */
 #include <errno.h>
 #include <fcntl.h>
 #include <netinet/in.h>
@@ -22,6 +23,7 @@
 #include <linux/vm_sockets.h>
 
 #include "http.h"
+#include "udp.h"
 
 #define TAG "K1-PRZEKAZNIK"
 #define PORT_SOCKS 1080
@@ -211,18 +213,55 @@ static void http_krok(struct polaczenie *c, short a, short b)
     c->http = H_BRAK;
 }
 
-int main(void)
+/* One connection's turn: `a`, `b` — what poll said of the client and of the VMM. */
+static void krok(struct polaczenie *c, short a, short b)
 {
-    int g = nasluch(PORT_SOCKS), h = nasluch(PORT_HTTP), i;
+    if (c->laczy && c->http == H_ZADANIE && (a & (POLLIN | POLLHUP))) {
+        http_krok(c, a, 0);
+        if (!c->uzyte)
+            return;
+    }
+    if (c->laczy) {
+        int e = 0;
+        socklen_t l = sizeof e;
+        if (!(b & (POLLOUT | POLLERR | POLLHUP)) && !(a & (POLLERR | POLLHUP)))
+            return;
+        if ((a & (POLLERR | POLLHUP)) || getsockopt(c->k[1].z, SOL_SOCKET, SO_ERROR, &e, &l) != 0 || e != 0) {
+            zamknij(c); /* the VMM refused (all its places taken): the browser sees the connection end */
+            return;
+        }
+        c->laczy = 0;
+        if (c->http == H_METODA && wyslij(c->k[1].z, "\x05\x01\x00", 3) != 0) /* the request came first */
+            zamknij(c);
+        return;
+    }
+    if (c->http != H_BRAK) {
+        http_krok(c, a, b);
+        return;
+    }
+    if (przepchnij(&c->k[0], a, b) != 0 || przepchnij(&c->k[1], b, a) != 0 ||
+        (c->k[0].koniec && c->k[1].koniec && c->k[0].n == 0 && c->k[1].n == 0) || ((a | b) & POLLERR))
+        zamknij(c);
+}
+
+int main(int argc, char **argv)
+{
+    int g = nasluch(PORT_SOCKS), h = nasluch(PORT_HTTP), i, udp = argc > 1 && strcmp(argv[1], "udp") == 0;
     signal(SIGPIPE, SIG_IGN);
     if (g < 0)
         return 1;
-    loguj("gotowy%s", h < 0 ? " (bez HTTP CONNECT)" : "");
+    if (udp)
+        udp_start(3); /* 0.14.0 step 4: gosc gave the card k1udp */
+    loguj("gotowy%s%s", h < 0 ? " (bez HTTP CONNECT)" : "", udp ? ", z UDP" : "");
     for (;;) {
-        struct pollfd p[2 + 2 * POLACZENIA_MAKS];
-        int idx[POLACZENIA_MAKS] = { 0 }, n = 2;
+        struct pollfd p[2 + UDP_DESKRYPTORY + 2 * POLACZENIA_MAKS];
+        int idx[POLACZENIA_MAKS] = { 0 }, n = 2 + UDP_DESKRYPTORY;
         p[0] = (struct pollfd){ g, POLLIN, 0 };
         p[1] = (struct pollfd){ h, POLLIN, 0 }; /* negative: ignored */
+        if (udp)
+            udp_deskryptory(p + 2);
+        else
+            p[2] = p[3] = (struct pollfd){ -1, 0, 0 };
         for (i = 0; i < POLACZENIA_MAKS; i++) {
             struct polaczenie *c = &pol[i];
             if (!c->uzyte)
@@ -249,39 +288,15 @@ int main(void)
             przyjmij(g, 0);
         if (p[1].revents & POLLIN)
             przyjmij(h, 1);
+        if (udp)
+            udp_obsluz(p + 2);
         for (i = 0; i < POLACZENIA_MAKS; i++) {
             struct polaczenie *c = &pol[i];
             short a, b;
             if (!c->uzyte || idx[i] == 0)
                 continue;
             a = p[idx[i]].revents, b = p[idx[i] + 1].revents;
-            if (c->laczy && c->http == H_ZADANIE && (a & (POLLIN | POLLHUP))) {
-                http_krok(c, a, 0);
-                if (!c->uzyte)
-                    continue;
-            }
-            if (c->laczy) {
-                int e = 0;
-                socklen_t l = sizeof e;
-                if (!(b & (POLLOUT | POLLERR | POLLHUP)) && !(a & (POLLERR | POLLHUP)))
-                    continue;
-                if ((a & (POLLERR | POLLHUP)) || getsockopt(c->k[1].z, SOL_SOCKET, SO_ERROR, &e, &l) != 0 || e != 0) {
-                    zamknij(c); /* the VMM refused (all its places taken): the browser sees the connection end */
-                    continue;
-                }
-                c->laczy = 0;
-                if (c->http == H_METODA && wyslij(c->k[1].z, "\x05\x01\x00", 3) != 0) /* the request came first */
-                    zamknij(c);
-                continue;
-            }
-            if (c->http != H_BRAK) {
-                http_krok(c, a, b);
-                continue;
-            }
-            if (przepchnij(&c->k[0], a, b) != 0 || przepchnij(&c->k[1], b, a) != 0 ||
-                (c->k[0].koniec && c->k[1].koniec && c->k[0].n == 0 && c->k[1].n == 0) ||
-                ((a | b) & POLLERR))
-                zamknij(c);
+            krok(c, a, b);
         }
     }
 }

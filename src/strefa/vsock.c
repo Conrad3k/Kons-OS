@@ -10,7 +10,9 @@
  *     4 changes a second) and from the VMM "pelny 0" (K1 ended the full screen)
  *     — numbers only, checked by linia.c — only these exact lines, anything else is counted and ignored;
  *   POL_PORT (2): the browser's connections through the relay in the zone, up to K1_STREFA_POLACZENIA_MAKS, each with
- *     its own credit; their bytes go to and from polaczenia.c (0.10.0 step 2, ADR 0043 T9).
+ *     its own credit; their bytes go to and from polaczenia.c (0.10.0 step 2, ADR 0043 T9);
+ *   K1_PS_PORT (3): the files port (pliki.c, 0.11.0 step 2); K1_UDP_PORT (4): the zone's datagrams (udp.c, 0.14.0 step 4,
+ *     ADR 0071) — one connection each, frames both ways.
  * Any other connection is refused (RST). Every header from the guest is checked: its CIDs, type, length within the
  * chain, credit (a guest that sends more than the room we announced is hostile: the machine ends). Under mz.zamek.
  * What the VMM owes a connection (its RESPONSE, a credit update, its SHUTDOWN) is state of that connection, sent when the
@@ -29,6 +31,7 @@
 #include "pliki.h"
 #include "polaczenia.h"
 #include "strefa.h"
+#include "udp.h"
 
 #define CID_HOSTA 2
 #define CID_GOSCIA 3
@@ -71,13 +74,16 @@ static struct pol_kredyt *kredyt(uint32_t nasz, uint32_t jego, int *n)
         return pol_kredyt(*n);
     if (nasz == K1_PS_PORT) /* 0.11.0 step 2: the files port (pliki.c) */
         return pliki_kredyt(jego);
+    if (nasz == K1_UDP_PORT) /* 0.14.0 step 4: the zone's datagrams (udp.c) */
+        return udp_kredyt(jego);
     return NULL;
 }
 
 /* The room we announce on port `nasz` (buf_alloc). */
 static uint32_t bufor_portu(uint32_t nasz)
 {
-    return nasz == VSOCK_STEROWANIE ? NASZ_BUFOR : nasz == K1_PS_PORT ? K1_PS_BUFOR : POL_BUFOR;
+    return nasz == VSOCK_STEROWANIE ? NASZ_BUFOR : nasz == K1_PS_PORT ? K1_PS_BUFOR : nasz == K1_UDP_PORT ? K1_UDP_BUFOR
+                                                                                                        : POL_BUFOR;
 }
 
 static void naglowek(struct virtio_vsock_hdr *h, uint32_t nasz, uint32_t jego, uint16_t op, uint32_t dl)
@@ -237,6 +243,45 @@ static int plikom(struct mmio_urz *u)
     }
 }
 
+/* The UDP port (0.14.0 step 4, udp.c): as the files port — its RESPONSE or our RST, a credit update, then our frames as
+ * its credit allows: 1 sent, 0 nothing, -1 the end. */
+static int udpowi(struct mmio_urz *u)
+{
+    uint32_t port, miejsce;
+    int rst, w;
+    struct pol_kredyt *k;
+    struct vq_lancuch l;
+    struct virtio_vsock_hdr h;
+    size_t n;
+    if (udp_odpowiedz(&port, &rst)) {
+        if ((w = maly(u, K1_UDP_PORT, port, rst ? VIRTIO_VSOCK_OP_RST : VIRTIO_VSOCK_OP_RESPONSE, 0, NULL, 0)) > 0)
+            udp_odpowiedziano(rst);
+        return w;
+    }
+    if ((k = udp_kredyt(port)) == NULL)
+        return 0;
+    if (k->kredyt_prosba || k->przekazane - k->zgloszone >= K1_UDP_BUFOR / 2) {
+        if ((w = maly(u, K1_UDP_PORT, port, VIRTIO_VSOCK_OP_CREDIT_UPDATE, 0, NULL, 0)) > 0)
+            k->kredyt_prosba = 0;
+        return w;
+    }
+    miejsce = k->jego_bufor - (k->wyslane - k->jego_fwd);
+    if (miejsce == 0 || miejsce > k->jego_bufor || udp_do_goscia(dane, 1) == 0)
+        return 0;
+    if ((w = bufor_goscia(u, &l)) <= 0)
+        return w;
+    n = l.dl_zapis - sizeof h;
+    n = n < miejsce ? n : miejsce;
+    n = udp_do_goscia(dane, n < sizeof dane ? n : sizeof dane);
+    naglowek(&h, K1_UDP_PORT, port, VIRTIO_VSOCK_OP_RW, (uint32_t)n);
+    vq_zapisz(&l, 0, &h, sizeof h);
+    vq_zapisz(&l, sizeof h, dane, n);
+    vq_oddaj(&u->q[KOLEJKA_RX], u->pamiec, l.glowa, (uint32_t)(sizeof h + n));
+    k->wyslane += (uint32_t)n;
+    udp_wyslane(n);
+    return 1;
+}
+
 /* The control connection's owed packets: its RESPONSE, a credit update. */
 static int winny_sterowaniu(struct mmio_urz *u)
 {
@@ -270,6 +315,10 @@ void vsock_wyslij(void)
     if (w == 0 && v.n_czeka == 0)
         w = 1; /* the control connection owed nothing: the files port's turn */
     while (w > 0 && v.n_czeka == 0 && (w = plikom(u)) > 0)
+        bylo = 1;
+    if (w == 0 && v.n_czeka == 0)
+        w = 1; /* 0.14.0 step 4: the UDP port's turn (datagrams wait little) */
+    while (w > 0 && v.n_czeka == 0 && (w = udpowi(u)) > 0)
         bylo = 1;
     for (n = 1; w >= 0 && male && n <= K1_STREFA_POLACZENIA_MAKS; n++)
         while (pol_port(n) != 0 && (w = winny_polaczeniu(u, n)) > 0)
@@ -310,6 +359,8 @@ static void prosba(const struct virtio_vsock_hdr *h)
         v.kr = k;
     } else if (h->dst_port == K1_PS_PORT && pliki_polacz(h->src_port, &k)) {
         /* 0.11.0 step 2: the agent's files port — its RESPONSE is owed (plikom) */
+    } else if (h->dst_port == K1_UDP_PORT && udp_polacz(h->src_port, &k)) {
+        /* 0.14.0 step 4: the relay's UDP port — its RESPONSE is owed (udpowi) */
     } else if (h->dst_port == POL_PORT && pol_znajdz(h->src_port) == 0 && (n = pol_nowe(h->src_port, &k)) > 0) {
         pol_kredyt(n)->odpowiedz = 1;
     } else {
@@ -353,8 +404,8 @@ static int pakiet(const struct vq_lancuch *l, const char **powod)
             return -1;
         }
         vq_czytaj(l, sizeof h, dane, h.len);
-        if (h.dst_port == K1_PS_PORT) {
-            if (pliki_od_goscia(dane, h.len) != 0) {
+        if (h.dst_port == K1_PS_PORT || h.dst_port == K1_UDP_PORT) {
+            if ((h.dst_port == K1_PS_PORT ? pliki_od_goscia(dane, h.len) : udp_od_goscia(dane, h.len)) != 0) {
                 *powod = "vsock: gość przekroczył kredyt";
                 return -1;
             }
@@ -366,7 +417,7 @@ static int pakiet(const struct vq_lancuch *l, const char **powod)
         }
         return 0;
     case VIRTIO_VSOCK_OP_CREDIT_REQUEST:
-        if (k != NULL && (n > 0 || h.dst_port == K1_PS_PORT))
+        if (k != NULL && (n > 0 || h.dst_port == K1_PS_PORT || h.dst_port == K1_UDP_PORT))
             k->kredyt_prosba = 1;
         else if (k != NULL)
             v.kr.zgloszone = v.kr.przekazane - NASZ_BUFOR; /* the control connection: an update at once */
@@ -375,6 +426,8 @@ static int pakiet(const struct vq_lancuch *l, const char **powod)
     case VIRTIO_VSOCK_OP_RST:
         if (k != NULL && h.dst_port == K1_PS_PORT) {
             pliki_rozlacz();
+        } else if (k != NULL && h.dst_port == K1_UDP_PORT) {
+            udp_rozlacz();
         } else if (k != NULL && n == 0) {
             v.polaczony = 0;
         } else if (k != NULL) {
@@ -445,6 +498,7 @@ static void reset(struct mmio_urz *u)
     (void)u;
     memset(&v, 0, sizeof v);
     pliki_wyczysc();
+    udp_wyczysc(); /* 0.14.0 step 4 */
     pol_wyczysc(); /* 0.10.5 step 5: the guest's connections end with its device (their sockets used to stay open) */
 }
 

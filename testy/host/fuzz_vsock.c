@@ -2,7 +2,7 @@
  * polaczenia.c and lacznik.c together, as the VMM runs them — the guest's packets on the transmit queue (any header:
  * ports that collide, every kind, lengths, credit, addresses), its receive buffers, nadzorca's answers (a socket — one
  * end of a socket pair standing for the TCP connection — or a refusal) and the socket's events (the server's bytes, its
- * end). The input is a list of steps. What must hold: no memory error; every packet the VMM gives the guest is a whole
+ * end); 0.14.0 step 4: also the UDP port (udp.c) — the zone's frames, sockets of its flows (a datagram socket pair). The input is a list of steps. What must hold: no memory error; every packet the VMM gives the guest is a whole
  * header from host 2 to guest 3 inside one buffer, never more bytes than the buffer; places in use never more than
  * K1_STREFA_POLACZENIA_MAKS. A hostile packet may end the machine (koniec): the input ends there. */
 #include <poll.h>
@@ -63,11 +63,12 @@ void k1_log(const char *tag, const char *fmt, ...) { (void)tag, (void)fmt; }
 
 /* nadzorca: the requests the VMM sent, answered by the input's steps */
 static uint32_t prosby[64];
+static int32_t prosby_c[64]; /* what each asked (POLACZ c) */
 static int n_prosb;
-static int odp_obiekt = -1, odp_typ, odp_fd = -1, odp_a, odp_b;
+static int odp_obiekt = -1, odp_typ, odp_fd = -1, odp_a, odp_b, odp_c;
 static uint32_t pliki[16]; /* 0.11.0 step 2: files the VMM told of (STREFA_PLIK, its pieces) */
 static int n_plikow;
-static int serwer[K1_STREFA_POLACZENIA_MAKS + 2], n_serwer; /* our ends of the socket pairs */
+static int serwer[K1_STREFA_POLACZENIA_MAKS + K1_STREFA_UDP_MAKS + 2], n_serwer; /* our ends of the socket pairs */
 
 int k1_kanal_wyslij(int gniazdo, const void *buf, size_t len, int fd_przekaz)
 {
@@ -77,7 +78,7 @@ int k1_kanal_wyslij(int gniazdo, const void *buf, size_t len, int fd_przekaz)
         abort();
     memcpy(&k, buf, sizeof k);
     if (k.typ == K1_KOM_STREFA_POLACZ && n_prosb < 64)
-        prosby[n_prosb++] = k.obiekt;
+        prosby_c[n_prosb] = k.c, prosby[n_prosb++] = k.obiekt;
     if ((k.typ == K1_KOM_STREFA_PLIK || k.typ == K1_KOM_STREFA_PLIK_KAWALEK) && n_plikow < 16)
         pliki[n_plikow++] = k.obiekt;
     if (k1_komunikat_sprawdz(&k, sizeof k, K1_KIER_DO_NADZORCY, &k) != 0) /* every message of the VMM must pass */
@@ -92,7 +93,8 @@ enum k1_odbior_wynik k1_odbierz_komunikat(int gniazdo, uid_t uid, enum k1_kanal_
     if (odp_obiekt < 0)
         return K1_ODB_PUSTO;
     *k = k1_komunikat_nowy(odp_typ, (uint32_t)odp_obiekt, odp_typ == K1_KOM_STREFA_PLIK_ODP ? odp_a :
-                           odp_typ == K1_KOM_STREFA_GNIAZDO ? K1_STREFA_TCP : 1, odp_b, 0, 0, 0);
+                           odp_typ == K1_KOM_STREFA_GNIAZDO ? odp_c : 1,
+                           odp_typ == K1_KOM_STREFA_ODMOWA ? odp_c : odp_b, 0, 0, 0);
     *fd = odp_fd;
     odp_obiekt = -1, odp_fd = -1;
     return K1_ODB_JEST;
@@ -152,7 +154,7 @@ static size_t pakiet(const uint8_t *d, size_t n)
         return n;
     h.op = op[d[0] & 7];
     h.src_port = 1000u + (d[1] & 15);  /* ports that collide */
-    h.dst_port = d[2] & 3;             /* 0..3: control (1), connections (2), nobody */
+    h.dst_port = d[2] & 7;             /* 0..7: control (1), connections (2), files (3), UDP (4), nobody */
     h.flags = d[3] & 3;
     dl = (size_t)d[4] << 3;            /* 0..2040 */
     if (d[5] & 0x80)
@@ -199,10 +201,13 @@ static void odpowiedz(uint8_t b)
     if (n_prosb == 0)
         return;
     odp_obiekt = (int)prosby[0];
+    odp_c = prosby_c[0];
     memmove(prosby, prosby + 1, (size_t)--n_prosb * sizeof prosby[0]);
+    memmove(prosby_c, prosby_c + 1, (size_t)n_prosb * sizeof prosby_c[0]);
     odp_typ = (b & 1) ? K1_KOM_STREFA_GNIAZDO : K1_KOM_STREFA_ODMOWA;
     if (odp_typ == K1_KOM_STREFA_GNIAZDO && n_serwer < (int)(sizeof serwer / sizeof serwer[0]) &&
-        socketpair(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0, para) == 0) {
+        socketpair(AF_UNIX, (odp_c == K1_STREFA_UDP ? SOCK_DGRAM : SOCK_STREAM) | SOCK_NONBLOCK | SOCK_CLOEXEC, 0,
+                   para) == 0) {
         odp_fd = para[0];
         serwer[n_serwer++] = para[1];
     } else {
@@ -213,7 +218,7 @@ static void odpowiedz(uint8_t b)
 /* The main thread's turn: nadzorca's answer, the sockets as they are. */
 static void obsluz(void)
 {
-    struct pollfd p[2 + K1_STREFA_POLACZENIA_MAKS];
+    struct pollfd p[2 + K1_STREFA_POLACZENIA_MAKS + K1_STREFA_UDP_MAKS];
     int n, i;
     n = pol_deskryptory(p, (int)(sizeof p / sizeof p[0]));
     p[0].revents = odp_obiekt >= 0 ? POLLIN : 0;
@@ -244,7 +249,7 @@ static void gniazda(uint8_t b)
 
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 {
-    static struct k1_strefa_opis opis = { .okno = 1 };
+    static struct k1_strefa_opis opis = { .okno = 1, .zgody = K1_ZGODA_INTERNET | K1_ZGODA_ROZMOWY };
     size_t i = 0;
     memset(pam, 0, sizeof pam);
     memset(&u, 0, sizeof u);

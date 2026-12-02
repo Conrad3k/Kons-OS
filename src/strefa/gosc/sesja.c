@@ -108,7 +108,7 @@ pid_t sesja_uruchom(const char *program, char *const argv[], char *const env[], 
 {
     pid_t p = fork();
     if (p == 0) {
-        if (fd3 >= 0 && dup2(fd3, 3) != 3)
+        if (fd3 >= 0 && (fd3 == 3 ? fcntl(3, F_SETFD, 0) : dup2(fd3, 3) - 3) != 0) /* dup2 onto itself keeps CLOEXEC */
             _exit(126);
         if (uid != 0 && (setgroups(0, NULL) != 0 || setgid(uid) != 0 || setuid(uid) != 0))
             _exit(126);
@@ -182,9 +182,14 @@ void sesja_kompozytor(struct sesja *s)
 {
     static char *const env_k1[] = { "PATH=/usr/bin", NULL };
     static char *const env_karta[] = { "PATH=/usr/bin", "K1_GRAFIKA=1", NULL };
-    char *a_komp[] = { "kompozytor", NULL }, *a_prze[] = { "przekaznik", NULL };
+    char *a_komp[] = { "kompozytor", NULL }, *a_prze[] = { "przekaznik", NULL, NULL };
     char *a_agent[] = { "agent", SESJA_POBRANE, SESJA_Z_K1, OTWORZ, SCHOWEK, NULL };
-    sesja_uruchom(PRZEKAZNIK, a_prze, env_k1, SESJA_UZYTKOWNIK, -1);
+    int karta = rozmowy_karta(); /* 0.14.0 step 4: voice calls — the card k1udp for the relay */
+    if (karta >= 0)
+        a_prze[1] = "udp";
+    sesja_uruchom(PRZEKAZNIK, a_prze, env_k1, SESJA_UZYTKOWNIK, karta);
+    if (karta >= 0)
+        close(karta);
     sesja_uruchom(AGENT, a_agent, env_k1, SESJA_UZYTKOWNIK, -1); /* 0.11.0 step 2: a finished download → K1 asks */
     if (pipe2(s->okno, O_CLOEXEC | O_NONBLOCK) != 0)
         s->okno[0] = s->okno[1] = -1;

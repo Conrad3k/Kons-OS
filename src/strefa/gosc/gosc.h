@@ -54,6 +54,9 @@ void sesja_petla(struct sesja *s, pid_t glowny, int zamknij_okna_ms); /* until t
 void sesja_koniec(struct sesja *s);     /* every process killed, the session's disk unmounted */
 void katalog_tmpfs(const char *gdzie, const char *opcje, uid_t wlasciciel); /* a tmpfs mounted there */
 void petla_zwrotna(void);               /* the loopback up (the relay listens on 127.0.0.1) */
+/* rozmowy.c (0.14.0 step 4, ADR 0071): the card k1udp of a zone with voice calls (" k1.rozmowy=1"): its TUN
+ * descriptor for the relay, -1 without (logged when it fails) */
+int rozmowy_karta(void);
 
 /* przegladarka.c — the browser zone (0.10.0 step 2): the image has the compositor and the browser */
 int przegladarka_jest(void);

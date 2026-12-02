@@ -297,6 +297,7 @@ int sesja_pamieta(int nr);        /* 1: zone nr gets its disk (it remembers, the
 const char *sesja_nazwa(int nr);  /* its session's name ("" for a zone without a session) */
 int sesja_grafika(int nr);        /* 0.10.9 step 6: 1 — fast graphics and films with the card on in its session */
 int sesja_mikrofon(int nr);       /* 0.13.5 step 2: 1 — the switch "Mikrofon" on in its session */
+void sesja_zainstalowana(int nr); /* 0.14.0 step 4: an application installed — its switch "Mikrofon" as its row says */
 extern int strefa_mikrofon[K1_STREFY_MAKS + 1]; /* strefy.c: zone nr's VMM may hear (as it started) — dzwiek.c */
 void sesje_okresowe(void);        /* every loop: read them, send what changed */
 void sesje_nowy_kanal(int kto); /* a new channel of gui (0), Ustawienia (1) or Zasoby (2): send everything again */

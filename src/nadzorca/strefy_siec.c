@@ -3,7 +3,10 @@
  * router gave; we check the address against the network K1 has (k1_siec_dla_strefy, the owner's decision D3: the
  * internet and the router, not the rest of the home network), keep a limit, open the socket and give its descriptor
  * (STREFA_GNIAZDO) — or say why not (STREFA_ODMOWA). A zone whose row has no network permission (0.14.0 step 1, ADR 0066:
- * neither K1_ZGODA_INTERNET nor _HOSTY) gets no socket at all, whatever its VMM asks. Sockets are opened only here (ADR 0039). The log has counts
+ * neither K1_ZGODA_INTERNET nor _HOSTY) gets no socket at all, whatever its VMM asks. 0.14.0 step 4 (ADR 0071): a UDP
+ * socket for one flow of the zone (voice calls), connected to its address and port — only with K1_ZGODA_ROZMOWY, the
+ * same rule D3 and the same limit as TCP (the VMM keeps at most K1_STREFA_UDP_MAKS of them).
+ * Sockets are opened only here (ADR 0039). The log has counts
  * only — never an address or a name (invariant 8). Part of nadzorca. */
 #include "nadzorca.h"
 
@@ -18,7 +21,7 @@
 int strefa_kanal[K1_STREFY_MAKS + 1];
 static struct {
     double okno_od;
-    unsigned w_oknie, wszystkie, odmowy;
+    unsigned w_oknie, wszystkie, odmowy, udp; /* udp: of wszystkie, UDP flows (0.14.0 step 4) */
 } licznik[K1_STREFY_MAKS + 1];
 
 static void __attribute__((constructor)) poczatek(void)
@@ -53,7 +56,8 @@ void strefa_kanal_koniec(int nr)
     strefa_do_koniec(nr);    /* step 3: a file being sent to it */
     dzwiek_strefa_koniec(nr); /* 0.12.0 step 3: its sound */
     if (licznik[nr].wszystkie > 0)
-        k1_log(TAG, "strefa %d: połączenia %u, odmowy %u", nr, licznik[nr].wszystkie, licznik[nr].odmowy);
+        k1_log(TAG, "strefa %d: połączenia %u, odmowy %u, z nich UDP %u", nr, licznik[nr].wszystkie, licznik[nr].odmowy,
+               licznik[nr].udp);
 }
 
 /* The socket for request k; 0 and *fd, or K1_STREFA_ODM_*. */
@@ -61,7 +65,7 @@ static int gniazdo(int nr, const struct k1_komunikat *k, int *fd)
 {
     struct sockaddr_in a = { .sin_family = AF_INET };
     uint32_t nasz, router, dns;
-    int prefiks, typ = k->c == K1_STREFA_DNS ? SOCK_DGRAM : SOCK_STREAM;
+    int prefiks, typ = k->c == K1_STREFA_DNS || k->c == K1_STREFA_UDP ? SOCK_DGRAM : SOCK_STREAM;
     double t = k1_teraz();
     if (k->c == K1_STREFA_FILMY) { /* 0.13.2 step 3 (ADR 0063 pkt 4): the zone's film decoder (filmy.c) */
         *fd = filmy_dla_vmm(nr);
@@ -73,11 +77,12 @@ static int gniazdo(int nr, const struct k1_komunikat *k, int *fd)
             *fd = sklep_gniazdo();
         return *fd >= 0 ? 0 : K1_STREFA_ODM_BLAD;
     }
-    if (!k1_strefa_moze(k1_strefa(nr), K1_ZGODA_INTERNET | K1_ZGODA_HOSTY)) /* 0.14.0 step 1: its row decides */
+    if (!k1_strefa_moze(k1_strefa(nr), k->c == K1_STREFA_UDP ? K1_ZGODA_ROZMOWY /* 0.14.0 step 4 */
+                                                              : K1_ZGODA_INTERNET | K1_ZGODA_HOSTY)) /* step 1: its row */
         return K1_STREFA_ODM_ZGODA;
     if (!siec_dla_stref(&nasz, &prefiks, &router, &dns) || (k->c == K1_STREFA_DNS && dns == 0))
         return K1_STREFA_ODM_SIEC;
-    if (k->c == K1_STREFA_TCP && !k1_siec_dla_strefy((uint32_t)k->a, nasz, prefiks, router))
+    if ((k->c == K1_STREFA_TCP || k->c == K1_STREFA_UDP) && !k1_siec_dla_strefy((uint32_t)k->a, nasz, prefiks, router))
         return K1_STREFA_ODM_ADRES;
     if (t - licznik[nr].okno_od >= OKNO_S) {
         licznik[nr].okno_od = t;
@@ -145,11 +150,12 @@ static void obsluz(int nr)
             continue;
         }
         licznik[nr].wszystkie += k.c != K1_STREFA_FILMY; /* the film decoder (0.13.2) is not a connection */
+        licznik[nr].udp += k.c == K1_STREFA_UDP;
         powod = gniazdo(nr, &k, &fd);
         if (powod != 0) {
             if (k.c != K1_STREFA_FILMY && licznik[nr].odmowy++ == 0)
                 k1_log(TAG, "strefa %d: pierwsza odmowa połączenia (powód %d)", nr, powod);
-            o = k1_komunikat_nowy(K1_KOM_STREFA_ODMOWA, k.obiekt, powod, 0, 0, 0, 0);
+            o = k1_komunikat_nowy(K1_KOM_STREFA_ODMOWA, k.obiekt, powod, k.c, 0, 0, 0); /* b: what (0.14.0 step 4) */
         } else {
             o = k1_komunikat_nowy(K1_KOM_STREFA_GNIAZDO, k.obiekt, k.c, 0, 0, 0, 0);
         }

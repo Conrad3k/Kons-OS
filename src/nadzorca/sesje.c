@@ -12,6 +12,7 @@ void sesje_domyslne(struct sesja s[K1_STREFY_MAKS + 1])
         const struct k1_strefa_opis *z = k1_strefa(nr);
         s[nr].trwalosc = z->trwalosc;
         s[nr].grafika = z->grafika;
+        s[nr].mikrofon = sesje_mikrofon_domyslnie(nr); /* 0.14.0 step 4 (D5): an application from the Sklep — on */
         strncpy(s[nr].nazwa, z->sesja, K1_STREFA_NAZWA_MAKS);
     }
 }

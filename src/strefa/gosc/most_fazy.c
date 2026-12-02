@@ -4,6 +4,7 @@
  * times (the bridge's throughput and delay go to the description of Raptor Bridge). Counts only in the log. */
 #include <arpa/inet.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <netinet/in.h>
 #include <poll.h>
 #include <stdio.h>
@@ -220,18 +221,26 @@ static int faza_miejsca(void)
     return odp == 128 && odmowy == (unsigned)n - 128 && inne == 0;
 }
 
-/* The relay as in the browser's zone (the loopback up, the relay listening on 127.0.0.1:1080); 0 when it is ready. */
+/* The relay as in the browser's zone (the loopback up, the relay listening on 127.0.0.1:1080) — 0.14.0 step 4: and, as
+ * in Discord's zone, with the card k1udp; 0 when it is ready. */
 static int przekaznik(void)
 {
-    char *argv[] = { "przekaznik", NULL }, *env[] = { NULL };
+    char *argv[] = { "przekaznik", NULL, NULL }, *env[] = { NULL };
     pid_t p;
-    int i;
+    int i, karta;
     petla_zwrotna();
+    karta = rozmowy_karta();
+    if (karta >= 0)
+        argv[1] = "udp";
     p = fork();
     if (p == 0) {
+        if (karta >= 0 && (karta == 3 ? fcntl(3, F_SETFD, 0) : dup2(karta, 3) - 3) != 0)
+            _exit(126);
         execve(PRZEKAZNIK, argv, env);
         _exit(127);
     }
+    if (karta >= 0)
+        close(karta);
     for (i = 0; p > 0 && i < 100; i++) {
         struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons(1080), .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
         int fd = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0), w = fd >= 0 ? connect(fd, (struct sockaddr *)&a, sizeof a) : -1;
@@ -250,6 +259,7 @@ void most(void)
     int dobrze_wszystko = 1, i, od;
     double t = most_teraz();
     loguj("most: start");
+    dobrze_wszystko &= most_udp_surowo(); /* 0.14.0 step 4: the UDP port itself, before the relay takes it */
     if (przekaznik() != 0)
         return;
     /* 1. one at a time: the smallest, a few MiB down, an echo of 1 MiB (throughput of one connection) */
@@ -281,6 +291,8 @@ void most(void)
     nazwa("nie-ma.invalid"), nazwa("zla nazwa"), d(10000, 0);
     dobrze_wszystko &= faza("odmowy i nazwy", od);
     most_zwolnij();
+    /* 0.14.0 step 4 (ADR 0071): UDP through the card k1udp (most_udp.c) */
+    dobrze_wszystko &= most_udp(&suma.odmowy_d3);
     /* 6. hostile from inside the zone, without the relay */
     dobrze_wszystko &= faza_zla();
     most_zwolnij();

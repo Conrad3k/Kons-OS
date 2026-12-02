@@ -184,6 +184,9 @@ sprawdz("gość: warstwa nałożona na obraz bazowy, plik warstwy przeczytany w 
 sprawdz("NEGATYWNE: bez zgody na internet — łącznik VMM-a odrzuca połączenie przez Raptor Bridge",
         czekaj(r"K1-GOSC: aplikacja próbna: połączenie przez Raptor Bridge — odmowa \(bez zgody na internet\) \(kod 2\)",
                czas=120))
+sprawdz("NEGATYWNE: bez zgody na rozmowy (0.14.0 krok 4) — VMM nie otwiera portu UDP (RST), gość nie ma karty k1udp",
+        czekaj(r"K1-GOSC: aplikacja próbna: port UDP — odmowa \(bez zgody na rozmowy\)", czas=120) and
+        q.ile(r"K1-GOSC: rozmowy: karta") == 0)
 m = czekaj(r"K1-STREFA: dźwięk: zagrane (\d+\.\d) s \(bez usługi (\d+\.\d) s\)", czas=300)
 sprawdz("NEGATYWNE: bez zgody na głośniki — dźwięk gościa nie dochodzi do usługi dźwięku (cały „bez usługi”)",
         m is not None and m.group(1) == m.group(2) and float(m.group(1)) > 0, m.group(0) if m else "brak wiersza")

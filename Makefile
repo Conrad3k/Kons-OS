@@ -220,22 +220,24 @@ $(BIN)/siec: $(SIEC) $(wildcard src/siec/*.h) src/wspolne/k1_sha1.c src/wspolne/
 # fuzzing: fuzz_virtq), its window drawn with a part of przybornik; gosc — /init of the test zone's image (it runs inside
 # the machine, not in K1; our flags all the same)
 STREFA := $(sort $(wildcard src/strefa/*.c)) src/wspolne/k1_pomiar.c src/wspolne/k1_dzwiek.c \
-          src/wspolne/k1_sha256.c # 0.14.0 step 1b: the layer from skarbiec (warstwa_skarb.c); k1_obraz_strefy.c: USLUGI
+          src/wspolne/k1_sha256.c src/wspolne/k1_udp_strefy.c # 0.14.0 step 1b: warstwa_skarb.c; step 4: udp.c
 STREFA_PRZYB := src/przybornik/k1_rysuj.c src/przybornik/k1_ikony.c src/przybornik/k1_okno.c src/przybornik/k1_klient.c src/przybornik/k1_opis_klient.c src/grafika/k1_grafika.c \
                 $(GEN)/k1_czcionki_dane.c
 $(BIN)/strefa: $(STREFA) $(wildcard src/strefa/*.h) $(STREFA_PRZYB) $(WSPOLNE) $(USLUGI) $(NAGL) $(NAGL_P) | $(BIN)
 	$(CC_K1) $(CFLAGS_K1) -o $@ $(STREFA) $(STREFA_PRZYB) $(WSPOLNE) $(USLUGI) $(LDFLAGS_K1)
-GOSC := $(sort $(wildcard src/strefa/gosc/*.c)) src/wspolne/k1_pliki_strefy.c src/wspolne/k1_schowek.c src/wspolne/k1_stopka.c
+GOSC := $(sort $(wildcard src/strefa/gosc/*.c)) src/wspolne/k1_pliki_strefy.c src/wspolne/k1_schowek.c src/wspolne/k1_stopka.c \
+        src/wspolne/k1_udp_strefy.c src/wspolne/k1_siec.c # 0.14.0 step 4: the UDP port in the test of the bridge
 # 0.14.0 step 3 (ADR 0070): gosc reads an application's package (gosc/rozpakuj.c) — gzip with Wuffs (gosc/gzip.c)
-$(BIN)/gosc: $(GOSC) $(wildcard src/strefa/gosc/*.h) src/wspolne/k1_pliki_strefy.h src/wspolne/k1_stopka.h $(WUFFS) | $(BIN)
+$(BIN)/gosc: $(GOSC) $(wildcard src/strefa/gosc/*.h) src/wspolne/k1_pliki_strefy.h src/wspolne/k1_stopka.h src/wspolne/k1_udp_strefy.h $(WUFFS) | $(BIN)
 	$(CC_K1) $(CFLAGS_K1) -Isrc/zewnetrzne/wuffs -o $@ $(GOSC) $(LDFLAGS_K1)
 # 0.10.0 step 2 (ADR 0043): the browser zone's own programs — the Wayland compositor (with gosc's display, kms.c) and
 # the relay of the browser's connections; they run inside the machine, built like gosc
 KOMPOZYTOR := $(sort $(wildcard src/strefa/kompozytor/*.c)) src/strefa/gosc/kms.c src/wspolne/k1_pomiar.c src/wspolne/k1_schowek.c
 $(BIN)/kompozytor: $(KOMPOZYTOR) $(wildcard src/strefa/kompozytor/*.h) src/strefa/gosc/kms.h src/wspolne/k1_pomiar.h | $(BIN)
 	$(CC_K1) $(CFLAGS_K1) -Isrc/strefa/gosc -o $@ $(KOMPOZYTOR) $(LDFLAGS_K1)
-$(BIN)/przekaznik: src/strefa/przekaznik/main.c src/strefa/przekaznik/http.c src/strefa/przekaznik/http.h | $(BIN)
-	$(CC_K1) $(CFLAGS_K1) -o $@ src/strefa/przekaznik/main.c src/strefa/przekaznik/http.c $(LDFLAGS_K1)
+PRZEKAZNIK := $(sort $(wildcard src/strefa/przekaznik/*.c)) src/wspolne/k1_udp_strefy.c src/wspolne/k1_siec.c
+$(BIN)/przekaznik: $(PRZEKAZNIK) $(wildcard src/strefa/przekaznik/*.h) src/wspolne/k1_udp_strefy.h src/wspolne/k1_siec.h | $(BIN)
+	$(CC_K1) $(CFLAGS_K1) -o $@ $(PRZEKAZNIK) $(LDFLAGS_K1)
 # 0.11.0 step 2 (ADR 0052): the agent of the zone's files (in the browser zone, like the relay)
 AGENT := $(sort $(wildcard src/strefa/agent/*.c)) src/wspolne/k1_pliki_strefy.c src/wspolne/k1_schowek.c
 $(BIN)/agent: $(AGENT) $(wildcard src/strefa/agent/*.h) src/wspolne/k1_pliki_strefy.h | $(BIN)
@@ -313,6 +315,11 @@ $(OBJ)/test_pamiec_stref: testy/host/test_pamiec_stref.c src/nadzorca/pamiec_str
 # 0.14.0 step 1b (ADR 0066 pkt 4, T4): the hash tree of an application's image, checked in the VMM (images made by
 # veritysetup: testy/host/obrazy_drzewa.sh; fuzzing: fuzz_drzewo)
 # 0.14.0 step 3 (ADR 0070): HTTP CONNECT in the zone's relay (Discord's updater)
+# 0.14.0 step 4 (ADR 0071): the frames of a zone's UDP port, the packets of its card k1udp
+$(OBJ)/test_udp_strefy: testy/host/test_udp_strefy.c src/wspolne/k1_udp_strefy.c src/wspolne/k1_udp_strefy.h src/wspolne/k1_siec.c testy/host/k1_test_host.h | $(OBJ)
+	$(CC_HOST) $(CFLAGS_HOST) -o $@ testy/host/test_udp_strefy.c src/wspolne/k1_udp_strefy.c src/wspolne/k1_siec.c
+$(OBJ)/test_pakiety: testy/host/test_pakiety.c src/strefa/przekaznik/pakiety.c src/strefa/przekaznik/pakiety.h src/wspolne/k1_siec.c testy/host/k1_test_host.h | $(OBJ)
+	$(CC_HOST) $(CFLAGS_HOST) -Isrc/strefa/przekaznik -o $@ testy/host/test_pakiety.c src/strefa/przekaznik/pakiety.c src/wspolne/k1_siec.c
 $(OBJ)/test_przekaznik_http: testy/host/test_przekaznik_http.c src/strefa/przekaznik/http.c src/strefa/przekaznik/http.h testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/strefa/przekaznik -o $@ testy/host/test_przekaznik_http.c src/strefa/przekaznik/http.c
 # 0.14.0 step 3 (ADR 0070 T7): the reader of an application's package (gosc/rozpakuj.c, gzip.c with Wuffs)
@@ -613,7 +620,7 @@ $(addprefix $(OBJ)/,test_bat_arch test_bateria test_cmdline test_efi test_instal
 # took most of test-m1's time); `-O` keeps the output of each one together. The slow ones come first, so they start
 # first. A plain test (no arguments, no files): its name in TESTY_HOST. One that needs files: its own rule below,
 # named host-<name>, and the name in TESTY_HOST_PLIKI.
-TESTY_HOST := test_rozpakuj test_przekaznik_http test_gpu_most test_va_strefy test_ogloszenie test_sklep test_paczka test_odcinki test_odcinki_pelny test_dokumenty test_indeks test_wpa test_krypto test_virtio \
+TESTY_HOST := test_udp_strefy test_pakiety test_rozpakuj test_przekaznik_http test_gpu_most test_va_strefy test_ogloszenie test_sklep test_paczka test_odcinki test_odcinki_pelny test_dokumenty test_indeks test_wpa test_krypto test_virtio \
 	test_strefa_start test_wifi_polacz test_wifi test_siec test_czas test_zalegle test_skarb_zalegle test_notatki \
 	test_rozmieszczenie test_kalkulator test_podglad test_manifest test_efi test_sha256 test_bat_arch test_odbior \
 	test_uevent test_cmdline test_log test_bateria test_zdarzenie test_komunikat test_przybornik test_menu \
@@ -683,7 +690,7 @@ host-podglad_grafiki: $(OBJ)/podglad_grafiki
 # inputs up to FUZZ_DL_<name> bytes. A new one: its .c file and these two lines.
 FUZZ := cmdline zdarzenie komunikat magazyn uevent bat_arch manifest uklad rozmieszczenie dokument fat pendrive dekoder fat32 dhcp sntp wifi eapol virtq \
         lacznik balon opis ogloszenie paczka vsock filmy posrednik gpu_most pliki_strefy schowek dzwiek mikrofon virtio_dzwiek korektor przestrzen stopka tpm raport \
-        va_strefy drzewo sklep rozpakuj przekaznik_http
+        va_strefy drzewo sklep rozpakuj przekaznik_http udp_strefy pakiety
 FUZZ_ZR_cmdline   := src/wspolne/k1_cmdline.c
 FUZZ_DL_cmdline   := 8192
 FUZZ_ZR_zdarzenie := src/wspolne/k1_zdarzenie.c
@@ -741,6 +748,7 @@ FUZZ_DL_lacznik   := 700
 FUZZ_ZR_balon     := src/strefa/strony.c
 # 0.10.5 step 5 (Raptor Bridge, S35): a packet's whole path with the connections' state
 FUZZ_ZR_vsock     := src/strefa/vsock.c src/strefa/sterowanie.c src/strefa/pliki.c src/strefa/pliki_do.c src/strefa/schowek.c src/strefa/polaczenia.c src/strefa/lacznik.c src/strefa/linia.c src/strefa/virtq.c \
+                     src/strefa/udp.c src/wspolne/k1_udp_strefy.c \
                      src/strefa/mmio.c src/wspolne/k1_memfd.c $(KOMUNIKAT) $(DOK_C)
 FUZZ_DL_vsock     := 20000
 FUZZ_DL_balon     := 1100
@@ -766,6 +774,10 @@ FUZZ_DL_virtio_dzwiek := 4096
 FUZZ_DL_gpu_most  := 8192
 FUZZ_ZR_drzewo    := src/strefa/drzewo.c src/wspolne/k1_sha256.c
 FUZZ_DL_drzewo    := 20000
+FUZZ_ZR_udp_strefy := src/wspolne/k1_udp_strefy.c src/wspolne/k1_siec.c
+FUZZ_DL_udp_strefy := 3000
+FUZZ_ZR_pakiety   := src/strefa/przekaznik/pakiety.c src/wspolne/k1_siec.c
+FUZZ_DL_pakiety   := 2000
 FUZZ_ZR_przekaznik_http := src/strefa/przekaznik/http.c
 FUZZ_DL_przekaznik_http := 5000
 FUZZ_ZR_rozpakuj  := $(ROZPAKUJ)

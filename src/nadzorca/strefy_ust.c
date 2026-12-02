@@ -235,6 +235,18 @@ void sesje_prosba(const struct k1_komunikat *k, int z_testu)
     zapisz();
 }
 
+/* 0.14.0 step 4 (D5): an application just installed from the Sklep starts with its switch "Mikrofon" as its row says
+ * (on for Discord), whatever an earlier installation left saved. */
+void sesja_zainstalowana(int nr)
+{
+    if (!sesja_jest(nr) || ses[nr].mikrofon == sesje_mikrofon_domyslnie(nr))
+        return;
+    ses[nr].mikrofon = sesje_mikrofon_domyslnie(nr);
+    k1_log(TAG, "strefa %d: mikrofon %s (jak po instalacji)", nr, ses[nr].mikrofon ? "włączony" : "wyłączony");
+    wersja++;
+    zapisz();
+}
+
 void sesje_wyczyszczono(const struct k1_komunikat *k)
 {
     const struct k1_strefa_opis *z = k1_strefa_profilu(k->a);

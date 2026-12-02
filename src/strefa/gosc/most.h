@@ -41,5 +41,9 @@ struct zad *most_zad(int i);
 void most_zwolnij(void);
 
 void most(void); /* most_fazy.c: the whole test, then returns (the machine ends) */
+/* most_udp.c (0.14.0 step 4, ADR 0071): UDP — the port itself (before the relay), then through the card k1udp; 1: as
+ * expected (the refusals of nadzorca are added to *odmowy_d3) */
+int most_udp_surowo(void);
+int most_udp(unsigned *odmowy_d3);
 
 #endif
