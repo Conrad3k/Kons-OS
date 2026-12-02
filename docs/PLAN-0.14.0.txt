@@ -282,8 +282,8 @@ się ją odpiąć jak każdą; D3: A (pytanie „Usuń też dane aplikacji”, d
     B — także przeglądarka (rozmowy na stronach), z osobnym przełącznikiem przy każdej sesji. Decyzja 2026-12-02: Discord
     ma zgodę „mikrofon”, przełącznik „Mikrofon” na jego karcie w Ustawienia → Aplikacje — **włączony** po instalacji
     (przeglądarka ma go od 0.13.5, domyślnie wyłączony).
-[x] D6 (krok 4) — przeniesione do 0.13.5 (ADR 0065, D2: A).
-[-] D6 (krok 4) Znak „mikrofon włączony” — szkice (kolor, miejsce na górnym pasku i na pasku okna).
+[x] D6 (krok 4) Znak „mikrofon włączony” — szkice (kolor, miejsce na górnym pasku i na pasku okna). Przeniesione do 0.13.5
+    (ADR 0065, D2: A — terakotowa pigułka).
 
 Decyzje techniczne (ADR — decyduje czat kroku, Ty dostajesz krótkie wyjaśnienie):
   T1 (krok 1) Wiersze aplikacji: ta sama `K1_STREFY` czy osobna tabela, z której wynika wiersz strefy.
