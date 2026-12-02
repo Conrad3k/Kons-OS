@@ -128,7 +128,7 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
 [x]  3  Discord: obraz, program startowy z pobieraniem,        L10–L13          2           D4, T7–T9      L        0070
         Electron w kompozytorze strefy, 768 MiB, ikona — PR #287
 [ ]  4  Rozmowy głosowe: zgoda „mikrofon” aplikacji (mikrofon   L14–L16          3, 0.13.5   D5, T11        M–L      0071
-        i znak — 0.13.5), UDP w Raptor Bridge
+        i znak — 0.13.5), UDP w Raptor Bridge [w toku: Claude, gałąź claude/blissful-galileo-wreni1]
 [ ]  5  Porządki; wydanie 0.14.0                               L17              1–4         —              S–M      —
 (ADR: 0065 to następny wolny po 0064; kolejne numery biorą kroki po kolei — numer w tabeli jest przewidywany.)
 
@@ -278,9 +278,12 @@ się ją odpiąć jak każdą; D3: A (pytanie „Usuń też dane aplikacji”, d
     „Zostaw” (rekomendacja: po ponownej instalacji jesteś dalej zalogowany); B — zawsze usuwa wszystko.
 [x] D4 (krok 3) Ikona Discorda — szkice do wyboru. Decyzja 2026-12-02: logo Discorda („dostarczamy po prostu ich aplikację,
     więc ich logo”) — wariant D, wypełniona sylwetka; kolor ramki #5865F2.
-[!] D5 (krok 4) Mikrofon: A — tylko aplikacje, które mają zgodę w swoim wierszu, na start: Discord (rekomendacja);
-    B — także przeglądarka (rozmowy na stronach), z osobnym przełącznikiem przy każdej sesji.
-[!] D6 (krok 4) Znak „mikrofon włączony” — szkice (kolor, miejsce na górnym pasku i na pasku okna).
+[x] D5 (krok 4) Mikrofon: A — tylko aplikacje, które mają zgodę w swoim wierszu, na start: Discord (rekomendacja);
+    B — także przeglądarka (rozmowy na stronach), z osobnym przełącznikiem przy każdej sesji. Decyzja 2026-12-02: Discord
+    ma zgodę „mikrofon”, przełącznik „Mikrofon” na jego karcie w Ustawienia → Aplikacje — **włączony** po instalacji
+    (przeglądarka ma go od 0.13.5, domyślnie wyłączony).
+[x] D6 (krok 4) — przeniesione do 0.13.5 (ADR 0065, D2: A).
+[-] D6 (krok 4) Znak „mikrofon włączony” — szkice (kolor, miejsce na górnym pasku i na pasku okna).
 
 Decyzje techniczne (ADR — decyduje czat kroku, Ty dostajesz krótkie wyjaśnienie):
   T1 (krok 1) Wiersze aplikacji: ta sama `K1_STREFY` czy osobna tabela, z której wynika wiersz strefy.
