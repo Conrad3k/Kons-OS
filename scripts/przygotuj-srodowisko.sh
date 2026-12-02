@@ -68,13 +68,23 @@ if [ -n "$ZAPAS" ]; then
     ARCHIWUM="-o Dir::Cache::archives=$ZAPAS/pakiety/"
 fi
 
-# The package index from the cache goes back to apt (an index that fits the packages in the copy).
+# The packages from the cache stay in Dir::Cache::archives: apt takes the ones that fit the fresh index from there.
 zapas_wczytaj() {
     [ -n "$ZAPAS" ] || return 0
     ile=$(find "$ZAPAS/pakiety" -maxdepth 1 -name '*.deb' | wc -l)
     [ "$ile" -gt 0 ] || return 0
-    $SUDO find "$ZAPAS/listy" -maxdepth 1 -type f -exec cp -t /var/lib/apt/lists/ {} +
     echo "[k1] kopia pakietów z pamięci podręcznej: $ile pakietów"
+}
+
+# The package index from the cache goes back to apt only when there is no fresh one (no network, or the index did
+# not download): an index copied before "apt-get update" looks newer than the mirror's (the copy has today's time),
+# apt keeps it and installs against an older runner image — on 2026-12-01 the cache from image 20261122 met image
+# 20261129 and the install ended with "held broken packages".
+zapas_spis() {
+    [ -n "$ZAPAS" ] || return 0
+    [ -n "$(find "$ZAPAS/listy" -maxdepth 1 -type f 2>/dev/null)" ] || return 0
+    $SUDO find "$ZAPAS/listy" -maxdepth 1 -type f -exec cp -t /var/lib/apt/lists/ {} +
+    echo "[uwaga] spis pakietów z pamięci podręcznej (bez świeżego spisu)"
 }
 
 # After a good install: the index is copied, packages no longer in it are dropped, the copy belongs to the
@@ -92,7 +102,7 @@ zapas_zapisz() {
 }
 
 # A failed index is an error (--error-on=any), not a warning: two tries of at most 150 s each, then on with
-# what there is (the index from the cache, if any).
+# what there is (the index from the cache, if any — zapas_spis).
 odswiez() {
     for proba in 1 2; do
         # shellcheck disable=SC2086
@@ -102,6 +112,7 @@ odswiez() {
         echo "[uwaga] spis pakietów nie pobrany (próba $proba z 2)"
         [ "$proba" -eq 2 ] || sleep 10
     done
+    return 1
 }
 
 lustra
@@ -110,13 +121,14 @@ BEZ_POBIERANIA=
 if [ "$BEZ_SIECI" -eq 1 ]; then
     if [ -n "$ZAPAS" ] && [ -n "$(find "$ZAPAS/pakiety" -maxdepth 1 -name '*.deb')" ]; then
         echo "[uwaga] bez sieci — instaluję tylko z kopii pakietów"
+        zapas_spis
         BEZ_POBIERANIA=--no-download
     else
         echo "[k1] BŁĄD: żadne lustro pakietów nie odpowiada i nie ma kopii pakietów — spróbuj później" >&2
         exit 1
     fi
 else
-    odswiez
+    odswiez || zapas_spis
 fi
 # shellcheck disable=SC2086
 # sudo resets the environment: pass DEBIAN_FRONTEND explicitly (no debconf prompts in CI).
