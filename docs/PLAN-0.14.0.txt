@@ -127,8 +127,8 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
         (krok 2 podzielony 2026-11-29 za zgodą właściciela; w nowym czacie: „wykonaj Krok 2b z docs/PLAN-0.14.0.txt”)
 [x]  3  Discord: obraz, program startowy z pobieraniem,        L10–L13          2           D4, T7–T9      L        0070
         Electron w kompozytorze strefy, 768 MiB, ikona — PR #287
-[ ]  4  Rozmowy głosowe: zgoda „mikrofon” aplikacji (mikrofon   L14–L16          3, 0.13.5   D5, T11        M–L      0071
-        i znak — 0.13.5), UDP w Raptor Bridge [w toku: Claude, gałąź claude/blissful-galileo-wreni1]
+[x]  4  Rozmowy głosowe: zgoda „mikrofon” aplikacji (mikrofon   L14–L16          3, 0.13.5   D5, T11        M–L      0071
+        i znak — 0.13.5), UDP w Raptor Bridge — PR #288
 [ ]  5  Porządki; wydanie 0.14.0                               L17              1–4         —              S–M      —
 (ADR: 0065 to następny wolny po 0064; kolejne numery biorą kroki po kolei — numer w tabeli jest przewidywany.)
 
@@ -367,6 +367,7 @@ Krok 4 (2026-12-02, ADR 0071; decyzja właściciela D5: mikrofon Discorda włąc
     (pierwszy przebieg: raz pulpit nie przypiął aplikacji po ponownej instalacji — część bez zmian, drugi przebieg czysty),
     test-discord 15/15 (z kartą Discorda w Ustawieniach), test-strefa.
   - UDP dla przeglądarki (Meet, Teams) — poza tym krokiem (zakres): „Później”, decyzja właściciela.
+  - CI przebieg 46984369568 na PR-ze #288: budowa i wszystkie testy zaliczone za pierwszym razem.
 -----------------------------------------------------
 Krok 1a (2026-11-29, ADR 0066):
   - T1: wiersz aplikacji = wiersz K1_STREFY z kolumnami `baza` i `zgody` (tabela K1_ZGODY: INTERNET, HOSTY, GLOSNIKI,
