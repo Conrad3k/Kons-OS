@@ -44,7 +44,8 @@ struct sesja {
     pid_t komp;
 };
 int sesja_kompozytor_jest(void);        /* 1: the image has the compositor */
-void sesja_przygotuj(struct sesja *s, int ster); /* "etap start", tmpfs, the home, the loopback, the sound nodes */
+void sesja_przygotuj(struct sesja *s, int ster, int wykonywalny); /* "etap start", tmpfs, the home (wykonywalny: without
+                                          * noexec — an application from the Sklep), the loopback, the sound nodes */
 void sesja_kompozytor(struct sesja *s); /* the relay, the agent, the compositor (waits for its socket) */
 pid_t sesja_uruchom(const char *program, char *const argv[], char *const env[], uid_t uid, int fd3); /* fd3 -1: none */
 int sesja_katalog(const char *sciezka); /* a folder of the user (0700): 0, -1 (logged) */
@@ -77,7 +78,8 @@ void pamiec_kolejnosc(uid_t uid, pid_t glowny); /* every other process of uid go
 
 /* dysk.c — the disk of a zone that remembers (0.10.0 step 5): the virtio disk "k1-strefa-dane" (0.14.0 step 1: by its
  * id, not as /dev/vdb — a layer is another disk), ext4 */
-int dysk_montuj(const char *gdzie);     /* 0: mounted; -1: none (a zone that forgets) or it failed (logged) */
+int dysk_montuj(const char *gdzie, int wykonywalny); /* 0: mounted (wykonywalny: without noexec); -1: none (a zone that
+                                        * forgets) or it failed (logged) */
 void dysk_odmontuj(const char *gdzie);  /* synced and unmounted */
 int dysk_licznik(const char *gdzie);    /* the test zone: the counter of starts on the disk, +1; logged */
 void dysk_zamkniecie(const char *gdzie); /* the test zone, when it closes: "zamkniecie" on the disk, synced; logged */

@@ -11,7 +11,7 @@
 #   1. NEGATYWNE: pierwszy start bez odpowiedzi producenta — ekran startu „potrzebuje internetu”, program startowy
 #      pyta znowu; potem serwer odpowiada: pobranie 1.0.1, start (kod 41)
 #   2. ta sama wersja — bez pobierania (kod 41)
-#   3. NEGATYWNE: paczka 1.0.2 z „..” w nazwie — odrzucona, zostaje 1.0.1 (kod 41)
+#   3. NEGATYWNE: paczka 1.0.3 z „..” w nazwie — odrzucona, zostaje 1.0.1 (kod 41)
 #   4. NEGATYWNE: przekierowanie na obcy host — odrzucone, zostaje 1.0.1 (kod 41)
 #   5. paczka 1.0.2 — pobrana, start, HTTP CONNECT przez przekaźnik i Raptor Bridge (kod 42)
 #   6. bez odpowiedzi producenta — wersja z dysku 1.0.2 (kod 42)
@@ -76,7 +76,7 @@ P1, P2, ZLA = paczka(probny1), paczka(probny2), paczka(probny2, zla=True)
 # what discord.com answers at each question for the newest package (None: 404 — no answer), and the packages
 ODP = ["404", "1.0.1",            # start 1: no answer, then (its question again 10 s later) 1.0.1
        "1.0.1",                   # start 2: the same
-       "1.0.2-zla",               # start 3: a bad package
+       "1.0.3",                   # start 3: a bad package (a version as any other — its file breaks the rules)
        "obcy",                    # start 4: a redirection to a host outside the row's
        "1.0.2",                   # start 5: a good one
        "404"]                     # start 6: no answer
@@ -116,10 +116,10 @@ class Serwer(http.server.BaseHTTPRequestHandler):
             if o == "obcy":
                 return self.odpowiedz(302, naglowki=[("Location", "https://obcy.example.com/discord/1.0.3/Discord.tar.gz")])
             return self.odpowiedz(302, naglowki=[("Location", f"https://10.0.2.2:8443/discord/{o}/Discord.tar.gz")])
-        m = re.fullmatch(r"/discord/([0-9.]+(?:-zla)?)/Discord\.tar\.gz", self.path)
+        m = re.fullmatch(r"/discord/([0-9.]+)/Discord\.tar\.gz", self.path)
         if m:
             dane["paczki"].append(m.group(1))
-            return self.odpowiedz(200, {"1.0.1": P1, "1.0.2": P2, "1.0.2-zla": ZLA}.get(m.group(1), b"x"))
+            return self.odpowiedz(200, {"1.0.1": P1, "1.0.2": P2, "1.0.3": ZLA}.get(m.group(1), b"x"))
         self.odpowiedz(404)
 
 
@@ -166,8 +166,8 @@ sprawdz("…potem pobiera 1.0.1 (postęp na ekranie startu), rozpakowuje i uruch
         czekaj(r"K1-GOSC: aplikacja discord uruchomiona \(wersja 1\.0\.1\)", czas=60) and start(1, 41))
 sprawdz("start 2: ta sama wersja — bez pobierania",
         start(2, 41) and q.ile(r"K1-GOSC: aplikacja: wersja 1\.0\.1 na dysku jest najnowsza — bez pobierania") == 1)
-sprawdz("NEGATYWNE: start 3 — paczka z „..” w nazwie odrzucona, nic z niej nie zapisane, zostaje 1.0.1",
-        start(3, 41) and q.ile(r"K1-GOSC: aplikacja: paczka wersji 1\.0\.2 odrzucona \(błąd 6\)") == 1 and
+sprawdz("NEGATYWNE: start 3 — paczka 1.0.3 z „..” w nazwie odrzucona, nic z niej nie zapisane, zostaje 1.0.1",
+        start(3, 41) and q.ile(r"K1-GOSC: aplikacja: paczka wersji 1\.0\.3 odrzucona \(błąd 6\)") == 1 and
         q.ile(r"K1-GOSC: aplikacja: zostaje wersja z dysku 1\.0\.1") >= 1)
 sprawdz("NEGATYWNE: start 4 — przekierowanie na obcy host odrzucone, zostaje 1.0.1",
         start(4, 41) and q.ile(r"K1-GOSC: aplikacja: odpowiedź z nieznanego adresu — odrzucona") == 1)
@@ -175,8 +175,8 @@ sprawdz("start 5: nowa wersja 1.0.2 pobrana; HTTP CONNECT przez przekaźnik stre
         start(5, 42) and q.ile(r"K1-GOSC: aplikacja: wersja 1\.0\.2 gotowa") == 1 and q.ile(KOD.format(43)) == 0)
 sprawdz("start 6: bez odpowiedzi producenta — wersja z dysku 1.0.2",
         start(6, 42) and q.ile(r"K1-GOSC: aplikacja: bez odpowiedzi producenta — wersja z dysku 1\.0\.2") == 1)
-sprawdz("serwer: warstwa raz, paczki 1.0.1, 1.0.2 zła i 1.0.2 (nic z obcego hosta)",
-        dane["obrazy"] == 1 and dane["paczki"] == ["1.0.1", "1.0.2-zla", "1.0.2"], f"{dane}")
+sprawdz("serwer: warstwa raz, paczki 1.0.1, 1.0.3 (zła) i 1.0.2 (nic z obcego hosta)",
+        dane["obrazy"] == 1 and dane["paczki"] == ["1.0.1", "1.0.3", "1.0.2"], f"{dane}")
 t = q.tekst()
 sprawdz("K1 żyje: bez paniki jądra, zabronionych wywołań i awarii usług", "Kernel panic" not in t and
         "zabronione wywołanie" not in t and "K1-TEST: discord: koniec scenariusza" in t)

@@ -83,7 +83,7 @@ void przegladarka(int ster)
     pid_t przegl;
     /* Firefox's own Wayland proxy (a socket of its own in XDG_RUNTIME_DIR) stays off — with it Firefox never reached the
      * compositor in the zone. */
-    sesja_przygotuj(&s, ster);
+    sesja_przygotuj(&s, ster, 0); /* its home noexec: what it downloads never runs */
     sesja_katalog(SESJA_DOM "/profil");
     prefy(s.grafika, s.grafika && sesja_z_linii(" k1.filmy=1"));
     sesja_kompozytor(&s);

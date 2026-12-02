@@ -121,7 +121,7 @@ void aplikacja(int ster, int test)
     char *argv[] = { NULL, "--ozone-platform=wayland", NULL, NULL };
     pid_t pid;
     int r;
-    sesja_przygotuj(&s, ster);
+    sesja_przygotuj(&s, ster, 1); /* its home exec: the application runs from it (aplikacja_paczka.c, its updater) */
     sesja_kompozytor(&s); /* the relay first: the package comes through it */
     r = apl_odswiez(&p);
     if (r == APL_BRAK)

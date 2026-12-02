@@ -229,7 +229,7 @@ static void tryb_jednorazowy(int t)
         }
     }
     if (t == TRYB_DYSK) { /* the test zone: the counter on its disk, then the end */
-        if (dysk_montuj("/dane") == 0) {
+        if (dysk_montuj("/dane", 0) == 0) {
             dysk_licznik("/dane");
             dysk_odmontuj("/dane");
         }
@@ -328,7 +328,7 @@ int main(void)
         if (wej[n] >= 0)
             n++;
     }
-    dysk = dysk_montuj("/dane") == 0; /* the test zone remembers (0.10.0 step 5): its counter of starts */
+    dysk = dysk_montuj("/dane", 0) == 0; /* the test zone remembers (0.10.0 step 5): its counter of starts */
     if (dysk)
         dysk_licznik("/dane");
     if (t == TRYB_ROZDZIELACZ)

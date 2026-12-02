@@ -147,7 +147,8 @@ static int najnowsza(const struct apl_pobieranie *p, char *adres, char *wersja)
         snprintf(adres, APL_ADRES_MAKS, "%s", p->a->adres);
     for (int i = 0; i < SKOKI_MAKS; i++) {
         char *argv[] = { "curl", "-sS", "--proto", "=https", "--max-time", "30", "--socks5-hostname", PRZEKAZNIK_ADRES,
-                         "-o", "/dev/null", "-w", "%{redirect_url}", p->test ? "-k" : "-q", adres, NULL };
+                         "-o", "/dev/null", "--max-filesize", "1048576", "-w", "%{redirect_url}",
+                         p->test ? "-k" : "-q", adres, NULL }; /* an answer, not a file: at most 1 MiB of it */
         int kod = curl(argv, b, sizeof b, NULL);
         if (kod != 0) {
             loguj("aplikacja: pytanie o najnowszą wersję — curl %d", kod);

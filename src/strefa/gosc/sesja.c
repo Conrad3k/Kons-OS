@@ -144,7 +144,7 @@ int sesja_z_linii(const char *opcja)
     return strstr(b, opcja) != NULL;
 }
 
-void sesja_przygotuj(struct sesja *s, int ster)
+void sesja_przygotuj(struct sesja *s, int ster, int wykonywalny)
 {
     s->ster = ster;
     s->komp = -1;
@@ -153,7 +153,7 @@ void sesja_przygotuj(struct sesja *s, int ster)
         loguj("kanał sterujący: zapis nieudany");
     katalog_tmpfs("/tmp", "mode=1777", 0);
     katalog_tmpfs("/run", "mode=0755", 0);
-    s->dysk = dysk_montuj("/home") == 0; /* a session that remembers (dysk.c); else in memory */
+    s->dysk = dysk_montuj("/home", wykonywalny) == 0; /* a session that remembers (dysk.c); else in memory */
     if (!s->dysk)
         katalog_tmpfs("/home", "mode=0755", 0);
     katalog_tmpfs("/dev/shm", "mode=1777", 0);
