@@ -1,0 +1,30 @@
+K1 — PLAN WERSJI 0.20.0 „NOWE REPOZYTORIUM” (szkic — wymaga doprecyzowania i podziału na kroki)
+=================================================================================================
+
+Data: 2026-12-03 (porządek w planie: ADR 0035; mapa drogi: ADR 0075). Do tego dnia był to szczegółowy plan 0.15.0
+z pięcioma krokami (ADR 0068, 0069); na prośbę właściciela („zanim zmigrujemy, to planuję tu posprzątać, powprowadzać
+trochę usprawnień, które i tak zaburzyłyby dalsze plany”) zostaje z niego tylko ten krótki opis, a wersje 0.15–0.19
+idą na porządki i usprawnienia przed przeprowadzką. Dawna, pełna treść planu — w historii git (plik PLAN-0.15.0.txt).
+
+STAN: SZKIC. Przed pracą plan trzeba doprecyzować (zakres po porządkach 0.15–0.19, decyzje, luki) i podzielić na
+kroki (jeden krok = jeden czat = jeden PR, ADR 0035). Bez tego żaden krok się nie zaczyna.
+
+
+CO ZAMIERZAMY (ogółem)
+----------------------
+Przenieść K1 do nowego, docelowego repozytorium tak, żeby:
+  - laptopy z K1 przeszły na nie same, zwykłą aktualizacją — bez pendrive'a i bez utraty danych; wydania podpisuje ten
+    sam klucz, więc klucz K1 i klucz Secure Boot (MOK) działają dalej; adres repozytorium i wydań jest w kodzie
+    w jednym miejscu, a przeprowadzkę najpierw próbują testy (dwa udawane repozytoria);
+  - dokumentacja opisywała system taki, jaki jest — bez śladów kolejnych planów i korekt — pisana bezosobowo, każda
+    obowiązująca decyzja w jednym miejscu, z uzasadnieniem;
+  - README nowego repozytorium napisał od nowa opiekun projektu;
+  - stare repozytorium zostało archiwum z pełną historią i przez ustalony czas dalej podpisywało „Ogłoszenie dnia” dla
+    K1, które jeszcze nie przeszły.
+
+
+DO DOPRECYZOWANIA (przed podziałem na kroki)
+--------------------------------------------
+  - nazwa i adres nowego repozytorium; czy niesie historię git;
+  - jak długo stare repozytorium podpisuje ogłoszenia; co z ADR-ami i zamkniętymi planami;
+  - co z tego zrobią już porządki 0.15–0.19 (żeby nie robić dwa razy).

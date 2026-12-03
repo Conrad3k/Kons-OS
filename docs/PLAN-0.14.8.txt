@@ -420,7 +420,7 @@ Krok 5:
     z zewnątrz (Wi-Fi) — to samo, co dla dzisiejszych kart, tylko więcej rodzin. `CONFIG_PM` (D5) zmienia zachowanie USB,
     i915, sieci i dźwięku — pomiar i testy przed i po.
   - Krok 5: pośrednik grafiki dla drugiej rodziny kart — druga lista poleceń ze strefy do jądra (R100: węższe listy,
-    limity — Audyt 0.15).
+    limity — audyt; termin do ustalenia, ADR 0075).
 
 
 USTALENIA Z WYKONANIA (dopisuje czat po każdym kroku)

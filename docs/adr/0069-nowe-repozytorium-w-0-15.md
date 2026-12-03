@@ -1,6 +1,6 @@
 # 0069. Nowe repozytorium w 0.15 — zaraz po 0.14.8; Audyt → 0.16, Rozdzielczość → 0.17, Muzyka i PDF → 0.18
 
-- Status: Przyjęty (kierunek); wdrożenie — plan `docs/PLAN-0.15.0.txt`
+- Status: Przyjęty (kierunek); **zastąpiony przez ADR 0075** (2026-12-03: nowe repozytorium jako 0.20.0, plan `docs/PLAN-0.20.0.txt` — szkic; plany 0.16–0.18 usunięte)
 - Data: 2026-11-30
 - Dotyczy: ADR 0068 pkt 1 i 4 (kolejność wersji, przewidywane numery ADR); SPEC §14; `docs/DO_ZROBIENIA.txt`
 

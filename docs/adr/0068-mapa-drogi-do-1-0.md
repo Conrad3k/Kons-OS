@@ -1,6 +1,6 @@
 # 0068. Mapa drogi do 1.0: seria audytów od 0.15, Rozdzielczość 0.16, Muzyka i PDF 0.17, nowe repozytorium 0.18
 
-- Status: Przyjęty (kierunek); kolejność zmieniona przez ADR 0069 (Nowe repozytorium → 0.15, Audyt → 0.16, Rozdzielczość
+- Status: Przyjęty (kierunek); **zastąpiony przez ADR 0075** (2026-12-03: porządki 0.15–0.19, nowe repozytorium 0.20.0, plany 0.16–0.18 usunięte); kolejność zmieniona wcześniej przez ADR 0069 (Nowe repozytorium → 0.15, Audyt → 0.16, Rozdzielczość
   → 0.17, Muzyka i PDF → 0.18); wdrożenie — plany `docs/PLAN-0.15.0.txt` … `docs/PLAN-0.18.0.txt`
 - Data: 2026-11-30
 - Dotyczy: SPEC §14; ADR 0035 (mapa drogi według wersji), ADR 0064 pkt 1 (0.15 Audyt → 1.0); `docs/DO_ZROBIENIA.txt`
