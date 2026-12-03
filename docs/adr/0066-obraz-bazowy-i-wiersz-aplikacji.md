@@ -6,7 +6,7 @@
 - Data: 2026-11-29
 - Dotyczy: ADR 0064 (aplikacje ze Sklepu: pkt 3 — wiersz w kodzie K1, pkt 8 — obraz bazowy), ADR 0050 (obraz przeglądarki
   w miejscu A/B), ADR 0042 (VMM strefy, urządzenia virtio), ADR 0043 (przeglądarka w strefie, łącznik), ADR 0046 (strefa
-  pobierania), ADR 0047 (robot — tabele pakietów), ADR 0054 i 0065 (dźwięk, mikrofon strefy); plan `docs/PLAN-0.14.0.txt`,
+  pobierania), ADR 0047 (robot — tabele pakietów), ADR 0054 i 0065 (dźwięk, mikrofon strefy); plan `docs/archiwum/PLAN-0.14.0.txt`,
   krok 1, luki L1–L5
 
 ## Kontekst

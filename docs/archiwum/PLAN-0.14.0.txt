@@ -129,7 +129,7 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
         Electron w kompozytorze strefy, 768 MiB, ikona — PR #287
 [x]  4  Rozmowy głosowe: zgoda „mikrofon” aplikacji (mikrofon   L14–L16          3, 0.13.5   D5, T11        M–L      0071
         i znak — 0.13.5), UDP w Raptor Bridge — PR #288
-[ ]  5  Porządki; wydanie 0.14.0                               L17              1–4         —              S–M      —
+[x]  5  Porządki; wydanie 0.14.0                               L17              1–4         —              S–M      —
 (ADR: 0065 to następny wolny po 0064; kolejne numery biorą kroki po kolei — numer w tabeli jest przewidywany.)
 
 
@@ -353,6 +353,15 @@ Krok 5:
 
 
 USTALENIA Z WYKONANIA (dopisuje czat po każdym kroku)
+Krok 5 (2026-12-02, wydanie 0.14.0 — prośba właściciela: „od razu jak ten krok przejdzie, to wydaj 0.14.0”):
+  - Porządki: jedna funkcja portów ramek w vsock.c (pliki i UDP), słowa zgód w jednym miejscu (k1_zgody_slowa), przekaźnik
+    w teście mostu przez sesja_uruchom. Tymczasowe: nic w kodzie (oba wpisy wersji usunięte w jej krokach).
+  - Robot działał przez całą wersję (wydał 0.13.6 między krokami 2a i 2b) — wyłączać go nie trzeba było.
+  - README (wiersz 0.14, „Co już jest”), DO_ZROBIENIA (stan, następna 0.14.5, lista „co sprawdzić”), plan do archiwum,
+    CHANGELOG z „Opis w K1:”, VERSION 0.14.0.
+  - Testy lokalne po porządkach (kontener, bez KVM): test-m1 12/12, test-pobrane 45/45 (port plików), test-most (port UDP) —
+    pierwszy przebieg: maszyna K1 stanęła w połowie (ostrzeżenie jądra „vblank wait timed out”), bo w trakcie testu szły
+    inne wywołania (pułapka z CLAUDE.md); drugi, przy samym czekaniu — wszystko zaliczone.
 Krok 4 (2026-12-02, ADR 0071; decyzja właściciela D5: mikrofon Discorda włączony po instalacji; D6 — w 0.13.5):
   - Moduł głosu Discorda nie zna proxy (własne gniazda UDP do adresu z bramy) — SOCKS5 UDP ASSOCIATE nic by nie dał (T11).
     Strefa ze zgodą „rozmowy” (nowy wiersz `K1_ZGODY`; Discord, strefa próbna — przeglądarka nie) dostaje kartę `k1udp`

@@ -78,6 +78,24 @@ const struct k1_strefa_opis *k1_strefa(int nr)
     return nr >= 1 && nr <= K1_STREFY_MAKS ? &strefy[nr] : NULL;
 }
 
+int k1_zgody_slowa(int nr, const char **slowa, int maks)
+{
+    static const struct {
+        unsigned bit;
+        const char *slowo;
+    } zgody[] = {
+#define X_SLOWO(n, bit_, slowo_) { K1_ZGODA_##n, slowo_ },
+        K1_ZGODY(X_SLOWO)
+#undef X_SLOWO
+    };
+    const struct k1_strefa_opis *z = k1_strefa(nr);
+    int n = 0;
+    for (unsigned i = 0; z != NULL && i < sizeof zgody / sizeof zgody[0] && n < maks; i++)
+        if (z->zgody & zgody[i].bit)
+            slowa[n++] = zgody[i].slowo;
+    return n;
+}
+
 const struct k1_strefa_opis *k1_strefa_profilu(int profil)
 {
     int i;

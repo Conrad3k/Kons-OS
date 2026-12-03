@@ -4,31 +4,29 @@ K1 — PLAN I CO DO ZROBIENIA
 Jedno miejsce na plan (ADR 0035): tu jest mapa drogi, co teraz, co w kolejnych wersjach, Twoje otwarte decyzje,
 testy na laptopach, rozwiązania tymczasowe i otwarte decyzje techniczne. Kroki bieżącej wersji — w jej planie (punkt 1).
 Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamknięte plany — docs/archiwum/.
-Stan: 0.13.5 „Mikrofon” — mikrofon w K1 i w sesji przeglądarki z przełącznikiem „Mikrofon”, znak „mikrofon włączony”,
-gładziki starszych MacBooków, ładowanie rozpoznawane pewniej; przed nią 0.13.2 „Filmy kartą”. Następna — 0.14 „Aplikacje”
-(docs/PLAN-0.14.0.txt, punkt 1).
-Data: 2026-11-30.
+Stan: 0.14.0 „Aplikacje” — Sklep w K1, aplikacje ze Sklepu we własnych strefach z dostępem zapisanym w K1, aktualizacje
+aplikacji w tle; pierwsza aplikacja — Discord z rozmowami głosowymi. Następna — 0.14.5 „Uniwersalizm”
+(docs/PLAN-0.14.5.txt, punkt 1).
+Data: 2026-12-02.
 
 Oznaczenia:  [!] Twoja decyzja albo działanie   [ ] do zrobienia   [~] częściowo   [x] zrobione
 Praca we dwóch (AGENTS.md): punkt, który ktoś zaczyna, dostaje „[w toku: Claude|Codex, gałąź …]”.
 
 
-1. TERAZ — po wydaniu 0.13.5 „Mikrofon”: następna 0.14 „Aplikacje”
------------------------------------------------------------------
-Wersja 0.13.5 wydana 2026-11-28 (plan w docs/archiwum/PLAN-0.13.5.txt, ADR 0065; Twoje decyzje D1: A, D2: A, D3: A;
-D4 niepotrzebna — oczekujemy mikrofonu w kodeku HD Audio). Trzy kroki w jednym czacie (Twoja prośba: „w tej sesji
-dokończ całą tę wersję i ją wydaj”), PR #270, #271 i #273. Wydana przed Twoim testem na laptopach — lista w punkcie 4,
-„Najpierw — nowe w 0.13.5”. Gdyby mikrofon coś psuł: „Wycisz mikrofon” (znak na pasku albo klawisz laptopa), przełącznik
-„Mikrofon” w sesji wyłączony — i zgłoś to z raportem (Ustawienia → Informacje → „Zapisz raport na pendrive”).
-Rozmowy na stronach (Meet, Teams) jeszcze nie: od 0.14.0 krok 4 UDP w Raptor Bridge ma tylko Discord (zgoda „rozmowy”,
-ADR 0071); UDP dla przeglądarki — „Później”, Twoja decyzja, gdy będzie potrzebne.
+1. TERAZ — po wydaniu 0.14.0 „Aplikacje”: następna 0.14.5 „Uniwersalizm”
+-----------------------------------------------------------------------
+Wersja 0.14.0 wydana 2026-12-02 (plan w docs/archiwum/PLAN-0.14.0.txt, ADR 0064, 0066, 0070, 0071; Twoje decyzje D1: A,
+D2: B, D3: A, D4 — logo Discorda, pamięć na start 768 MiB, D5 — mikrofon Discorda włączony po instalacji; D6 — w 0.13.5).
+Kroki 1a–4: PR #275, #276, #277, #278, #286, #287, #288; wydanie (krok 5) od razu po kroku 4 — Twoja prośba. Wydana przed
+Twoim testem na laptopach — lista w punkcie 4, „Najpierw — Discord i Sklep”. Gdyby Discord coś psuł: Ustawienia → Aplikacje →
+„Usuń…” (z danymi albo bez) i zgłoś to z raportem (Ustawienia → Informacje → „Zapisz raport na pendrive”).
+Rozmowy na stronach (Meet, Teams) jeszcze nie: UDP w Raptor Bridge ma tylko Discord (zgoda „rozmowy”, ADR 0071); UDP dla
+przeglądarki — „Później”, Twoja decyzja, gdy będzie potrzebne.
 
-Plan następnej: docs/PLAN-0.14.0.txt „Aplikacje” (ADR 0064: Sklep w K1, obraz bazowy, Discord z rozmowami głosowymi —
-mikrofon już z 0.13.5). Co wpisać w nowym czacie:
-    „Korzystając ze skilla kons-dev, wykonaj Krok 1 z docs/PLAN-0.14.0.txt.”
-Po niej: docs/PLAN-0.14.5.txt „Uniwersalizm” (plan z 2026-11-29: instalacja obok innego systemu i na innych dyskach,
+Plan następnej: docs/PLAN-0.14.5.txt „Uniwersalizm” (plan z 2026-11-29: instalacja obok innego systemu i na innych dyskach,
 procesory i karty AMD, gładziki I2C, więcej kart Wi-Fi; nowy laptop testowy — ASUS ROG Zephyrus 14). Zaczyna się po
-wydaniu 0.14.0: „Korzystając ze skilla kons-dev, wykonaj Krok 1 z docs/PLAN-0.14.5.txt.”
+wydaniu 0.14.0 — teraz. Co wpisać w nowym czacie:
+    „Korzystając ze skilla kons-dev, wykonaj Krok 1 z docs/PLAN-0.14.5.txt.”
 Dalej (plany napisane z góry 2026-11-30, ADR 0068; kolejność z ADR 0069 — każdy zaczyna się po wydaniu poprzedniego):
 docs/PLAN-0.15.0.txt „Nowe repozytorium” (dokumentacja od nowa, w stylu bezosobowym, przeprowadzka z zachowaniem
 aktualizacji, README nowego repozytorium pisze opiekun projektu), docs/PLAN-0.16.0.txt „Audyt: weryfikacja wstępna”
@@ -51,8 +49,9 @@ tego planu (nazwa nowego repozytorium, historia git); plany 0.16–0.18 wykonuje
              zaufany ekran K1, decyzje o jądrze)
              0.13.2 Filmy kartą — gotowe (karta rozpakowuje H.264 w przeglądarce; ADR 0063)
              0.13.5 Mikrofon — gotowe (mikrofon w K1 i w przeglądarce, znak; gładziki MacBooków, ładowanie; ADR 0065)
-    0.14     Aplikacje — NASTĘPNA (docs/PLAN-0.14.0.txt, ADR 0064): Sklep w K1, obraz bazowy, Discord z rozmowami głosowymi
-             0.14.5 Uniwersalizm — po 0.14.0 (docs/PLAN-0.14.5.txt): Instalator obok innych systemów i na innych dyskach,
+    0.14     Aplikacje — gotowe: 0.14.0 (Sklep w K1, obraz bazowy, Discord z rozmowami głosowymi; ADR 0064, 0066, 0070,
+             0071)
+             0.14.5 Uniwersalizm — NASTĘPNA (docs/PLAN-0.14.5.txt): Instalator obok innych systemów i na innych dyskach,
              AMD (procesor, Radeon), gładziki I2C, karty Wi-Fi; laptop testowy ASUS ROG Zephyrus 14
     0.15     Nowe repozytorium — dokumentacja od nowa (bezosobowo, nomenklatura projektowa), przeprowadzka z zachowaniem
              aktualizacji, README opiekuna projektu (docs/PLAN-0.15.0.txt, ADR 0069)
@@ -68,10 +67,6 @@ PATCH z poprawionym jądrem i pakietami przeglądarki wydaje też robot (ADR 004
 
 3. NASTĘPNE WERSJE I PÓŹNIEJ (zakres wstępny — dokładny plan pisze pierwszy czat danej wersji: docs/PLAN-<wersja>.txt)
 -------------------------------------------------------------------------------------------------------------------
-0.14 Aplikacje — plan: docs/PLAN-0.14.0.txt (stąd wziął: wspólny obraz bazowy, mikrofon — od 2026-11-28 w 0.13.5; Twoje decyzje z 2026-11-27 —
-    tylko Sklep, bez pendrive'a; robot pomaga, nie warunkuje; pierwsza aplikacja Discord; pamięć na start przy każdej
-    aplikacji, Discord 500 MiB — ADR 0064)
-
 0.14.5 Uniwersalizm — plan: docs/PLAN-0.14.5.txt (stąd wziął: I2C-HID z „Laptop”, karty AMD z „Później”; instalacja obok
     innego systemu — korekta ADR 0018; Twoja prośba z 2026-11-29: „nauczymy K1 bycie dyskretnym”)
 
@@ -162,12 +157,12 @@ Zgłoszenia na GitHubie (Issues) — naprawiać w kroku, który dotyka tej czę�
 
 4. TESTY NA PRAWDZIWYM SPRZĘCIE (ThinkPad X230, Lenovo IdeaPad 110-15ISK; od 0.13.5 też Lenovo Y700 i MacBook)
 -----------------------------------------------------------------------------------------------------------
-Jedna lista, ułożona tematami; w nawiasie wersja, która to wprowadziła. Sprawdzasz na najnowszym wydaniu (dziś 0.13.5;
+Jedna lista, ułożona tematami; w nawiasie wersja, która to wprowadziła. Sprawdzasz na najnowszym wydaniu (dziś 0.14.0;
 aktualizacja: Ustawienia → Aktualizacje → „Sprawdź teraz”). Potwierdzone przez Ciebie: Wi-Fi (2026-11-14), pulpit z i915 na obu laptopach (2026-11-20), instalacja
 0.10.9 od nowa (2026-11-20), przeglądarka i szybka grafika na IdeaPadzie (Speedometer, 2026-11-22), filmy kartą na
 IdeaPadzie (0.13.2: YouTube 1080p płynnie, laptop bierze 12,7 W — 2026-11-28).
 [!] Raz na każdym laptopie: wirtualizacja w BIOS-ie (README, punkt 8) — bez niej przeglądarka nie ruszy.
-Najpierw — Discord (0.14.0 kroki 3 i 4; przyjdzie z najbliższym wydaniem z main; oba laptopy):
+Najpierw — Discord i Sklep (0.14.0; X230 i IdeaPad):
     [ ] Sklep (menu Start): kafelek „Discord” z logo; „Ma dostęp do: internetu, głośników, mikrofonu, rozmów głosowych”; „Zainstaluj” (najwcześniej
         20 minut po tym, jak K1 pierwszy raz zobaczył obraz — zwłoka) → postęp → Discord na dolnym pasku
     [ ] pierwsze otwarcie: ekran startu „Pobieram: Discord… N %”, potem okno instalatora Discorda (ok. 100 MB — kilka
@@ -356,8 +351,7 @@ Uwagi i błędy: GitHub → Issues (etykiety „feedback”, „błąd”, „po
 
 5. TWOJE OTWARTE DECYZJE I DZIAŁANIA
 ------------------------------------
-[!] Robot stoi od 2026-11-24 (Issue #216, #217): raz włącz Settings → Actions → General → Workflow permissions → „Allow
-    GitHub Actions to create and approve pull requests” (docs/komponenty/robot.md) — bez tego nie wyda poprawek jądra.
+[x] Robot znowu wydaje (od 2026-12-01: 0.13.6 z jądrem 7.3.7; Issue #216, #217 zamknięte).
 [!] Bezpieczny start na sprzęcie (z planu 0.13.0, „Działania”): Secure Boot włączony na X230 i IdeaPadzie (klucz K1 przez
     MokManagera — Instalator → „Secure Boot…”), TPM włączony w BIOS-ie (X230: Security → Security Chip → Active; IdeaPad:
     Intel PTT albo TPM); GitHub: logowanie dwuetapowe kluczem sprzętowym i „Watch → Releases” (powiadomienie o każdym
@@ -411,11 +405,11 @@ Twoje ustalenia, które obowiązują (szczegóły w ADR-ach i docs/WYGLAD.md):
     [x] src/gui/gui.h (0.14.0 krok 1b) — powierzchnia dolnego paska liczona tylko na strefy z wydania: usunięte w kroku 2a
         (aplikacja ze Sklepu liczy się na pasku, nowe wzorce `pasek-dolny-*` po „OK” właściciela).
     [x] przegląd przy porządkach 0.13.5 (2026-11-28): w kodzie nie ma żadnego rozwiązania tymczasowego.
+    [x] przegląd przy porządkach 0.14.0 (2026-12-02): oba wpisy tej wersji usunięte w jej krokach; w kodzie nic.
     Wcześniejsze przeglądy i usunięte rozwiązania — CHANGELOG, „Porządki”.
 
 
 7. OTWARTE DECYZJE TECHNICZNE (ADR — decyduje Claude, Ty dostajesz krótkie wyjaśnienie)
 ---------------------------------------------------------------------------------------
-    0.14 (docs/PLAN-0.14.0.txt): decyzje techniczne planu — ADR kroków tej wersji
     0.14.5–0.18 (docs/PLAN-0.14.5.txt … docs/PLAN-0.18.0.txt): decyzje T w punkcie 4 każdego planu
     Podjęte wcześniej: docs/adr/README.md (spis wszystkich decyzji).

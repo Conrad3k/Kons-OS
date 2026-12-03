@@ -7,7 +7,7 @@ testowy, z Radeonem i procesorem AMD … wsparcie dla AMD CPU i GPU (nie tylko t
 ilości gładzików (gładzik Zephyrusa nie działa), sterowniki kart Wi-Fi, i przede wszystkim — co najważniejsze —
 wykrywanie przez instalator K1 partycji dysku i innych dysków, i instalowanie się na nich, nie ruszając reszty …
 nauczymy K1 bycie dyskretnym. Podziel na kroki, ale postaraj się robić tylko kroki o rozmiarze »L«”.
-Kolejność wersji: 0.14.0 „Aplikacje” (docs/PLAN-0.14.0.txt) → 0.14.5 — ten plan zaczyna się po wydaniu 0.14.0.
+Kolejność wersji: 0.14.0 „Aplikacje” (docs/archiwum/PLAN-0.14.0.txt) → 0.14.5 — ten plan zaczyna się po wydaniu 0.14.0.
 Wersja stoi (w chwili pisania) na 0.13.5 + krok 1 planu 0.14.0 w toku. Sprzęt: ThinkPad X230 i IdeaPad 110-15ISK (oba
 Intel), od 0.13.5 także Lenovo Y700 i MacBook; K1 startuje na Zephyrusie z pendrive'a, ale gładzik nie działa.
 Ten plik jest SAMODZIELNY: cel, kroki, ich stan, luki (punkt 5) i decyzje (punkt 4). Mapa drogi: docs/DO_ZROBIENIA.txt.
