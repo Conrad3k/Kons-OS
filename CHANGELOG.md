@@ -3,6 +3,61 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.14.0] — 2026-12-02
+
+**Aplikacje** (wersja 0.14, ADR 0064; plan `docs/archiwum/PLAN-0.14.0.txt`). W menu Start jest **Sklep** — jedyna droga,
+którą do K1 trafia obca aplikacja (bez pendrive'a, bez plików). Każda aplikacja ze Sklepu działa we własnej strefie
+(osobnej mikro-maszynie) w ramce K1 i dostaje tylko to, co zapisano przy niej w K1 — Sklep pokazuje to przed
+instalacją. Pierwsza aplikacja to **Discord**: logowanie zostaje po zamknięciu, pliki do i z Discorda idą jak
+w przeglądarce, a **rozmowy głosowe** działają z mikrofonem K1 (znak „mikrofon włączony”, kliknięcie wycisza). Discorda
+nie rozpowszechniamy: jego strefa pobiera go od twórców przy pierwszym uruchomieniu i potem każdą nową wersję. Nowe
+wersje aplikacji K1 pobiera w tle, razem z aktualizacjami K1; zły nowy obraz nie psuje aplikacji — wraca stary.
+
+Opis w K1: Sklep w menu Start: aplikacje we własnych maszynach, każda tylko z dostępem, który pokazuje Sklep. Pierwsza
+to Discord, z rozmowami głosowymi przez mikrofon K1. Nowe wersje aplikacji K1 pobiera sam, razem z aktualizacjami.
+
+### Dodane
+- **Obraz bazowy i wiersz aplikacji** (krok 1a, PR #275, ADR 0066): każda strefa składa się ze wspólnego obrazu bazowego
+  (biblioteki, nasze programy) i małej warstwy aplikacji (overlayfs w strefie); przeglądarka jest pierwszą warstwą. Zgody
+  w wierszu strefy w kodzie K1 (internet, hosty wydań, głośniki, mikrofon; od kroku 4 rozmowy) — sprawdza je nadzorca
+  i drugi raz VMM; obrazy stref czytane z pominięciem pamięci podręcznej K1 (bez podwójnej pamięci).
+- **Obraz aplikacji w skarbcu** (krok 1b, PR #276): warstwa aplikacji ze Sklepu leży zaszyfrowana na K1-DANE, VMM
+  sprawdza każdy jej blok drzewem skrótów (jak dm-verity) — zły blok kończy strefę, nadzorca usuwa obraz.
+- **Sklep** (krok 2a, PR #277; Twoje D1: A, D2: B, D3: A): podpisany katalog Sklepu w każdym wydaniu (zwłoka 20 minut jak
+  wydania), okno „Sklep” z kafelkami, „Zainstaluj” → postęp → menu Start i dolny pasek, „Usuń” z pytaniem o dane;
+  Ustawienia → Miejsce — część „Aplikacje”. Komunikaty K1 w wersji 2 (typ 16 bitów, PR #278).
+- **Aktualizacje aplikacji** (krok 2b, PR #286): nowy obraz pobierany w tle do drugiego miejsca; pierwszy start z nim —
+  dobry zostaje, zły albo awaria → powrót do starego bez okienka. Ustawienia → Aplikacje → „Ze Sklepu”: karta aplikacji
+  (miejsce, dostęp, „Pamięta | Zapomina”, szybka grafika, „Usuń…”). Robot odświeża tabele pakietów aplikacji (błąd → Issue).
+- **Discord** (krok 3, PR #287, ADR 0070; Twoja D4: logo Discorda, pamięć na start 768 MiB): warstwa z bibliotekami
+  Electrona, program startowy w strefie pobiera paczkę od producenta (wersja z adresu, własny czytnik tar.gz na Wuffs,
+  pierwszy start bez sieci — „Discord potrzebuje internetu…”), Discord instaluje i aktualizuje się sam; HTTP CONNECT
+  w przekaźniku strefy (instalator Discorda nie zna SOCKS5).
+- **Rozmowy głosowe** (krok 4, PR #288, ADR 0071; Twoja D5: mikrofon Discorda włączony po instalacji): zgoda „rozmowy”;
+  strefa z nią ma kartę `k1udp`, przez którą przekaźnik przepuszcza tylko UDP (resztę kończy „nieosiągalny”); port UDP
+  VMM-a z przepływami i limitami, gniazdo UDP od nadzorcy połączone z adresem (reguła D3); przełącznik „Mikrofon” na
+  karcie aplikacji w Ustawieniach.
+- Testy: `test-sklep` (instalacja, usuwanie, zły obraz, aktualizacja w tle, Ustawienia → Aplikacje), `test-discord` (poza
+  kompletem — Twoja decyzja z 2026-12-02), faza UDP w `test-most`; na hoście `test_drzewo`, `test_sklep`, `test_rozpakuj`,
+  `test_przekaznik_http`, `test_udp_strefy`, `test_pakiety` i ich fuzzery.
+
+### Zmienione
+- Jądro strefy: overlayfs (krok 1a), TUN (krok 4). Rozmowy na stronach w przeglądarce (Meet, Teams) — jeszcze nie: UDP ma
+  tylko Discord (Twoja decyzja na później).
+- RYZYKA: nowe R117 (obraz aplikacji z sieci), R118 (katalog Sklepu), R119 (Discord pobierany od producenta), R120 (UDP
+  w Raptor Bridge).
+
+### Naprawione
+- Budowa wydania robota 0.13.6 na nowym runnerze (spis pakietów apt z pamięci podręcznej, PR #284).
+- Program testowy mikrofonu trzyma kanał i ponawia prośbę o ton testowy (#272, krok 1a).
+
+### Porządki
+- `vsock.c`: port plików i port UDP to jedna funkcja nad tabelą portów (było: dwie kopie tego samego kodu).
+- Słowa zgód („internetu, głośników…”) w jednym miejscu (`k1_zgody_slowa`) — dla Sklepu i Ustawień.
+- Test mostu uruchamia przekaźnik wspólnym `sesja_uruchom`; `main()` przekaźnika podzielony (limit 80 wierszy).
+- Rozwiązania tymczasowe tej wersji (kafelek „Wkrótce”, powierzchnia paska tylko na strefy z wydania) usunięte w jej
+  krokach; przegląd: w kodzie nie ma żadnego rozwiązania tymczasowego.
+
 ## [0.13.6] — 2026-12-01
 
 <!-- k1: poprawki -->

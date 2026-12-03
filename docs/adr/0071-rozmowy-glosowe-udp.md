@@ -1,10 +1,10 @@
 # 0071. Rozmowy głosowe: zgoda „rozmowy”, UDP w Raptor Bridge, mikrofon Discorda
 
-- Status: Przyjęty; wdrożony (plan 0.14.0, krok 4)
+- Status: Przyjęty; wdrożony w 0.14.0 (krok 4)
 - Data: 2026-12-02
 - Dotyczy: ADR 0043 (Raptor Bridge: łącznik w VMM, gniazda tylko u nadzorcy), ADR 0039 (sieć K1: IPv4, gniazdo otwiera
   nadzorca), ADR 0065 (mikrofon: przełącznik sesji, znak rysowany przez K1), ADR 0066 (zgody w wierszu `K1_STREFY`),
-  ADR 0070 (Discord), D3 planu 0.10.0 (internet i router, bez reszty sieci domowej); plan `docs/PLAN-0.14.0.txt`, krok 4,
+  ADR 0070 (Discord), D3 planu 0.10.0 (internet i router, bez reszty sieci domowej); plan `docs/archiwum/PLAN-0.14.0.txt`, krok 4,
   luki L14–L16, decyzje D5, T11
 
 ## Kontekst

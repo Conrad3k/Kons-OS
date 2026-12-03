@@ -16,7 +16,7 @@ profesjonalną nomenklaturą, oraz, że ReadMe w nowym repo będzie już nowe i 
 
    | Wersja | Temat | Plan |
    |---|---|---|
-   | 0.14 | Aplikacje; 0.14.5 Uniwersalizm | `docs/PLAN-0.14.0.txt`, `docs/PLAN-0.14.5.txt` |
+   | 0.14 | Aplikacje; 0.14.5 Uniwersalizm | `docs/archiwum/PLAN-0.14.0.txt`, `docs/PLAN-0.14.5.txt` |
    | 0.15 | **Nowe repozytorium** (dawniej 0.18): adres wydań w jednym miejscu, droga aktualizacji przez przeprowadzkę, dokumentacja od nowa, styl dokumentów, README opiekuna projektu | `docs/PLAN-0.15.0.txt` |
    | 0.16 | **Audyt — weryfikacja wstępna** (dawniej 0.15), pierwszy z serii | `docs/PLAN-0.16.0.txt` |
    | 0.17 | **Rozdzielczość** (dawniej 0.16) | `docs/PLAN-0.17.0.txt` |
