@@ -2,6 +2,7 @@
  * socketpairs, Pliki, opening files, the USB stick, dekoder. */
 #define K1_TEST_CZESC
 #include "test_komunikat.h"
+#include "k1_mapa.h"
 
 void do_nadzorcy(void)
 {
@@ -341,4 +342,37 @@ void raport(void)
     EXPECT(zle(K(K1_KOM_INST_WYNIK, 0, K1_INST_BLAD_FAT, K1_INST_RAPORT, 3, 0, 0), K1_KIER_OD_NADZORCY));
     EXPECT(zle(K(K1_KOM_INST_WYNIK, 0, 0, K1_INST_AKTUALIZUJ, 2, 0, 0), K1_KIER_OD_NADZORCY));
     EXPECT(zle(K(K1_KOM_INST_WYNIK, 0, 0, K1_INST_SIEC_STAN, 0, 0, 0), K1_KIER_OD_NADZORCY));
+}
+
+/* 0.14.5 step 1 (ADR 0072): the map of the disks — the writing program's mode, the table and its segments to the window */
+void mapa(void)
+{
+    /* INST_ZADANIE MAPA: c = the number of disks 1..8; NEGATIVE: none, too many */
+    EXPECT(ok(K(K1_KOM_INST_ZADANIE, 0, K1_INST_MAPA, 512, 3, 0, 0), K1_KIER_STEROWANIE));
+    EXPECT(zle(K(K1_KOM_INST_ZADANIE, 0, K1_INST_MAPA, 512, 0, 0, 0), K1_KIER_STEROWANIE));
+    EXPECT(zle(K(K1_KOM_INST_ZADANIE, 0, K1_INST_MAPA, 512, K1_INST_DYSKI_MAKS + 1, 0, 0), K1_KIER_STEROWANIE));
+    /* INST_MAPA: GPT with segments and flags; NEGATIVE: segments or flags of a table without them, too many, a disk 0 */
+    EXPECT(ok(K(K1_KOM_INST_MAPA, 1, K1_MAPA_GPT, 5, K1_MAPA_FL_KOPIA, 0, 0), K1_KIER_OD_NADZORCY));
+    EXPECT(ok(K(K1_KOM_INST_MAPA, 2, K1_MAPA_MBR, 0, 0, 0, 0), K1_KIER_OD_NADZORCY));
+    EXPECT(zle(K(K1_KOM_INST_MAPA, 2, K1_MAPA_MBR, 1, 0, 0, 0), K1_KIER_OD_NADZORCY));
+    EXPECT(zle(K(K1_KOM_INST_MAPA, 2, K1_MAPA_USZKODZONA, 0, K1_MAPA_FL_KOPIA, 0, 0), K1_KIER_OD_NADZORCY));
+    EXPECT(zle(K(K1_KOM_INST_MAPA, 1, K1_MAPA_GPT, K1_MAPA_CZESCI + 1, 0, 0, 0), K1_KIER_OD_NADZORCY));
+    EXPECT(zle(K(K1_KOM_INST_MAPA, 1, K1_MAPA_STAN_MAKS + 1, 0, 0, 0, 0), K1_KIER_OD_NADZORCY));
+    EXPECT(zle(K(K1_KOM_INST_MAPA, 0, K1_MAPA_PUSTY, 0, 0, 0, 0), K1_KIER_OD_NADZORCY));
+    EXPECT(zle(K(K1_KOM_INST_MAPA, 1, K1_MAPA_GPT, 5, 0, 0, 0), K1_KIER_DO_NADZORCY));
+    /* INST_CZESC: Windows with BitLocker, free space; NEGATIVE: BitLocker on another kind, free space with an entry, an
+     * entry 0, a negative size, a kind past the table */
+    EXPECT(ok(K(K1_KOM_INST_CZESC, 1, K1_CZ_WINDOWS, 117, 600, K1_CZ_FL_BITLOCKER, 3), K1_KIER_OD_NADZORCY));
+    EXPECT(ok(K(K1_KOM_INST_CZESC, 1, K1_CZ_WOLNE, 717, 205, 0, 0), K1_KIER_OD_NADZORCY));
+    EXPECT(zle(K(K1_KOM_INST_CZESC, 1, K1_CZ_DANE, 117, 600, K1_CZ_FL_BITLOCKER, 3), K1_KIER_OD_NADZORCY));
+    EXPECT(zle(K(K1_KOM_INST_CZESC, 1, K1_CZ_WOLNE, 717, 205, 0, 4), K1_KIER_OD_NADZORCY));
+    EXPECT(zle(K(K1_KOM_INST_CZESC, 1, K1_CZ_EFI, 1, 100, 0, 0), K1_KIER_OD_NADZORCY));
+    EXPECT(zle(K(K1_KOM_INST_CZESC, 1, K1_CZ_EFI, 1, -1, 0, 1), K1_KIER_OD_NADZORCY));
+    EXPECT(zle(K(K1_KOM_INST_CZESC, 1, K1_CZ_RODZAJ_MAKS + 1, 1, 100, 0, 1), K1_KIER_OD_NADZORCY));
+    /* INST_WYNIK d: the boot entry after a finished install only; NEGATIVE: after an update, after an error, past BRAK */
+    EXPECT(ok(K(K1_KOM_INST_WYNIK, 0, 0, K1_INST_INSTALUJ, 0, K1_WPIS_ZAPISANY, 0), K1_KIER_OD_NADZORCY));
+    EXPECT(ok(K(K1_KOM_INST_WYNIK, 0, 0, K1_INST_INSTALUJ, 0, K1_WPIS_BRAK, 0), K1_KIER_OD_NADZORCY));
+    EXPECT(zle(K(K1_KOM_INST_WYNIK, 0, 0, K1_INST_AKTUALIZUJ, 0, K1_WPIS_ZAPISANY, 0), K1_KIER_OD_NADZORCY));
+    EXPECT(zle(K(K1_KOM_INST_WYNIK, 0, K1_INST_BLAD_ZAPIS, K1_INST_INSTALUJ, 0, K1_WPIS_BRAK, 0), K1_KIER_OD_NADZORCY));
+    EXPECT(zle(K(K1_KOM_INST_WYNIK, 0, 0, K1_INST_INSTALUJ, 0, K1_WPIS_BRAK + 1, 0), K1_KIER_OD_NADZORCY));
 }

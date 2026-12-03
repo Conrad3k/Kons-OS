@@ -1,6 +1,7 @@
 /* K1 — checking messages to and from nadzorca: its control channels, the installer, gui, the test program, Zasoby,
  * Ustawienia (the split: k1_kom_wew.h). */
 #include "k1_kom_wew.h"
+#include "k1_mapa.h"
 
 #include "k1_bat_arch.h"
 #include "k1_tpm.h"
@@ -45,10 +46,13 @@ static int sklep_stan(const struct k1_komunikat *k)
            w(k->d, 0, k->b == K1_SKLEP_POBIERA ? 100 : k->b == K1_SKLEP_CZEKA ? 20 : 0) && w(k->e, 0, K1_SKLEP_BL_MAKS);
 }
 
-/* INST_ZADANIE c: 0.10.5 a test of a network update (0/1); 0.13.0 step 3 the report's bytes. */
+/* INST_ZADANIE c: 0.10.5 a test of a network update (0/1); 0.13.0 step 3 the report's bytes; 0.14.5 step 1 the disks of
+ * the map. */
 static int inst_c(const struct k1_komunikat *k)
 {
-    return k->a == K1_INST_RAPORT ? w(k->c, 1, K1_RAPORT_BAJTY) : w(k->c, 0, k->a >= K1_INST_SIEC_STAN);
+    return k->a == K1_INST_RAPORT ? w(k->c, 1, K1_RAPORT_BAJTY)
+           : k->a == K1_INST_MAPA ? w(k->c, 1, K1_INST_DYSKI_MAKS)
+                                  : w(k->c, 0, k->a >= K1_INST_SIEC_STAN);
 }
 
 /* INST_START: a disk from the list; 0.13.0 step 4: the report — no disk. */
@@ -63,7 +67,32 @@ static int inst_wynik(const struct k1_komunikat *k)
 {
     return k->obiekt == 0 && w(k->a, K1_INST_BLAD_MIN, 0) &&
            (w(k->b, K1_INST_INSTALUJ, K1_INST_AKTUALIZUJ) || k->b == K1_INST_RAPORT) &&
-           w(k->c, 0, k->b == K1_INST_RAPORT ? 9 : 1) && (k->a == 0 || k->c == 0) && zera(k, 3);
+           w(k->c, 0, k->b == K1_INST_RAPORT ? 9 : 1) && (k->a == 0 || k->c == 0) &&
+           (k->a == 0 && k->b == K1_INST_INSTALUJ ? w(k->d, K1_WPIS_NIC, K1_WPIS_BRAK) : k->d == 0) && k->e == 0;
+}
+
+/* What the window learns about one disk of its list: INST_DYSK, INST_AB (0.7.0) and the map — INST_MAPA, INST_CZESC
+ * (0.14.5 step 1): a disk's table and its segments (k1_mapa.h). */
+static int inst_dysk(const struct k1_komunikat *k)
+{
+    if (k->obiekt < 1 || k->obiekt > K1_INST_DYSKI_MAKS)
+        return 0;
+    switch (k->typ) {
+    case K1_KOM_INST_DYSK:
+        return k->a >= 0 && w(k->b, K1_DYSK_SATA, K1_DYSK_INNY) &&
+               (w(k->c, 0, 1) || w(k->c, K1_INST_WERSJA + 1, 2 * K1_INST_WERSJA - 1)) && (k->d == 512 || k->d == 4096) &&
+               w(k->e, 0, 1);
+    case K1_KOM_INST_AB:
+        return w(k->a, 1, K1_INST_WERSJA - 1) && w(k->b, 0, K1_INST_WERSJA - 1) && w(k->c, 1, 2) &&
+               w(k->d, 0, K1_AB_FL_NOWY | K1_AB_FL_NIEUDANA) && w(k->e, 0, 1);
+    case K1_KOM_INST_MAPA:
+        return w(k->a, K1_MAPA_NIEZNANA, K1_MAPA_STAN_MAKS) && w(k->b, 0, k->a == K1_MAPA_GPT ? (int32_t)K1_MAPA_CZESCI : 0) &&
+               w(k->c, 0, k->a == K1_MAPA_GPT ? (int32_t)K1_MAPA_FL_MAKS : 0) && zera(k, 3);
+    default: /* K1_KOM_INST_CZESC */
+        return w(k->a, K1_CZ_WOLNE, K1_CZ_RODZAJ_MAKS) && k->b >= 0 && k->c >= 0 &&
+               w(k->d, 0, k->a == K1_CZ_WINDOWS ? (int32_t)K1_CZ_FL_MAKS : 0) &&
+               w(k->e, k->a == K1_CZ_WOLNE ? 0 : 1, k->a == K1_CZ_WOLNE ? 0 : 255);
+    }
 }
 
 /* K1_KOM_OCHRONA: the state of the TPM to gui and Ustawienia; "To moje dane" from gui; a generation from the test program
@@ -141,10 +170,11 @@ int k1_kom_sprawdz_sterowanie(const struct k1_komunikat *k, enum k1_kanal_kierun
                (k->a == 0 || k->b == 0) && zera(k, 2); /* b: a new slot 0/1; the report's file 0..9 (0.13.0 step 3) */
     case K1_KOM_INST_WYNIK:
         return kier == K1_KIER_OD_NADZORCY && inst_wynik(k);
+    case K1_KOM_INST_DYSK:
     case K1_KOM_INST_AB:
-        return kier == K1_KIER_OD_NADZORCY && k->obiekt >= 1 && k->obiekt <= K1_INST_DYSKI_MAKS &&
-               w(k->a, 1, K1_INST_WERSJA - 1) && w(k->b, 0, K1_INST_WERSJA - 1) && w(k->c, 1, 2) &&
-               w(k->d, 0, K1_AB_FL_NOWY | K1_AB_FL_NIEUDANA) && w(k->e, 0, 1);
+    case K1_KOM_INST_MAPA:
+    case K1_KOM_INST_CZESC:
+        return kier == K1_KIER_OD_NADZORCY && inst_dysk(k);
     case K1_KOM_SB_STAN:
         return kier == K1_KIER_OD_NADZORCY && k->obiekt == 0 && w(k->a, K1_SB_WYL, K1_SB_NIEZNANY) &&
                w(k->b, K1_SBK_BRAK, K1_SBK_CZEKA) && w(k->c, 0, 1) && w(k->d, K1_SBP_NIC, K1_SBP_BLAD) && k->e == 0;
@@ -156,10 +186,6 @@ int k1_kom_sprawdz_sterowanie(const struct k1_komunikat *k, enum k1_kanal_kierun
     case K1_KOM_AB_NIEUDANA:
         return kier == K1_KIER_OD_NADZORCY && k->obiekt == 0 && w(k->a, 0, K1_INST_WERSJA - 1) &&
                w(k->b, 0, K1_INST_WERSJA - 1) && zera(k, 2);
-    case K1_KOM_INST_DYSK:
-        return kier == K1_KIER_OD_NADZORCY && k->obiekt >= 1 && k->obiekt <= K1_INST_DYSKI_MAKS && k->a >= 0 &&
-               w(k->b, K1_DYSK_SATA, K1_DYSK_INNY) && (w(k->c, 0, 1) || w(k->c, K1_INST_WERSJA + 1, 2 * K1_INST_WERSJA - 1)) &&
-               (k->d == 512 || k->d == 4096) && w(k->e, 0, 1);
     case K1_KOM_INST_LISTA:
         return kier == K1_KIER_OD_NADZORCY && k->obiekt == 0 && w(k->a, 0, K1_INST_DYSKI_MAKS) && w(k->b, 0, 2) &&
                w(k->c, 0, K1_INST_WERSJA - 1) && w(k->d, 0, 1) && (k->c != 0 || k->d == 0) && k->e == 0;

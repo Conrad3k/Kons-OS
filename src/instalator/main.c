@@ -17,6 +17,7 @@
  * block (K1 older than 0.7.0) or with an unreadable grubenv gets the stick's K1-EFI as an install does.
  * 0.10.5 step 2 (ADR 0046): the modes for updates through the network (the announcement and the package from the
  * download zone, the waiting room, "Zainstaluj", "Wróć do poprzedniej wersji") — siec.c, siec_instaluj.c.
+ * 0.14.5 step 1 (ADR 0072): the mode MAPA — the partition tables of the disks, which nadzorca opens read only (mapa.c).
  * Sandbox: UID 105, seccomp = base + pread64, pwrite64, fdatasync, getrandom; Landlock without paths;
  * the only devices it has are the two above. */
 #include <errno.h>
@@ -40,6 +41,7 @@
 #include "k1_odbior.h"
 #include "k1_uklad.h"
 #include "k1_uslugi.h"
+#include "mapa.h"
 #include "monocypher.h"
 #include "siec.h"
 #include "start.h"
@@ -321,6 +323,8 @@ int main(void)
         k1_log(TAG, "raport: %s", r == 0 ? "zapisany" : "nie zapisany");
         koniec(r);
     }
+    if (tryb == K1_INST_MAPA) /* 0.14.5 step 1 (ADR 0072): the map of the disks, read only — mapa.c */
+        koniec(mapa_zadanie(test));
     if (tryb >= K1_INST_SIEC_STAN) { /* 0.10.5 step 2 (ADR 0046): updates through the network — siec.c */
         r = siec_zadanie(tryb, test, &nowy_slot);
         koniec(r);

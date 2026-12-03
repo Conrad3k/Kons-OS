@@ -192,6 +192,13 @@ int inst_uruchom(const int *fds, int n, int tryb, int zad, int sektor, int c); /
 #define ZADANIE_SIEC (-2)   /* 0.10.5 step 2b: an update through the network (aktualizacja.c) */
 #define ZADANIE_RAPORT (-3) /* 0.13.0 step 3: the rescue mode's report onto a USB stick (ratunek.c) */
 #define ZADANIE_SKLEP (-4)  /* 0.14.0 step 2a: the Sklep's catalog checked (sklep_katalog.c) */
+#define ZADANIE_MAPA (-5)   /* 0.14.5 step 1: the map of the disks for the Instalator window (inst_mapa.c) */
+/* inst_mapa.c (0.14.5 step 1, ADR 0072): the map of the disks, read by the writing program, checked here */
+struct k1_mapa;
+int inst_mapa_start(const struct k1_dyski *l);         /* 0: the writing program reads the tables of l's disks */
+const struct k1_mapa *inst_mapa_wynik(int wynik);      /* its answer checked: the map, or NULL */
+const struct k1_mapa *inst_mapa_ostatnia(void);        /* the last map checked (the report), or NULL */
+int inst_mapa_komunikaty(const struct k1_mapa *m, int i, struct k1_komunikat *k, int maks); /* INST_MAPA, INST_CZESC */
 void inst_odmowa(int okno, int tryb, int r);        /* a refused job: its result to the window */
 /* od_nowa.c (0.10.10 step 1): the Instalator installs anew on the disk of the data in use */
 int od_nowa_start(int okno, int nr);

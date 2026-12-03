@@ -8,6 +8,7 @@
 #include <stdint.h>
 
 #include "k1_aplikacja.h"
+#include "k1_mapa.h"
 
 #define TAG "K1-INSTALACJA"
 #define FD_NADZORCA 4
@@ -23,9 +24,14 @@ enum { S_SZUKAM, S_LISTA, S_POTWIERDZ, S_POSTEP, S_GOTOWE, S_BLAD, S_SB };
 
 extern struct k1_apl apl;
 extern int stan;
+struct czesc { /* 0.14.5 step 1 (ADR 0072): a segment of the disk's map (INST_CZESC) */
+    int32_t rodzaj, od, mib, flagi, nr; /* K1_CZ_*, start and size in MiB, K1_CZ_FL_*, the GPT entry (0: free) */
+};
 struct dysk {
     int32_t mib, rodzaj, k1, sektor, zajety;
     int32_t ab_zapas, ab_slot; /* A/B (0.7.0): the other slot's version, the running slot (0: no A/B) */
+    int32_t mapa, mapa_flagi, n_czesci, n_oczekiwane; /* K1_MAPA_* (0: no map), K1_MAPA_FL_*, segments (INST_MAPA b) */
+    struct czesc czesci[K1_MAPA_CZESCI];
 };
 extern struct dysk dyski[K1_INST_DYSKI_MAKS];
 extern int32_t sb, sbk, sb_prawdziwy, sb_wynik; /* Secure Boot (SB_STAN); sb = -1: not known yet */

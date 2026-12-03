@@ -52,7 +52,8 @@ KOMUNIKAT := src/wspolne/k1_komunikat.c src/wspolne/k1_kom_ekran.c src/wspolne/k
 USLUGI  := src/wspolne/k1_uslugi.c $(KOMUNIKAT) src/wspolne/k1_kanal.c src/wspolne/k1_klatka.c src/wspolne/k1_memfd.c \
            src/wspolne/k1_skarb_klient.c src/wspolne/k1_odbior.c src/wspolne/k1_bat_arch.c \
            $(DOK_C) src/wspolne/k1_pendrive.c src/wspolne/k1_ogloszenie.c \
-           src/wspolne/k1_sklep.c src/wspolne/k1_obraz_strefy.c # 0.14.0 step 2a: the Sklep's catalog (nadzorca, Sklep, instalator)
+           src/wspolne/k1_sklep.c src/wspolne/k1_obraz_strefy.c \
+           src/wspolne/k1_mapa.c # 0.14.0 step 2a: the Sklep's catalog (nadzorca, Sklep, instalator); 0.14.5: the map of the disks
 # Blob Vault (M5c, ADR 0015): format + Monocypher (src/zewnetrzne, docs/ZALEZNOSCI.md). Monocypher is
 # compiled as is; on the host (ASan build) -Wconversion warns about its code, so only there it is off.
 MONOCYPHER := src/zewnetrzne/monocypher/monocypher.c
@@ -438,6 +439,10 @@ $(OBJ)/test_fat: testy/host/test_fat.c $(CZYTNIK_FAT) src/czytnik/fat.h src/wspo
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/czytnik -o $@ testy/host/test_fat.c $(CZYTNIK_FAT) src/wspolne/k1_pendrive.c \
 		$(DOK_C) src/wspolne/k1_uslugi.c
 
+# 0.14.5 step 1 (ADR 0072): the map of the disks — other systems' partition tables read and checked
+$(OBJ)/test_gpt: testy/host/test_gpt.c src/instalator/gpt_czytaj.c src/instalator/gpt_czytaj.h src/instalator/gpt.c src/instalator/gpt.h \
+		src/wspolne/k1_mapa.c src/wspolne/k1_mapa.h testy/host/k1_test_host.h | $(OBJ)
+	$(CC_HOST) $(CFLAGS_HOST) -Isrc/instalator -o $@ testy/host/test_gpt.c src/instalator/gpt_czytaj.c src/instalator/gpt.c src/wspolne/k1_mapa.c
 $(OBJ)/test_instalator: testy/host/test_instalator.c src/instalator/gpt.c src/instalator/gpt.h src/nadzorca/dyski.c src/nadzorca/dyski.h \
 		src/wspolne/k1_io.h src/wspolne/k1_bajty.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/instalator -Isrc/nadzorca -o $@ testy/host/test_instalator.c src/instalator/gpt.c src/nadzorca/dyski.c
@@ -626,7 +631,7 @@ TESTY_HOST := test_udp_strefy test_pakiety test_rozpakuj test_przekaznik_http te
 	test_uevent test_cmdline test_log test_bateria test_zdarzenie test_komunikat test_przybornik test_menu \
 	test_przeciaganie test_lacznik test_touchpad test_dysk_strefy test_sesje test_powod_strefy test_pamiec_stref test_inst_prawa test_balon test_tlo test_edid test_pliki_strefy test_schowek test_agent_foldery test_palce \
 	test_opis test_obraz_strefy test_filmy test_posrednik test_karta_pomiar test_pomiar test_dzwiek test_mikrofon test_virtio_dzwiek test_dzw_tor test_korektor test_przestrzen test_stopka test_tpm test_urz_wejscia
-TESTY_HOST_PLIKI := test_drzewo test_siec_instalatora test_dekoder test_fat test_raport test_start test_uklad test_instalator podglad_grafiki \
+TESTY_HOST_PLIKI := test_gpt test_drzewo test_siec_instalatora test_dekoder test_fat test_raport test_start test_uklad test_instalator podglad_grafiki \
 	podglad_wylaczania
 
 # notatki_w_plikach and magazyn_testowy are not run here: scripts/test-*.sh use them
@@ -649,6 +654,9 @@ host-test_instalator: $(OBJ)/test_instalator
 	sfdisk --verify $(OBJ)/gpt.img-wiekszy >/dev/null
 	rm -f $(OBJ)/gpt.img $(OBJ)/gpt.img-wiekszy
 	@echo "test_instalator: tablica GPT odczytana przez sfdisk (K1-EFI, K1-DANE; K1-DANE powiększona do 16 GiB)"
+
+host-test_gpt: $(OBJ)/test_gpt
+	sh testy/host/obrazy_gpt.sh $(OBJ)/gpt && $(OBJ)/test_gpt $(OBJ)/gpt && rm -rf $(OBJ)/gpt
 
 host-test_drzewo: $(OBJ)/test_drzewo
 	sh testy/host/obrazy_drzewa.sh $(OBJ)/drzewa && $(OBJ)/test_drzewo $(OBJ)/drzewa && rm -rf $(OBJ)/drzewa
@@ -690,7 +698,7 @@ host-podglad_grafiki: $(OBJ)/podglad_grafiki
 # inputs up to FUZZ_DL_<name> bytes. A new one: its .c file and these two lines.
 FUZZ := cmdline zdarzenie komunikat magazyn uevent bat_arch manifest uklad rozmieszczenie dokument fat pendrive dekoder fat32 dhcp sntp wifi eapol virtq \
         lacznik balon opis ogloszenie paczka vsock filmy posrednik gpu_most pliki_strefy schowek dzwiek mikrofon virtio_dzwiek korektor przestrzen stopka tpm raport \
-        va_strefy drzewo sklep rozpakuj przekaznik_http udp_strefy pakiety
+        va_strefy drzewo sklep rozpakuj przekaznik_http udp_strefy pakiety gpt
 FUZZ_ZR_cmdline   := src/wspolne/k1_cmdline.c
 FUZZ_DL_cmdline   := 8192
 FUZZ_ZR_zdarzenie := src/wspolne/k1_zdarzenie.c
@@ -782,6 +790,9 @@ FUZZ_ZR_przekaznik_http := src/strefa/przekaznik/http.c
 FUZZ_DL_przekaznik_http := 5000
 FUZZ_ZR_rozpakuj  := $(ROZPAKUJ)
 FUZZ_DL_rozpakuj  := 65536
+# 0.14.5 step 1 (ADR 0072): the partition tables of other systems (the map of the disks)
+FUZZ_ZR_gpt       := src/instalator/gpt_czytaj.c src/instalator/gpt.c src/wspolne/k1_mapa.c
+FUZZ_DL_gpt       := 40000
 FUZZ_ZR_va_strefy := src/strefa/gosc/va/h264.c src/strefa/gosc/va/sprawdz.c src/wspolne/k1_filmy.c
 FUZZ_DL_va_strefy := 16384
 FUZZ_FLAGI := -std=c11 -O1 -g -D_GNU_SOURCE -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all \

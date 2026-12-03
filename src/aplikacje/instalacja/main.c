@@ -9,6 +9,7 @@
  * Sandbox: UID 204, like the other applications (memfd for the window, no paths).
  * Modules: instalacja.h. Documentation: docs/komponenty/instalator.md. */
 #include <fcntl.h>
+#include <stdio.h>
 #include <string.h>
 
 #include <linux/input-event-codes.h>
@@ -152,6 +153,40 @@ static void loguj_karte(void)
                karta_y() + 70);
 }
 
+/* The map of disk `i` as the tests read it (0.14.5 step 1): its table and its segments as kind:MiB (B = BitLocker). */
+static void loguj_mape(int i)
+{
+    const struct dysk *d = &dyski[i];
+    char b[400];
+    size_t p = 0;
+    int j;
+    b[0] = '\0';
+    if (d->n_czesci != d->n_oczekiwane) { /* a segment lost on the way: no map rather than half of one */
+        dyski[i].mapa = K1_MAPA_NIEZNANA;
+        dyski[i].n_czesci = 0;
+    }
+    for (j = 0; j < d->n_czesci && p < sizeof b - 24; j++) {
+        int w = snprintf(b + p, sizeof b - p, "%s%d:%d%s", j ? " " : "", (int)d->czesci[j].rodzaj, (int)d->czesci[j].mib,
+                         (d->czesci[j].flagi & (int32_t)K1_CZ_FL_BITLOCKER) ? "B" : "");
+        p += w > 0 ? (size_t)w : 0;
+    }
+    k1_log(TAG, "mapa dysku %d: stan %d, flagi %d, części %d [%s]", i + 1, (int)d->mapa, (int)d->mapa_flagi,
+           (int)d->n_czesci, b);
+}
+
+/* The map of the disk just listed (0.14.5 step 1): INST_MAPA, then its segments one by one (INST_CZESC). */
+static void mapa_komunikat(struct dysk *d, const struct k1_komunikat *k)
+{
+    if (k->typ == K1_KOM_INST_MAPA) {
+        d->mapa = k->a;
+        d->mapa_flagi = k->c;
+        d->n_oczekiwane = k->b;
+        d->n_czesci = 0;
+    } else if (d->n_czesci < d->n_oczekiwane && d->n_czesci < (int)K1_MAPA_CZESCI) {
+        d->czesci[d->n_czesci++] = (struct czesc){ k->a, k->b, k->c, k->d, k->e };
+    }
+}
+
 /* One message from nadzorca (disks, progress, result, Secure Boot). */
 static void komunikat(const struct k1_komunikat *k)
 {
@@ -174,6 +209,11 @@ static void komunikat(const struct k1_komunikat *k)
             k1_log(TAG, "dysk %d: A/B — działa miejsce %c, zapasowa wersja %d", n_dyskow, k->c == 2 ? 'B' : 'A', (int)k->b);
         }
         break;
+    case K1_KOM_INST_MAPA:
+    case K1_KOM_INST_CZESC:
+        if (stan == S_SZUKAM && (int)k->obiekt == n_dyskow && n_dyskow > 0)
+            mapa_komunikat(&dyski[n_dyskow - 1], k);
+        break;
     case K1_KOM_SB_STAN:
         sb = k->a;
         sbk = k->b;
@@ -195,10 +235,12 @@ static void komunikat(const struct k1_komunikat *k)
                zrodlo == 1 ? "jest" : zrodlo == 2 ? "dwa pendrive'y K1" : "brak",
                zainstalowany() ? "; K1 działa z dysku" : "", apl.szer / 2, DYSKI_Y + DYSK_H / 2, DYSK_H + 8, apl.szer - LEWO - 24,
                przyciski_y() + PRZ_H / 2);
-        for (i = 0; i < n_dyskow; i++)
+        for (i = 0; i < n_dyskow; i++) {
             k1_log(TAG, "dysk %d: %d MiB, rodzaj %d, Kons K1: %s%s (wersja %d)", i + 1, (int)dyski[i].mib,
                    (int)dyski[i].rodzaj, dyski[i].k1 ? "tak" : "nie", dyski[i].zajety ? " (dane otwarte)" : "",
                    (int)wersja_dysku(i));
+            loguj_mape(i);
+        }
         loguj_karte();
         break;
     case K1_KOM_INST_POSTEP:

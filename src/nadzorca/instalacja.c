@@ -4,6 +4,7 @@
  * Ustawienia → Aktualizacje (UID 202, its own channel) updates K1 on a disk — each only its own job, one job at a time. */
 #include "nadzorca.h"
 #include "inst_prawa.h"
+#include "k1_mapa.h"
 
 int inst_kanal = -1;   /* our end of the Instalator window's channel (its fd 4) — M5f */
 int akt_kanal = -1;    /* our end of Ustawienia's channel of updates (its fd 7) — 0.10.5 step 1 */
@@ -72,12 +73,12 @@ static uint32_t wersja_partycji(const char *nazwa, int *podpis, struct k1_komuni
     return m->wersja;
 }
 
-static void lista_dyskow(int okno)
+/* The list the window `okno` asked for (listy[okno]), with the map of its disks when there is one (0.14.5 step 1). */
+static void wyslij_liste(int okno, const struct k1_mapa *mapa)
 {
+    static struct k1_komunikat km[1 + K1_MAPA_CZESCI];
     struct k1_dyski *l = &listy[okno];
-    int i;
-    if (k1_dyski_skanuj(SYS, l) != 0)
-        l->n = 0;
+    int i, j, n;
     for (i = 0; i < l->n; i++) {
         const struct k1_dysk *d = &l->d[i];
         long long mib = (long long)(d->bajty >> 20);
@@ -94,6 +95,9 @@ static void lista_dyskow(int okno)
             ab.obiekt = (uint32_t)i + 1;
             wyslij(okno, ab);
         }
+        n = inst_mapa_komunikaty(mapa, i, km, (int)(sizeof km / sizeof km[0]));
+        for (j = 0; j < n; j++)
+            wyslij(okno, km[j]);
     }
     if (okno == OKNO_INSTALATOR)
         wyslij(okno, sb_komunikat());
@@ -104,8 +108,19 @@ static void lista_dyskow(int okno)
         wyslij(okno, k1_komunikat_nowy(K1_KOM_INST_LISTA, 0, l->n, l->zrodlo[0] ? 1 : (l->zrodel > 1 ? 2 : 0), (int32_t)w,
                                        w ? podpis : 0, 0));
     }
-    k1_log(TAG, "instalator: dysków %d, system do skopiowania: %s (okno: %s)", l->n,
-           l->zrodlo[0] ? l->zrodlo : "brak (nie z pendrive'a K1)", okna[okno].nazwa);
+    k1_log(TAG, "instalator: dysków %d, system do skopiowania: %s (okno: %s%s)", l->n,
+           l->zrodlo[0] ? l->zrodlo : "brak (nie z pendrive'a K1)", okna[okno].nazwa, mapa ? ", z mapą" : "");
+}
+
+/* INST_DYSKI: the disks now. The Instalator window gets the map of them too (0.14.5 step 1, ADR 0072): the list waits for
+ * the writing program (inst_mapa.c); when it cannot run now, the list goes without the map. */
+static void lista_dyskow(int okno)
+{
+    if (k1_dyski_skanuj(SYS, &listy[okno]) != 0)
+        listy[okno].n = 0;
+    if (okno == OKNO_INSTALATOR && inst_mapa_start(&listy[okno]) == 0)
+        return;
+    wyslij_liste(okno, NULL);
 }
 
 int otworz_urzadzenie(const char *nazwa, int flagi)
@@ -316,7 +331,12 @@ void obsluz_zapis(void)
             k1_log(TAG, "odrzucono komunikat od instalatora");
             continue;
         }
-        if (zadanie == ZADANIE_SKLEP) { /* 0.14.0 step 2a: sklep_katalog.c (its progress is nobody's) */
+        if (zadanie == ZADANIE_MAPA) { /* 0.14.5 step 1: the list with the map (inst_mapa.c) */
+            if (k.typ == K1_KOM_INST_GOTOWE) {
+                inst_wynik_wyslany = 1;
+                wyslij_liste(OKNO_INSTALATOR, inst_mapa_wynik(k.a));
+            }
+        } else if (zadanie == ZADANIE_SKLEP) { /* 0.14.0 step 2a: sklep_katalog.c (its progress is nobody's) */
             if (k.typ == K1_KOM_INST_GOTOWE) {
                 inst_wynik_wyslany = 1;
                 sklep_katalog_wynik(k.a);
@@ -353,6 +373,8 @@ void inst_koniec(void)
     if (!inst_wynik_wyslany && zadanie == ZADANIE_SIEC) {
         struct k1_komunikat k = k1_komunikat_nowy(K1_KOM_INST_GOTOWE, 0, K1_INST_BLAD_PRZERWANE, 0, 0, 0, 0);
         akt_od_zapisu(&k);
+    } else if (!inst_wynik_wyslany && zadanie == ZADANIE_MAPA) {
+        wyslij_liste(OKNO_INSTALATOR, inst_mapa_wynik(K1_INST_BLAD_PRZERWANE));
     } else if (!inst_wynik_wyslany && zadanie == ZADANIE_SKLEP) {
         sklep_katalog_wynik(K1_INST_BLAD_PRZERWANE);
     } else if (!inst_wynik_wyslany && zadanie == ZADANIE_RAPORT) {
