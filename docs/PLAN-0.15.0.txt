@@ -5,14 +5,14 @@ Data: 2026-11-30 (porządek w planie: ADR 0035). Podstawa: plan „Nowe repozyto
 0.18.0 (ADR 0068) i zmiana kolejności z rozmowy z 2026-11-30: „Migrację na nowe repozytorium dodaj jednak po wydaniu
 wersji 0.14.5 — jako plan wersji 0.15.0”, z dwoma uzupełnieniami: (1) język planów bardziej bezosobowy, bez wzmianek
 „decyzja właściciela”, zastąpionych nomenklaturą projektową; (2) README w nowym repozytorium jest nowy i pisze go
-opiekun projektu. Kolejność wersji (ADR 0069): 0.14.0 „Aplikacje” → 0.14.5 „Uniwersalizm” → 0.15.0 (ten plan) →
-0.16.0 „Audyt” → 0.17.0 „Rozdzielczość” → 0.18.0 „Muzyka i PDF”. Ten plan zaczyna się po wydaniu 0.14.5.
+opiekun projektu. Kolejność wersji (ADR 0069): 0.14.0 „Aplikacje” → 0.14.8 „Uniwersalizm” → 0.15.0 (ten plan) →
+0.16.0 „Audyt” → 0.17.0 „Rozdzielczość” → 0.18.0 „Muzyka i PDF”. Ten plan zaczyna się po wydaniu 0.14.8.
 Stan w chwili pisania: 0.13.5 + kroki 1a, 1b i 2a planu 0.14.0. Pierwszy porządek w dokumentacji: 2026-11-29 (ADR 0067:
 SPEC w wersji 2, żywe dokumenty bez nazw etapów M, krótka historia 0.1–0.7); ADR-y i zamknięte plany zostały wtedy
 celowo („są uzasadnieniem działania systemu”) — ten plan rozstrzyga, co z nich przechodzi do nowego repozytorium.
 Ten plik jest SAMODZIELNY: cel, kroki, ich stan, luki (punkt 5) i decyzje (punkt 4). Mapa drogi: docs/DO_ZROBIENIA.txt.
 Plik jest planem, nie specyfikacją: każdy krok ze zmianą architektury ustala swój ADR (od 0077 — 0069 to zmiana
-kolejności, 0070–0076 przewidują plany 0.14.0 i 0.14.5; numery w tabeli niżej są przewidywane, biorą je kroki po kolei).
+kolejności, 0070–0076 przewidują plany 0.14.0 i 0.14.8; numery w tabeli niżej są przewidywane, biorą je kroki po kolei).
 Styl: plan napisany już według zasad z kroku 2c (bezosobowo, „decyzja projektowa” zamiast „decyzja właściciela”) —
 jako wzór dla kolejnych planów.
 
@@ -45,7 +45,7 @@ krokiem — tu wyjątek opisany wyżej: wydanie 0.15.0 w kroku 4, krok 5 wydaje 
 
 Oznaczenia:  [!] decyzja projektowa do podjęcia albo działanie administracyjne   [ ] do zrobienia   [x] zrobione
 Statusy wiedzy: Z KODU (z czytania kodu K1, 2026-11-30, main po kroku 2a planu 0.14.0 — liczby sprawdza krok 1
-jeszcze raz po 0.14.5), ZE ŹRÓDEŁ (z dokumentacji albo źródeł — z nazwą), POTWIERDZONE (próbą), NIEPEWNE (do
+jeszcze raz po 0.14.8), ZE ŹRÓDEŁ (z dokumentacji albo źródeł — z nazwą), POTWIERDZONE (próbą), NIEPEWNE (do
 sprawdzenia w kroku — nie zakładać).
 
 
@@ -106,7 +106,7 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
     ryzyka bez skreślonych wierszy, CHANGELOG skrócony (D3), plany 0.16–0.18 w nowym stylu; w kodzie: nazwy skryptów
     testów według części zamiast „m1, m4, m5f”, komentarze bez odwołań do kroków planów, których w nowym repozytorium
     nie będzie (D7), i bez „decyzja właściciela” (D8).
-  - Krok 4: **próba generalna** w testach: K1 0.14.5 aktualizuje się do 0.15.0 ze „starego” repozytorium, potem do
+  - Krok 4: **próba generalna** w testach: K1 0.14.8 aktualizuje się do 0.15.0 ze „starego” repozytorium, potem do
     0.15.1 z „nowego”; dane, hasło, Secure Boot i Sklep działają; wydanie 0.15.0 (przejściowe — zna oba adresy).
   - Krok 5: **przeprowadzka** — opiekun projektu zakłada nowe repozytorium (D1), dodaje sekret i ustawienia (D6)
     i pisze nowy README; czat wgrywa kod i dokumenty, CI buduje pierwsze wydanie z nowego miejsca (0.15.1), laptopy
@@ -116,9 +116,9 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
 2. STAN KROKÓW (aktualizuje każdy czat: „[w toku: …]” w pierwszym commicie, „[x] PR #n” po scaleniu)
 --------------------------------------------------------------------------------------------------
      Krok                                                      Luki (punkt 5)   Zależy od   Decyzje            Rozmiar  ADR
-[ ]  1  Adres w jednym miejscu; K1 zna drogę do nowego          L1–L4            0.14.5      D1, D2, D5, T1–T3  L        0077
+[ ]  1  Adres w jednym miejscu; K1 zna drogę do nowego          L1–L4            0.14.8      D1, D2, D5, T1–T3  L        0077
         repozytorium (ogłoszenie, paczka, katalog Sklepu)
-[ ]  2  Dokumentacja od nowa (1): SPEC v3, decyzje według D3,    L5–L8, L20       0.14.5      D3, D8, T4, T7     L        0078
+[ ]  2  Dokumentacja od nowa (1): SPEC v3, decyzje według D3,    L5–L8, L20       0.14.8      D3, D8, T4, T7     L        0078
         ARCHITEKTURA, AGENTS, skill; styl dokumentów, README
 [ ]  3  Dokumentacja od nowa (2): komponenty, TESTY, WYGLAD,      L9–L13, L21      2           D3, D7, D8, T5     L        —
         SLOWNIK, RYZYKA, CHANGELOG, plany 0.16–0.18; ślady
@@ -241,7 +241,7 @@ KROK 3: Dokumentacja od nowa (2) i ślady w kodzie                         L · 
   (§7), plany 0.16–0.18.
 
 KROK 4: Próba przeprowadzki w testach; porządki; wydanie 0.15.0           L · D4, T6
-  a. Próba generalna (T6): w QEMU z dwoma serwerami testowymi (krok 1e) cała droga: K1 0.14.5.x (obraz z poprzedniego
+  a. Próba generalna (T6): w QEMU z dwoma serwerami testowymi (krok 1e) cała droga: K1 0.14.8.x (obraz z poprzedniego
      wydania, jak dziś `test-aktualizacja-siec` bierze starszą wersję) → 0.15.0 ze „starego” → 0.15.1 z „nowego”; dane
      w skarbcu, hasło, TPM (generacja bez zmian), Sklep (katalog z nowego miejsca, zainstalowana aplikacja aktualizuje
      obraz), „Wróć do poprzedniej wersji”. Secure Boot: ten sam certyfikat (pochodzi z sekretu) — sprawdzenie skrótu
@@ -287,7 +287,7 @@ KROK 5: Przeprowadzka                                                    M · D6
 4. DECYZJE
 ----------
 Decyzje projektowe przyjęte (rozmowa 2026-11-30; ADR 0068, 0069): przeprowadzka do nowego, docelowego repozytorium,
-dokumentacja bez nagromadzonych śladów; przeprowadzka jako 0.15.0, zaraz po 0.14.5; dokumenty i plany w stylu
+dokumentacja bez nagromadzonych śladów; przeprowadzka jako 0.15.0, zaraz po 0.14.8; dokumenty i plany w stylu
 bezosobowym, bez wzmianek „decyzja właściciela”; README nowego repozytorium pisze od nowa opiekun projektu.
 
 Decyzje projektowe do podjęcia:
@@ -329,7 +329,7 @@ Decyzje techniczne (ADR — rozstrzyga czat kroku, z krótkim uzasadnieniem w ra
      (archiwum, cytaty w dokumentach decyzji).
 
 
-5. LUKI (stan dziś — Z KODU, 2026-11-30, chyba że napisano inaczej; krok 1 sprawdza je po 0.14.5 jeszcze raz)
+5. LUKI (stan dziś — Z KODU, 2026-11-30, chyba że napisano inaczej; krok 1 sprawdza je po 0.14.8 jeszcze raz)
 --------------------------------------------------------------------------------------------------------
 Krok 1:
   L1 Adres repozytorium wpisany w program strefy pobierania (`pobieranie.c`, `ADRES`) — K1 zna tylko jedno źródło

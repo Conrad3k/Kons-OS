@@ -1,4 +1,4 @@
-/* K1 instalator — the stick checked before anything is written (0.14.5 step 1: out of main.c): its slot A (the system:
+/* K1 instalator — the stick checked before anything is written (0.14.8 step 1: out of main.c): its slot A (the system:
  * the slot manifest) and its boot files (the manifest of the boot files, 0.9.0, ADR 0038) against the release's signed
  * manifests; the devices as k1_fat32 and start.c read and write them. */
 #include <errno.h>

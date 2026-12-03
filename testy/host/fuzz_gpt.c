@@ -1,4 +1,4 @@
-/* Fuzzing of the partition table reader (0.14.5 step 1, ADR 0072): the input is a disk — its first byte picks the sector
+/* Fuzzing of the partition table reader (0.14.8 step 1, ADR 0072): the input is a disk — its first byte picks the sector
  * size (512 / 4096), the rest is the disk's beginning; its end (where the second copy lives) is the same bytes again,
  * so both copies can be reached. Whatever the input, the reader must not crash, and the map it makes must pass nadzorca's
  * check (k1_mapa_sprawdz) — a map the writing program makes is never one nadzorca refuses. */

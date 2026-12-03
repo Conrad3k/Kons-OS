@@ -1,4 +1,4 @@
-/* K1 nadzorca — the jobs of the writing program that no window's disk list starts (0.14.5 step 1: out of instalacja.c,
+/* K1 nadzorca — the jobs of the writing program that no window's disk list starts (0.14.8 step 1: out of instalacja.c,
  * which keeps the windows, the disk list and inst_uruchom): updates through the network (aktualizacja.c), the Sklep's
  * catalog (sklep_katalog.c), the report onto a USB stick (raport.c, ratunek.c). Part of nadzorca (see main.c). */
 #include "nadzorca.h"

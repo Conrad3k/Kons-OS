@@ -467,7 +467,7 @@ class Maszyna:
         e = None
         if okno in self.PRZEWIJANE and self.czekaj_na_element(okno, czas=czas) is not None:
             e = self.czekaj_na_element(okno, nazwa, rodzaj, czas=3) or self.przewin_do(okno, nazwa, rodzaj)
-        e = e or self.czekaj_na_element(okno, nazwa, rodzaj, czas, dostepny=True)  # 0.14.5: a muted button waits
+        e = e or self.czekaj_na_element(okno, nazwa, rodzaj, czas, dostepny=True)  # 0.14.8: a muted button waits
         if e is None:
             print(f"  [uwaga] brak elementu „{nazwa}” w „{okno}” w opisie ekranu", flush=True)
             return None

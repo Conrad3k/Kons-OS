@@ -264,13 +264,13 @@ if tryb == "instaluj":
     n_p = q.ile(POTW)
     klik(px, py)                                      # Zainstaluj
     p_ = czekaj(POTW, od=n_p, czas=10)
-    sprawdz("(0.14.5) ekran „Na pewno?”: „Usuń wszystko i zainstaluj” nie jest głównym przyciskiem", p_)
+    sprawdz("(0.14.8) ekran „Na pewno?”: „Usuń wszystko i zainstaluj” nie jest głównym przyciskiem", p_)
     if not p_: koniec()
     ux, uy = ox + int(p_.group(1)), oy + int(p_.group(2))
     klik(ux, uy)                                      # without „USUŃ”: nothing happens
     sprawdz("bez wpisania „USUŃ” instalacja się nie zaczyna", cisza(r"potwierdzono", 3))
     monitor("sendkey u", "sendkey s", "sendkey u", "sendkey alt_r-n", "sendkey ret")  # usuń, Enter
-    sprawdz("(0.14.5) NEGATYWNY: Enter po „usuń” nie usuwa dysku (przycisk nie jest domyślny)", cisza(r"potwierdzono", 3))
+    sprawdz("(0.14.8) NEGATYWNY: Enter po „usuń” nie usuwa dysku (przycisk nie jest domyślny)", cisza(r"potwierdzono", 3))
     zrzut("1-potwierdzenie")
     klik(ux, uy)
     sprawdz("potwierdzone po wpisaniu „usuń”", czekaj(r"K1-INSTALACJA: potwierdzono: instalacja na dysku 1", czas=10))

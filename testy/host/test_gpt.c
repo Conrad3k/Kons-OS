@@ -1,4 +1,4 @@
-/* Host test of the map of the disks (0.14.5 step 1, ADR 0072): the partition tables of other systems read into a map
+/* Host test of the map of the disks (0.14.8 step 1, ADR 0072): the partition tables of other systems read into a map
  * (src/instalator/gpt_czytaj.c) and the map checked (src/wspolne/k1_mapa.c).
  *   test_gpt KATALOG   — the images of testy/host/obrazy_gpt.sh (sfdisk): Windows with BitLocker and free space, NTFS
  *                        and FAT data, Ubuntu, MBR, empty; changed here: a damaged first or second copy, both damaged,

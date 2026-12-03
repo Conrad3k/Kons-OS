@@ -9,7 +9,7 @@
 #include "k1_opis_klient.h"
 #include "instalacja.h"
 
-/* "Dysk NVMe · 512 GB" (0.14.5 step 1: the sizes of the map's legend — "1 TB", not "1000 GB"). */
+/* "Dysk NVMe · 512 GB" (0.14.8 step 1: the sizes of the map's legend — "1 TB", not "1000 GB"). */
 static void opis_dysku(int i, char *buf, size_t n)
 {
     static const char *const rodzaje[] = { "", "Dysk SATA", "Dysk NVMe", "Dysk wirtualny", "Dysk" };
@@ -26,7 +26,7 @@ static void rysuj_naglowek_listy(struct k1_obraz *o, const struct k1_motyw *m)
                  k1_kolor(m->tekst2, 255), 0);
     } else {
         k1_tekst(o, K1_CZ_TYTUL, LEWO, GORA + 26, "Zainstaluj Kons K1", k1_kolor(m->tekst, 255), 0);
-        /* 0.14.5 step 1 (D2 sketch B): the whole disk — next to another system comes in step 2 */
+        /* 0.14.8 step 1 (D2 sketch B): the whole disk — next to another system comes in step 2 */
         k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 50, "Wybierz dysk. K1 zajmie cały dysk: to, co na nim jest, zostanie usunięte.",
                  k1_kolor(m->tekst2, 255), apl.szer - 2 * LEWO);
         k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 68, "Instalacja obok Windowsa przyjdzie w następnej wersji.",
@@ -62,7 +62,7 @@ static void rysuj_bez_zrodla(struct k1_obraz *o, const struct k1_motyw *m)
                  k1_kolor(i == 0 ? m->tekst : m->tekst2, 255), apl.szer - 2 * LEWO);
 }
 
-/* The second line of a card: K1 on it, or — without a bar — what kind of disk it is (0.14.5 step 1). */
+/* The second line of a card: K1 on it, or — without a bar — what kind of disk it is (0.14.8 step 1). */
 static const char *druga_linia(int i, char *buf, size_t n)
 {
     if (dyski[i].k1) {
@@ -150,7 +150,7 @@ static void rysuj_liste(struct k1_obraz *o, const struct k1_motyw *m)
                  0);
 }
 
-/* 0.14.5 step 1 (D2): what disappears — the map's groups (Windows with BitLocker…), else the words as before. */
+/* 0.14.8 step 1 (D2): what disappears — the map's groups (Windows with BitLocker…), else the words as before. */
 static void rysuj_potwierdz(struct k1_obraz *o, const struct k1_motyw *m)
 {
     char buf[200], d[120];
@@ -208,7 +208,7 @@ static void rysuj_gotowe(struct k1_obraz *o, const struct k1_motyw *m)
     k1_tekst(o, K1_CZ_TYTUL, LEWO, GORA + 26, "Gotowe", k1_kolor(m->tekst, 255), 0);
     k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 64, "Kons K1 jest na dysku tego komputera.", k1_kolor(m->tekst, 255), 0);
     k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 88, "Wyłącz komputer, wyjmij pendrive i włącz go ponownie.", k1_kolor(m->tekst, 255), 0);
-    /* 0.14.5 step 1 (ADR 0072): the boot entry "Kons K1" — or, when the firmware took none, its boot menu */
+    /* 0.14.8 step 1 (ADR 0072): the boot entry "Kons K1" — or, when the firmware took none, its boot menu */
     k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 120,
              wpis == K1_WPIS_ZAPISANY ? "Komputer uruchomi Kons K1 sam: K1 jest pierwszy na jego liście startu."
                                       : "Wybierz K1 z menu startowego komputera (F12, Esc albo F8 przy starcie).",
@@ -311,6 +311,6 @@ void rysuj(struct k1_obraz *o, const struct k1_motyw *m)
     przyciski(p);
     if (p[0].etykieta != NULL)
         k1_przycisk(o, m, &p[0], K1_CZ_TEKST_MOCNA, hover == 10, !(stan == S_LISTA && wybrany < 0));
-    if (p[1].etykieta != NULL) /* 0.14.5 step 1: the wiping button is the second one, active after "USUŃ" */
+    if (p[1].etykieta != NULL) /* 0.14.8 step 1: the wiping button is the second one, active after "USUŃ" */
         k1_przycisk(o, m, &p[1], K1_CZ_TEKST_MOCNA, hover == 11, !(stan == S_POTWIERDZ && !potwierdzone()));
 }

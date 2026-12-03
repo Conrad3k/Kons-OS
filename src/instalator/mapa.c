@@ -1,4 +1,4 @@
-/* K1 instalator — the mode K1_INST_MAPA (0.14.5 step 1, ADR 0072): the map of the disks for the Instalator window.
+/* K1 instalator — the mode K1_INST_MAPA (0.14.8 step 1, ADR 0072): the map of the disks for the Instalator window.
  *   fd 4  a memfd: nadzorca's question (k1_mapa_pytanie — the disks, their sector size and sectors); the map is written
  *         over it
  *   fd 5… the disks, in the order of the question, opened by nadzorca read only — nothing here can write them

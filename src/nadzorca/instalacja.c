@@ -73,7 +73,7 @@ static uint32_t wersja_partycji(const char *nazwa, int *podpis, struct k1_komuni
     return m->wersja;
 }
 
-/* The list the window `okno` asked for (listy[okno]), with the map of its disks when there is one (0.14.5 step 1). */
+/* The list the window `okno` asked for (listy[okno]), with the map of its disks when there is one (0.14.8 step 1). */
 static void wyslij_liste(int okno, const struct k1_mapa *mapa)
 {
     static struct k1_komunikat km[1 + K1_MAPA_CZESCI];
@@ -112,7 +112,7 @@ static void wyslij_liste(int okno, const struct k1_mapa *mapa)
            l->zrodlo[0] ? l->zrodlo : "brak (nie z pendrive'a K1)", okna[okno].nazwa, mapa ? ", z mapą" : "");
 }
 
-/* INST_DYSKI: the disks now. The Instalator window gets the map of them too (0.14.5 step 1, ADR 0072): the list waits for
+/* INST_DYSKI: the disks now. The Instalator window gets the map of them too (0.14.8 step 1, ADR 0072): the list waits for
  * the writing program (inst_mapa.c); when it cannot run now, the list goes without the map. */
 static void lista_dyskow(int okno)
 {
@@ -130,7 +130,7 @@ int otworz_urzadzenie(const char *nazwa, int flagi)
     return open(sciezka, flagi | O_CLOEXEC | O_NOFOLLOW);
 }
 
-static char inst_cel[32]; /* the disk of the last install: its boot entry once the writing program ends (0.14.5) */
+static char inst_cel[32]; /* the disk of the last install: its boot entry once the writing program ends (0.14.8) */
 static int wpis_czeka;
 
 /* Starts the writing program for disk `nr` (1-based, from the list window `okno` saw). The disk must
@@ -335,7 +335,7 @@ void obsluz_zapis(void)
             k1_log(TAG, "odrzucono komunikat od instalatora");
             continue;
         }
-        if (zadanie == ZADANIE_MAPA) { /* 0.14.5 step 1: the list with the map (inst_mapa.c) */
+        if (zadanie == ZADANIE_MAPA) { /* 0.14.8 step 1: the list with the map (inst_mapa.c) */
             if (k.typ == K1_KOM_INST_GOTOWE) {
                 const struct k1_mapa *m = inst_mapa_wynik(k.a);
                 inst_wynik_wyslany = 1;
@@ -361,7 +361,7 @@ void obsluz_zapis(void)
             inst_wynik_wyslany = 1;
             if (zadanie >= 0) /* a report written is no job that may ask for a restart */
                 sukces[zadanie] = k.a == 0 && inst_tryb != K1_INST_RAPORT;
-            if (k.a == 0 && inst_tryb == K1_INST_INSTALUJ) /* 0.14.5 step 1: the result after the boot entry */
+            if (k.a == 0 && inst_tryb == K1_INST_INSTALUJ) /* 0.14.8 step 1: the result after the boot entry */
                 wpis_czeka = 1;
             else
                 wyslij(zadanie, k1_komunikat_nowy(K1_KOM_INST_WYNIK, 0, k.a, inst_tryb, k.b, 0, 0));
@@ -379,7 +379,7 @@ void inst_koniec(void)
     if (inst_ster >= 0)
         close(inst_ster);
     inst_ster = -1;
-    if (wpis_czeka) { /* 0.14.5 step 1: the disk is free now — the kernel reads its table, then the boot entry */
+    if (wpis_czeka) { /* 0.14.8 step 1: the disk is free now — the kernel reads its table, then the boot entry */
         wpis_czeka = 0;
         wyslij(zadanie, k1_komunikat_nowy(K1_KOM_INST_WYNIK, 0, 0, K1_INST_INSTALUJ, 0, efi_wpis_po_instalacji(inst_cel), 0));
     }

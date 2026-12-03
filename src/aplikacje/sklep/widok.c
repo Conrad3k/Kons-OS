@@ -1,4 +1,4 @@
-/* K1 Sklep — the look (the owner's D2: sketch B "Kafelki", 2026-11-29; 0.14.5: sketch A "dwa panele", the owner
+/* K1 Sklep — the look (the owner's D2: sketch B "Kafelki", 2026-11-29; 0.14.8: sketch A "dwa panele", the owner
  * 2026-12-03 after "nieintuicyjne"): on the left the title and the tiles of the applications (two columns, 108 × 116: the
  * icon in the application's colour, the name, its state in one word), a hairline, on the right the details of the chosen
  * one — its icon, name and line from the Start menu; the button ALWAYS in the same place under them (Zainstaluj — muted
@@ -148,7 +148,7 @@ static const char *o_katalogu(void)
                                             : "";
 }
 
-/* Wrapped text (never cut, 0.14.5: the owner saw the description cut) from baseline `y`; the baseline after it. */
+/* Wrapped text (never cut, 0.14.8: the owner saw the description cut) from baseline `y`; the baseline after it. */
 struct zawijany {
     struct k1_obraz *o;
     enum k1_cz cz;

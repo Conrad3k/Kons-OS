@@ -1,4 +1,4 @@
-/* K1 Instalator (window) — the map of a disk (0.14.5 step 1, ADR 0072; the owner's D2: sketch B, like Ustawienia →
+/* K1 Instalator (window) — the map of a disk (0.14.8 step 1, ADR 0072; the owner's D2: sketch B, like Ustawienia →
  * Miejsce): a thin bar with every partition in its group's colour where it lies on the disk, a legend in two columns,
  * and on the confirmation what disappears. Only kinds and sizes from nadzorca (INST_MAPA, INST_CZESC) — never a name
  * from a disk. The groups are one table: a new kind of partition is a row here and in K1_RODZAJE_CZESCI. */

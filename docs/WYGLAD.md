@@ -612,7 +612,7 @@ Od 0.10.11 krok 2 (ADR 0051, decyzja D4 właściciela: A): gdy okno strefy jest 
 kursora karty — ten sam obraz kursora (strzałka, wciśnięta, podwójne strzałki), w tym samym miejscu; nie ma być widać
 różnicy poza płynnością. Okno częściowo zasłonięte — K1 sam wraca do składania obrazu.
 
-## Instalator z mapą dysku (0.14.5 krok 1, decyzja właściciela D2 „B” z 2026-12-03)
+## Instalator z mapą dysku (0.14.8 krok 1, decyzja właściciela D2 „B” z 2026-12-03)
 - Okno **640 × 520** (wcześniej 460 wysokości). Nagłówek: „Zainstaluj Kons K1”, pod nim „Wybierz dysk. K1 zajmie cały
   dysk: to, co na nim jest, zostanie usunięte.” (Sans 13, tekst drugi) i „Instalacja obok Windowsa przyjdzie w następnej
   wersji.” (tekst trzeci).

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Test 0.14.5 krok 1 (ADR 0072): K1 obok cudzych dysków — mapa dysków, instalacja na drugi dysk, wpis startowy UEFI.
+# Test 0.14.8 krok 1 (ADR 0072): K1 obok cudzych dysków — mapa dysków, instalacja na drugi dysk, wpis startowy UEFI.
 # Dyski (sfdisk + poprawki bajtów na hoście): „Windows” 3 GiB (partycja EFI, MSR, Windows z BitLockerem — nazwa ze znakami
 # sterującymi, wolne miejsce, odzyskiwanie), pusty dysk docelowy 4 GiB, NEGATYWNE: dysk z uszkodzoną tablicą (obie kopie
 # nagłówka GPT zepsute) i dysk z tablicą, w której partycje na siebie nachodzą (sumy kontrolne poprawne).

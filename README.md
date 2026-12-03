@@ -18,7 +18,7 @@ w osobnej „klatce”. System sprawdza przy starcie, czy nikt go nie podmienił
 | 0.12 Dźwięk | usługa dźwięku K1, głośność, słuchawki, korektor, Kons Spatial Audio, dźwięk z przeglądarki | PRZETESTOWANE w QEMU (ADR 0054, 0055); odsłuch — na sprzęcie |
 | 0.13 Bezpieczny start | łańcuch wydań z 20-minutową zwłoką, TPM 2.0, tryb ratunkowy, ekran awarii, zgoda na nowe USB, Ctrl+Alt+Del; filmy kartą (0.13.2), mikrofon (0.13.5) | PRZETESTOWANE w QEMU z KVM i swtpm (ADR 0056–0063, 0065); Secure Boot i TPM — na sprzęcie |
 | 0.14 Aplikacje | Sklep w K1 (jedyna droga obcej aplikacji), aplikacje ze Sklepu w osobnych strefach z dostępem zapisanym w K1, aktualizacje aplikacji w tle — pierwsza: Discord z rozmowami głosowymi | PRZETESTOWANE w QEMU z KVM (ADR 0064, 0066, 0070, 0071); prawdziwy Discord — na sprzęcie |
-| 0.14.5 Uniwersalizm | instalacja obok innych systemów i na innych dyskach, karty AMD, gładziki I2C, więcej kart Wi-Fi | NASTĘPNA (`docs/PLAN-0.14.5.txt`) |
+| 0.14.8 Uniwersalizm | instalacja obok innych systemów i na innych dyskach, karty AMD, gładziki I2C, więcej kart Wi-Fi | NASTĘPNA (`docs/PLAN-0.14.8.txt`) |
 | 0.15–0.18 | nowe repozytorium, audyt, rozdzielczość, muzyka i PDF; potem kolejne audyty → 1.0 | PLANOWANE |
 
 Plan — co teraz, co dalej i czego potrzeba od właściciela: [`docs/DO_ZROBIENIA.txt`](docs/DO_ZROBIENIA.txt). Zasady:

@@ -1,4 +1,4 @@
-/* K1 instalator — reading the partition table of any disk (0.14.5 step 1, ADR 0072): the map of one disk (k1_mapa.h).
+/* K1 instalator — reading the partition table of any disk (0.14.8 step 1, ADR 0072): the map of one disk (k1_mapa.h).
  * Pure: the bytes come through a callback (the writing program: pread on a disk nadzorca opened read only; the host
  * test: an image made by sfdisk; the fuzzer: its input). Tested in testy/host/test_gpt.c, fuzzed in fuzz_gpt.c.
  * What it believes: nothing — the headers (signature, revision, size, CRC, own place, usable range inside the disk,

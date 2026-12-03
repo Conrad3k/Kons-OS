@@ -1,4 +1,4 @@
-K1 — PLAN WERSJI 0.14.5 „UNIWERSALIZM” (kroki w temacie 0.14; nowy laptop testowy: ASUS ROG Zephyrus 14)
+K1 — PLAN WERSJI 0.14.8 „UNIWERSALIZM” (kroki w temacie 0.14; nowy laptop testowy: ASUS ROG Zephyrus 14)
 ==========================================================================================================
 
 Data: 2026-11-29 (porządek w planie: ADR 0035). Plan napisany na prośbę właściciela (rozmowa z 2026-11-29, w trakcie
@@ -7,7 +7,9 @@ testowy, z Radeonem i procesorem AMD … wsparcie dla AMD CPU i GPU (nie tylko t
 ilości gładzików (gładzik Zephyrusa nie działa), sterowniki kart Wi-Fi, i przede wszystkim — co najważniejsze —
 wykrywanie przez instalator K1 partycji dysku i innych dysków, i instalowanie się na nich, nie ruszając reszty …
 nauczymy K1 bycie dyskretnym. Podziel na kroki, ale postaraj się robić tylko kroki o rozmiarze »L«”.
-Kolejność wersji: 0.14.0 „Aplikacje” (docs/archiwum/PLAN-0.14.0.txt) → 0.14.5 — ten plan zaczyna się po wydaniu 0.14.0.
+Numer: plan nazywał się „0.14.5”; 2026-12-03 przeniesiony na 0.14.8 (prośba właściciela: „przesuń plan pierwotnego
+0.14.5 na 0.14.8” — 0.14.5 zajęła poprawka Discorda, 0.14.6 i 0.14.7 zostają na dalsze poprawki).
+Kolejność wersji: 0.14.0 „Aplikacje” (docs/archiwum/PLAN-0.14.0.txt) → 0.14.8 — ten plan zaczyna się po wydaniu 0.14.0.
 Wersja stoi (w chwili pisania) na 0.13.5 + krok 1 planu 0.14.0 w toku. Sprzęt: ThinkPad X230 i IdeaPad 110-15ISK (oba
 Intel), od 0.13.5 także Lenovo Y700 i MacBook; K1 startuje na Zephyrusie z pendrive'a, ale gładzik nie działa.
 Ten plik jest SAMODZIELNY: cel, kroki, ich stan, luki (punkt 5) i decyzje (punkt 4). Mapa drogi: docs/DO_ZROBIENIA.txt.
@@ -17,7 +19,7 @@ Plik jest planem, nie specyfikacją: każdy krok ze zmianą architektury ustala 
 
 CEL WERSJI (jednym akapitem)
 ----------------------------
-Po 0.14.5 K1 jest **dyskretny**: Instalator pokazuje wszystkie dyski komputera i to, co na nich jest („Windows, 412 GB”,
+Po 0.14.8 K1 jest **dyskretny**: Instalator pokazuje wszystkie dyski komputera i to, co na nich jest („Windows, 412 GB”,
 „wolne miejsce, 120 GB”), i instaluje K1 **w wolnym miejscu obok innego systemu** albo na wybranym innym dysku — nie
 ruszając niczego poza miejscem, które wskazał właściciel (pilnuje tego jądro, nie tylko nasz kod). K1 dostaje swój
 **wpis startowy UEFI** „Kons K1”, więc wybiera się go z menu startowego komputera, a dotychczasowy system dalej startuje
@@ -31,7 +33,7 @@ Kroki: PIĘĆ, każdy rozmiaru L (prośba właściciela: „tylko kroki o rozmia
 częścią ostatniego kroku, jak w 0.13.5). 1 — Instalator widzi dyski i partycje, wpis startowy UEFI, spis sprzętu w raporcie.
 2 — Instalacja obok innego systemu (wolne miejsce, okno zapisu pilnowane przez jądro, usuwanie K1). 3 — Procesory i karty
 graficzne AMD (obraz, dwie karty, usypianie, dźwięk, strefy na AMD-V). 4 — Gładziki I2C i karty Wi-Fi. 5 — Szybka grafika
-na kartach AMD; porządki; wydanie 0.14.5.
+na kartach AMD; porządki; wydanie 0.14.8.
 
 ZAKRES ZAMROŻONY (ADR 0035): poniższe kroki i nic więcej. Nowy pomysł: do docs/DO_ZROBIENIA.txt („Później”); wyjątek:
 błąd, przez który giną dane albo system nie startuje. Numery kroków się nie zmieniają; wydanie jest zawsze ostatnim
@@ -52,7 +54,7 @@ równolegle ze sobą ani z otwartym PR-em robota — oba zmieniają `jadro/k1.co
 (AGENTS.md, „Robot aktualizacji”). Krok 5 potrzebuje 3 (sterownik amdgpu) i jest ostatni (wydanie).
 
 Właściciel: co wpisać w nowym czacie (podmień N):
-    „Korzystając ze skilla kons-dev, wykonaj Krok N z docs/PLAN-0.14.5.txt.”
+    „Korzystając ze skilla kons-dev, wykonaj Krok N z docs/PLAN-0.14.8.txt.”
 Decyzje [!] (punkt 4) czat zada na początku kroku; przy wyglądzie (okno Instalatora z mapą dysku) najpierw pokaże szkice.
 
 Nowy czat: przebieg każdego kroku:
@@ -114,7 +116,7 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
     MediaTek MT7922 (Zephyrus) i MT7925, Intel Wi-Fi 7, nowsze Realteki, Qualcomm z laptopów AMD.
   - Krok 5: **szybka grafika na Radeonie** (przeglądarka z kartą AMD, jak dziś z kartą Intela), filmy kartą AMD — jeśli
     się zmieści (inaczej film gra procesorem, Zephyrus ma go w nadmiarze); porządki, lista „co sprawdzić” (Zephyrus,
-    X230, IdeaPad), wydanie 0.14.5.
+    X230, IdeaPad), wydanie 0.14.8.
 
 
 2. STAN KROKÓW (aktualizuje każdy czat: „[w toku: …]” w pierwszym commicie, „[x] PR #n” po scaleniu)
@@ -129,7 +131,7 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
 [ ]  4  Gładziki I2C (Intel i AMD), klawisze ASUS; karty Wi-Fi   L17–L19          0.14.0      D6, T10, T11       L        0075
         (MediaTek, Intel Wi-Fi 7, Realtek, Qualcomm)
 [ ]  5  Szybka grafika na kartach AMD (filmy kartą AMD — może);  L20–L22          3           T12, T13           L        0076
-        porządki; wydanie 0.14.5
+        porządki; wydanie 0.14.8
 (ADR: 0072 to pierwszy wolny po planie 0.14.0 (0066, 0070, 0071) i ADR 0067, 0068, 0069 (ADR 0069 pkt 4); kolejne numery
 biorą kroki po kolei — numer w tabeli jest przewidywany. ADR 0072 jest korektą ADR 0018 — „instalacja obok innego
 systemu” i „wpis w NVRAM” były tam odrzucone.)
@@ -278,7 +280,7 @@ KROK 4: Gładziki I2C i karty Wi-Fi                                      L · D6
   Dokumenty: ADR 0076 (albo dopisek do ADR 0041 i ADR kroku 3, jeśli nic nie zmienia architektury), wejscie.md, jadro.md
   (kontrolery I2C, rodziny Wi-Fi), siec.md, README (lista kart), RYZYKA (pliki od producentów — więcej kodu w kartach).
 
-KROK 5: Szybka grafika na kartach AMD; porządki; wydanie 0.14.5         L · T12, T13 · ADR 0077
+KROK 5: Szybka grafika na kartach AMD; porządki; wydanie 0.14.8         L · T12, T13 · ADR 0077
   a. Pośrednik grafiki dla amdgpu (T12): Z KODU — nadzorca daje węzeł render tylko karty i915 (`src/nadzorca/karta.c`),
      pośrednik zna polecenia i915 (`K1_POSR_IOCTLE`, `K1_POSR_PROSBY`, warunki izolacji w `src/posrednik/karta.c`: pełne
      PPGTT, softpin, płoty). Dochodzi: tabela sterowników (i915, amdgpu — zasada 5) z ich listą poleceń i warunkami izolacji
@@ -298,12 +300,12 @@ KROK 5: Szybka grafika na kartach AMD; porządki; wydanie 0.14.5         L · T1
      w docs/DO_ZROBIENIA.txt punkt 4 (Zephyrus: instalacja obok Windowsa — **najpierw kopia ważnych plików i klucz
      BitLockera**, start obu systemów, pulpit, gładzik, Wi-Fi, dźwięk, bateria, przeglądarka z kartą; X230 i IdeaPad: nic
      się nie zepsuło), AGENTS.md (sprzęt testowy właściciela: Zephyrus), skill kons-dev (sprzęt, mapa kodu), plan do
-     docs/archiwum/, CHANGELOG z „Opis w K1:”, VERSION 0.14.5 (jeśli robot zajął numer — następny wolny).
+     docs/archiwum/, CHANGELOG z „Opis w K1:”, VERSION 0.14.8 (jeśli robot zajął numer — następny wolny).
 
 
 4. DECYZJE
 ----------
-Podjęte przez właściciela (2026-11-29, rozmowa): wersja 0.14.5 „Uniwersalizm” po 0.14.0; nowy laptop testowy ASUS ROG
+Podjęte przez właściciela (2026-11-29, rozmowa): wersja 0.14.8 „Uniwersalizm” po 0.14.0; nowy laptop testowy ASUS ROG
 Zephyrus 14 (AMD, Radeon); wsparcie ogólne, „nie tylko tego konkretnego”; najważniejsze — instalacja obok innych systemów
 i na innych dyskach bez ruszania reszty; kroki tylko rozmiaru L.
 [!] D1 (krok 2) Co startuje domyślnie, gdy na dysku jest inny system: A — Instalator pyta jednym przełącznikiem

@@ -355,7 +355,7 @@ enum k1_komunikat_typ {
     K1_KOM_INST_POSTEP = 68,  /* obiekt=0, a=percent 0..100, b=K1_INST_ETAP_* */
     K1_KOM_INST_WYNIK = 69,   /* obiekt=0, a=result (0 or K1_INST_BLAD_* < 0), b=K1_INST_* mode, c=1 new slot (A/B);
                                * b=K1_INST_RAPORT (0.13.0 step 4): c=the report's file 0..9 (as INST_GOTOWE b);
-                               * d (0.14.5 step 1): after a finished install K1_WPIS_* the boot entry, else 0 */
+                               * d (0.14.8 step 1): after a finished install K1_WPIS_* the boot entry, else 0 */
     /* nadzorca → Instalator window (0.7.0, ADR 0022): A/B and Secure Boot */
     K1_KOM_INST_AB = 76,      /* obiekt=disk 1..K1_INST_DYSKI_MAKS (after its INST_DYSK), a=version it runs, b=version in the
                                * other slot (0: none), c=slot it runs (1=A, 2=B), d=K1_AB_FL_* flags, e=1 the manifest of
@@ -742,7 +742,7 @@ enum k1_komunikat_typ {
     /* 0.14.0 step 2b (ADR 0066 pkt 6): the VMM → nadzorca (its fd 7, K1_KIER_DO_NADZORCY), once — the guest's first
      * picture is in the window: a new image of an application from the Sklep started well (the old one may go) */
     K1_KOM_STREFA_OBRAZ_W_OKNIE = 258, /* obiekt=0, all 0 */
-    /* 0.14.5 step 1 (ADR 0072): the map of the disks, nadzorca → Instalator window (fd 4), after a disk's INST_DYSK (and
+    /* 0.14.8 step 1 (ADR 0072): the map of the disks, nadzorca → Instalator window (fd 4), after a disk's INST_DYSK (and
      * INST_AB), from the map the writing program read (k1_mapa.h, checked by nadzorca: k1_mapa_sprawdz) */
     K1_KOM_INST_MAPA = 259,        /* obiekt=disk 1..K1_INST_DYSKI_MAKS, a=K1_MAPA_* its table, b=segments that follow
                                     * 0..K1_MAPA_CZESCI (only K1_MAPA_GPT has any), c=K1_MAPA_FL_*, d..e=0 */
@@ -1014,11 +1014,11 @@ enum { K1_INST_SIEC_STAN = 3, K1_INST_SIEC_POBIERZ = 4, K1_INST_SIEC_ZAINSTALUJ 
  * HTTPS server's time; fd 6: a memfd that gets the server's time (u64) and the catalog's bytes (nadzorca sklep_katalog.c);
  * fd 5: /dev/null (no disk); INST_ZADANIE c = 1 in the test of the Sklep (a developer build takes it unsigned) */
 #define K1_INST_SIEC_SKLEP 8
-/* 0.14.5 step 1 (ADR 0072): the map of the disks (k1_mapa.h) — fd 4: a memfd with nadzorca's question, the writing
+/* 0.14.8 step 1 (ADR 0072): the map of the disks (k1_mapa.h) — fd 4: a memfd with nadzorca's question, the writing
  * program writes the map over it; fd 5…: the disks, read only; INST_ZADANIE c = their number 1..K1_INST_DYSKI_MAKS */
 #define K1_INST_MAPA 9
 #define K1_INST_TRYB_MAKS 9
-/* INST_WYNIK d after an install (0.14.5 step 1, ADR 0072): the boot entry "Kons K1" in the firmware's memory */
+/* INST_WYNIK d after an install (0.14.8 step 1, ADR 0072): the boot entry "Kons K1" in the firmware's memory */
 enum { K1_WPIS_NIC = 0, K1_WPIS_ZAPISANY = 1, K1_WPIS_BRAK = 2 }; /* BRAK: no UEFI variables, or the write failed */
 #define K1_RAPORT_BAJTY 65536
 /* INST_SIEC d: what the writing program found */

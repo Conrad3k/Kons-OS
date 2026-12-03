@@ -1,4 +1,4 @@
-/* K1 — the map of the disks (0.14.5 step 1, ADR 0072): what is on each disk of this computer, for the Instalator window.
+/* K1 — the map of the disks (0.14.8 step 1, ADR 0072): what is on each disk of this computer, for the Instalator window.
  *
  * Who makes it: the writing program (src/instalator/mapa.c) in its cage, in the mode K1_INST_MAPA, with the disks read
  * only (nadzorca opens them O_RDONLY: the kernel lets it write nothing). It gets a memfd (fd 4) in which nadzorca put

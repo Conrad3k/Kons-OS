@@ -1,4 +1,4 @@
-/* K1 Instalator (window) — the state and the layout (0.14.5 step 1: apart from main.c so that the host picture of the
+/* K1 Instalator (window) — the state and the layout (0.14.8 step 1: apart from main.c so that the host picture of the
  * window, podglad_instalatora, draws with the same code): the disks, their cards, the buttons. */
 #include <string.h>
 
@@ -86,7 +86,7 @@ void przyciski(struct k1_przycisk p[2])
         else
             e1 = "Zainstaluj";
         break;
-    case S_POTWIERDZ: /* 0.14.5 step 1 (D2): "Anuluj" is the main one — the wiping one is never the default */
+    case S_POTWIERDZ: /* 0.14.8 step 1 (D2): "Anuluj" is the main one — the wiping one is never the default */
         e1 = "Anuluj";
         e2 = USUN_PRZYCISK;
         break;
@@ -118,7 +118,7 @@ void przyciski(struct k1_przycisk p[2])
     p[1].x = p[0].x - 12 - p[1].w;
 }
 
-/* The card of disk `i` (0.14.5 step 1, D2 sketch B): its top and height — taller with the map's bar and legend. dysk_y(n_dyskow)
+/* The card of disk `i` (0.14.8 step 1, D2 sketch B): its top and height — taller with the map's bar and legend. dysk_y(n_dyskow)
  * is just below the last card. */
 int32_t dysk_h(int i)
 {
