@@ -448,3 +448,32 @@ Krok 1 (2026-12-03, PR #292, ADR 0072 — korekta ADR 0018; decyzja właściciel
     obrazie — test, który kończy maszynę wcześniej, nie zobaczy logu.
   - Krok 2 dostaje: mapę z wolnym miejscem (rodzaj `K1_CZ_WOLNE`, MiB), wpis startowy (`efi_wpis_po_instalacji` — miejsce
     w `BootOrder` według D1: dziś `na_poczatek` = 1), `test-obok` jako bazę testu instalacji obok.
+
+Krok 2 (2026-12-03, PR #…, ADR 0076 — numer z tabeli; nagłówek kroku mówił 0074, zajęty przez „Zainstaluj teraz”;
+decyzje właściciela D1 „A” — przełącznik „Uruchamiaj K1 domyślnie”, wyłączony; D3 „A” — całe największe wolne miejsce,
+najmniej 16 GiB; D4 „A” — K1 nie zmienia cudzych partycji):
+  - Okno zapisu (T3): `dm-linear` i `dm-error` są częścią `dm-mod` (`drivers/md/Makefile`: `dm-mod-y` z `dm-linear.o`,
+    `dm-target.o`) — **opcja jądra niepotrzebna** (L10 z planu się nie potwierdziła). Urządzenie tak duże jak dysk
+    (`linear` nad oknem, `error` poza nim — te same numery sektorów, program zapisujący liczy jak na dysku); okno: od LBA 1
+    do pierwszej części mapy (plan: „pierwszy MiB, gdy żadna partycja w nim nie leży” — granicą jest pierwsza część, LBA 0
+    nigdy), wybrane miejsce, od końca ostatniej części do końca dysku. Nadzorca sprawdza okno z partycjami jądra (sysfs),
+    zanim utworzy urządzenie. Wspólny kod device-mapper z dm-verity: `k1_dm_utworz`, `k1_dm_usun` (`k1_verity.c`).
+    Nazwa `k1_okno_zapisu.*` (nie `k1_okno.*` — ta jest w przyborniku).
+  - Jedna reguła wyboru miejsca (`k1_okno_wybierz`) w nadzorcy i programie zapisującym; okno proponuje największe wolne
+    miejsce. Tryby: `K1_INST_OBOK` (10; b = pierwszy MiB miejsca — także „Od nowa w miejscu K1”), `K1_INST_USUN` (11).
+  - Zapis (T4): jądro czyta nową tablicę przez `BLKFLSBUF` + `BLKRRPART` po zniknięciu urządzenia okna (zamiast
+    `BLKPG_ADD_PARTITION` z planu; tablicę pisało urządzenie dm — pamięć podręczna dysku była stara). „Usuń K1” zeruje też
+    pierwszy MiB K1-EFI; tablica wraca bajt w bajt.
+  - Dane otwarte (K1 z pendrive'a przy K1 na dysku — test-obok): droga `od_nowa.c` uogólniona na tryby OBOK i USUN.
+  - L11: dwa dyski wewnętrzne z K1-DANE — skarbiec dostaje K1-DANE dysku startu (`efi_dysk_startu`: `BootCurrent` → wpis →
+    `PARTUUID`); start z pendrive'a — jak dotąd: K1-DANE dysku wewnętrznego przed pendrive'em. Rdzeń i aktualizacja nie
+    potrzebowały zmian (rdzeń z miejsca A/B nośnika startu, aktualizacja pisze tylko w K1-EFI dysku z listy — L8: układ K1
+    na dysku dzielonym jest taki sam jak na całym dysku).
+  - NIE zrobione (świadomie): powiększanie K1-DANE o wolne miejsce za nią (2d — powiększanie działa tylko na pendrivie, na
+    dysku K1 bierze całe wolne miejsce od razu, D3); test przerwania w trakcie zapisu tablicy (kolejność zapisów w kodzie,
+    `obok.c`); aktualizacja z pendrive'a i przez sieć na dysku dzielonym w `test-obok` (ta sama droga co na całym dysku —
+    `test-m5f`, `test-aktualizacja-siec`). BitLocker: profil PCR — NIEPEWNE, w ADR; sprawdzi właściciel na X230.
+  - Test w systemie `t_okno` (komunikat `TEST_OKNO` 261): urządzenie okna nad dyskiem testu, `O_DIRECT` — `EIO` od jądra.
+  - Testy: `test-obok.sh` (scenariusze: obok — za małe miejsce i instalacja z sumami, z-wpisu, odtworzenie, usun),
+    `test_gpt_obok`, `fuzz_gpt` (rozszerzony), `test_efi_wpis`, `test_inst_prawa`, `test_komunikat`; zrzuty wzorcowe
+    `instalator-gdzie`, `-obok`, `-usun` i nowy nagłówek listy — po „OK” właściciela.

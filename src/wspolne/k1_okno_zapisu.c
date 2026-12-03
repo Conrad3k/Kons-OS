@@ -1,4 +1,4 @@
-/* K1 — the write window. See k1_okno.h. */
+/* K1 — the write window. See k1_okno_zapisu.h. */
 #include "k1_okno_zapisu.h"
 
 #include <string.h>

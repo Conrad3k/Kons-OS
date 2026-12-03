@@ -4,7 +4,7 @@
  * check (k1_mapa_sprawdz) — a map the writing program makes is never one nadzorca refuses.
  * 0.14.8 step 2 (ADR 0076): the same disk read as a table K1 may change (gpt_obok.c) — K1's entries away, K1 into the
  * largest free space of the map: the headers after the change pass their own check; and the write window of that free
- * space (k1_okno.c) lets no byte of a partition of the map through. */
+ * space (k1_okno_zapisu.c) lets no byte of a partition of the map through. */
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>

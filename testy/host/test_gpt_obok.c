@@ -1,4 +1,4 @@
-/* Host test of K1 beside another system (0.14.8 step 2, ADR 0076): the write window (src/wspolne/k1_okno.c) and K1's
+/* Host test of K1 beside another system (0.14.8 step 2, ADR 0076): the write window (src/wspolne/k1_okno_zapisu.c) and K1's
  * entries in someone else's GPT (src/instalator/gpt_obok.c).
  *   test_gpt_obok KATALOG — the images of testy/host/obrazy_gpt_obok.sh (sfdisk, Windows with free space): K1 added in
  *   the free space as the writing program does it (every write checked against the window), then K1 taken away —

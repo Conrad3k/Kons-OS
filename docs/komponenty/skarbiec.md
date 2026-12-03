@@ -25,7 +25,10 @@ innych plików nie ma), `getrandom`, `memfd_create`, `sysinfo`; Landlock bez
 
 ## Wejścia i wyjścia
 - fd 3: kanał sterujący od nadzorcy — `SKARB_KLIENT(właściciel, uid, na_usb, zapas)` + koniec kanału klienta (0.6.3: `na_usb` wraca do klientów w `SKARB_WYNIK` d, bit 1; 0.8.1: d = ile MiB pendrive ma jeszcze za K1-DANE) i `POWIEKSZONO` (wynik powiększenia, niżej); od 0.9.0 `ZEGAR_PRZESUNIETY` (zegar z internetu, niżej); od 0.10.0 `SKARB_WYCZYSC` (dane sesji strefy, niżej). `START_POTWIERDZONY` (0.8.2–0.9.1, przejście formatu 1 na format 2) — usunięty w 0.10.0.
-- fd 4: partycja GPT „K1-DANE” (otwarta przez nadzorcę `O_RDWR|O_EXCL`); brak → tryb „tylko w pamięci”.
+- fd 4: partycja GPT „K1-DANE” (otwarta przez nadzorcę `O_RDWR|O_EXCL`); brak → tryb „tylko w pamięci”. Którą: K1-DANE
+  dysku wewnętrznego przed pendrive'em; od 0.14.8 krok 2 (ADR 0076, K1 obok innego systemu) przy dwóch dyskach wewnętrznych
+  z K1-DANE — ta z dysku, z którego K1 wystartował (`BootCurrent` → wpis startowy → GUID partycji; nadzorca
+  `urzadzenia.c`), a gdy tego nie da się ustalić — żadna.
 - Kanały klientów: `SKARB_CZYTAJ`, `SKARB_ZAPISZ` (+ zapieczętowany memfd o podanym rozmiarze),
   `SKARB_USUN` → `SKARB_DANE` (+ memfd) albo `SKARB_WYNIK` (wynik, tryb: dysk / pamięć).
 - Klienci (0.5.6): ekran (fd 5, obiekt `K1_OB_USTAWIENIA`), Notatki (fd 4; od 0.5.8 obiekt 1 = lista,
@@ -240,7 +243,7 @@ wyboru („zamknij ją i otwórz ponownie”); wcześniej najstarszy znikał po 
 | `POWIEKSZONO` | nadzorca → | kanał sterujący: a = 0 albo `K1_SKARB_ARG` / `K1_SKARB_IO` |
 | `SKARB_WYCZYSC` | nadzorca → | kanał sterujący (0.10.0 krok 5): a = właściciel — profil strefy; każdy kawałek dysku tej strefy usunięty („Wyczyść dane sesji”) |
 | `SKARB_WYCZYSZCZONO` | → nadzorca | kanał sterujący (0.10.0 krok 5): a = ten właściciel, b = 0 albo `K1_MAG_*`, c = usunięte kawałki |
-| `SKARB_ZWOLNIJ` | nadzorca → | kanał sterujący (0.10.10 krok 1), pola zerowe: Instalator instaluje od nowa na dysku tej K1-DANE (użytkownik wpisał „USUŃ”) — magazyn zamknięty bez zapisu (klucz wymazany), partycja oddana, od teraz obiekty tylko w pamięci (do wyłączenia komputera) |
+| `SKARB_ZWOLNIJ` | nadzorca → | kanał sterujący (0.10.10 krok 1), pola zerowe: Instalator instaluje od nowa na dysku tej K1-DANE (użytkownik wpisał „USUŃ”; od 0.14.8 krok 2 także od nowa w miejscu K1 obok innego systemu i „Usuń K1 z tego dysku”) — magazyn zamknięty bez zapisu (klucz wymazany), partycja oddana, od teraz obiekty tylko w pamięci (do wyłączenia komputera) |
 | `SKARB_ZWOLNIONO` | → nadzorca | kanał sterujący (0.10.10 krok 1), pola zerowe: partycja zamknięta |
 | `ZEGAR_PRZESUNIETY` | nadzorca → | kanał sterujący (0.9.0 krok 8): a, b = o ile sekund nadzorca przestawił zegar z internetu (ze znakiem, 64 bity, najwyżej ±200 lat). Skarbiec: najpóźniejszy widziany zegar = teraz (także gdy zegar cofnięto), a czas każdego pliku w Koszu przesuwa się o tyle, o ile przesunął się czas zapisywany we wpisach (`dok_zegar_przesuniety`) — plik leżący w Koszu 2 dni ma dalej 28 dni, także gdy zegar skoczył z 2000 r. na dziś |
 
@@ -309,7 +312,7 @@ log „magazyn otwarty: n obiektów (format 2, t s)”; w QEMU magazyn z filmem 
 (`test-pendrive.sh`, ponowny start).
 
 ## Obsługa błędów
-Brak partycji, dwie partycje „K1-DANE”, obce dane, uszkodzony magazyn, magazyn z hasłem →
+Brak partycji, dwie partycje „K1-DANE” (od 0.14.8: dwie wewnętrzne bez znanego dysku startu), obce dane, uszkodzony magazyn, magazyn z hasłem →
 dane tylko w pamięci, partycja nietknięta, wpis w logu. Awaria skarbca → nadzorca uruchamia go
 ponownie i restartuje ekran (klienci dostają nowe kanały).
 

@@ -229,16 +229,14 @@ int k1_kom_sprawdz_nadzorca(const struct k1_komunikat *k, enum k1_kanal_kierunek
         return kier == K1_KIER_DO_NADZORCY && k->obiekt == 0 && k->a == 1 && zera(k, 1);
     case K1_KOM_TEST_POLACZ:
         return kier == K1_KIER_DO_NADZORCY && klient(k);
-    case K1_KOM_TEST_OKNO: /* 0.14.8 step 2 */
-        return kier == K1_KIER_DO_NADZORCY && k->obiekt == 0 && zera(k, 0);
     case K1_KOM_TEST_PROBA:
     case K1_KOM_TEST_SKARB:
         return kier == K1_KIER_DO_NADZORCY && k->obiekt == 0 && w(k->a, 1, K1_PROFIL_MAKS) && zera(k, 1);
-
     case K1_KOM_TEST_WYNIK:
         return kier == K1_KIER_OD_NADZORCY && k->obiekt == 0 && w(k->a, -2, 255) && zera(k, 1);
+    case K1_KOM_TEST_OKNO: /* 0.14.8 step 2: to nadzorca; the answer is TEST_GNIAZDO */
     case K1_KOM_TEST_GNIAZDO:
-        return kier == K1_KIER_OD_NADZORCY && k->obiekt == 0 && zera(k, 0);
+        return kier == (k->typ == K1_KOM_TEST_OKNO ? K1_KIER_DO_NADZORCY : K1_KIER_OD_NADZORCY) && k->obiekt == 0 && zera(k, 0);
     case K1_KOM_ZASOBY_SYSTEM:
         return kier == K1_KIER_OD_NADZORCY && k->obiekt == 0 && w(k->a, 0, 1000) && w(k->b, 0, K1_PAMIEC_MAKS_MIB) &&
                w(k->c, 1, K1_PAMIEC_MAKS_MIB) && k->b <= k->c && w(k->d, 1, 4096) && k->e >= 0;

@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Status** | PRZETESTOWANE (w QEMU: instalacja na dysk SATA, start z dysku przez UEFI, aktualizacja z zachowaniem danych — 0.5.9; A/B, potwierdzenie i wycofanie, Secure Boot — 0.7.0; wymiana plików startowych — 0.9.0; aktualizacja z Ustawień → Aktualizacje — 0.10.5 krok 1, test-m5f) |
-| **Pliki** | `src/aplikacje/instalacja/` (okno: `main.c` stan i komunikaty, `ekrany.c` rysowanie), `src/aplikacje/ustawienia/aktualizacje.c` (sekcja Aktualizacje, 0.10.5), `src/wspolne/k1_inst_teksty.h` (etapy i błędy — wspólne dla obu okien), `src/nadzorca/instalacja.c`, `inst_prawa.c` (co które okno może), `src/instalator/main.c` (zapis), `src/instalator/start.{c,h}` (wymiana plików startowych, 0.9.0), `src/instalator/gpt.{c,h}` (tablica partycji), `src/wspolne/k1_fat32.{c,h}` (drzewo plików K1-EFI i jego skrót), `src/nadzorca/dyski.{c,h}` (lista dysków) |
-| **Decyzje** | ADR 0018, 0021, 0022, 0038 |
+| **Pliki** | `src/aplikacje/instalacja/` (okno: `main.c` stan i komunikaty, `ekrany.c` rysowanie), `src/aplikacje/ustawienia/aktualizacje.c` (sekcja Aktualizacje, 0.10.5), `src/wspolne/k1_inst_teksty.h` (etapy i błędy — wspólne dla obu okien), `src/nadzorca/instalacja.c`, `inst_prawa.c` (co które okno może), `src/instalator/main.c` (zapis), `src/instalator/start.{c,h}` (wymiana plików startowych, 0.9.0), `src/instalator/gpt.{c,h}` (tablica partycji), `src/wspolne/k1_fat32.{c,h}` (drzewo plików K1-EFI i jego skrót), `src/nadzorca/dyski.{c,h}` (lista dysków); od 0.14.8 krok 2: `src/aplikacje/instalacja/obok.c` (ekrany „Gdzie zainstalować K1?”, „K1 obok innych systemów”), `src/instalator/obok.{c,h}` i `gpt_obok.{c,h}` (dopisanie i usunięcie wpisów K1), `src/wspolne/k1_okno_zapisu.{c,h}` (okno zapisu, wybór miejsca), `src/nadzorca/inst_okno.c` (urządzenie okna zapisu) |
+| **Decyzje** | ADR 0018, 0021, 0022, 0038, 0072, 0076 |
 
 ## Cel
 Zainstalować Kons K1 z pendrive'a na dysk komputera (system + zaszyfrowane dane na całym dysku)
@@ -23,7 +23,7 @@ a dysk musi mieć ten sam rozmiar; zapis naraz najwyżej jeden (drugie okno: `K1
 | Program | UID | seccomp (poza bazą) | Landlock | cgroup | urządzenia |
 |---|---|---|---|---|---|
 | okno `instalacja` | 204 | `memfd_create`, `ftruncate` | brak ścieżek | 32 MiB, 1 proces | żadne |
-| `instalator` | 105 | `pread64`, `pwrite64`, `fdatasync`, `getrandom` | brak ścieżek | 64 MiB, 1 proces, pliki do 16 KiB (memfd ogłoszenia) | fd 4: K1-EFI pendrive'a (odczyt) albo potok ze strefy pobierania (0.10.5), fd 5: cały dysk (instalacja) albo jego K1-EFI (aktualizacja), fd 6: memfd ogłoszenia (aktualizacja przez sieć) |
+| `instalator` | 105 | `pread64`, `pwrite64`, `fdatasync`, `getrandom` | brak ścieżek | 64 MiB, 1 proces, pliki do 16 KiB (memfd ogłoszenia) | fd 4: K1-EFI pendrive'a (odczyt) albo potok ze strefy pobierania (0.10.5), fd 5: cały dysk (instalacja) albo jego K1-EFI (aktualizacja), a przy instalacji obok innego systemu i „Usuń K1” — tylko urządzenie okna zapisu `k1-okno` (0.14.8), fd 6: memfd ogłoszenia (aktualizacja przez sieć) |
 
 ## Przebieg
 1. Okno → `INST_DYSKI`; nadzorca skanuje sysfs (`dyski.c`: dyski nie-USB ≥ 1 GiB, sektor 512/4096;
@@ -118,6 +118,43 @@ okno mówi wtedy „Komputer uruchomi Kons K1 sam: K1 jest pierwszy na jego liś
 przyjmie: „Wybierz K1 z menu startowego komputera (F12, Esc albo F8 przy starcie).” — ścieżka domyślna dalej działa na
 dysku tylko z K1. Przy starcie z dysku zgubiony wpis wraca na koniec kolejności. Szczegóły: `docs/komponenty/nadzorca.md`.
 
+## Instalacja obok innego systemu (0.14.8 krok 2, ADR 0076)
+**Okno.** Dysk z innym systemem i całą, czystą mapą GPT → po „Zainstaluj” ekran **„Gdzie zainstalować K1?”** (pasek mapy,
+opcje jedna pod drugą; `obok.c`): „Obok innych systemów” (największe wolne miejsce; poniżej 16 GB wyszarzone z podpowiedzią
+„Zarządzanie dyskami → Zmniejsz wolumin”) albo „Cały dysk” (jak dotąd, z „USUŃ”). Na dysku, na którym K1 już jest obok
+innego systemu: „Od nowa w miejscu K1”, „Usuń K1 z tego dysku” (potwierdzenie z „USUŃ”) albo „Cały dysk”. Dalej ekran
+**„K1 obok innych systemów”**: co się stanie, ostrzeżenie „Najpierw zapisz klucz odzyskiwania BitLockera.” (gdy mapa ma
+znak BitLockera) i przełącznik **„Uruchamiaj K1 domyślnie”** (wyłączony — decyzja D1) → „Zainstaluj” bez wpisywania (nic
+cudzego nie znika). Mapa z flagą (`KOPIA`, `WIECEJ`), MBR, pusty albo uszkodzony dysk — tylko „Cały dysk”.
+
+**Prośba.** `INST_START` a = `K1_INST_OBOK` (10), b = pierwszy MiB miejsca, c = przełącznik; a = `K1_INST_USUN` (11). Tylko
+okno Instalatora (`inst_prawa.c`). Nadzorca (`inst_okno.c`) bierze mapę, którą widziało okno, i wybiera miejsce tą samą
+regułą co program zapisujący (`k1_okno_wybierz`: wolne miejsce wyrównane do MiB o tym początku, gdy na dysku nie ma K1;
+miejsce K1 z wolnym obok — od nowa; przy usuwaniu — miejsce K1 bez wolnego). Za małe miejsce → `K1_INST_BLAD_MALY`,
+inne → `K1_INST_BLAD_TABLICA`.
+
+**Okno zapisu.** Sektory, które zadanie może zmienić: od LBA 1 do pierwszej części mapy, wybrane miejsce, od końca
+ostatniej części do końca dysku — LBA 0 (MBR) nigdy. Nadzorca sprawdza je z partycjami, które zna **jądro** (sysfs; żadna
+w oknie poza samą K1-EFI i K1-DANE w miejscu K1), i tworzy urządzenie device-mapper `k1-okno` tak duże jak dysk: `linear`
+nad oknem, `error` poza nim. Program zapisujący dostaje to urządzenie (fd 5), nigdy dysk — sektor cudzej partycji to
+błąd wejścia/wyjścia od jądra. Program liczy okno sam (z tablicy przeczytanej przez okno) i sprawdza każdy zapis
+(`pisz_cel`). Gdy skarbiec ma K1-DANE tego dysku (K1 z pendrive'a przy K1 na dysku) — najpierw droga „od nowa” (pkt 3
+przebiegu), tryb i miejsce zapamiętane.
+
+**Zapis (`obok.c`, `gpt_obok.c`).** Obie kopie tablicy muszą być dobre i równe — inaczej nic nie jest zapisane. K1-EFI
+3 GiB na początku miejsca, K1-DANE reszta (wyrównane do MiB): zera w pierwszym MiB K1-DANE, kopia K1-EFI z odczytem
+i porównaniem, a na końcu tablica — dwa wpisy dopisane w pierwszych wolnych miejscach tablicy, **każdy inny bajt bez
+zmian** (GUID dysku, cudze wpisy, nagłówki poza CRC); najpierw kopia (wpisy, nagłówek, `fdatasync`), potem główna.
+„Od nowa w miejscu K1”: stare wpisy K1 zastąpione nowymi w tych samych miejscach tablicy. „Usuń K1”: zera w pierwszym MiB
+K1-EFI i K1-DANE (klucz skarbca znika), oba wpisy wyzerowane — tablica jak przed instalacją, bajt w bajt.
+
+**Po zapisie (nadzorca).** Urządzenie okna znika, jądro czyta nową tablicę (`BLKFLSBUF`, `BLKRRPART`), wpis startowy:
+obok — „Kons K1” na końcu `BootOrder` (przełącznik wyłączony) albo pierwszy (włączony); usuń — wpisy „Kons K1” tej K1-EFI
+skasowane i usunięte z `BootOrder`. Okno „Gotowe” mówi, jak uruchomić K1 (menu startowe F12, Esc albo F8, albo sam).
+
+**K1 na dysku dzielonym.** Aktualizacja pisze tylko w K1-EFI — bez zmian. Dwa dyski wewnętrzne z K1-DANE: skarbiec dostaje
+K1-DANE dysku, z którego K1 wystartował (`docs/komponenty/skarbiec.md`).
+
 ## Raport trybu ratunkowego (0.13.0 krok 3, ADR 0058)
 Tryb `K1_INST_RAPORT` (`INST_ZADANIE` a = 7, c = bajty raportu 1…64 KiB; prosi tylko nadzorca — tryb ratunkowy i od 0.13.0
 krok 4 Ustawienia → Informacje; od 0.14.4 (krok 1 planu 0.14.8) zaraz po trybie mapy, której wynik idzie do działu „Sprzęt” raportu): fd 4 —
@@ -185,7 +222,9 @@ przed każdym zapisem w `test_start`).
 ## Obsługa błędów
 Za mały dysk, zajęty dysk, brak pendrive'a K1 (start z ISO), błąd zapisu/odczytu, różnica przy
 porównaniu — kod `K1_INST_BLAD_*`, opis w oknie, wpis w logu. Przerwanie przed zapisem tablicy
-zostawia dysk bez tablicy partycji (nie startuje, instalację można powtórzyć).
+zostawia dysk bez tablicy partycji (nie startuje, instalację można powtórzyć). Obok innego systemu: przerwanie przed
+nagłówkiem głównym zostawia główną tablicę jak dawniej (inny system startuje, K1 niewidoczny; firmware może naprawić kopię
+z głównej), po nim — obie kopie nowe; instalację można powtórzyć.
 
 ## Powierzchnia ataku
 Komunikaty 32 B (sprawdzane w całości), sysfs czytany przez nadzorcę (nazwy urządzeń tylko `[a-z0-9]`,
@@ -198,6 +237,9 @@ i dysku (`k1_fat32.c`: każda liczba sprawdzana, łańcuchy klastrów z granicą
 |---|---|
 | `test_instalator` (host, ASan/UBSan): GPT dla 512 i 4096 B, dyski 4 GiB … 3 TiB, sumy CRC, obie kopie, ochronny MBR; za mały dysk; obraz odczytany przez `sfdisk --verify`; lista dysków na sztucznym sysfs (SATA z K1, NVMe, pendrive K1, loop, dwa pendrive'y = brak źródła) | funkcjonalny + negatywny |
 | `test_komunikat`: komunikaty `INST_*` (zakresy, kierunki) | negatywny |
+| `test_gpt_obok` (host, 0.14.8 krok 2): okno zapisu (części, LBA 0 poza nim, przez krawędź), wybór miejsca (`k1_okno_wybierz`), dopisanie dwóch wpisów do tablic z `sfdisk` (512 i 4096 B) — reszta bajt w bajt, `sfdisk --verify`; usunięcie → tablica jak przed; NEGATYWNE: K1 na Windowsie, drugi K1, usunięcie cudzego wpisu, za mało miejsca, zła kopia, kopie różne, nieznany rozmiar sektora | funkcjonalny + negatywny |
+| `test-obok.sh` (QEMU, 0.14.8): mapa (Windows z BitLockerem, MBR, uszkodzona) i wpis startowy; krok 2: za mało miejsca — „Obok” wyszarzone; instalacja obok udawanego Windowsa (partycje wypełnione wzorem, sumy przed i po równe, LBA 0 równy, nowe partycje z `sfdisk`), przełącznik → wpis pierwszy; start z wpisu przy dwóch dyskach z K1 (K1-DANE dysku startu); odtworzenie wpisu; „Usuń K1 z tego dysku” z danymi otwartymi → tablica jak przed instalacją, sumy równe, bez wpisów „Kons K1” | funkcjonalny + negatywny |
+| w systemie `t_okno` (0.14.8, `TEST_OKNO`): okno zapisu nad dyskiem testu — zapis w oknie wraca; LBA 0, sektor poza oknem, zapis przez krawędź → `EIO` od jądra | negatywny |
 | `test_start` (host, 0.9.0; obrazy z mtools — `obrazy_efi.sh`): skrót drzewa niezależny od położenia; wymiana — pliki startowe pendrive'a na dysku, grubenv i miejsca dysku nietknięte, druga wymiana nic nie pisze; **przerwanie przed każdym zapisem po kolei** → stare albo nowe pliki, następne uruchomienie kończy z czystym FAT (obie kopie równe); NEGATYWNE: inny układ, brak miejsca, zepsuty FAT dysku (pętla, miejsce A ucięte) — nic nie zapisane; zapis odczytany inaczej — bez przełączenia; zepsute drzewa (pętla, wolny/zarezerwowany klaster w łańcuchu, za krótki łańcuch, klaster w dwóch plikach); wynik czytają mtools i `fsck.fat` | funkcjonalny + negatywny |
 | `fuzz_fat32`: dowolna K1-EFI — drzewo, skrót, wymiana w pamięci (zapis tylko w granicach) | fuzzing |
 | `test-m5f.sh` (QEMU): pendrive + pusty dysk → Instalator z menu → bez „USUŃ” nic się nie dzieje → instalacja (pliki startowe dysku = pendrive'a, `fsck.fat`) → GPT (sfdisk) → start z samego dysku → nowy magazyn → (0.9.0) „stare” pliki startowe na dysku (mtools): pendrive ze zmienionym `grub.cfg` → odmowa, K1-EFI dysku nietknięta; aktualizacja przerwana (QEMU wyłączone w trakcie zapisu plików startowych) → dysk startuje → pendrive + dysk: dane z dysku, aktualizacja A/B do miejsca B z wymianą plików startowych (pliki dysku = pendrive'a, starego pliku nie ma, `fsck.fat`) → start z dysku (OVMF z nowych plików startowych): B na próbę, potwierdzone, magazyn otwarty (dane przetrwały) → uszkodzone „nowe” miejsce A: GRUB wraca do B, K1 zgłasza → starsza wersja zablokowana | funkcjonalny + negatywny |

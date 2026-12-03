@@ -8,7 +8,7 @@
  * main table: the disk as before, K1 not on it). Where K1 goes in the free space (k1_gpt_obok_uklad): K1-EFI
  * (K1_GPT_EFI_MIB) at its start, K1-DANE the rest — the whole free space (the owner's D3: A).
  * Pure: the bytes come through the callback of gpt_czytaj.h. Tested in testy/host/test_gpt_obok.c (sfdisk reads the
- * result), fuzzed in fuzz_gpt_obok.c. */
+ * result), fuzzed in fuzz_gpt.c. */
 #ifndef K1_GPT_OBOK_H
 #define K1_GPT_OBOK_H
 

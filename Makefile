@@ -721,6 +721,9 @@ host-test_dekoder: $(OBJ)/test_dekoder
 host-podglad_instalatora: $(OBJ)/podglad_instalatora
 	$(OBJ)/podglad_instalatora lista 0 > /dev/null
 	$(OBJ)/podglad_instalatora potwierdz 1 > /dev/null
+	$(OBJ)/podglad_instalatora gdzie 0 > /dev/null
+	$(OBJ)/podglad_instalatora obok 1 > /dev/null
+	$(OBJ)/podglad_instalatora usun 0 > /dev/null
 
 host-podglad_wylaczania: $(OBJ)/podglad_wylaczania
 	$(OBJ)/podglad_wylaczania 1280 800 0 0 > /dev/null
