@@ -4,8 +4,9 @@ K1 — PLAN I CO DO ZROBIENIA
 Jedno miejsce na plan (ADR 0035): tu jest mapa drogi, co teraz, co w kolejnych wersjach, Twoje otwarte decyzje,
 testy na laptopach, rozwiązania tymczasowe i otwarte decyzje techniczne. Kroki bieżącej wersji — w jej planie (punkt 1).
 Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamknięte plany — docs/archiwum/.
-Stan: 0.14.2 — temat „Aplikacje” (Sklep w K1, aplikacje ze Sklepu we własnych strefach z dostępem zapisanym w K1,
-aktualizacje aplikacji w tle; pierwsza aplikacja — Discord z rozmowami głosowymi) i porządki przed dużymi planami.
+Stan: 0.14.3 (poprawka szybkiej grafiki przy ponownym otwarciu sesji); przed nią 0.14.2 — temat „Aplikacje” (Sklep
+w K1, aplikacje ze Sklepu we własnych strefach z dostępem zapisanym w K1, aktualizacje aplikacji w tle; pierwsza
+aplikacja — Discord z rozmowami głosowymi) i porządki przed dużymi planami.
 Następna — 0.14.5 „Uniwersalizm” (docs/PLAN-0.14.5.txt, punkt 1).
 Data: 2026-12-03.
 
@@ -154,7 +155,7 @@ Zgłoszenia na GitHubie (Issues) — naprawiać w kroku, który dotyka tej czę�
 
 4. TESTY NA PRAWDZIWYM SPRZĘCIE (ThinkPad X230, Lenovo IdeaPad 110-15ISK; od 0.13.5 też Lenovo Y700 i MacBook)
 -----------------------------------------------------------------------------------------------------------
-Jedna lista, ułożona tematami; w nawiasie wersja, która to wprowadziła. Sprawdzasz na najnowszym wydaniu (dziś 0.14.2;
+Jedna lista, ułożona tematami; w nawiasie wersja, która to wprowadziła. Sprawdzasz na najnowszym wydaniu (dziś 0.14.3;
 aktualizacja: Ustawienia → Aktualizacje → „Sprawdź teraz”). Potwierdzone przez Ciebie: Wi-Fi (2026-11-14), pulpit z i915 na obu laptopach (2026-11-20), instalacja
 0.10.9 od nowa (2026-11-20), przeglądarka i szybka grafika na IdeaPadzie (Speedometer, 2026-11-22), filmy kartą na
 IdeaPadzie (0.13.2: YouTube 1080p płynnie, laptop bierze 12,7 W — 2026-11-28).

@@ -3,6 +3,18 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.14.3] — 2026-12-03
+
+**Poprawka** szybkiej grafiki w sesjach. Sesja przeglądarki albo Discord otwarte tuż po zamknięciu mogły ruszyć bez szybkiej
+grafiki i filmów kartą: pośrednik grafiki poprzedniego uruchomienia jeszcze się kończył, a nadzorca odmawiał nowego.
+
+Opis w K1: Poprawka: sesja przeglądarki albo Discord otwarte zaraz po zamknięciu mają znowu szybką grafikę i filmy kartą.
+
+### Naprawione
+- Nadzorca kończy i zbiera od razu (najwyżej 2 s) pośrednika grafiki poprzedniego uruchomienia strefy, gdy jej VMM już nie
+  działa — zamiast odmawiać nowego (`posrednik.c`). Znalezione w CI PR-a #289 (`test-strefa`, tryb 24: gość bez zbioru
+  możliwości filmów, „cap sets: 0”).
+
 ## [0.14.2] — 2026-12-03
 
 **Porządki przed dużymi planami** (Twoja prośba z 2026-12-03: audyt długu technicznego przed 0.14.5 i dalej). Wydanie
