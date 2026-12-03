@@ -36,7 +36,7 @@ enum k1_kanal_kierunek {
     K1_KIER_OD_EKRANU = 3,   /* ekran → client */
     K1_KIER_DO_NADZORCY = 4, /* gui / test program → nadzorca */
     K1_KIER_OD_NADZORCY = 5, /* nadzorca → test program, → Zasoby, → gui (battery); one way */
-    K1_KIER_DO_SKARBCA = 6,  /* client (ekran, Notatki, nadzorca) → skarbiec (M5d) */
+    K1_KIER_DO_SKARBCA = 6,  /* client (ekran, Notatki, nadzorca) → skarbiec */
     K1_KIER_OD_SKARBCA = 7,  /* skarbiec → client */
     K1_KIER_DO_CZYTNIKA = 8, /* Pliki → czytnik (the USB stick reader, 0.8.0 step 3) */
     K1_KIER_OD_CZYTNIKA = 9, /* czytnik → Pliki */
@@ -82,7 +82,7 @@ enum k1_komunikat_typ {
                                  * on the disk of K1-DANE (the owner typed USUŃ): close the vault and the partition; from
                                  * now on objects only in memory, until the computer is switched off */
     K1_KOM_SKARB_ZWOLNIONO = 223, /* skarbiec → nadzorca (K1_KIER_DO_NADZORCY): obiekt=0, a..e=0 — the partition is closed */
-    /* nadzorca → instalator (M5f, ADR 0018; same direction K1_KIER_STEROWANIE): the job, once */
+    /* nadzorca → instalator (ADR 0018; same direction K1_KIER_STEROWANIE): the job, once */
     K1_KOM_INST_ZADANIE = 3, /* a=K1_INST_* mode, b=logical sector size (512/4096) of the target */
 
     /* client → ekran (obiekt = surface number 1..K1_POW_MAKS unless noted) */
@@ -128,7 +128,7 @@ enum k1_komunikat_typ {
     K1_KOM_TEST_PROBA = 53,   /* test image only: a=sandbox profile → reply when the probe ends */
     K1_KOM_TEST_SKARB = 123,  /* test image only (0.9.0): a=owner (profile 1..K1_PROFIL_MAKS) → TEST_GNIAZDO + 1 fd: a
                                * channel to skarbiec as that owner, the test program (UID 0) its sender */
-    /* Instalator application → nadzorca (M5f, ADR 0018) */
+    /* Instalator application → nadzorca (ADR 0018) */
     K1_KOM_INST_DYSKI = 54,   /* obiekt=0: list the disks (reply: INST_DYSK…, INST_LISTA) */
     K1_KOM_INST_START = 55,   /* obiekt=disk 1..K1_INST_DYSKI_MAKS from the last list, a=K1_INST_* mode; 0.13.0 step 4:
                                * obiekt=0, a=K1_INST_RAPORT — the report onto a USB stick (Ustawienia → Informacje) */
@@ -315,11 +315,11 @@ enum k1_komunikat_typ {
     K1_KOM_ZASOBY_USLUGA = 63, /* obiekt=K1_PROFIL_* of a service, a=CPU ‰ (of all CPUs), b=memory KiB, c=1 running */
     K1_KOM_BATERIA = 64,       /* to gui: obiekt=0, a=1 battery present, b=percent 0..100 (-1 unknown), c=K1_BAT_*,
                                 * d=1 on mains power; no battery: a=0, b=-1, c=0 (also to Ustawienia) */
-    /* client → skarbiec (M5d, ADR 0015): objects of the client's owner only (the owner comes from nadzorca) */
+    /* client → skarbiec (ADR 0015): objects of the client's owner only (the owner comes from nadzorca) */
     K1_KOM_SKARB_CZYTAJ = 70, /* obiekt=object id (K1_OB_*) */
     K1_KOM_SKARB_ZAPISZ = 71, /* obiekt=object id, a=length (0..K1_SKARB_MAKS); + 1 sealed memfd of that size */
     K1_KOM_SKARB_USUN = 72,   /* obiekt=object id */
-    K1_KOM_SKARB_ODBLOKUJ = 73, /* login screen only (M5e): obiekt=1, a=password length 1..K1_HASLO_MAKS; + 1 memfd */
+    K1_KOM_SKARB_ODBLOKUJ = 73, /* login screen only: obiekt=1, a=password length 1..K1_HASLO_MAKS; + 1 memfd */
     K1_KOM_SKARB_HASLO = 74,    /* gui only (0.13.0 step 6: its security screen; until then Ustawienia): obiekt=1, a=length;
                                  * + 1 memfd "current\0new\0" (empty: none) */
     K1_KOM_SKARB_INFO = 75,     /* obiekt=1: the state of the vault (reply: WYNIK with c, d, then MIEJSCE) */
@@ -345,9 +345,9 @@ enum k1_komunikat_typ {
     K1_KOM_SKARB_STAN = 82,   /* a=K1_SKARB_* mode, b=1 password set */
     K1_KOM_POWIEKSZ_DANE = 114, /* (0.8.1 step 3, ADR 0033) obiekt=0: Ustawienia asked (a gesture) and the vault is open —
                                  * grow K1-DANE to the end of its USB stick (reply: POWIEKSZONO) */
-    /* nadzorca → Instalator application (M5f) */
+    /* nadzorca → Instalator application */
     K1_KOM_INST_DYSK = 66,    /* obiekt=1..K1_INST_DYSKI_MAKS, a=size MiB, b=K1_DYSK_* kind, c=Kons K1 on it: 0 no,
-                               * 1 yes without a manifest (0.5.9–0.6.1), K1_INST_WERSJA|version (M6a),
+                               * 1 yes without a manifest (0.5.9–0.6.1), K1_INST_WERSJA|version,
                                * d=logical sector size, e=1 in use (its data partition is open now) */
     K1_KOM_INST_LISTA = 67,   /* obiekt=0, a=number of disks sent, b=the system to copy: 1 found (one K1 stick),
                                * 0 none (not started from a K1 stick — e.g. the .iso on it), 2 two K1 sticks;
@@ -392,14 +392,14 @@ enum k1_komunikat_typ {
     K1_KOM_AKT_PROSBA = 192,  /* Ustawienia (fd 7), gui (fd 5: ZAINSTALUJ only) → nadzorca: obiekt=0, a=K1_AKT_P_*,
                                * b..e=0 */
     K1_KOM_ROZMIAR = 193,     /* ekran → a zone's VMM (0.10.5 step 4, T12): obiekt=its window surface, a=width
-                               * K1_OKNO_MIN_SZER..K1_POW_MAKS_BOK (until 0.11.0 a multiple of 8), b=height
+                               * K1_OKNO_MIN_SZER..K1_POW_MAKS_BOK, b=height
                                * K1_OKNO_MIN_WYS..K1_POW_MAKS_BOK, c=K1_ROZMIAR_* (0.11.0: also the full screen), d=e=0 —
                                * the picture's new size: the user resized or maximized the window on K1's frame. Only
                                * ekran says it; the zone answers with POWIERZCHNIA e=1 of exactly that size (anything else
                                * is refused) and never asks for a size or a place itself (full screen: PELNY_EKRAN) */
     K1_KOM_WYLACZANIE = 194,  /* nadzorca → ekran (its control channel; 0.10.7 step 6, T7): obiekt=0, a=0 power off / 1 restart,
                                * b..e=0 — K1 is powering off: ekran covers everything with the screen "Wyłączanie" (or
-                               * "Ponowne uruchamianie") until the end and gives no input to the windows. Once; not on log out */
+                               * "Ponowne uruchamianie") until the end and gives no input to the windows. Once; not on "Zablokuj" */
     K1_KOM_INST_SIEC = 188,   /* writing program → nadzorca (0.10.5 step 2, after STAN): obiekt=0, a=the version that runs
                                * (1..), b=the version waiting in the waiting room (0: none; K1_SIEC_FL_ZWLOKA: not yet
                                * confirmed), c=the newer version to download (0: none), d=K1_SIEC_FL_*, e=the previous
@@ -753,7 +753,6 @@ enum k1_wifi_zdarzenie {
     K1_WIFI_Z_KLUCZ = 5,       /* the key of SIEC_WIFI_KLUCZ: installed (b=0) or not */
     K1_WIFI_Z_OTWARTE = 6,     /* SIEC_WIFI_OTWORZ: data flows (b=0) or not */
 };
-#define K1_WIFI_Z_MAKS 6
 
 #define K1_ZEGAR_SKOK_MAKS (200LL * 366 * 86400) /* ZEGAR_PRZESUNIETY: seconds */
 
@@ -923,7 +922,7 @@ _Static_assert(K1_TAPETY < K1_TAPETA_ZDJECIE, "k1_komunikat: the photo wallpaper
 #define K1_TRYB_MIN_WYS 600
 #define K1_PAMIEC_MAKS_MIB (1 << 24) /* 16 TiB: range check only */
 
-/* skarbiec (M5d): owners (K1_WL_*: K1_PROFIL_* of the client, or the system) and object ids */
+/* skarbiec: owners (K1_WL_*: K1_PROFIL_* of the client, or the system) and object ids */
 #define K1_WL_SYSTEM 100          /* nadzorca itself */
 #define K1_WL_POBRANIA 102        /* nadzorca's channel for files from the zones into Pobrane (0.11.0 step 2, ADR 0052) */
 #define K1_WL_DO_STREF 103        /* nadzorca's channels for files sent to a zone and their changed versions (step 3) */
@@ -982,7 +981,7 @@ static inline int32_t k1_ob_dlugosc_maks(uint32_t ob)
 }
 #define K1_SKARB_TRWALY 0         /* saved on the K1-DANE partition */
 #define K1_SKARB_RAM 1            /* no (usable) partition: kept in memory until power off */
-#define K1_SKARB_ZABLOKOWANY 2    /* the vault needs the password (M5e): nothing readable yet */
+#define K1_SKARB_ZABLOKOWANY 2    /* the vault needs the password: nothing readable yet */
 #define K1_HASLO_MAKS 256         /* bytes of a password */
 #define K1_HASLO_PRZERWA 300      /* longest wait between password attempts, seconds */
 #define K1_MAG_WYNIK_MIN (-8)     /* most negative K1_MAG_* result */
@@ -992,7 +991,7 @@ static inline int32_t k1_ob_dlugosc_maks(uint32_t ob)
 #define K1_SKARB_IO (-4)          /* WYNIK b, POWIEKSZONO a: writing failed (= K1_MAG_IO) */
 #define K1_SKARB_ARG (-8)         /* WYNIK b, POWIEKSZONO a: not possible (= K1_MAG_ARG) */
 
-/* Installer (M5f, ADR 0018) */
+/* Installer (ADR 0018) */
 #define K1_INST_DYSKI_MAKS 8
 enum { K1_INST_INSTALUJ = 1, K1_INST_AKTUALIZUJ = 2 };
 /* 0.10.5 step 2 (ADR 0046): the writing program's modes for updates through the network (INST_ZADANIE a; nadzorca
@@ -1070,8 +1069,8 @@ enum { K1_INST_ETAP_CZYSZCZENIE = 1, K1_INST_ETAP_KOPIA = 2, K1_INST_ETAP_SPRAWD
 #define K1_INST_BLAD_SPRAWDZ (-5)  /* what was written reads back differently */
 #define K1_INST_BLAD_ZRODLO (-6)   /* no system to copy (not started from a K1 stick) */
 #define K1_INST_BLAD_PRZERWANE (-7) /* the writing program ended without a result */
-#define K1_INST_BLAD_PODPIS (-8)   /* M6a: no manifest, wrong checksum, or no valid K1 signature */
-#define K1_INST_BLAD_STARSZA (-9)  /* M6a: the stick has an older version than the disk */
+#define K1_INST_BLAD_PODPIS (-8)   /* No manifest, wrong checksum, or no valid K1 signature */
+#define K1_INST_BLAD_STARSZA (-9)  /* The stick has an older version than the disk */
 #define K1_INST_BLAD_TRWA (-10)    /* 0.10.5: another job runs (asked from the other window) */
 #define K1_INST_BLAD_SIEC (-11)    /* 0.10.5 step 2: the download ended too early, or with bytes that are not the package */
 #define K1_INST_BLAD_MIEJSCE (-12) /* 0.10.5 step 2: no waiting room on this disk (or nothing waits in it) */
@@ -1156,7 +1155,7 @@ static inline unsigned k1_bat_probka(const struct k1_komunikat *k, int i)
 }
 
 /* Whether `wartosc` is allowed for setting `klucz` (K1_UST_*): USTAW/USTAWIENIE and the settings
- * ekran reads back from skarbiec (M5d). */
+ * ekran reads back from skarbiec. */
 int k1_ustawienie_poprawne(int32_t klucz, int32_t wartosc);
 
 /* Builds a message (all other fields zero). */

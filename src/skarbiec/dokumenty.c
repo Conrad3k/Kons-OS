@@ -270,7 +270,7 @@ static void zapamietaj_folder(int tworca, uint32_t id)
     uint8_t b[4];
     nazwa_folderu_apl(tworca, n);
     k1_z32(b, id);
-    ob_zapisz(WL, n, b, sizeof b); /* failing: found by its name next time, as before 0.8.1 */
+    ob_zapisz(WL, n, b, sizeof b); /* failing: found by its name next time */
 }
 
 static int folder_widoczny(uint32_t id)

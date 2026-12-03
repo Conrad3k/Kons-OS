@@ -1,6 +1,6 @@
 # 0064. Aplikacje ze Sklepu jako wersja 0.14; Audyt → 0.15
 
-- Status: Przyjęty (kierunek); wdrożenie — plan `docs/PLAN-0.14.0.txt`
+- Status: Przyjęty; wdrożony w 0.14.0 (plan `docs/archiwum/PLAN-0.14.0.txt`)
 - Data: 2026-11-27
 - Dotyczy: ADR 0020 (strefy: każda obca aplikacja w swojej mikro-maszynie — tu: skąd się bierze), ADR 0024 (wspólna
   strefa — bez zmian, „Później”), ADR 0035 i 0053 (mapa drogi — **zmienia jej tabelę**), ADR 0046, 0047, 0056 (droga

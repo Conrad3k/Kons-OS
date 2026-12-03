@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| **Status** | PRZETESTOWANE (0.1) — `scripts/test-m1.sh`, scenariusze `start` i `testy-w-systemie` (sprawdzenia w systemie: `testy/system/t_system.c`) |
+| **Status** | PRZETESTOWANE — `scripts/test-m1.sh`, scenariusze `start` i `testy-w-systemie` (sprawdzenia w systemie: `testy/system/t_system.c`) |
 | **Kod** | `src/init/main.c` (+ `src/wspolne/k1_log.c`) |
-| **Decyzje** | ADR 0004, ADR 0005; 0.4: `/dane_uzytkownika` z `mode=0711` (aplikacje wchodzą do własnego podkatalogu, ADR 0008) |
+| **Decyzje** | ADR 0004, ADR 0005; `/dane_uzytkownika` z `mode=0711` (aplikacje wchodzą do własnego podkatalogu, ADR 0008) |
 
 ## Cel
 Pierwszy proces świata natywnego: montuje pseudo-systemy plików pod `/rdzen/jadro`, ustawia sysctl
-bezpieczeństwa, uruchamia nadzorcę (0.3), zbiera osierocone procesy, obsługuje sygnały i kontrolowane
+bezpieczeństwa, uruchamia nadzorcę, zbiera osierocone procesy, obsługuje sygnały i kontrolowane
 zamknięcie. Celowo bez logiki aplikacyjnej, plików konfiguracyjnych i parsowania danych z zewnątrz.
 
 ## Granica zaufania
@@ -18,7 +18,7 @@ Awaria init = kernel panic, więc kod jest mały i nie przetwarza niezaufanych d
 
 ## Uprawnienia
 UID 0, wszystkie capabilities. Nadzorca też działa jako root, bez klatki (RYZYKA R23); usługi i aplikacje
-uruchamia już w klatkach (od 0.3, ADR 0007).
+uruchamia już w klatkach (ADR 0007).
 
 ## Wejścia i wyjścia
 - Wejście: sygnały (SIGCHLD, SIGTERM, SIGINT), statusy zakończenia procesów potomnych.
@@ -40,7 +40,7 @@ Montowania i ich flagi: tabela w ADR 0004. Sysctl (wszystkie wymagane, inaczej a
 | `vm.memfd_noexec` | 2 | programów z pamięci (memfd) nie da się uruchomić |
 | `dev.tty.ldisc_autoload` | 0 | brak automatycznego ładowania dyscyplin linii |
 | `dev.tty.legacy_tiocsti` | 0 | brak wstrzykiwania znaków do terminala |
-| `net.ipv4.icmp_echo_ignore_all`, `…_broadcasts` | 1, 1 | (0.9.0, ADR 0039) brak odpowiedzi na ping |
+| `net.ipv4.icmp_echo_ignore_all`, `…_broadcasts` | 1, 1 | brak odpowiedzi na ping (ADR 0039) |
 | `net.ipv4.icmp_ratemask`, `icmp_msgs_per_sec`, `icmp_msgs_burst` | 524287, 0, 0 | jądro nie wysyła **żadnego** ICMP: każdy typ (0–18) przez globalny limit 0 na sekundę |
 | `net.ipv4.icmp_ignore_bogus_error_responses` | 1 | błędne komunikaty ICMP od routerów pomijane bez logu |
 | `net.ipv4.ip_forward` | 0 | K1 nie przekazuje pakietów |
@@ -54,34 +54,28 @@ Montowania i ich flagi: tabela w ADR 0004. Sysctl (wszystkie wymagane, inaczej a
 kart podłączonych później (przejściówki USB). Bez `log_martians` — wpisy z adresami (niezmiennik 8).
 
 ## Zależności
-musl (statycznie); jądro: devtmpfs, proc, sysfs, cgroup2, tmpfs, Yama, PID_NS (memfd_noexec), INET (sysctl sieci, 0.9.0).
+musl (statycznie); jądro: devtmpfs, proc, sysfs, cgroup2, tmpfs, Yama, PID_NS (memfd_noexec), INET (sysctl sieci).
 
 ## Wywołania systemowe
 `getpid`, `umask`, `chdir`, `rt_sigprocmask`, `reboot` (`RB_DISABLE_CAD`, `RB_POWER_OFF`,
 `RB_AUTOBOOT`), `mount`, `umount2`, `open`, `write`, `close`, `stat`, `fork`, `setsid`, `execve`,
 `rt_sigtimedwait` (`sigwaitinfo`/`sigtimedwait`), `wait4` (`waitpid`), `kill`, `sync`, `nanosleep`, `syslog` (ekran
-awarii: `SYSLOG_ACTION_CLEAR`, 0.13.0).
+awarii: `SYSLOG_ACTION_CLEAR`).
 
 ## Obsługa błędów
-Montowanie/sysctl/`fork` nieudane → `k1_awaria()` (ADR 0005; od 0.13.0 krok 4, ADR 0059 — ekran awarii: opis po polsku
-bez polskich liter w logu jądra, koniec PID 1 → panika jądra z tym opisem na ekranie, po 60 s ponowne uruchomienie; do
-0.12.3 — 5 s i wyłączenie). Zakończenie nadzorcy (0.1) →
-kontrolowane wyłączenie. SIGTERM → wyłączenie, SIGINT → restart, inne sygnały → wpis w logu.
+Montowanie, sysctl, `fork` nieudane albo brak nadzorcy w obrazie rdzenia → `k1_awaria()` (ADR 0005, 0059 — ekran
+awarii: opis po polsku bez polskich liter w logu jądra, koniec PID 1 → panika jądra z tym opisem na ekranie, po 60 s
+ponowne uruchomienie). Zakończenie nadzorcy → kontrolowane wyłączenie. SIGTERM → wyłączenie, SIGINT → restart, inne
+sygnały → wpis w logu.
 
-## Wyłączanie (kolejność od 0.8.6)
-Od 0.10.7 krok 6 init nie czeka w nieskończoność na procesy po `SIGKILL` (do tej pory `waitpid` bez limitu): najwyżej
-okres łaski po ostatnim, który się skończył, potem „nie wszystkie procesy skończyły się w czasie — mimo to dalej”, `sync`
-i wyłączenie (fail closed: proces zawieszony w jądrze nie zostawia włączonego komputera).
-
+## Wyłączanie
 1. `SIGTERM` tylko do nadzorcy; init czeka na jego koniec (najwyżej 3 s). Nadzorca zapisuje w tym czasie to, co
    trzyma (historię baterii — skarbiec jeszcze działa), i zatrzymuje swoje usługi.
 2. `SIGTERM` do wszystkich pozostałych procesów; init zbiera zakończone i czeka, aż nie zostanie żaden — najwyżej
-   3 s od ostatniego zakończenia.
-3. `SIGKILL` do reszty, `sync`, `reboot`.
-
-Do 0.8.5 wszystkie procesy dostawały `SIGTERM` naraz (skarbiec znikał przed ostatnim zapisem nadzorcy), a po
-zakończeniu ostatniego procesu init zawsze czekał jeszcze pełne 3 s — każde wyłączenie i restart trwały o 3 s dłużej
-(zmierzone w QEMU: 3,1 s → 0,1 s).
+   3 s od ostatniego zakończenia (zakończone zbiera przed każdym czekaniem, więc nie czeka pełnych 3 s na próżno).
+3. `SIGKILL` do reszty — init czeka najwyżej okres łaski po ostatnim, który się skończył, potem „nie wszystkie procesy
+   skończyły się w czasie — mimo to dalej” (fail closed: proces zawieszony w jądrze nie zostawia włączonego komputera),
+   `sync`, `reboot`.
 
 ## Powierzchnia ataku
 Sygnały od roota (init, nadzorca; usługi w klatkach nie widzą PID 1 i nie mogą wysłać mu sygnału). Status zakończenia dzieci (liczby, bez parsowania).

@@ -17,16 +17,17 @@ w osobnej „klatce”. System sprawdza przy starcie, czy nikt go nie podmienił
 | 0.11 Pliki ze stref | Pobrane z pochodzeniem, „Wyślij do”, przeciąganie na okno przeglądarki, schowek, pełny ekran, menu Start i górny pasek | PRZETESTOWANE w QEMU z KVM (ADR 0052) |
 | 0.12 Dźwięk | usługa dźwięku K1, głośność, słuchawki, korektor, Kons Spatial Audio, dźwięk z przeglądarki | PRZETESTOWANE w QEMU (ADR 0054, 0055); odsłuch — na sprzęcie |
 | 0.13 Bezpieczny start | łańcuch wydań z 20-minutową zwłoką, TPM 2.0, tryb ratunkowy, ekran awarii, zgoda na nowe USB, Ctrl+Alt+Del; filmy kartą (0.13.2), mikrofon (0.13.5) | PRZETESTOWANE w QEMU z KVM i swtpm (ADR 0056–0063, 0065); Secure Boot i TPM — na sprzęcie |
-| 0.14 Aplikacje | Sklep w K1 (jedyna droga obcej aplikacji), aplikacje ze Sklepu w osobnych strefach — pierwsza: Discord z rozmowami głosowymi | W TOKU (`docs/PLAN-0.14.0.txt`) |
-| 0.15 | audyt końcowy → 1.0 | PLANOWANE |
+| 0.14 Aplikacje | Sklep w K1 (jedyna droga obcej aplikacji), aplikacje ze Sklepu w osobnych strefach z dostępem zapisanym w K1, aktualizacje aplikacji w tle — pierwsza: Discord z rozmowami głosowymi | PRZETESTOWANE w QEMU z KVM (ADR 0064, 0066, 0070, 0071); prawdziwy Discord — na sprzęcie |
+| 0.14.5 Uniwersalizm | instalacja obok innych systemów i na innych dyskach, karty AMD, gładziki I2C, więcej kart Wi-Fi | NASTĘPNA (`docs/PLAN-0.14.5.txt`) |
+| 0.15–0.18 | nowe repozytorium, audyt, rozdzielczość, muzyka i PDF; potem kolejne audyty → 1.0 | PLANOWANE |
 
 Plan — co teraz, co dalej i czego potrzeba od właściciela: [`docs/DO_ZROBIENIA.txt`](docs/DO_ZROBIENIA.txt). Zasady:
 [`docs/SPEC.md`](docs/SPEC.md). Co się zmieniło: [`CHANGELOG.md`](CHANGELOG.md).
 
-**Co już jest (0.13.5):** K1 działa w maszynie wirtualnej i z pendrive'a na laptopach (ThinkPad X230, Lenovo IdeaPad
+**Co już jest (0.14.2):** K1 działa w maszynie wirtualnej i z pendrive'a na laptopach (ThinkPad X230, Lenovo IdeaPad
 110), a Instalator zapisuje go na dysk. Pulpit jak w Windows 11, w stylu K1: ikony na pulpicie (aplikacje, Kosz, Twoje
 pliki i foldery z folderu Pulpit), pasek na dole z menu Start i przypiętymi aplikacjami (Zegar, Notatki, Ustawienia, Zasoby,
-Kalkulator, Pliki, Przeglądarka; w menu Start też Instalator i Podgląd), pasek na górze (sieć, bateria - kliknięcie pokazuje czas i pobór
+Kalkulator, Pliki, Przeglądarka; w menu Start też Instalator, Podgląd i Sklep), pasek na górze (sieć, bateria - kliknięcie pokazuje czas i pobór
 mocy, dźwięk, data i godzina), okna, Alt+Tab, menu pod prawym przyciskiem i polska klawiatura. **Pliki**: foldery jak w Windows (Pulpit,
 Dokumenty, Obrazy…), Kosz, przeciąganie i zaznaczanie wielu, „Otwórz za pomocą”, zdjęcia z pendrive'a z aparatu albo
 telefonu (FAT; tylko odczyt i import), **Podgląd** zdjęć (PNG, JPEG, GIF, BMP, WebP, do 100 Mpx), tapeta z własnego
@@ -51,13 +52,17 @@ gotowe sceny (Kino, Koncert…), „Posłuchaj”; w słuchawkach naprawdę wok�
 **Mikrofon**: wbudowany albo w słuchawkach - Ustawienia → Dźwięk (poziom, „Wycisz”, „Powiedz coś” z paskiem);
 słyszy go tylko to, czemu pozwolisz: Ustawienia i sesja przeglądarki z przełącznikiem „Mikrofon” (domyślnie wyłączony).
 Gdy coś słucha, K1 rysuje **znak „mikrofon włączony”** na górnym pasku i na pasku okna sesji - kliknięcie wycisza;
-przy ekranie zabezpieczeń mikrofon milczy. Rozmowy na stronach (Meet, Teams) - dopiero w 0.14. **Aktualizacje**: K1 na dysku sam sprawdza wydania na GitHubie, pobiera
+przy ekranie zabezpieczeń mikrofon milczy. **Sklep** (menu Start): obce aplikacje tylko stąd, każda w osobnej
+mikro-maszynie w ramce K1 i tylko z dostępem, który Sklep pokazuje przed instalacją; nowe wersje aplikacji K1 pobiera
+w tle, a zły nowy obraz nie psuje aplikacji. Pierwsza: **Discord** - pobiera go od twórców jego strefa, logowanie zostaje,
+pliki do i z Discorda jak w przeglądarce, **rozmowy głosowe** z mikrofonem K1 (przełącznik w Ustawienia → Aplikacje,
+znak mikrofonu jak w przeglądarce). **Aktualizacje**: K1 na dysku sam sprawdza wydania na GitHubie, pobiera
 nową wersję i pyta przed instalacją (Ustawienia → Aktualizacje). **Bezpieczny start**: nowa wersja czeka
 20 minut po wydaniu, starsza nie otworzy danych (TPM 2.0), **Ctrl+Alt+Del** zawsze otwiera ekran zabezpieczeń K1 (tam
 ustawiasz hasło — żadna strona go nie podrobi), nowa klawiatura albo mysz z USB czeka na „Pozwól”, a gdy K1 nie wstaje —
 **tryb ratunkowy** (Esc w pierwszej sekundzie startu albo sam po dwóch nieudanych startach: poprzednia wersja, raport na
-pendrive). Czego jeszcze nie ma: innych obcych aplikacji,
-rozmów głosowych na stronach, dźwięku i mikrofonu przez HDMI, USB i Bluetooth, jasności ekranu i innych klawiszy Fn. Wygląd: [`docs/WYGLAD.md`](docs/WYGLAD.md).
+pendrive). Czego jeszcze nie ma: innych aplikacji w Sklepie,
+rozmów głosowych na stronach (Meet, Teams), kamery i udostępniania ekranu w Discordzie, dźwięku i mikrofonu przez HDMI, USB i Bluetooth, jasności ekranu i innych klawiszy Fn. Wygląd: [`docs/WYGLAD.md`](docs/WYGLAD.md).
 
 ## Uruchom w maszynie wirtualnej
 1. Pobierz obraz: **Releases** → najnowsze `k1-vX.Y.Z` → plik `k1-X.Y.Z.iso` (ok. 27 MB; bez przeglądarki — K1 nie ma

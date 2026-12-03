@@ -1,4 +1,4 @@
-/* libFuzzer harness for the K1-EFI layout block and GRUB's environment block (M6c): arbitrary bytes. */
+/* libFuzzer harness for the K1-EFI layout block and GRUB's environment block: arbitrary bytes. */
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>

@@ -1,4 +1,4 @@
-/* K1 Instalator — the window of the installer (M5f, ADR 0018). It has no disks and no files: it asks
+/* K1 Instalator — the window of the installer (ADR 0018). It has no disks and no files: it asks
  * nadzorca for the list of disks (fd 4), shows it, takes the owner's confirmation (typing "USUŃ"
  * before a disk is wiped) and sends INST_START; nadzorca starts the writing program (instalator,
  * src/instalator/) and passes its progress back. After a finished install it may ask nadzorca to

@@ -49,7 +49,7 @@ int main(void)
     EXPECT(k1_cmdline_get("a=b\0k1.rdzen=/dev/vda", 21, "k1.rdzen", v, sizeof v) == K1_CMDLINE_ABSENT);
 
     /* device path validation */
-    /* M6b: the dm-verity root hash */
+    /* The dm-verity root hash */
     EXPECT(k1_valid_hex64("850753a64481635de535a2f708f32b1e3f9912f49d67a63122202b752a6178e3") == 1);
     {
         unsigned char b[3] = { 0 };

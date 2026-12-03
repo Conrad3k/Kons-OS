@@ -1,4 +1,4 @@
-/* K1 — client side of skarbiec (M5d): ekran (settings), Notatki (the note). The channel comes from
+/* K1 — client side of skarbiec: ekran (settings), Notatki (the note). The channel comes from
  * nadzorca; replies must come from skarbiec's UID (SO_PASSCRED on our end) and pass k1_komunikat. */
 #ifndef K1_SKARB_KLIENT_H
 #define K1_SKARB_KLIENT_H

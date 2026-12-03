@@ -2,7 +2,7 @@
  * the control channel as soon as K1 begins to power off (or restart); from then on ekran draws k1_wylaczanie over the
  * whole screen — over every window, a zone's too, and without the cursor — until the end, and gives no input to the
  * windows. The dots move by ekran's clock (T8: a still frame while the test program reads the screen's description, so
- * that it is the same every time). Not shown on log out. Part of ekran (ekran.h). */
+ * that it is the same every time). Not shown on "Zablokuj". Part of ekran (ekran.h). */
 #include "ekran.h"
 #include "k1_log.h"
 #include "k1_wylaczanie.h"

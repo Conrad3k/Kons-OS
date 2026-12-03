@@ -6,7 +6,7 @@
  * by the supervisor; ekran checks that the sender's UID is ours). It never logs key codes
  * (keystrokes must not end up in a log). Documentation: docs/komponenty/wejscie.md.
  *
- * M3 (ADR 0007): own UID, no capabilities, seccomp (ioctl only of the evdev type), Landlock without
+ * (ADR 0007): own UID, no capabilities, seccomp (ioctl only of the evdev type), Landlock without
  * any path. The supervisor opens the input devices and passes them as fds 4, 5, ...; devices that
  * are neither a keyboard, a mouse nor a touchpad are closed here (hotplug: nadzorca starts us again).
  * 0.10.0 step 4: the wheel (REL_WHEEL, REL_HWHEEL, their "hi-res" forms) and touchpads in their own mode

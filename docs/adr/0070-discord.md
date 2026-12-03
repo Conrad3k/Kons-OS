@@ -1,10 +1,10 @@
 # 0070. Discord: program startowy w strefie, paczka od producenta, HTTP CONNECT w przekaźniku
 
-- Status: Przyjęty; wdrożony (plan 0.14.0, krok 3)
+- Status: Przyjęty; wdrożony w 0.14.0 (krok 3)
 - Data: 2026-12-02
 - Dotyczy: ADR 0064 (aplikacje ze Sklepu: pkt 5 — zamkniętych aplikacji nie rozpowszechniamy, pkt 7 — pamięć na start),
   ADR 0066 (wiersz aplikacji, obraz bazowy, warstwa w skarbcu, katalog Sklepu), ADR 0043 (przeglądarka w strefie,
-  łącznik — Raptor Bridge), ADR 0032 (Wuffs), ADR 0020 (strefy); plan `docs/PLAN-0.14.0.txt`, krok 3, luki L10–L13,
+  łącznik — Raptor Bridge), ADR 0032 (Wuffs), ADR 0020 (strefy); plan `docs/archiwum/PLAN-0.14.0.txt`, krok 3, luki L10–L13,
   decyzje D4, T7–T9
 
 ## Kontekst

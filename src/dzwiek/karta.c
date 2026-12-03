@@ -42,15 +42,7 @@ int karta_bity(void)
     return bity_karty;
 }
 
-int karta_jest(void)
-{
-    return pcm >= 0;
-}
 
-int karta_spi(void)
-{
-    return spi;
-}
 
 int karta_fd(void)
 {

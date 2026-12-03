@@ -61,7 +61,7 @@ enum k1_ikona {
     K1_IK_ZASOBY,
     K1_IK_EKRAN,
     K1_IK_BATERIA,
-    K1_IK_DYSK, /* M5f: Instalator */
+    K1_IK_DYSK, /* Instalator */
     K1_IK_KALKULATOR,
     /* 0.8.0 Pliki (ADR 0029) */
     K1_IK_FOLDER,

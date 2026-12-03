@@ -1,5 +1,5 @@
 /* K1 ekran — clients and their windows: focus, minimising, settings, and the validated messages of the clients (every
- * packet: sender UID, every field, role-dependent policy). Split out of main.c in M4.1; the surfaces themselves (memory,
+ * packet: sender UID, every field, role-dependent policy). Split out of main.c; the surfaces themselves (memory,
  * a new one, committing) in powierzchnie.c since 0.9.0 step 9. */
 #include <errno.h>
 #include <fcntl.h>
@@ -67,7 +67,7 @@ int powloka(void)
     return -1;
 }
 
-/* The boot password screen (M5e, role LOGOWANIE): while it is connected it gets every key. */
+/* The boot password screen (role LOGOWANIE): while it is connected it gets every key. */
 int logowanie(void)
 {
     int i;
@@ -285,7 +285,7 @@ void ustawienie(int k, int32_t v)
     for (i = 0; i < MAKS_KLIENTOW; i++)
         if (s.kl[i].fd >= 0 && s.kl[i].rola != K1_ROLA_WEJSCIE)
             wyslij(i, k1_komunikat_nowy(K1_KOM_USTAWIENIE, 0, k, v, 0, 0, 0));
-    ustawienia_zapisz(); /* M5d: a new version in skarbiec */
+    ustawienia_zapisz(); /* A new version in skarbiec */
 }
 
 /* 0.10.2 step 2 (opis.c): the screen's description, and the test client that may only ask for it; a descriptor no

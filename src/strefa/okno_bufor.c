@@ -22,7 +22,7 @@ struct miejsce {             /* number i + 1 at ekran */
 
 static struct miejsce m[K1_STREFA_BUFORY];
 static int pokazany;         /* 1..K1_STREFA_BUFORY, 0: the window shows its own pixels */
-static unsigned long licznik, wyslane, odrzucone;
+static unsigned long licznik, wyslane;
 
 static int to_samo(const struct most_obraz *a, const struct most_obraz *b)
 {
@@ -35,10 +35,8 @@ int okno_bufor_obraz(const struct most_obraz *o, int fd, uint32_t szer, uint32_t
     if (o == NULL) { /* the guest shows no buffer: the window keeps the last picture until its own pixels come */
         return 0;
     }
-    if (o->szer > szer || o->wys > wys) {
-        odrzucone++;
+    if (o->szer > szer || o->wys > wys)
         return -1;
-    }
     for (i = 0; i < K1_STREFA_BUFORY; i++)
         if (m[i].o.res == o->res && to_samo(&m[i].o, o))
             break;
@@ -113,11 +111,6 @@ int okno_bufor_wyslij(int fd, uint32_t id, uint32_t x0, uint32_t y0, uint32_t x1
     return k1_kanal_wyslij(fd, &k, sizeof k, -1);
 }
 
-void okno_bufor_liczniki(unsigned long *w, unsigned long *o)
-{
-    *w = wyslane;
-    *o = odrzucone;
-}
 
 void okno_bufor_start(void)
 {

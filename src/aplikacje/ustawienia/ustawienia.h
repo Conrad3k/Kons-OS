@@ -17,7 +17,7 @@
 
 #define TAG "K1-USTAWIENIA"
 #define FD_NADZORCA 4
-#define FD_SKARBIEC 5 /* M5e: the password */
+#define FD_SKARBIEC 5 /* The password */
 #define FD_SIEC 6     /* 0.9.1 step 2: Wi-Fi requests straight to siec (KANAL_DO_SIECI) */
 #define FD_AKTUALIZACJE 7 /* 0.10.5 step 1: updates (KANAL_AKTUALIZACJI) */
 #define BOK 188        /* side navigation width */

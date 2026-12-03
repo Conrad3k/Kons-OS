@@ -1,4 +1,4 @@
-/* Host tests of the K1-EFI layout, format 2 (M6c, ADR 0022): the layout block (built, read back, every
+/* Host tests of the K1-EFI layout, format 2 (ADR 0022): the layout block (built, read back, every
  * bad field and overlap rejected), GRUB's environment block (the same bytes as grub-editenv writes,
  * strict parsing) and the A/B decision after a start. */
 #include <stdio.h>

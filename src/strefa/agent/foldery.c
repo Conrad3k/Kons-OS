@@ -1,6 +1,6 @@
-/* K1 agent — the folders it watches (0.11.4; main.c). Until 0.11.3 only the folder of downloads was watched, and only
- * for IN_MOVED_TO / IN_CLOSE_WRITE told at once: a picture saved with "Zapisz obraz jako…" into another folder (the
- * window of GTK lets the user go anywhere, and Firefox opens it where the last save went) gave no window in K1. Now:
+/* K1 agent — the folders it watches (main.c). Not only the folder of downloads: a picture saved with "Zapisz obraz
+ * jako…" may go into another folder (the window of GTK lets the user go anywhere, and Firefox opens it where the last
+ * save went), and K1 must show its window for it too. Watched:
  *   - the folder of downloads, the browser's home (its parent) and their folders the user sees (not hidden, not the
  *     profile, not "Z K1"), GLEBOKOSC levels down; folders made later (also in the save window) are watched at once;
  *   - "Z K1": only a file K1 gave, written again (odbior_dotyczy);

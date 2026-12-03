@@ -1,6 +1,6 @@
-/* K1 nadzorca — why a zone ended (strefy_powod.h). Part of nadzorca. Before 0.10.1 every SIGKILL of a VMM was "the
- * computer ran out of memory" — also when the session's own limit (its sandbox's memory.max) killed it, which on a
- * laptop with plenty of free memory told the user the wrong thing (S3). The kernel tells them apart: the cgroup's
+/* K1 nadzorca — why a zone ended (strefy_powod.h). Part of nadzorca. A SIGKILL of a VMM is not always "the
+ * computer ran out of memory": the session's own limit (its sandbox's memory.max) kills it too, and on a laptop with
+ * plenty of free memory that would tell the user the wrong thing (S3). The kernel tells them apart: the cgroup's
  * "oom" event counts only its own limit (Documentation/admin-guide/cgroup-v2.rst), "oom_kill" any OOM killer. */
 #include <signal.h>
 #include <sys/wait.h>
@@ -18,7 +18,7 @@ int strefa_powod_konca(int status, const struct strefa_zdarzenia *d)
     }
     if (!WIFSIGNALED(status) || WTERMSIG(status) != SIGKILL)
         return K1_STREFA_KONIEC_BLAD;
-    if (d == NULL || d->oom < 0 || d->oom_kill < 0) /* unknown: as before 0.10.1 */
+    if (d == NULL || d->oom < 0 || d->oom_kill < 0) /* unknown: the computer's memory */
         return K1_STREFA_KONIEC_PAMIEC_K1;
     if (d->oom > 0)
         return K1_STREFA_KONIEC_LIMIT;

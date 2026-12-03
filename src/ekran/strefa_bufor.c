@@ -149,8 +149,3 @@ void strefa_bufor_skladaj(const struct pow *p, const struct bufor_strefy *b, con
     synchronizuj(b, DMA_BUF_SYNC_END);
 }
 
-void strefa_bufory_liczniki(unsigned long *p, unsigned long *o)
-{
-    *p = przyjete;
-    *o = odrzucone;
-}

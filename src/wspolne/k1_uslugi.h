@@ -18,14 +18,14 @@
  * The profile numbers never change: skarbiec stores data by owner = profile number (k1_komunikat.h, K1_WL_*).
  * The order is the order of starting: skarbiec first (ekran gets its channel to it at start). */
 #define K1_SYSTEM(X)                                                                                                    \
-    X(SKARBIEC, 8, 103, "skarbiec", "Skarbiec (dane)", PRZY_STARCIE, BRAK, ())                 /* M5d: Blob Vault */  \
+    X(SKARBIEC, 8, 103, "skarbiec", "Skarbiec (dane)", PRZY_STARCIE, BRAK, ())                 /* Blob Vault */  \
     X(EKRAN, 2, 101, "ekran", "Ekran (kompozytor okien)", PRZY_STARCIE, BRAK, ())                                     \
     X(WEJSCIE, 1, 100, "wejscie", "Wejście (klawiatura, mysz)", PRZY_STARCIE, WEJSCIE, (KANAL_WEJSC))                  \
     X(GUI, 3, 102, "gui", "Pulpit", PRZY_STARCIE, POWLOKA, (KANAL_PULPITU, KANAL_BATERII, KANAL_SKARBCA))               \
-    /* M5e: the boot password screen, instead of gui while the vault waits for its password */                        \
+    /* The boot password screen, instead of gui while the vault waits for its password */                        \
     X(LOGOWANIE, 9, 104, "logowanie", "Ekran logowania", PRZY_STARCIE, LOGOWANIE,                                      \
       (KANAL_PULPITU, KANAL_BATERII, KANAL_SKARBCA))                                                                    \
-    X(INSTALATOR, 10, 105, "instalator", "Instalator (zapis dysku)", NA_PROSBE, BRAK, ()) /* M5f: writes the disk */    \
+    X(INSTALATOR, 10, 105, "instalator", "Instalator (zapis dysku)", NA_PROSBE, BRAK, ()) /* Writes the disk */    \
     X(CZYTNIK, 15, 106, "czytnik", "Czytnik pendrive'a", NA_PROSBE, BRAK, ()) /* 0.8.0: a USB stick, read only */       \
     X(DEKODER, 16, 107, "dekoder", "Dekoder obrazów", NA_PROSBE, BRAK, ())    /* 0.8.0: one picture, then it ends */ \
     /* 0.9.0 (ADR 0039): the address from the router (DHCP) for the card with a cable; nadzorca sets it */          \
@@ -162,7 +162,7 @@ enum k1_rola {
     K1_ROLA_WEJSCIE = 1,   /* input events (k1_zdarzenie) */
     K1_ROLA_POWLOKA = 2,   /* the desktop shell (gui): panels, window list, launching apps */
     K1_ROLA_APLIKACJA = 3, /* a native application: windows only */
-    K1_ROLA_LOGOWANIE = 4, /* the boot password screen (M5e): one full-screen panel, gets every key */
+    K1_ROLA_LOGOWANIE = 4, /* the boot password screen: one full-screen panel, gets every key */
     K1_ROLA_STREFA = 5,    /* the VMM of a zone (0.10.0, ADR 0042): one window, its frame and mark drawn by ekran */
     K1_ROLA_TEST = 6,      /* 0.10.2 step 2 (ADR 0045): the test program (test image only, through TEST_POLACZ) — no
                             * surfaces; asks what is on the screen (OPIS_PYTANIE) */
@@ -181,10 +181,6 @@ enum k1_strefa_nr { K1_STREFY(K1_X_STREFA) };
 enum { K1_STREFY_MAKS = 0 K1_STREFY(K1_X_LICZ) }; /* numbered 1..K1_STREFY_MAKS (checked in k1_uslugi.c) */
 enum k1_trwalosc { K1_JEDNORAZOWA = 0, K1_STALA = 1 };
 #define K1_STREFA_CEL_MAKS 95 /* 0.10.5: what the download zone downloads, its VMM's argv[4] (src/strefa/lacznik.h) */
-#define K1_X_Z_OKNEM(n, nr, profil, uid, obraz, tytul, sesja, pamiec, procesory, kolor, trwalosc, ikona, log, menu, okno, \
-                     ...)                                                                                              \
-    +(okno)
-enum { K1_STREFY_Z_OKNEM = 0 K1_STREFY(K1_X_Z_OKNEM) }; /* the zones with a window (the others: the download zone) */
 
 /* A zone's row as a structure (k1_strefa). */
 struct k1_strefa_opis {
@@ -225,6 +221,9 @@ static inline int k1_profil_strefy(int p)
 }
 /* The zone with number `nr` (1..K1_STREFY_MAKS), or NULL. */
 const struct k1_strefa_opis *k1_strefa(int nr);
+/* 0.14.0 (porządki): the words of zone nr's permissions, in the table's order ("internetu", "głośników"…, K1_ZGODY);
+ * how many (at most maks) — the Sklep and Ustawienia → Aplikacje say "Ma dostęp do: …" with them */
+int k1_zgody_slowa(int nr, const char **slowa, int maks);
 /* The zone whose VMM has profile `profil`, or NULL. */
 const struct k1_strefa_opis *k1_strefa_profilu(int profil);
 

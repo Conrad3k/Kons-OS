@@ -8,7 +8,7 @@
 
 static const long sc_wejscie[] = { 0 };
 static const struct k1_warunek wa_wejscie[] = { { SYS_ioctl, 1, 0xff00u, 'E' << 8 } }; /* evdev only */
-/* ekran: + memfd for the settings it saves in skarbiec (M5d) */
+/* ekran: + memfd for the settings it saves in skarbiec */
 static const long sc_ekran[] = { SYS_memfd_create };
 static const struct k1_warunek wa_ekran[] = { { SYS_ioctl, 1, 0xff00u, 'd' << 8 } };   /* DRM only */
 /* ekran since 0.10.11 step 2 (ADR 0051): + DMA_BUF_IOCTL_SYNC alone — before and after it reads a zone's buffer of the
@@ -16,7 +16,7 @@ static const struct k1_warunek wa_ekran[] = { { SYS_ioctl, 1, 0xff00u, 'd' << 8 
 static const struct k1_warunek wa_ekranu[] = { { SYS_ioctl, 1, 0xff00u, 'd' << 8 },
                                                 { SYS_ioctl, 1, 0xffffffffu, (uint32_t)DMA_BUF_IOCTL_SYNC } };
 
-/* skarbiec (M5d): reads/writes its partition (fd from us), randomness for keys, memfd for data,
+/* skarbiec: reads/writes its partition (fd from us), randomness for keys, memfd for data,
  * sysinfo for the Argon2 memory size. No open: Landlock without paths. */
 static const long sc_skarbiec[] = { SYS_pread64, SYS_pwrite64, SYS_fdatasync, SYS_getrandom, SYS_memfd_create,
                                     SYS_sysinfo };
@@ -26,7 +26,7 @@ static const long sc_czytnik[] = { SYS_pread64, SYS_memfd_create };
 static const long sc_dekoder[] = { SYS_memfd_create };
 /* gui and applications: shared memory for their surfaces, nothing else. */
 static const long sc_okna[] = { SYS_memfd_create, SYS_ftruncate };
-/* instalator (M5f): the two devices it gets from us, randomness for the GPT GUIDs. No open. */
+/* instalator: the two devices it gets from us, randomness for the GPT GUIDs. No open. */
 static const long sc_instalator[] = { SYS_pread64, SYS_pwrite64, SYS_fdatasync, SYS_getrandom };
 /* siec (0.9.0, ADR 0039): randomness for the DHCP transaction numbers. It sends and receives on the packet socket we
  * give it (sendto/recvfrom: the base) — no socket, setsockopt, bind or ioctl: it can neither open another socket nor
@@ -95,7 +95,7 @@ static const struct k1_warunek wa_strefa[] = { { SYS_ioctl, 1, 0xff00u, 0xae00u 
 /* ekran: + the wallpaper photo (0.8.0: up to 16 MiB, saved in skarbiec in memfd of 1 MiB) */
 #define KLATKA_EKRAN .wywolania = sc_ekran, .n_wywolan = N(sc_ekran), .warunki = wa_ekranu, .n_warunkow = N(wa_ekranu), \
                      .pamiec = 176u << 20, .pliki = 64, .rozmiar_pliku = 2u << 20
-/* the boot password screen (M5e): like the shell, no files; password → skarbiec on fd 6. One full-screen
+/* the boot password screen: like the shell, no files; password → skarbiec on fd 6. One full-screen
  * panel: RLIMIT_FSIZE (it limits memfd_create+ftruncate too) fits two halves of 4096×2160 (0.7.5). */
 #define KLATKA_LOGOWANIE .wywolania = sc_okna, .n_wywolan = N(sc_okna), .pamiec = 96u << 20, .pliki = 32, \
                          .rozmiar_pliku = 72u << 20
@@ -109,7 +109,7 @@ static const struct k1_warunek wa_strefa[] = { { SYS_ioctl, 1, 0xff00u, 0xae00u 
  * memory for it and the panels. Its arrangement in skarbiec on fd 6. */
 #define KLATKA_GUI .wywolania = sc_okna, .n_wywolan = N(sc_okna), .pamiec = 128u << 20, .pliki = 32, \
                    .rozmiar_pliku = 72u << 20
-/* M5f (ADR 0018): the program that writes the disk — no window, no paths, only the source and the
+/* (ADR 0018): the program that writes the disk — no window, no paths, only the source and the
  * target device we open for it; RLIMIT_FSIZE does not apply to block devices (see skarbiec). 0.10.5 step 2 (ADR 0046):
  * memory for the front and the back of a package (at most 8 + 24 MiB, k1_paczka.h) at "Zainstaluj"; RLIMIT_FSIZE —
  * the announcement it writes into the memfd from nadzorca (at most 8 KiB). */

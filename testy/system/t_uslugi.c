@@ -132,7 +132,7 @@ void t_klatka_grupy(const char *nazwa, const char *grupa_nazwa, unsigned watki, 
 {
     long pid = find_process(nazwa);
     char v[128], oczekiwane[64], zle[256], grupa[64], path[96], pids[16];
-    int ok_uid, ok_caps, ok_nnp, ok_sec, ok_cg;
+    int ok_uid, ok_caps, ok_nnp, ok_sec, ok_cg, ok_fd;
 
     if (pid <= 0) {
         check(0, "klatka usługi", "brak procesu %s", nazwa);
@@ -145,7 +145,7 @@ void t_klatka_grupy(const char *nazwa, const char *grupa_nazwa, unsigned watki, 
     ok_uid &= strcmp(v, oczekiwane) == 0;
     status_pole(pid, "Groups", v, sizeof v);
     ok_uid &= v[0] == '\0';
-    check(ok_uid, "M3: usługa ma własny UID/GID, bez grup dodatkowych", "%s: uid %d", nazwa, uid);
+    check(ok_uid, "usługa ma własny UID/GID, bez grup dodatkowych", "%s: uid %d", nazwa, uid);
 
     ok_caps = 1;
     {
@@ -156,15 +156,15 @@ void t_klatka_grupy(const char *nazwa, const char *grupa_nazwa, unsigned watki, 
             ok_caps &= strcmp(v, "0000000000000000") == 0;
         }
     }
-    check(ok_caps, "M3: usługa bez żadnych capabilities (także zbiór graniczny)", "%s", nazwa);
+    check(ok_caps, "usługa bez żadnych capabilities (także zbiór graniczny)", "%s", nazwa);
     status_pole(pid, "NoNewPrivs", v, sizeof v);
     ok_nnp = strcmp(v, "1") == 0;
-    check(ok_nnp, "M3: PR_SET_NO_NEW_PRIVS", "%s: NoNewPrivs=%s", nazwa, v);
+    check(ok_nnp, "PR_SET_NO_NEW_PRIVS", "%s: NoNewPrivs=%s", nazwa, v);
     status_pole(pid, "Seccomp", v, sizeof v);
     ok_sec = strcmp(v, "2") == 0;
     status_pole(pid, "Seccomp_filters", v, sizeof v);
     ok_sec &= strcmp(v, "2") == 0;
-    check(ok_sec, "M3: seccomp w trybie filtra (biała lista + zakaz execve)", "%s: filtry=%s", nazwa, v);
+    check(ok_sec, "seccomp w trybie filtra (biała lista + zakaz execve)", "%s: filtry=%s", nazwa, v);
 
     snprintf(path, sizeof path, "/rdzen/jadro/proc/%ld/cgroup", pid);
     read_file(path, grupa, sizeof grupa);
@@ -174,10 +174,10 @@ void t_klatka_grupy(const char *nazwa, const char *grupa_nazwa, unsigned watki, 
     snprintf(path, sizeof path, "/rdzen/jadro/sys/fs/cgroup/%s/memory.max", grupa_nazwa);
     read_file(path, v, sizeof v);
     ok_cg = strcmp(grupa, oczekiwane) == 0 && strtoul(pids, NULL, 10) == 1 + watki && strtoull(v, NULL, 10) > 0;
-    check(ok_cg, "M3: własna cgroup z limitem pamięci i procesów (pids.max=1, VMM strefy: + wątki)",
+    check(ok_cg, "własna cgroup z limitem pamięci i procesów (pids.max=1, VMM strefy: + wątki)",
           "%s: %s pids.max=%s memory.max=%s", nazwa, grupa, pids, v);
-    check(deskryptory_ok(pid, fds, zle, sizeof zle),
-          "M3: usługa ma tylko przekazane deskryptory (bez konsoli i innych plików)", "%s: %s", nazwa,
+    ok_fd = deskryptory_ok(pid, fds, zle, sizeof zle); /* before check(): its arguments have no order (#182) */
+    check(ok_fd, "usługa ma tylko przekazane deskryptory (bez konsoli i innych plików)", "%s: %s", nazwa,
           zle[0] ? zle : "OK");
 }
 
@@ -193,7 +193,7 @@ void t_klatki(void)
     static const char *const fd_wejscie[] = { "/rdzen/jadro/dev/null", "pipe:", "socket:", "/rdzen/jadro/dev/input/event",
                                               NULL };
     static const char *const fd_okna[] = { "/rdzen/jadro/dev/null", "pipe:", "socket:", "/memfd:", NULL };
-    /* skarbiec (M5d): the K1-DANE partition (sda1 in the test machine) and nothing else */
+    /* skarbiec: the K1-DANE partition (sda1 in the test machine) and nothing else */
     static const char *const fd_skarbiec[] = { "/rdzen/jadro/dev/null", "pipe:", "socket:", "/memfd:",
                                                "/rdzen/jadro/dev/sd", NULL };
     /* siec (0.9.0): its channel; the packet socket only with a card that has a cable (none in this machine) */
@@ -210,7 +210,7 @@ void t_klatki(void)
     for (j = 0; j < 100 && find_process("gui") == 0; j++)
         msleep(100);
     t_klatka("gui", K1_UID_GUI, fd_okna);
-    /* M4: applications are started on request (here: of the test channel, normally of gui) */
+    /* Applications are started on request (here: of the test channel, normally of gui) */
     for (i = 0; i < sizeof apl / sizeof apl[0]; i++)
         zapytaj(k1_komunikat_nowy(K1_KOM_URUCHOM, 0, apl[i].apl, 0, 0, 0, 0), NULL, 10);
     for (i = 0; i < sizeof apl / sizeof apl[0]; i++) {
@@ -247,7 +247,7 @@ void t_screen_crash(void)
         msleep(100);
     }
     check(nowy > 0 && nowy != ekran && holds_card(nowy) && nowe_wej > 0 && nowe_wej != wejscie,
-          "M3: nadzorca uruchamia ponownie ekran (i jego klientów) po awarii", "ekran %ld → %ld, wejscie %ld → %ld", ekran,
+          "nadzorca uruchamia ponownie ekran (i jego klientów) po awarii", "ekran %ld → %ld, wejscie %ld → %ld", ekran,
           nowy, wejscie, nowe_wej);
 }
 
@@ -269,6 +269,6 @@ void t_restart_limit(void)
     msleep(6000);
     pid = find_process("wejscie");
     check(zabite == K1_RESTARTY_TEST && pid == 0,
-          "M3: usługa, która ciągle pada, zostaje wyłączona (limit restartów)", "zabito %d razy, teraz wejscie=%ld", zabite,
+          "usługa, która ciągle pada, zostaje wyłączona (limit restartów)", "zabito %d razy, teraz wejscie=%ld", zabite,
           pid);
 }

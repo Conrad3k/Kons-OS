@@ -1,4 +1,4 @@
-/* K1 skarbiec — Blob Vault on a raw partition (M5c, ADR 0015; format 2: 0.8.2, ADR 0036).
+/* K1 skarbiec — Blob Vault on a raw partition (ADR 0015; format 2: 0.8.2, ADR 0036).
  *
  * The partition holds a header (two copies) and a log of records. Every record (an object version or a deletion) is
  * encrypted and authenticated (XChaCha20-Poly1305, Monocypher) with the master key; its position, the vault id and

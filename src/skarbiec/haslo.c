@@ -1,4 +1,4 @@
-/* K1 skarbiec — the password (M5e, ADR 0017): unlocking the vault from the login screen, setting / changing /
+/* K1 skarbiec — the password (ADR 0017): unlocking the vault from the login screen, setting / changing /
  * removing it from Ustawienia, and the limit of attempts (counted here, whatever a client does). The password
  * never reaches the log and is wiped from memory after use. Part of skarbiec (skarbiec.h). */
 #include <string.h>

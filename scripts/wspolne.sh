@@ -36,7 +36,7 @@ serwer_8443() {
     exec 9>"$K1_BUDOWA/testy/serwer-8443.blokada"
     flock 9 || blad "blokada serwera testowego 8443"
 }
-# M6b (ADR 0021): dm-verity hash tree appended to a SquashFS image (data padded to 4 KiB blocks, the
+# (ADR 0021): dm-verity hash tree appended to a SquashFS image (data padded to 4 KiB blocks, the
 # tree right after it, no superblock); the root hash goes to PLIK.skrot (k1.rdzen_skrot=… on the
 # kernel command line). Fixed salt: the same image gives the same bytes and the same root hash.
 K1_VERITY_SOL=4b31207264657a656e2056657269747920736f6c00000000000000000000000000

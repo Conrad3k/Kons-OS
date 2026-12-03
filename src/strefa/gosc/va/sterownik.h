@@ -94,7 +94,6 @@ int va_odpowiedz(const void *wsp, uint32_t numer);
 #define VA_ID_POW 0x20000000u
 #define VA_ID_KONT 0x30000000u
 #define VA_ID_BUF 0x40000000u
-#define VA_ID_OBRAZ 0x50000000u
 
 struct va_konfiguracja {
     int jest;

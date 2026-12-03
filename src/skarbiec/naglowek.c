@@ -1,5 +1,5 @@
 /* K1 skarbiec — the header of the Blob Vault (two copies, generation % 2) and the wrapped master key
- * (M5c, ADR 0015; format 2: ADR 0036): reading, building, wrapping; checking and changing the password of an open
+ * (ADR 0015; format 2: ADR 0036): reading, building, wrapping; checking and changing the password of an open
  * vault. Little-endian; checked field by field, then by its MAC with the master key. */
 #include <stdlib.h>
 #include <string.h>

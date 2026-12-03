@@ -42,7 +42,6 @@ int nagr_fd(void);                                 /* for poll while it records 
 int nagr_czytaj(uint8_t *ramki);                   /* one period: K1_DZW_OKRES frames read, 0 none yet, -1 failed */
 int nagr_bajty(void);                              /* bytes of a sample it records (2, 4) */
 int nagr_kanaly(void);                             /* 1 or 2 */
-unsigned long nagr_przepelnienia(void);            /* overruns since the start (the log: a number only) */
 
 /* mikrofon.c — who hears the microphone and what they get (0.13.5 step 1): the clients' requests, each period. */
 int32_t mikrofon_pole(void);                       /* DZWIEK_STAN e (k1_dzw_mik_pole) */
@@ -60,14 +59,12 @@ void mikrofon_okres(void);                         /* a period recorded: to ever
  * else 16 as before; plain writes (SNDRV_PCM_IOCTL_WRITEI_FRAMES), no mapped status pages. */
 #define KARTA_PROBKA_MAKS 4 /* bytes of one sample of the card at most (S32_LE) */
 int karta_przyjmij(int fd, int nr, int urzadzenie); /* 0, or -1: not a playback node we can use (fd closed) */
-int karta_jest(void);
 int karta_fd(void);                                 /* for poll while it plays (POLLOUT: room for a period), else -1 */
 int karta_obudz(void);                              /* parameters and PREPARE before the first period: 0 or -1 */
 int karta_bajty(void);                              /* bytes of one sample in the format the card took (2, 3, 4) */
 int karta_bity(void);                               /* the bits it really plays (16..24) */
 int karta_zapisz(const uint8_t *ramki);             /* one period in that format: 1 written, 0 no room, -1 the card failed */
 void karta_usypiaj(void);                           /* nothing plays: stop and free the card's buffer (T8) */
-int karta_spi(void);
 unsigned long karta_przerwy(void);                  /* underruns since the start (the log: a number only) */
 
 /* kontrolki.c — the card's controls (controlC<k>): the outputs on, their hardware volume at 0 dB (T3: the volume is the

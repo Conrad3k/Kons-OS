@@ -2,7 +2,7 @@
  * K1 window — the zone's icon, "<title> · ● <session> · osobna maszyna" (one-off: "· zapomina"), minimise, maximise
  * and close — K1_STREFA_TYTUL px above the zone's picture, and a 3 px outline around both. 0.10.7 step 4 (ADR 0048,
  * D1: sketch A): the frame in the window's background with a hairline, the session's colour only in the dot and a
- * 2 px line under the bar (until 0.10.7 the whole frame was in it). Grabbing the bar moves the window. Everything here
+ * 2 px line under the bar. Grabbing the bar moves the window. Everything here
  * lies OUTSIDE the zone's rectangle and is drawn before it: the zone only ever has its own rectangle, so it can neither
  * cover nor draw the frame (RYZYKA R26), and the pointer on the frame never reaches the zone. Without focus the
  * colour is mixed with the theme's background and the title is muted, as in K1 windows. 0.10.9 step 6 (D7, the owner's

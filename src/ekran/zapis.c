@@ -1,4 +1,4 @@
-/* K1 ekran — the settings saved in skarbiec (M5d, ADR 0015).
+/* K1 ekran — the settings saved in skarbiec (ADR 0015).
  *
  * fd 5 (from nadzorca, optional): a channel to skarbiec. At start ekran reads object
  * K1_OB_USTAWIENIA (waiting at most 1.5 s — without the channel or the object: defaults; since 0.8.1 an answer

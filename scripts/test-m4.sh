@@ -39,7 +39,7 @@ blisko = lambda c, w, tol=28: all(abs(a - b) <= tol for a, b in zip(c, w))
 SESJE_KOLORY = {2: (0x5F, 0x8A, 0x6A), 3: (0x4A, 0x6F, 0xA5), 4: (0x8B, 0x6A, 0xA8)}  # K1_STREFY: Ogólna, Bank, Prywatna
 
 if tryb == "haslo":
-    # M5e: the vault has a password now — the password screen instead of the desktop
+    # The vault has a password now — the password screen instead of the desktop
     e = czekaj(r"K1-LOGOWANIE: ekran hasła gotowy", czas=90)
     sprawdz("magazyn z hasłem: zamiast pulpitu ekran hasła (wariant B „Zegar”)", e and "K1-GUI: pulpit gotowy" not in tekst())
     zrzut("haslo-1-ekran")
@@ -109,7 +109,7 @@ sprawdz(f"{tryb}: bez hasła w menu Start nie ma „Zablokuj”", s_ and s_.grou
         s_.group(0) if s_ else "brak")
 if tryb == "pulpit" and not sprawdz("wejście: mysz otwarta", czekaj(r"K1-WEJSCIE: urządzenie \d+: mysz")): sys.exit(1)
 if tryb == "ponownie":
-    # M5d: the same data disk after power off — the settings and the note come back from skarbiec
+    # The same data disk after power off — the settings and the note come back from skarbiec
     sprawdz("skarbiec: magazyn z dysku otwarty (obiekty z poprzedniego uruchomienia)",
             czekaj(r"K1-SKARBIEC: magazyn otwarty: [1-9]\d* obiektów", czas=30))
     u = czekaj(r"K1-EKRAN: ustawienia wczytane ze skarbca \(tapeta 1, motyw 1, mysz \d, rozdzielczość (\d+)x(\d+)\)", czas=30)
@@ -776,7 +776,7 @@ sys.exit(0 if all(wyniki) else 1)
 PY
 
 echo "[k1] test M4: pulpit i aplikacje (obraz testowy z opisem ekranu; ponowny start, hasło, ISO — obraz produkcyjny)"
-# M5d: a data disk (GPT, empty partition „K1-DANE”) — the desktop run changes settings and writes a
+# A data disk (GPT, empty partition „K1-DANE”) — the desktop run changes settings and writes a
 # note, powers off; the second run with the same disk must get them back.
 DANE=$TESTY/m4-dane.img
 dd if=/dev/zero of="$DANE" bs=1M count=16 status=none

@@ -1,6 +1,6 @@
 /* K1 ekran — the only process with access to the display (DRM/KMS) and the window compositor.
  *
- * SPEC §7: sets the display mode, composes buffers, does page flips. Since M4 (ADR 0008) it
+ * SPEC §7: sets the display mode, composes buffers, does page flips. Since (ADR 0008) it
  * composes the wallpaper, the windows of the applications and the panels of the shell (`gui`),
  * each drawn by its client into a sealed memfd (premultiplied ARGB), plus window shadows and the
  * mouse cursor. It routes input: pointer events to the surface under the cursor (implicit grab
@@ -11,7 +11,7 @@
  * anything but fixed 16/32-byte messages, and keeps its own copy of the scene (clients cannot
  * change what is on screen without a commit).
  *
- * M3 (ADR 0007): own UID, no capabilities, seccomp (ioctl only of the DRM type), Landlock without
+ * (ADR 0007): own UID, no capabilities, seccomp (ioctl only of the DRM type), Landlock without
  * any path; fd 3 = control channel from the supervisor, fd 4 = the card (DRM master).
  * Documentation: docs/komponenty/ekran.md. */
 #include <errno.h>
@@ -215,7 +215,7 @@ static void start(void)
     s.ust[K1_UST_ROZDZIELCZOSC] = s.tryb_nr;
     k1_log(TAG, "tryby do wyboru: %d", s.n_trybow);
 
-    ustawienia_wczytaj(); /* M5d: saved wallpaper, theme, pointer speed (before the first frame) */
+    ustawienia_wczytaj(); /* Saved wallpaper, theme, pointer speed (before the first frame) */
     zdjecie_wczytaj();    /* 0.8.0: the wallpaper photo, if there is one */
     t0 = k1_teraz();
     if (przygotuj_tlo() != 0)

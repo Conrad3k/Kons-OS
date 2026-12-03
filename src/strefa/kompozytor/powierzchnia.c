@@ -10,10 +10,6 @@
 /* wl_subcompositor.error (wayland.xml) */
 enum { SUB_ZLA_POWIERZCHNIA = 0 };
 
-struct powierzchnia *powierzchnia_z(struct obiekt *o)
-{
-    return o != NULL && o->typ == IF_SURFACE ? o->dane : NULL;
-}
 
 int powierzchnia_widoczna(const struct powierzchnia *p)
 {

@@ -1,5 +1,5 @@
 /* K1 Notatki — native application: many notes (0.5.8), Polish keyboard layout, saved automatically
- * (M4, ADR 0008). Since 0.8.0 every note is a text file in Dokumenty › Notatki (ADR 0030): its name follows the
+ * (ADR 0008). Since 0.8.0 every note is a text file in Dokumenty › Notatki (ADR 0030): its name follows the
  * first line, "Usuń notatkę" moves it to Kosz. "Otwórz…" (Ctrl+O) asks for the file picker of K1; a text file
  * opened in Notatki from Pliki or the desktop comes on fd 5. The program has no paths at all: skarbiec (fd 4)
  * lets it reach only its own files and the ones the user gave it. Contents never go to the log.

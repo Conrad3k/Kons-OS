@@ -26,7 +26,7 @@ wygrywają dokumenty, a skill poprawiasz w tym samym PR-ze.
 2. Otwarte PR-y i zgłoszenia (`list_pull_requests`, `list_issues`: etykiety `feedback`, `błąd`, `pomysł`).
    Punkt z `DO_ZROBIENIA.txt` oznacz `[w toku: Claude, gałąź …]` w pierwszym commicie; punktów Codexa nie ruszaj.
 3. Ostatni run „K1 — budowa i testy” na `main` (od 2026-11-17 sama budowa) — czerwony naprawiasz najpierw. **Robot**
-   (0.10.5, ADR 0047): otwarte PR-y robota (gałęzie `robot/…`, etykieta „robot”), Issue „robot”, ostatni bieg workflow
+   (ADR 0047): otwarte PR-y robota (gałęzie `robot/…`, etykieta „robot”), Issue „robot”, ostatni bieg workflow
    „Robot — poprawki jądra i przeglądarki” — Issue robota naprawiasz jak czerwone CI.
 4. Środowisko: `scripts/przygotuj-srodowisko.sh && scripts/zbuduj.sh` (szybko: `make && make -j4 -O testy-host`).
    Kontener nie ma KVM — QEMU w emulacji; pełny komplet testów robi CI na PR-ze (§9).
@@ -36,10 +36,10 @@ wygrywają dokumenty, a skill poprawiasz w tym samym PR-ze.
 **Nie dystrybucja.** Z Linuksa bierzemy tylko jądro (własna, minimalna konfiguracja). Reszta to nasz kod
 w C, statycznie z musl: bez powłoki, pakietów, systemd, X11/Wayland, bibliotek współdzielonych i drzewa
 FHS (`/usr`, `/etc`, `/bin`…). Docelowo dwa światy (SPEC §4): **natywny** (nasz kod) i **strefy** —
-mikro-maszyny wirtualne dla obcych aplikacji (0.10, ADR 0020). Pliki między nimi tylko przez Pliki K1
+mikro-maszyny wirtualne dla obcych aplikacji (ADR 0020). Pliki między nimi tylko przez Pliki K1
 i Gatekeepera (ADR 0027).
 
-**Start (wydania, od 0.7.0):**
+**Start (wydania):**
 ```
 firmware UEFI → shim (Microsoft) → GRUB (Canonical) → k1.efi z miejsca A albo B w K1-EFI
   k1.efi = jądro + wbudowana linia poleceń + initramfs z rdzeniem, podpisane kluczem K1 (MOK)
@@ -48,76 +48,73 @@ firmware UEFI → shim (Microsoft) → GRUB (Canonical) → k1.efi z miejsca A a
 → /rdzen/system/nadzorca (root): usługi i aplikacje w klatkach, kanały, logi, restarty
      skarbiec (103) → ekran (101) → wejscie (100) → gui (102) albo logowanie (104, gdy jest hasło)
      aplikacje (200+) na prośbę gui; instalator (105) na prośbę okna Instalatora; czytnik (106) na prośbę Plików, dekoder (107) na prośbę Plików i Podglądu
-     siec (108) przy starcie: adres od routera (DHCP) dla karty z kablem, adres ustawia nadzorca (0.9.0, ADR 0039);
-       potem zegar z internetu (kilka serwerów, większość zgodna), zegar ustawia nadzorca; Wi-Fi (0.9.1, ADR 0041): kartę,
-       radio (rfkill) i szukanie sieci (nl80211) obsługuje nadzorca, opisy sieci z powietrza czyta siec w klatce
-     dzwiek (111, przy starcie; 0.12.0, ADR 0054): jedyny proces z kartą dźwiękową (węzły /dev/snd od nadzorcy), miesza
-       dźwięk klientów (gui, Ustawienia, VMM stref z oknem) z ich pierścieni, głośność K1 i każdej sesji, słuchawki
+     siec (108) przy starcie: adres od routera (DHCP) dla karty z kablem, adres ustawia nadzorca (ADR 0039); potem
+       zegar z internetu (kilka serwerów, większość zgodna), zegar ustawia nadzorca; Wi-Fi (ADR 0041): kartę, radio
+       (rfkill) i szukanie sieci (nl80211) obsługuje nadzorca, opisy sieci z powietrza czyta siec w klatce
+     dzwiek (111, przy starcie; ADR 0054): jedyny proces z kartą dźwiękową (węzły /dev/snd od nadzorcy), miesza
+       dźwięk klientów (gui, Ustawienia, VMM stref z oknem) z ich pierścieni, głośność K1 i każdej sesji, słuchawki, mikrofon
      filmy (109: pytanie przy starcie, co karta rozpakowuje → Ustawienia; 400 + nr: dekoder filmów strefy nr — węzeł render
-       i915, prośby ze strefy pole po polu, klatki NV12 w oknie; 0.10.9 krok 2, ADR 0049; strona strefy — „może”: wypadła z 0.10.9)
+       i915, prośby ze strefy pole po polu, klatki NV12 w oknie; ADR 0049, 0063)
      posrednik (110: pytanie przy starcie, czy karta obsługuje szybką grafikę → Ustawienia; 410 + nr: pośrednik grafiki
-       strefy nr — most native context, prośby ze strefy pole po polu, bufory jako dma-buf dla VMM-a; 0.10.9 krok 5,
-       ADR 0049 pkt 7; strona strefy — krok 6)
-     strefa (300+, na prośbę gui; 0.10.0, ADR 0042): VMM jednej mikro-maszyny KVM — /dev/kvm, jądro i obraz strefy od
+       strefy nr — most native context, prośby ze strefy pole po polu, bufory jako dma-buf dla VMM-a; ADR 0049 pkt 7)
+     strefa (300+, na prośbę gui; ADR 0042): VMM jednej mikro-maszyny KVM — /dev/kvm, jądro i obraz strefy od
        nadzorcy, jądro strefy (jadro/strefa.config) startuje bez firmware, urządzenia virtio-mmio, okno w ramce ekranu
 ```
-Testy QEMU startują też `bzImage` + `initramfs.cpio` (tylko `test-m1`). Obraz przeglądarki (0.10.9 krok 4, ADR 0050) nie
+Testy QEMU startują też `bzImage` + `initramfs.cpio` (tylko `test-m1`). Obraz przeglądarki (ADR 0050) nie
 jest w rdzeniu: leży w miejscu A/B zaraz za k1.efi (na końcu obrazu miejsca, manifest go obejmuje), w rdzeniu tylko jego
-skrót; nadzorca zakłada dm-verity i daje go VMM-owi (fd 6). Od 0.14.0 krok 1 (ADR 0066) to dwa obrazy: **obraz bazowy**
+skrót; nadzorca zakłada dm-verity i daje go VMM-owi (fd 6). To dwa obrazy: **obraz bazowy**
 (`strefy/baza.txt` + nasze programy; fd 6, `/dev/vda`) i **warstwa aplikacji** (`strefy/przegladarka.txt`; fd 11,
 `k1-strefa-warstwa`), które `gosc` (`gosc/warstwa.c`) składa overlayfs-em; kolumny `baza` i `zgody` (`K1_ZGODY`: internet,
 hosty, głośniki, mikrofon) w wierszu `K1_STREFY`; obrazy czytane z pominięciem pamięci podręcznej K1 (loop
-`LO_FLAGS_DIRECT_IO`, VMM `O_DIRECT`). Od 0.14.0 krok 1b (ADR 0066 pkt 4) **aplikacja ze Sklepu** (wiersz z kolumną
-`zrodlo` = `SKLEP`; dziś tylko aplikacja próbna, strefa 6, obraz testowy): jej warstwa w skarbcu (kawałki `K1_OB_OBRAZ + i`
-i linia `K1_OB_OBRAZ_SKROT`; pisze tylko kanał obrazu nadzorcy — `sklep.c`, strefą pobierania), VMM dostaje fd 11 = kanał
-do skarbca, fd 12 = linię obrazu od K1 i sprawdza drzewo dm-verity sam (`drzewo.c`, `warstwa_skarb.c`); zły blok → kod 9,
-nadzorca usuwa obraz; test `scripts/test-sklep.sh`. Od 0.14.0 krok 2a (ADR 0066 pkt 5, `docs/komponenty/sklep.md`)
-**katalog Sklepu** `k1-sklep.bin` (`k1_sklep.h`: wersja wydania z obrazami, skrót obrazu bazowego, linie obrazów; podpis jak
-ogłoszenie, 7 dni, odświeża „Ogłoszenie dnia”) — sprawdza program zapisujący (tryb `K1_INST_SIEC_SKLEP`), nadzorca
-`sklep_katalog.c` (zwłoka obrazu 20 min, inna baza) instaluje tylko potwierdzony obraz; spis zainstalowanych raz po starcie;
-**okno Sklepu** (aplikacja 10, `KANAL_SKLEPU`, szkic B „Kafelki”), gui `sklep.c` (menu Start, pasek; `SKLEP_STAN`,
-`SKLEP_KATALOG`). Od 0.14.0 krok 2b (ADR 0066 pkt 6) **dwa miejsca obrazu** w skarbcu (`k1_ob_obrazu(m, i)`, znacznik
-`K1_OB_OBRAZ_NOWY`): nowy obraz z katalogu pobierany w tle („Sprawdzaj sam”), przy następnym otwarciu pierwszy start — pierwszy
-obraz w oknie (`STREFA_OBRAZ_W_OKNIE`, typ 258) zostawia nowy, zły obraz albo awaria — powrót do starego (`sklep_obrazy.c`;
-prace jako listy kroków `sklep.c`, spis i sprzątanie `sklep_spis.c`, czysta reguła `k1_sklep_miejsca`); Ustawienia →
-Aplikacje → „Ze Sklepu” (`aplikacje_sklep.c`, ustawienia jak sesje — `sesja_jest`); robot odświeża tabele aplikacji
-(`APLIKACJE` w `odswiez-strefe.py`, błąd → Issue). Od 0.14.0 krok 4 (ADR 0071) **rozmowy**: zgoda `ROZMOWY` w wierszu (Discord,
-strefa próbna; przeglądarka nie) — `gosc` zakłada kartę `k1udp` (TUN, `gosc/rozmowy.c`), przekaźnik przepuszcza tylko UDP
-ramkami na port vsock 4 (`przekaznik/udp.c`, `pakiety.c`; format `k1_udp_strefy.h`), resztę kończy ICMP; VMM `udp.c`
-(przepływy, 32 naraz) prosi nadzorcę o gniazdo UDP (`STREFA_POLACZ` c = `K1_STREFA_UDP`, D3); Discord ma też mikrofon —
-przełącznik włączony po instalacji (`sesja_zainstalowana`); test `test-most.sh` (faza UDP). Od wersji 2 komunikatu (zaraz po kroku 2a) **typ ma 16 bitów** — nowe typy od 256 (`K1_KOM_TYP_MAKS`). W testach z rdzeniem na `/dev/vda` — dyski virtio od 0x1b
-(`uruchom-qemu.sh --obraz-strefy PLIK[,PLIK…]`). ISO nie ma obrazu przeglądarki (jądro bez napędu CD). ISO/USB mają GRUB-a — zostaje (ADR 0058; „tymczasowy do 0.13” z ADR 0010 zamknięty).
+`LO_FLAGS_DIRECT_IO`, VMM `O_DIRECT`).
+**Aplikacja ze Sklepu** (ADR 0064, 0066, `docs/komponenty/sklep.md`): wiersz `K1_STREFY` z kolumną `zrodlo` = `SKLEP`
+(Discord; w obrazie testowym też aplikacja próbna, strefa 6); jej warstwa w skarbcu (kawałki `k1_ob_obrazu(m, i)` w dwóch
+**miejscach obrazu** i linia obrazu; pisze tylko kanał obrazu nadzorcy — `sklep.c`, `sklep_obrazy.c`, `sklep_spis.c`, strefą
+pobierania); VMM dostaje fd 11 = kanał do skarbca, fd 12 = linię obrazu od K1 i sprawdza drzewo dm-verity sam (`drzewo.c`,
+`warstwa_skarb.c`); zły blok → kod 9, nadzorca usuwa obraz. **Katalog Sklepu** `k1-sklep.bin` (`k1_sklep.h`: wersja
+wydania z obrazami, skrót obrazu bazowego, linie obrazów; podpis jak ogłoszenie, 7 dni, odświeża „Ogłoszenie dnia”) sprawdza
+program zapisujący (tryb `K1_INST_SIEC_SKLEP`); nadzorca `sklep_katalog.c` (zwłoka obrazu 20 min) instaluje tylko potwierdzony
+obraz. Nowy obraz pobiera się w tle do drugiego miejsca; pierwszy obraz w oknie (`STREFA_OBRAZ_W_OKNIE`) go zostawia, zły
+obraz albo awaria — powrót do starego (czysta reguła `k1_sklep_miejsca`). Okno Sklepu: aplikacja 10, `KANAL_SKLEPU`; gui
+`sklep.c` (menu Start, pasek; `SKLEP_STAN`, `SKLEP_KATALOG`); Ustawienia → Aplikacje → „Ze Sklepu” (`aplikacje_sklep.c`).
+Robot odświeża tabele aplikacji (`APLIKACJE` w `odswiez-strefe.py`, błąd → Issue). Discord: program startowy pobiera paczkę
+producenta (`gosc/aplikacja.c`, ADR 0070). **Rozmowy** (ADR 0071): zgoda `ROZMOWY` w wierszu (Discord, strefa próbna;
+przeglądarka nie) — `gosc` zakłada kartę `k1udp` (TUN, `gosc/rozmowy.c`), przekaźnik przepuszcza tylko UDP ramkami na port
+vsock 4 (`przekaznik/udp.c`, `pakiety.c`; format `k1_udp_strefy.h`), resztę kończy ICMP; VMM `udp.c` (przepływy, 32 naraz)
+prosi nadzorcę o gniazdo UDP (`STREFA_POLACZ` c = `K1_STREFA_UDP`, D3). Typ komunikatu ma **16 bitów** — nowe typy od 256
+(`K1_KOM_TYP_MAKS`). Testy: `scripts/test-sklep.sh`, `test-most.sh` (faza UDP). W testach z rdzeniem na `/dev/vda` — dyski virtio od 0x1b
+(`uruchom-qemu.sh --obraz-strefy PLIK[,PLIK…]`). ISO nie ma obrazu przeglądarki (jądro bez napędu CD). ISO/USB mają GRUB-a (ADR 0058).
 
 **System plików po starcie** (ADR 0004): `/` — tmpfs tylko do odczytu z trzema katalogami: `rdzen`
 (SquashFS ro, nosuid, nodev; w nim `init`, `system/`, `aplikacje/`, `jadro/{dev,proc,sys}`), `aplikacje`
-(pusty; aplikacje ze Sklepu — 0.14, ADR 0064), `dane_uzytkownika` (tmpfs noexec — dane tymczasowe). Trwałe dane są w **skarbcu**
+(pusty; ADR 0064), `dane_uzytkownika` (tmpfs noexec — dane tymczasowe). Trwałe dane są w **skarbcu**
 (partycja GPT „K1-DANE”, własny format, Monocypher; ADR 0015), nie w systemie plików. `/proc` ma
 `hidepid=invisible,subset=pid`. Nie używaj ścieżek `/dev`, `/proc`, `/sys`, `/tmp`, `/etc`.
 
-**Aktualizacje (0.6–0.7, ADR 0021, 0022):** wydanie ma manifest z podpisem EdDSA (`narzedzia/podpisz.c`, sekret CI
+**Aktualizacje (ADR 0021, 0022, 0046):** wydanie ma manifest z podpisem EdDSA (`narzedzia/podpisz.c`, sekret CI
 `K1_KLUCZ_PODPISU`; bez sekretu = wersja deweloperska, `K1_KLUCZ_JEST 0`). K1-EFI (format 2, `k1_uklad.h`):
 FAT32 1600 MiB, blok układu, grubenv (`k1_slot/k1_nowy/k1_start/k1_proba`), `/k1/a.img` i `/k1/b.img`
-(768 MiB od 0.10.9 krok 4b — rozmiar w bloku układu, do kroku 4 128 MiB: k1.efi + obraz przeglądarki + manifest
+(768 MiB — rozmiar w bloku układu: k1.efi + obraz przeglądarki + manifest
 z identyfikatorem wydania w ostatnim MiB; partycja na dysku 3 GiB z poczekalnią; inny rozmiar dysku i wydania →
 `K1_INST_BLAD_UKLAD`, instalacja od nowa). Aktualizacja idzie do wolnego miejsca, nowa wersja
 startuje raz na próbę, `rozruch.c` w nadzorcy zatwierdza ją po 15 s albo zgłasza wycofanie. Instalator
 odmawia niepodpisanych i starszych wersji. Klucz Secure Boot K1 wpisuje się przez MokManagera (`efi.c`:
 `MokNew`/`MokAuth`). Pliki startowe (shim, GRUB, `grub.cfg`…) sprawdza **manifest plików startowych** (format 3, obok
 manifestu miejsca A: skrót drzewa plików `k1_fat32`, bez grubenv i miejsc); aktualizacja je wymienia, gdy się różnią —
-nowe obok starych, przełączenie jednym zapisem sektora startowego FAT (`src/instalator/start.c`, 0.9.0, ADR 0038).
-**Tryb ratunkowy (0.13.0 krok 3, ADR 0058):** `grub.cfg` czeka 1 s na Esc (`sleep --interruptible`), menu na konsoli
+nowe obok starych, przełączenie jednym zapisem sektora startowego FAT (`src/instalator/start.c`, ADR 0038).
+**Tryb ratunkowy (ADR 0058):** `grub.cfg` czeka 1 s na Esc (`sleep --interruptible`), menu na konsoli
 firmware (ASCII — gcdx64 nie ma czcionki dla gfxterm); GRUB liczy starty (`k1_licznik`), dwa bez obrazu → menu z trybem
-ratunkowym domyślnym; tryb ratunkowy = ten sam `k1.efi`, flaga `k1_tryb=r` w grubenv. GRUB zostaje (koniec „tymczasowego”).
-**TPM i SBAT (0.13.0 krok 2, ADR 0057):** `k1.efi` ma sekcję `.sbat` (`k1,<K1_GENERACJA>`); odwołanie starszych wersji robi
+ratunkowym domyślnym; tryb ratunkowy = ten sam `k1.efi`, flaga `k1_tryb=r` w grubenv.
+**TPM i SBAT (ADR 0057):** `k1.efi` ma sekcję `.sbat` (`k1,<K1_GENERACJA>`); odwołanie starszych wersji robi
 TPM 2.0 (shim nie zna „k1”); TPM 1.2 (X230) — bez PNP niewidoczny, K1 z niego nie korzysta. Generację podnosi człowiek, tylko
-przy dziurze, która nie może wrócić. **Łańcuch wydań (0.13.0, ADR 0056):** przez sieć K1 czyta `k1-ogloszenie2.bin` (format 2 z czasem podpisu, ważne 7 dni;
-`k1-ogloszenie.bin` format 1 zostaje bajt w bajt dla K1 do 0.12.x — zgodność pilnuje zamrożony czytnik 0.12.3 w
+przy dziurze, która nie może wrócić. **Łańcuch wydań (ADR 0056):** przez sieć K1 czyta `k1-ogloszenie2.bin` (format 2 z czasem podpisu, ważne 7 dni;
+`k1-ogloszenie.bin` format 1 zostaje bajt w bajt dla starszych K1 — zgodność pilnuje zamrożony czytnik w
 `testy/host/zgodnosc/`, nigdy nie zmieniaj formatu 1); workflow „Ogłoszenie dnia” (`ogloszenie.yml`) podpisuje go co dzień
 od nowa; strefa pobierania dokleja **stopkę** z czasem `Date` serwera HTTPS (`k1_stopka.h`) — według niego liczone są
 terminy; pobrana wersja czeka **20 minut** (zwłoka wydania, D1 właściciela) i dopiero ogłoszenie tego samego wydania po
 zwłoce ją potwierdza (znak poczekalni format 2), starsze — wycofuje. Akcje GitHuba przypięte skrótem commita (Dependabot).
 
-**Obraz wydania (0.13.0 krok 4, ADR 0059):** `k1.efi` z `jadro/cmdline-wydanie` (`console=ttynull panic=60`) — nic na port
+**Obraz wydania (ADR 0059):** `k1.efi` z `jadro/cmdline-wydanie` (`console=ttynull panic=60`) — nic na port
 szeregowy; `scripts/zbuduj-k1efi.sh` składa też **kopię testową wydania** `k1-test.efi` (ta sama linia + `console=ttyS0
 panic=-1`) i z niej obrazy `k1-<wersja>-test.iso`, `-test-usb.img` (`zbuduj-iso.sh --test`, `zbuduj-usb.sh --test`) —
 testy QEMU z ISO/USB (`test-m4`, `-m5`, `-m5f`, `-m6`, `test-ratunek`) biorą je, wydanie i artefakt PR-a nie. Obraz
@@ -125,9 +122,9 @@ wydania sprawdza `test-wydanie.sh` (zrzuty, port pusty). `mac80211_hwsim` tylko 
 „Zapisz raport na pendrive”: tryb ratunkowy i Ustawienia → Informacje (`src/nadzorca/raport.c`, `INST_START` a =
 `K1_INST_RAPORT`).
 
-**Sprzęt właściciela:** ThinkPad X230 (8 GB, SATA/AHCI, PS/2, EHCI+xHCI, Intel HD 4000 — od 0.10.9 krok 2 przez i915, wcześniej simpledrm,
-TPM 1.2; kabel: Intel 82579LM, `e1000e`) i od 2026-11-13 Lenovo IdeaPad 110-15ISK (Skylake, tylko xHCI, Intel HD 520;
-kabel 10/100 i Wi-Fi Qualcomm Atheros — ath10k, potwierdzone przez właściciela 2026-11-14; Ustawienia → Sieć pokazują identyfikatory kart), jedno konto na komputer.
+**Sprzęt właściciela:** ThinkPad X230 (8 GB, SATA/AHCI, PS/2, EHCI+xHCI, Intel HD 4000 — przez i915,
+TPM 1.2; kabel: Intel 82579LM, `e1000e`) i Lenovo IdeaPad 110-15ISK (Skylake, tylko xHCI, Intel HD 520;
+kabel 10/100 i Wi-Fi Qualcomm Atheros — ath10k; Ustawienia → Sieć pokazują identyfikatory kart), jedno konto na komputer.
 X230 to maszyna testowa — szybka grafika i gry celują w nowszy sprzęt. Sterowniki — zawsze z jądra, nie własne (D0).
 
 ## 3. Mapa kodu
@@ -136,41 +133,41 @@ X230 to maszyna testowa — szybka grafika i gry celują w nowszy sprzęt. Stero
 |---|---|---|
 | `src/initramfs/` | `/init` | montuje rdzeń (dm-verity), przełącza korzeń |
 | `src/init/` | `/rdzen/init` | PID 1 |
-| `src/nadzorca/` | `system/nadzorca` | `main.c` pętla; `uslugi.c` usługi z tabel `K1_SYSTEM`/`K1_APLIKACJE` (start, kanały, restarty); `kanaly.h` nazwy kanałów `KANAL_*`; `logi.c` logi usług; `profile.c` klatki (`KLATKA_<NAZWA>`); `skarb.c` etapy startu (od 0.13.0 krok 5 też zachęta do hasła — `SESJA` b); `urzadzenia.c`, `wejscia.c` (0.13.0 krok 5, ADR 0060: urządzenia wejścia dla `wejscie`; USB po pierwszym pulpicie czeka na „Pozwól” — `OCHRONA USB` do gui, okienko w tabeli `src/gui/ochrona.c`; co to za urządzenie — czyste `k1_urz_wejscia.c`; test `test-m5.sh`), `uevent.c`, `dyski.c`, `bateria.c`, `zasoby.c`, `instalacja.c` (dwa okna: Instalator i Ustawienia → Aktualizacje; prawa — czyste `inst_prawa.c`, 0.10.5), `aktualizacja.c` + `aktualizacja_ust.c` (aktualizacja przez sieć, 0.10.5 krok 2, ADR 0046: kiedy sprawdzać, strefa pobierania, program zapisujący, stan dla Ustawień i gui — `docs/komponenty/aktualizacja.md`), `rozruch.c` (nieudana próba → `AB_NIEUDANA` do gui), `raport.c` (0.13.0 krok 4: raport na pendrive — tryb ratunkowy i Ustawienia → Informacje), `ratunek.c` (0.13.0 krok 3, ADR 0058: tryb ratunkowy — `k1_tryb=r` w grubenv nośnika startu, tylko ekran, wejscie i ekran ratunkowy `src/logowanie/ratunek.c`; licznik nieudanych startów `k1_licznik` zerowany przy pierwszym obrazie; raport → `inst_raport` → instalator `raport.c` na pendrive FAT16/FAT32; log w pamięci `logi.c`; test `scripts/test-ratunek.sh`), `tpm.c` (0.13.0 krok 2, ADR 0057: TPM 2.0 tylko przez nadzorcę — `/dev/tpm0` na jedno polecenie; generacja K1 `K1_GENERACJA` — starsza wersja nie dostaje K1-DANE; stan magazynu z `SKARB_EPOKA` skarbca `epoka.c` — dane cofnięte → okienko gui `ochrona.c`, „To moje dane”; ramki i parser czyste `k1_tpm.c`, `test_tpm`, `fuzz_tpm`; test QEMU `scripts/test-tpm.sh` ze swtpm), `obraz_strefy.c` (0.10.9 krok 4, ADR 0050: obraz przeglądarki z miejsca A/B tego wydania pod dm-verity, skrót z rdzenia `/rdzen/strefy/<obraz>.skrot`; loop + dm-verity wspólne z initramfs — `src/wspolne/k1_verity.c`), `efi.c`, `pendrive.c`, `dekoder.c`, `powieksz.c` (K1-DANE do końca pendrive'a), `siec*.c` (karty sieciowe, adres, stan dla ikony i Ustawień, zegar z internetu; 0.9.0), `wifi.c`, `wifi_nl.c` (karta Wi-Fi, przełącznik radia przez `/dev/rfkill`, szukanie sieci nl80211, lista dla Ustawień; 0.9.1), `wifi_polacz.c` (łączenie na prośbę siec: CONNECT, gniazdo EAPOL, klucze NEW_KEY, SET_STATION; kanał Ustawienia → siec `KN_SIEC`; 0.9.1 krok 2), `test.c` |
-| `src/wejscie/` | `system/wejscie` | klawiatura, mysz, kółko (evdev, EVIOCGRAB); `touchpad.c` — touchpad we własnym trybie (palce → ruch, przewijanie dwoma palcami w kierunku naturalnym D8, stuknięcia, przycisk touchpada; czysty, `test_touchpad`; 0.10.0 krok 4) |
-| `src/ekran/`, `src/grafika/` | `system/ekran` | DRM/KMS, składanie okien, kursor, tapety, znak K1; `zabezpieczenia.c` — Ctrl+Alt+Del (0.13.0 krok 6, ADR 0061: nie dostaje go żadne okno, tylko powłoka; jej ekran zabezpieczeń `K1_POW_ZABEZPIECZENIA` nad wszystkim, reszta przyciemniona, wszystkie klawisze i kliknięcia do niego); `zalegle.c` — to, czego pełny kanał klienta nie przyjął, czeka w ekranie (RAMKA nigdy nie przepada, ruchy się scalają; 0.8.5); `opis.c` — opis ekranu dla testów (0.10.2, ADR 0045: tylko rola `TEST`); `rozmiar.c` — zmiana rozmiaru i maksymalizacja okna strefy, obszar roboczy z paneli, rozmiar sesji w skarbcu (0.10.5 krok 4: `ROZMIAR` do VMM, zamiana powierzchni `POWIERZCHNIA` e = 1 tylko w rozmiarze, o który prosił ekran; od 0.11.0 co do piksela, dół do widocznej krawędzi dolnego paska — `K1_PANEL_MARGINES`); `pelny.c` — pełny ekran okna strefy (0.11.0 krok 1, D1: `PELNY_EKRAN` od VMM, tylko po geście użytkownika w oknie i z fokusem; okno nad panelami, pigułka i pasek K1 „Zakończ pełny ekran”; koniec: Alt+Tab, Start, inny fokus, panel powłoki); `przeciaganie.c` — przeciąganie plików między oknami (0.11.0 krok 4, ADR 0052 T6:
+| `src/nadzorca/` | `system/nadzorca` | `main.c` pętla; `uslugi.c` usługi z tabel `K1_SYSTEM`/`K1_APLIKACJE` (start, kanały, restarty); `kanaly.h` nazwy kanałów `KANAL_*`; `logi.c` logi usług; `profile.c` klatki (`KLATKA_<NAZWA>`); `skarb.c` etapy startu (też zachęta do hasła — `SESJA` b); `urzadzenia.c`, `wejscia.c` (ADR 0060: urządzenia wejścia dla `wejscie`; USB po pierwszym pulpicie czeka na „Pozwól” — `OCHRONA USB` do gui, okienko w tabeli `src/gui/ochrona.c`; co to za urządzenie — czyste `k1_urz_wejscia.c`; test `test-m5.sh`), `uevent.c`, `dyski.c`, `bateria.c`, `zasoby.c`, `instalacja.c` (dwa okna: Instalator i Ustawienia → Aktualizacje; prawa — czyste `inst_prawa.c`), `aktualizacja.c` + `aktualizacja_ust.c` (aktualizacja przez sieć, ADR 0046: kiedy sprawdzać, strefa pobierania, program zapisujący, stan dla Ustawień i gui — `docs/komponenty/aktualizacja.md`), `rozruch.c` (nieudana próba → `AB_NIEUDANA` do gui), `raport.c` (raport na pendrive — tryb ratunkowy i Ustawienia → Informacje), `ratunek.c` (ADR 0058: tryb ratunkowy — `k1_tryb=r` w grubenv nośnika startu, tylko ekran, wejscie i ekran ratunkowy `src/logowanie/ratunek.c`; licznik nieudanych startów `k1_licznik` zerowany przy pierwszym obrazie; raport → `inst_raport` → instalator `raport.c` na pendrive FAT16/FAT32; log w pamięci `logi.c`; test `scripts/test-ratunek.sh`), `tpm.c` (ADR 0057: TPM 2.0 tylko przez nadzorcę — `/dev/tpm0` na jedno polecenie; generacja K1 `K1_GENERACJA` — starsza wersja nie dostaje K1-DANE; stan magazynu z `SKARB_EPOKA` skarbca `epoka.c` — dane cofnięte → okienko gui `ochrona.c`, „To moje dane”; ramki i parser czyste `k1_tpm.c`, `test_tpm`, `fuzz_tpm`; test QEMU `scripts/test-tpm.sh` ze swtpm), `obraz_strefy.c` (ADR 0050: obraz przeglądarki z miejsca A/B tego wydania pod dm-verity, skrót z rdzenia `/rdzen/strefy/<obraz>.skrot`; loop + dm-verity wspólne z initramfs — `src/wspolne/k1_verity.c`), `efi.c`, `pendrive.c`, `dekoder.c`, `powieksz.c` (K1-DANE do końca pendrive'a), `siec*.c` (karty sieciowe, adres, stan dla ikony i Ustawień, zegar z internetu), `wifi.c`, `wifi_nl.c` (karta Wi-Fi, przełącznik radia przez `/dev/rfkill`, szukanie sieci nl80211, lista dla Ustawień), `wifi_polacz.c` (łączenie na prośbę siec: CONNECT, gniazdo EAPOL, klucze NEW_KEY, SET_STATION; kanał Ustawienia → siec `KN_SIEC`), `test.c` |
+| `src/wejscie/` | `system/wejscie` | klawiatura, mysz, kółko (evdev, EVIOCGRAB); `touchpad.c` — touchpad we własnym trybie (palce → ruch, przewijanie dwoma palcami w kierunku naturalnym D8, stuknięcia, przycisk touchpada; czysty, `test_touchpad`) |
+| `src/ekran/`, `src/grafika/` | `system/ekran` | DRM/KMS, składanie okien, kursor, tapety, znak K1; `zabezpieczenia.c` — Ctrl+Alt+Del (ADR 0061: nie dostaje go żadne okno, tylko powłoka; jej ekran zabezpieczeń `K1_POW_ZABEZPIECZENIA` nad wszystkim, reszta przyciemniona, wszystkie klawisze i kliknięcia do niego); `zalegle.c` — to, czego pełny kanał klienta nie przyjął, czeka w ekranie (RAMKA nigdy nie przepada, ruchy się scalają); `opis.c` — opis ekranu dla testów (ADR 0045: tylko rola `TEST`); `rozmiar.c` — zmiana rozmiaru i maksymalizacja okna strefy, obszar roboczy z paneli, rozmiar sesji w skarbcu (`ROZMIAR` do VMM, zamiana powierzchni `POWIERZCHNIA` e = 1 tylko w rozmiarze, o który prosił ekran; co do piksela, dół do widocznej krawędzi dolnego paska — `K1_PANEL_MARGINES`); `pelny.c` — pełny ekran okna strefy (D1: `PELNY_EKRAN` od VMM, tylko po geście użytkownika w oknie i z fokusem; okno nad panelami, pigułka i pasek K1 „Zakończ pełny ekran”; koniec: Alt+Tab, Start, inny fokus, panel powłoki); `przeciaganie.c` — przeciąganie plików między oknami (ADR 0052 T6:
 `PRZECIAGANIE` od źródła, `UPUSZCZANIE*` do celu, `PRZECIAGANIE_CEL` od pulpitu, `PRZECIAGANIE_KONIEC` do źródła, `UPUSC_STREFA`
-do VMM-a; znak nad oknem sesji rysuje ekran z tabeli `k1_przeciaganie`); `schowek.c` — schowek (0.11.0 krok 5, D5: A: tekst do
+do VMM-a; znak nad oknem sesji rysuje ekran z tabeli `k1_przeciaganie`); `schowek.c` — schowek (D5: A: tekst do
 1 MiB tylko w pamięci, kopia tylko po geście w oknie z fokusem, strefa dostaje tekst przed Ctrl+V — VMM `schowek.c` wstrzymuje klawisze
 do `WKLEJONE`; kompozytor strefy `kompozytor/schowek.c`, agent `agent/schowek.c`; aplikacje: `apl.wklej`, `k1_apl_kopiuj`, Notatki
 `schowek.c`, pola `k1_pole_wklej`) |
-| `src/gui/` | `system/gui` | pulpit w modułach (`gui.h`): warstwa ikon, paski, menu Start, menu kontekstowe, rozmieszczenie w skarbcu (fd 6); `zabezpieczenia.c` + `haslo.c` ekran zabezpieczeń i formularz hasła (0.13.0 krok 6: hasło K1 ustawia się i zmienia tylko tam — `SKARB_HASLO` tylko od gui; Ustawienia → Hasło to sam stan); `sesje.c` okienko „Którą sesję otworzyć?” (0.10.1 krok 4), `pamiec.c` fokus do nadzorcy i okienko „Mało pamięci” (krok 3); `wersja.c` okienko „Nowa wersja K1 nie uruchomiła się” (0.10.5 krok 1); `przelacznik.c` przełącznik okien Alt+Tab (0.10.5 krok 6: skrót rozpoznaje ekran — `wskaznik.c`, strefa go nie dostaje); `pasek_gorny.c` górny pasek i okienka paska (tabele `elementy`, `okienka`; 0.11.8), `bateria.c` bateria na pasku i okienko baterii (0.11.8 krok 3: pomiar od nadzorcy — `BATERIA_POMIAR`); Przeglądarka na pasku i pulpicie — pozycja `POZYCJA_MENU_STREFY`, klucz `ROZM_STREFA`, zapis `K1R3` |
+| `src/gui/` | `system/gui` | pulpit w modułach (`gui.h`): warstwa ikon, paski, menu Start, menu kontekstowe, rozmieszczenie w skarbcu (fd 6); `zabezpieczenia.c` + `haslo.c` ekran zabezpieczeń i formularz hasła (hasło K1 ustawia się i zmienia tylko tam — `SKARB_HASLO` tylko od gui; Ustawienia → Hasło to sam stan); `sesje.c` okienko „Którą sesję otworzyć?”, `pamiec.c` fokus do nadzorcy i okienko „Mało pamięci”; `wersja.c` okienko „Nowa wersja K1 nie uruchomiła się”; `przelacznik.c` przełącznik okien Alt+Tab (skrót rozpoznaje ekran — `wskaznik.c`, strefa go nie dostaje); `pasek_gorny.c` górny pasek i okienka paska (tabele `elementy`, `okienka`), `bateria.c` bateria na pasku i okienko baterii (pomiar od nadzorcy — `BATERIA_POMIAR`); Przeglądarka na pasku i pulpicie — pozycja `POZYCJA_MENU_STREFY`, klucz `ROZM_STREFA`, zapis `K1R3` |
 | `src/logowanie/` | `system/logowanie` | ekran hasła przy starcie |
-| `src/skarbiec/` | `system/skarbiec` | `magazyn.c` format i szyfrowanie, `main.c` usługa, `obiekty.c`, `haslo.c`, `dokumenty.c` + `dok_*.c` pliki, foldery, Kosz, naprawa przy starcie, granica czasu, prawa, zapis w toku kawałkami (0.8.0–0.8.1, `dok_wew.h`); limity, indeks, kompaktowanie, rezerwa, kawałki — ADR 0034; `miejsce.c` miejsce na pliki i powiększenie K1-DANE (ADR 0033); format 2 (0.8.2, ADR 0036): `odcinki.c`, `spis.c`, `przerwy.c` (kompaktowanie krokami między prośbami); format 1 i jego przejście — usunięte w 0.10.0 (nagłówek formatu 1 tylko rozpoznany: `K1_MAG_STARY`, nietknięty); `strefy.c` dyski stref (0.10.0 krok 5: obiekty `K1_OB_DYSK` + kawałek tylko dla właściciela-strefy, bez rezerwy plików, `SKARB_WYCZYSC`, część „Strefy”) |
-| `src/instalator/` | `system/instalator` | zapis K1 na dysk (GPT), tylko urządzenia od nadzorcy; `start.c` — wymiana plików startowych (0.9.0); prosi o niego okno Instalatora (instalacja) albo Ustawienia → Aktualizacje (aktualizacja, 0.10.5); `siec.c` + `siec_instaluj.c` — aktualizacja przez sieć (0.10.5 krok 2, ADR 0046): ogłoszenie i paczka ze strefy pobierania, poczekalnia za FAT-em K1-EFI dysku, „Zainstaluj”, „Wróć” (test `test_siec_instalatora`); formaty `src/wspolne/k1_ogloszenie.h`, `k1_paczka.h`, narzędzie `narzedzia/wydanie.c` |
-| `src/strefa/` | `system/strefa` | VMM strefy (0.10.0, ADR 0042): `kvm.c` maszyna i procesory (wątki; w emulacji QEMU 1 procesor i gość z `highres=off` — 0.10.5 krok 7; od 0.11.2 najwyżej tyle, ile ma komputer — `KVM_CAP_NR_VCPUS`, pamięć gościa w dużych stronach — `MADV_HUGEPAGE`; od 0.11.3 przeglądarka do `K1_STREFA_PROCESORY_MAKS` = 254 — tablica MP pod `ST_MP_TABELA`, i do 256 GiB pamięci — okno szybkiej grafiki nad pamięcią gościa, `most_okno_baza`), `powiadomienia.c` (0.11.2: powiadomienia kolejek przez `KVM_IOEVENTFD` — procesor gościa nie wychodzi z KVM, urządzenia obsługuje osobny wątek pod `mz.zamek`), `start.c` start jądra strefy bez firmware (strona zerowa, e820, tablica MP), `virtq.c` + `mmio.c` kolejki i rejestry virtio (czyste: `test_virtio`, `fuzz_virtq`), urządzenia `blk.c` (obraz, tylko odczyt), `dane.c` + `dysk.c` (dysk strefy, która pamięta — 0.10.0 krok 5: kawałki 64 KiB w skarbcu przez fd 8, pusty dysk ext4 `/rdzen/strefy/dysk.img` na fd 9, osobny wątek, pamięć podręczna `dysk.c` czysta — `test_dysk_strefy`), `konsola.c`, `rng.c`, `wejscie.c`, `gpu.c` (2D; obraz z pamięci gościa przez czyste `tlo.c` — `test_tlo`, 0.10.5; od 0.11.0 EDID z dokładnym rozmiarem okna — czyste `edid.c`, `test_edid`, bez niego jądro strefy zaokrągla szerokość do 8; od 0.10.9 krok 6 z pośrednikiem grafiki na fd 10 także 3D: `gpu_most.c` czyste polecenia — capset DRM, konteksty gościa, zasoby blob, mapowanie w obszarze 32 GiB + 1 GiB, `SUBMIT_3D` z płotem — `test_gpu_most`, `fuzz_gpu_most`; `gpu_lacze.c` wątek kolejki, kanał pośrednika, miejsca pamięci KVM; rejestry pamięci dzielonej w `mmio.c`), `dzwiek.c` + czyste `dzwiek_prosby.c` (0.12.0 krok 3: karta virtio-snd gościa — jeden strumień 48 kHz/S16/stereo, prośby
+| `src/skarbiec/` | `system/skarbiec` | `magazyn.c` format i szyfrowanie, `main.c` usługa, `obiekty.c`, `haslo.c`, `dokumenty.c` + `dok_*.c` pliki, foldery, Kosz, naprawa przy starcie, granica czasu, prawa, zapis w toku kawałkami (`dok_wew.h`); limity, indeks, kompaktowanie, rezerwa, kawałki — ADR 0034; `miejsce.c` miejsce na pliki i powiększenie K1-DANE (ADR 0033); format 2 (ADR 0036): `odcinki.c`, `spis.c`, `przerwy.c` (kompaktowanie krokami między prośbami); magazyn dawnego formatu 1 tylko rozpoznany (`K1_MAG_STARY`, nietknięty); `strefy.c` dyski stref (obiekty `K1_OB_DYSK` + kawałek tylko dla właściciela-strefy, bez rezerwy plików, `SKARB_WYCZYSC`, część „Strefy”) |
+| `src/instalator/` | `system/instalator` | zapis K1 na dysk (GPT), tylko urządzenia od nadzorcy; `start.c` — wymiana plików startowych; prosi o niego okno Instalatora (instalacja) albo Ustawienia → Aktualizacje (aktualizacja); `siec.c` + `siec_instaluj.c` — aktualizacja przez sieć (ADR 0046): ogłoszenie i paczka ze strefy pobierania, poczekalnia za FAT-em K1-EFI dysku, „Zainstaluj”, „Wróć” (test `test_siec_instalatora`); formaty `src/wspolne/k1_ogloszenie.h`, `k1_paczka.h`, narzędzie `narzedzia/wydanie.c` |
+| `src/strefa/` | `system/strefa` | VMM strefy (ADR 0042): `kvm.c` maszyna i procesory (wątki; w emulacji QEMU 1 procesor i gość z `highres=off`; najwyżej tyle, ile ma komputer — `KVM_CAP_NR_VCPUS`, pamięć gościa w dużych stronach — `MADV_HUGEPAGE`; przeglądarka do `K1_STREFA_PROCESORY_MAKS` = 254 — tablica MP pod `ST_MP_TABELA`, i do 256 GiB pamięci — okno szybkiej grafiki nad pamięcią gościa, `most_okno_baza`), `powiadomienia.c` (powiadomienia kolejek przez `KVM_IOEVENTFD` — procesor gościa nie wychodzi z KVM, urządzenia obsługuje osobny wątek pod `mz.zamek`), `start.c` start jądra strefy bez firmware (strona zerowa, e820, tablica MP), `virtq.c` + `mmio.c` kolejki i rejestry virtio (czyste: `test_virtio`, `fuzz_virtq`), urządzenia `blk.c` (obraz, tylko odczyt), `dane.c` + `dysk.c` (dysk strefy, która pamięta: kawałki 64 KiB w skarbcu przez fd 8, pusty dysk ext4 `/rdzen/strefy/dysk.img` na fd 9, osobny wątek, pamięć podręczna `dysk.c` czysta — `test_dysk_strefy`), `konsola.c`, `rng.c`, `wejscie.c`, `gpu.c` (2D; obraz z pamięci gościa przez czyste `tlo.c` — `test_tlo`; EDID z dokładnym rozmiarem okna — czyste `edid.c`, `test_edid`, bez niego jądro strefy zaokrągla szerokość do 8; z pośrednikiem grafiki na fd 10 także 3D: `gpu_most.c` czyste polecenia — capset DRM, konteksty gościa, zasoby blob, mapowanie w obszarze 32 GiB + 1 GiB, `SUBMIT_3D` z płotem — `test_gpu_most`, `fuzz_gpu_most`; `gpu_lacze.c` wątek kolejki, kanał pośrednika, miejsca pamięci KVM; rejestry pamięci dzielonej w `mmio.c`), `dzwiek.c` + czyste `dzwiek_prosby.c` (karta virtio-snd gościa — jeden strumień 48 kHz/S16/stereo, prośby
 w stanach virtio, transfer wraca do gościa dopiero, gdy jego ramki zostały zagrane; kanał do usługi dźwięku na fd 7 —
-`test_virtio_dzwiek`, `fuzz_virtio_dzwiek`), `vsock.c` (port 1: kanał sterujący — od 0.10.1 też „liczniki”, „kto”, linie z liczbami przez `linia.c`; port 2: połączenia przeglądarki z kredytem), `balon.c` (0.10.1 krok 2, ADR 0044: balon — zgłaszanie wolnych stron, cel od nadzorcy; czyste `strony.c`: `test_balon`, `fuzz_balon`), tabela `K1_URZADZENIA` w `strefa.h`; pamięć gościa: górna granica od nadzorcy (`pamiec_stref.c`), ponad 3 GiB druga część od 4 GiB; `okno.c` okno u ekranu; łącznik (krok 2, ADR 0043): `lacznik.c` SOCKS5 i DNS (czyste: `test_lacznik`, `fuzz_lacznik`), `polaczenia.c` stany połączeń i gniazda od nadzorcy (fd 7) — cały most (przekaźnik → vsock → łącznik → nadzorca) to
-**Raptor Bridge**: `docs/komponenty/raptor-bridge.md`, test w strefie `scripts/test-most.sh` (0.10.5 krok 5: `gosc/most.c`, `fuzz_vsock`). Programy w strefie (nasze, statycznie): `agent/` — agent plików (0.11.0 krok 2, ADR 0052: folder pobranych → port plików vsock 3; od 0.11.4 `foldery.c` — też katalog domowy przeglądarki i jego widoczne foldery, zapis w miejscu po 0,7 s ciszy, odmowa K1 → zgłoszenie znowu, `test_agent_foldery`; VMM `pliki.c`, nadzorca `strefy_pliki.c`, okienko gui `pobranie.c`, zapis w Pobranych właścicielem `K1_WL_POBRANIA`, test `scripts/test-pobrane.sh`; krok 3: „Wyślij do” / sesje w „Otwórz za pomocą” — skarbiec `DOK_DO_STREFY` daje plik kanałowi `K1_WL_DO_STREF`, nadzorca `strefy_do.c`, VMM `pliki_do.c`, agent `odbior.c` → folder sesji „Z K1”, „Otwórz w…” wpisuje kompozytor strefy `kompozytor/otworz.c` (Firefox bez D-Bus), zmieniona wersja wraca z polem dotyczy — „Zapisać zmiany w oryginale?”; krok 4: pliki upuszczone na
+`test_virtio_dzwiek`, `fuzz_virtio_dzwiek`), `vsock.c` (port 1: kanał sterujący — też „liczniki”, „kto”, linie z liczbami przez `linia.c`; port 2: połączenia przeglądarki z kredytem), `balon.c` (ADR 0044: balon — zgłaszanie wolnych stron, cel od nadzorcy; czyste `strony.c`: `test_balon`, `fuzz_balon`), tabela `K1_URZADZENIA` w `strefa.h`; pamięć gościa: górna granica od nadzorcy (`pamiec_stref.c`), ponad 3 GiB druga część od 4 GiB; `okno.c` okno u ekranu; łącznik (ADR 0043): `lacznik.c` SOCKS5 i DNS (czyste: `test_lacznik`, `fuzz_lacznik`), `polaczenia.c` stany połączeń i gniazda od nadzorcy (fd 7) — cały most (przekaźnik → vsock → łącznik → nadzorca) to
+**Raptor Bridge**: `docs/komponenty/raptor-bridge.md`, test w strefie `scripts/test-most.sh` (`gosc/most.c`, `fuzz_vsock`). Programy w strefie (nasze, statycznie): `agent/` — agent plików (ADR 0052: folder pobranych → port plików vsock 3; `foldery.c` — też katalog domowy przeglądarki i jego widoczne foldery, zapis w miejscu po 0,7 s ciszy, odmowa K1 → zgłoszenie znowu, `test_agent_foldery`; VMM `pliki.c`, nadzorca `strefy_pliki.c`, okienko gui `pobranie.c`, zapis w Pobranych właścicielem `K1_WL_POBRANIA`, test `scripts/test-pobrane.sh`; „Wyślij do” / sesje w „Otwórz za pomocą” — skarbiec `DOK_DO_STREFY` daje plik kanałowi `K1_WL_DO_STREF`, nadzorca `strefy_do.c`, VMM `pliki_do.c`, agent `odbior.c` → folder sesji „Z K1”, „Otwórz w…” wpisuje kompozytor strefy `kompozytor/otworz.c` (Firefox bez D-Bus), zmieniona wersja wraca z polem dotyczy — „Zapisać zmiany w oryginale?”; pliki upuszczone na
 okno — ramka `UPUSC`, agent „upusc X Y …” do kompozytora, który odgrywa upuszczenie `wl_data_offer` — `kompozytor/dane.c`, obiekty
-kompozytora od `0xff000000`; stanowisko `upusc.py`), `gosc/` — `/init` (strefa próbna z trybami złośliwymi; tryb przeglądarki `przegladarka.c`; pamięć strefy `pamiec.c` — zram, kolejność przy braku pamięci, krok 3), `kms.c` wyświetlacz gościa, `kompozytor/` — Wayland bez libwayland (tabela `K1_INTERFEJSY`), `przekaznik/` — SOCKS5 127.0.0.1:1080 → vsock; `gosc/va/` — sterownik VA strefy (0.13.2 krok 4, ADR 0063: `virtio_gpu_drv_video.so` na glibc strefy, reguła w `Makefile`; VA → prośby `k1_filmy` kontekstem filmów, powierzchnia = bufor karty strefy; czyste `h264.c`, `klatki.c`, `sprawdz.c` — `test_va_strefy` przeciw udawanemu K1, `fuzz_va_strefy`). Tabela stref `K1_STREFY` (`k1_uslugi.h`; sesje przeglądarki Ogólna/Bank/Prywatna, kolumna linii menu Start; od 0.10.5 kolumna „okno” — strefa pobierania bez okna: `gosc/pobieranie.c`, curl, łącznik tylko do `K1_HOSTY_POBIERANIA`), nadzorca `strefy.c` (powód końca: `strefy_powod.c`, 0.10.1) + `strefy_balon.c` (pamięć stref, cel balonu, rozdzielacz — zasada w czystym `pamiec_stref.c`; 0.10.1) + `strefy_siec.c` (gniazda dla stref, reguła D3 `k1_siec_dla_strefy`) + `strefy_ust.c` (sesje: pamięta / zapomina, nazwy — w skarbcu, format `sesje.c`; `STREFY_STAN`, `STREFA_NAZWA` do gui, ekranu, Ustawień; 0.10.0 krok 5), ramka `src/ekran/strefy.c` (krok 3: pasek tytułu 40 px `K1_STREFA_TYTUL` nad obrazem + obwódka; od 0.10.7 w kolorach okna K1, kolor sesji w kropce i linii pod paskiem — ADR 0048; powód końca strefy — kod wyjścia VMM → nadzorca `strefa_koniec` → okienko gui „<tytuł> zamknęła się”); obraz przeglądarki `strefy/` + `scripts/zbuduj-strefe.sh`, `scripts/odswiez-strefe.py` |
-| `src/siec/` | `system/siec` | adres od routera: klient DHCP w klatce (`dhcp.c` pakiety, `klient.c` stany i czasy); zegar z internetu (`sntp.c` pakiety, `czas.c` runda i zgodność źródeł, `zegar.c` gniazda; krok 8); gniazdo pakietowe, karty, kabel i ustawienie adresu — nadzorca `siec.c`, `siec_jadro.c`; stan dla ikony i Ustawień — `siec_stan.c`; gniazda UDP do serwerów czasu i zegar — `siec_zegar.c` (0.9.0, ADR 0039); Wi-Fi (0.9.1, ADR 0041): `wifi.c` opisy sieci z powietrza (nazwa do pokazania, zabezpieczenie) → lista, `lista.c` wyniki od nadzorcy w memfd i lista do niego (ze stanem połączenia); krok 2: `eapol.c` ramki EAPOL-Key, `wpa.c` logowanie WPA2 (czyste, `test_wpa`, `fuzz_eapol`), `polacz.c` połączenie, `wybor.c` wybór sieci i kanał Ustawień (fd od `SIEC_USTAWIENIA`), `pamiec.c` + `skarb.c` zapamiętane sieci w skarbcu (fd 4); kryptografia `src/wspolne/k1_sha1.c`, `k1_aes.c`, `k1_wymaz.h` |
-| `src/filmy/` | `system/filmy` | dekoder filmów (0.10.9 krok 2, ADR 0049): `main.c` kanał, okno (memfd z pieczęciami; prośba kopiowana przed sprawdzeniem), prośby; `karta.c` + `karta_h264.c` VA-API (libva + i965 + libdrm statycznie — `scripts/zbuduj-va.sh`, `src/zewnetrzne/va/zrodla.txt`); `testowy.c` szare klatki (tylko na prośbę programu testowego, `TEST_FILMY`); `obce.c` + `obce.txt` (`dlopen` daje i965, funkcje plikowe obcych bibliotek kończą się błędem bez wywołania jądra — `--wrap`); format `src/wspolne/k1_filmy.{h,c}` (tabela `K1_KODEKI`, `k1_filmy_sprawdz`; `test_filmy`, `fuzz_filmy`), komunikaty `k1_kom_filmy.c`; nadzorca `filmy.c` (węzeł render tylko i915, pytanie przy starcie, `filmy_dla_strefy`, pamięć w rozdzielaczu); dekoder strefy = wiersz strefy (`K1_PROFIL_FILMY_<STREFA>`, UID 400 + nr) |
-| `src/posrednik/` | `system/posrednik` | pośrednik grafiki (0.10.9 krok 5, ADR 0049 pkt 7): strona K1 mostu native context — `main.c` kanał, okno i pamięć wspólna (memfd z pieczęciami; strumień kopiowany przed sprawdzeniem), dma-buf bufora dla VMM-a; `prosby.c` prośby (układ virglrenderera, wzór — nie biblioteka; mniej niż on: bez relokacji, płotów i wskaźników gościa); `plot.c` płoty i zawieszenie (koniec kodem 3); `karta.c` (pełne PPGTT, izolacja, softpin, płoty — inaczej „nie obsługuje”: X230); `testowy.c` silnik testowy (`TEST_POSREDNIK`; od kroku 6 „pamięć karty” — memfd od nadzorcy); od kroku 6 konteksty gościa (`POSR_GOSC_KONIEC`) i pośrednik strefy z jej VMM-em przy włączonym przełączniku sesji (`sesje.c` format `K1Z2`, `STREFA_GRAFIKA`/`STREFY_GRAFIKA`, znak na ramce `K1_IK_KARTA`); w strefie nasza Mesa (`scripts/zbuduj-mese.sh`, `src/zewnetrzne/mesa/zrodla.txt`) i `kompozytor/dmabuf.c` (linux-dmabuf v4); format `src/wspolne/k1_posrednik.{h,c}` (tabele `K1_POSR_PROSBY`, `K1_POSR_IOCTLE`, tabela buforów, pamięć strefy `K1_POSR_PAMIEC`; `test_posrednik`, `fuzz_posrednik`), komunikaty `k1_kom_posrednik.c`; nadzorca `posrednik.c` + wspólne z dekoderem filmów `karta.c`; pośrednik strefy = wiersz strefy (`K1_PROFIL_POSREDNIK_<STREFA>`, UID 410 + nr) |
-| `src/dzwiek/` | `system/dzwiek` | usługa dźwięku (0.12.0 krok 1, ADR 0054): jedyny proces z kartą dźwiękową — węzły `pcmC<k>D<u>p` i `controlC<k>` daje jej tylko nadzorca (`dzwiek.c`: sysfs `class/sound`, zdarzenie „sound”, `DZWIEK_BEZ_KARTY` po 5 s); `main.c` kanały i strumienie klientów, mieszanie, stan; `karta.c` ALSA bez alsa-lib (13 numerów ioctl w `KLATKA_DZWIEK`); `kontrolki.c` wyjścia kodeka na 0 dB; `klienci.c` kanały klientów i mieszanie (0.13.5: wydzielone z `main.c`); mikrofon (0.13.5 krok 1, ADR 0065) — `nagrywanie.c` węzeł nagrywania tylko przy słuchaczu, `mikrofon.c` słuchacze (kolumna „słucha” w `K1_DZW_KLIENCI`: Ustawienia sam poziom, strefa tylko z przełącznikiem), czyste `k1_mikrofon.c` (`test_mikrofon`, `fuzz_mikrofon`), znak na pasku pulpitu `src/gui/mikrofon.c`, Ustawienia `mikrofon.c`; typy `DZWIEK_MIKROFON` i `DZWIEK_NAGRANO` na numerach `KOREKTOR_STAN`/`SCENA_STAN` (te chodzą teraz w obie strony); format i klienci `src/wspolne/k1_dzwiek.{h,c}` (tabela `K1_DZW_KLIENCI`: gui, program testowy; krok 3 — strefy; pierścień w memfd — klient podaje tylko liczbę ramek; `test_dzwiek`, `fuzz_dzwiek`), komunikaty `k1_kom_dzwiek.c`; gui `dzwiek.c` (ikona, okienko „Dźwięk” z „Grają teraz”, próba, klawisze głośności, pamięć głośności
+kompozytora od `0xff000000`; stanowisko `upusc.py`), `gosc/` — `/init` (strefa próbna z trybami złośliwymi; tryb przeglądarki `przegladarka.c`; pamięć strefy `pamiec.c` — zram, kolejność przy braku pamięci), `kms.c` wyświetlacz gościa, `kompozytor/` — Wayland bez libwayland (tabela `K1_INTERFEJSY`), `przekaznik/` — SOCKS5 127.0.0.1:1080 → vsock; `gosc/va/` — sterownik VA strefy (ADR 0063: `virtio_gpu_drv_video.so` na glibc strefy, reguła w `Makefile`; VA → prośby `k1_filmy` kontekstem filmów, powierzchnia = bufor karty strefy; czyste `h264.c`, `klatki.c`, `sprawdz.c` — `test_va_strefy` przeciw udawanemu K1, `fuzz_va_strefy`). Tabela stref `K1_STREFY` (`k1_uslugi.h`; sesje przeglądarki Ogólna/Bank/Prywatna, kolumna linii menu Start; kolumna „okno” — strefa pobierania bez okna: `gosc/pobieranie.c`, curl, łącznik tylko do `K1_HOSTY_POBIERANIA`), nadzorca `strefy.c` (powód końca: `strefy_powod.c`) + `strefy_balon.c` (pamięć stref, cel balonu, rozdzielacz — zasada w czystym `pamiec_stref.c`) + `strefy_siec.c` (gniazda dla stref, reguła D3 `k1_siec_dla_strefy`) + `strefy_ust.c` (sesje: pamięta / zapomina, nazwy — w skarbcu, format `sesje.c`; `STREFY_STAN`, `STREFA_NAZWA` do gui, ekranu, Ustawień), ramka `src/ekran/strefy.c` (pasek tytułu 40 px `K1_STREFA_TYTUL` nad obrazem + obwódka; w kolorach okna K1, kolor sesji w kropce i linii pod paskiem — ADR 0048; powód końca strefy — kod wyjścia VMM → nadzorca `strefa_koniec` → okienko gui „<tytuł> zamknęła się”); obraz przeglądarki `strefy/` + `scripts/zbuduj-strefe.sh`, `scripts/odswiez-strefe.py` |
+| `src/siec/` | `system/siec` | adres od routera: klient DHCP w klatce (`dhcp.c` pakiety, `klient.c` stany i czasy); zegar z internetu (`sntp.c` pakiety, `czas.c` runda i zgodność źródeł, `zegar.c` gniazda); gniazdo pakietowe, karty, kabel i ustawienie adresu — nadzorca `siec.c`, `siec_jadro.c`; stan dla ikony i Ustawień — `siec_stan.c`; gniazda UDP do serwerów czasu i zegar — `siec_zegar.c` (ADR 0039); Wi-Fi (ADR 0041): `wifi.c` opisy sieci z powietrza (nazwa do pokazania, zabezpieczenie) → lista, `lista.c` wyniki od nadzorcy w memfd i lista do niego (ze stanem połączenia); `eapol.c` ramki EAPOL-Key, `wpa.c` logowanie WPA2 (czyste, `test_wpa`, `fuzz_eapol`), `polacz.c` połączenie, `wybor.c` wybór sieci i kanał Ustawień (fd od `SIEC_USTAWIENIA`), `pamiec.c` + `skarb.c` zapamiętane sieci w skarbcu (fd 4); kryptografia `src/wspolne/k1_sha1.c`, `k1_aes.c`, `k1_wymaz.h` |
+| `src/filmy/` | `system/filmy` | dekoder filmów (ADR 0049): `main.c` kanał, okno (memfd z pieczęciami; prośba kopiowana przed sprawdzeniem), prośby; `karta.c` + `karta_h264.c` VA-API (libva + i965 + libdrm statycznie — `scripts/zbuduj-va.sh`, `src/zewnetrzne/va/zrodla.txt`); `testowy.c` szare klatki (tylko na prośbę programu testowego, `TEST_FILMY`); `obce.c` + `obce.txt` (`dlopen` daje i965, funkcje plikowe obcych bibliotek kończą się błędem bez wywołania jądra — `--wrap`); format `src/wspolne/k1_filmy.{h,c}` (tabela `K1_KODEKI`, `k1_filmy_sprawdz`; `test_filmy`, `fuzz_filmy`), komunikaty `k1_kom_filmy.c`; nadzorca `filmy.c` (węzeł render tylko i915, pytanie przy starcie, `filmy_dla_strefy`, pamięć w rozdzielaczu); dekoder strefy = wiersz strefy (`K1_PROFIL_FILMY_<STREFA>`, UID 400 + nr) |
+| `src/posrednik/` | `system/posrednik` | pośrednik grafiki (ADR 0049 pkt 7): strona K1 mostu native context — `main.c` kanał, okno i pamięć wspólna (memfd z pieczęciami; strumień kopiowany przed sprawdzeniem), dma-buf bufora dla VMM-a; `prosby.c` prośby (układ virglrenderera, wzór — nie biblioteka; mniej niż on: bez relokacji, płotów i wskaźników gościa); `plot.c` płoty i zawieszenie (koniec kodem 3); `karta.c` (pełne PPGTT, izolacja, softpin, płoty — inaczej „nie obsługuje”: X230); `testowy.c` silnik testowy (`TEST_POSREDNIK`; „pamięć karty” — memfd od nadzorcy); konteksty gościa (`POSR_GOSC_KONIEC`) i pośrednik strefy z jej VMM-em przy włączonym przełączniku sesji (`sesje.c` format `K1Z2`, `STREFA_GRAFIKA`/`STREFY_GRAFIKA`, znak na ramce `K1_IK_KARTA`); w strefie nasza Mesa (`scripts/zbuduj-mese.sh`, `src/zewnetrzne/mesa/zrodla.txt`) i `kompozytor/dmabuf.c` (linux-dmabuf v4); format `src/wspolne/k1_posrednik.{h,c}` (tabele `K1_POSR_PROSBY`, `K1_POSR_IOCTLE`, tabela buforów, pamięć strefy `K1_POSR_PAMIEC`; `test_posrednik`, `fuzz_posrednik`), komunikaty `k1_kom_posrednik.c`; nadzorca `posrednik.c` + wspólne z dekoderem filmów `karta.c`; pośrednik strefy = wiersz strefy (`K1_PROFIL_POSREDNIK_<STREFA>`, UID 410 + nr) |
+| `src/dzwiek/` | `system/dzwiek` | usługa dźwięku (ADR 0054): jedyny proces z kartą dźwiękową — węzły `pcmC<k>D<u>p` i `controlC<k>` daje jej tylko nadzorca (`dzwiek.c`: sysfs `class/sound`, zdarzenie „sound”, `DZWIEK_BEZ_KARTY` po 5 s); `main.c` kanały i strumienie klientów, mieszanie, stan; `karta.c` ALSA bez alsa-lib (13 numerów ioctl w `KLATKA_DZWIEK`); `kontrolki.c` wyjścia kodeka na 0 dB; `klienci.c` kanały klientów i mieszanie; mikrofon (ADR 0065) — `nagrywanie.c` węzeł nagrywania tylko przy słuchaczu, `mikrofon.c` słuchacze (kolumna „słucha” w `K1_DZW_KLIENCI`: Ustawienia sam poziom, strefa tylko z przełącznikiem), czyste `k1_mikrofon.c` (`test_mikrofon`, `fuzz_mikrofon`), znak na pasku pulpitu `src/gui/mikrofon.c`, Ustawienia `mikrofon.c`; typy `DZWIEK_MIKROFON` i `DZWIEK_NAGRANO` na numerach `KOREKTOR_STAN`/`SCENA_STAN` (te chodzą teraz w obie strony); format i klienci `src/wspolne/k1_dzwiek.{h,c}` (tabela `K1_DZW_KLIENCI`: gui, Ustawienia, program testowy, strefy; pierścień w memfd — klient podaje tylko liczbę ramek; `test_dzwiek`, `fuzz_dzwiek`), komunikaty `k1_kom_dzwiek.c`; gui `dzwiek.c` (ikona, okienko „Dźwięk” z „Grają teraz”, próba, klawisze głośności, pamięć głośności
 w skarbcu); wspólny klient `src/przybornik/k1_dzwiek_klient.c` (gui, Ustawienia → Dźwięk); ekran `glosnosc.c` (pigułka
-głośności) i `strefy_dzwiek.c` (głośnik na pasku sesji); 0.12.3 (ADR 0055): tor `k1_dzw_tor.c`, korektor `k1_korektor.c` +
+głośności) i `strefy_dzwiek.c` (głośnik na pasku sesji); tor dźwięku (ADR 0055): tor `k1_dzw_tor.c`, korektor `k1_korektor.c` +
 `dzwiek/korektor.c`, Kons Spatial Audio `k1_przestrzen.c`, `k1_prz_licz.c` + `dzwiek/przestrzen.c` (Ustawienia `przestrzen.c`;
-krok 4: scena do przeciągania `scena.c`, „Własna” — a = wyjście + `K1_DZW_SCENA_WLASNA`, „Posłuchaj” `k1_prz_proba.c`); test QEMU `scripts/test-dzwiek.sh` (karta HDA zapisuje do WAV,
-`testy/qemu/k1dzwiek.py`; od kroku 3 też strefa próbna z tonem) |
-| `src/czytnik/` | `system/czytnik` | pendrive dla Plików: FAT w klatce, tylko odczyt (0.8.0, ADR 0031); nadzorca `pendrive.c` |
-| `src/dekoder/` | `system/dekoder` | jeden obraz (PNG, JPEG, GIF, BMP, WebP) → piksele, jednorazowy proces w klatce (Wuffs; 0.8.0, ADR 0032); plik kawałkami, limity w jednej tabeli `k1_dekoder.h`, dekodery w `K1_DEKODERY` (0.8.2); nadzorca `dekoder.c` (tabela klientów: Pliki, Podgląd), Pliki `obrazy.c`, Podgląd `obraz.c`, ekran `zdjecie.c` (tabela nadawców tapety) |
-| `src/aplikacje/<program>/` | `aplikacje/<program>` | Zegar, Notatki, Ustawienia, Zasoby, Instalator (`instalacja`), Kalkulator, Pliki (0.8.0; 0.11.0 krok 4: `kopia.c` — Ctrl przy puszczeniu kopiuje pliki), Wybór pliku (`wybor`), Podgląd (`podglad`, 0.8.2: zdjęcie w oknie, zdjęcia jednego folderu — ADR 0037; 0.8.5: w ruchu szybko z kopii — `skala.c`, po zatrzymaniu `k1_skaluj`); Ustawienia → Miejsce (`miejsce.c`, 0.8.5: części z tabeli `K1_CZESCI` przez `SKARB_PODZIAL`/`SKARB_CZESC`, tylko liczby); Ustawienia → Aktualizacje (`aktualizacje.c`, 0.10.5 krok 1: wersja, A/B, aktualizacja z pendrive'a — kanał fd 7 `KANAL_AKTUALIZACJI`; okno 720 × 520); Ustawienia → Informacje (`informacje.c`, 0.13.0 krok 4: „Zapisz raport na pendrive” tym samym kanałem; Wygląd i Ekran — `wyglad.c`); Instalator od 0.10.5 tylko instaluje |
-| `src/przybornik/` | (linkowane) | okno aplikacji (`k1_aplikacja`), rysowanie, ikony `K1_IK_*`, tekst, liczby, czas i klawiatura PL, zdjęcie przez dekoder (`k1_dekodowanie`: prośba, kawałki od skarbca, odpowiedź — Pliki i Podgląd), menu pod prawym przyciskiem (`k1_menu`: wygląd i wiersze menu pliku — jedno dla pulpitu i Plików, 0.8.2), przeciąganie (`k1_przeciaganie`: jedna tabela reguł źródło/cel dla Plików, pulpitu i — od 0.11.0 — okna sesji, Ctrl = kopia; okienka pytania w `k1_prz_okienko.c`) i zaznaczanie wielu (`k1_zaznaczenie`, 0.8.2 krok 6), wycinek obrazu i zanikanie krawędzi listy (`k1_wycinek`, 0.11.8 krok 1: przewijana lista menu Start) |
-| `src/wspolne/` | (linkowane) | `k1_uslugi.h` **listy usług i aplikacji**, `k1_komunikat` (32 B), `k1_kanal`, `k1_odbior`, `k1_klatka`, `k1_log`, `k1_skarb_klient`, `k1_memfd`, `k1_indeks` (indeks po kluczu, 0.8.1), `k1_dokument` (foldery, **typy plików `K1_TYPY`** i ich rodziny, wpis pliku) + `k1_nazwy.c` (zasady nazw), `k1_pendrive` (lista folderu z pendrive'a), `k1_dekoder.h` (limity dekodera), `k1_skaluj`, `k1_efi`, `k1_uklad`, `k1_manifest`, `k1_fat32` (drzewo plików K1-EFI, 0.9.0), `k1_wifi` (nazwy sieci, kreski, format wyników szukania; 0.9.1), `k1_nl` (generic netlink — tylko nadzorca i program testowy; 0.9.1), `k1_sha256`, `k1_bajty.h`, `k1_io.h`, `k1_teraz.h` |
-| `src/zewnetrzne/` | (linkowane) | Monocypher (skarbiec), Wuffs (dekoder, 0.8.0), fortify-headers (każdy program) i od 0.10.9 libva + i965 + libdrm (dekoder filmów; tylko sumy źródeł `va/zrodla.txt`, budowa `scripts/zbuduj-va.sh`) — jedyne obce biblioteki w systemie (`docs/ZALEZNOSCI.md`) |
+scena do przeciągania `scena.c`, „Własna” — a = wyjście + `K1_DZW_SCENA_WLASNA`, „Posłuchaj” `k1_prz_proba.c`); test QEMU `scripts/test-dzwiek.sh` (karta HDA zapisuje do WAV,
+`testy/qemu/k1dzwiek.py`; też strefa próbna z tonem) |
+| `src/czytnik/` | `system/czytnik` | pendrive dla Plików: FAT w klatce, tylko odczyt (ADR 0031); nadzorca `pendrive.c` |
+| `src/dekoder/` | `system/dekoder` | jeden obraz (PNG, JPEG, GIF, BMP, WebP) → piksele, jednorazowy proces w klatce (Wuffs, ADR 0032); plik kawałkami, limity w jednej tabeli `k1_dekoder.h`, dekodery w `K1_DEKODERY`; nadzorca `dekoder.c` (tabela klientów: Pliki, Podgląd), Pliki `obrazy.c`, Podgląd `obraz.c`, ekran `zdjecie.c` (tabela nadawców tapety) |
+| `src/aplikacje/<program>/` | `aplikacje/<program>` | Zegar, Notatki, Ustawienia, Zasoby, Instalator (`instalacja`), Kalkulator, Pliki (`kopia.c` — Ctrl przy puszczeniu kopiuje pliki), Wybór pliku (`wybor`), Podgląd (`podglad`: zdjęcie w oknie, zdjęcia jednego folderu — ADR 0037: w ruchu szybko z kopii — `skala.c`, po zatrzymaniu `k1_skaluj`); Ustawienia → Miejsce (`miejsce.c`: części z tabeli `K1_CZESCI` przez `SKARB_PODZIAL`/`SKARB_CZESC`, tylko liczby); Ustawienia → Aktualizacje (`aktualizacje.c`: wersja, A/B, aktualizacja z pendrive'a — kanał fd 7 `KANAL_AKTUALIZACJI`; okno 720 × 520); Ustawienia → Informacje (`informacje.c`: „Zapisz raport na pendrive” tym samym kanałem; Wygląd i Ekran — `wyglad.c`); Instalator tylko instaluje |
+| `src/przybornik/` | (linkowane) | okno aplikacji (`k1_aplikacja`), rysowanie, ikony `K1_IK_*`, tekst, liczby, czas i klawiatura PL, zdjęcie przez dekoder (`k1_dekodowanie`: prośba, kawałki od skarbca, odpowiedź — Pliki i Podgląd), menu pod prawym przyciskiem (`k1_menu`: wygląd i wiersze menu pliku — jedno dla pulpitu i Plików), przeciąganie (`k1_przeciaganie`: jedna tabela reguł źródło/cel dla Plików, pulpitu i — — okna sesji, Ctrl = kopia; okienka pytania w `k1_prz_okienko.c`) i zaznaczanie wielu (`k1_zaznaczenie`), wycinek obrazu i zanikanie krawędzi listy (`k1_wycinek`: przewijana lista menu Start) |
+| `src/wspolne/` | (linkowane) | `k1_uslugi.h` **listy usług i aplikacji**, `k1_komunikat` (32 B), `k1_kanal`, `k1_odbior`, `k1_klatka`, `k1_log`, `k1_skarb_klient`, `k1_memfd`, `k1_indeks` (indeks po kluczu), `k1_dokument` (foldery, **typy plików `K1_TYPY`** i ich rodziny, wpis pliku) + `k1_nazwy.c` (zasady nazw), `k1_pendrive` (lista folderu z pendrive'a), `k1_dekoder.h` (limity dekodera), `k1_skaluj`, `k1_efi`, `k1_uklad`, `k1_manifest`, `k1_fat32` (drzewo plików K1-EFI), `k1_wifi` (nazwy sieci, kreski, format wyników szukania), `k1_nl` (generic netlink — tylko nadzorca i program testowy), `k1_sha256`, `k1_bajty.h`, `k1_io.h`, `k1_teraz.h` |
+| `src/zewnetrzne/` | (linkowane) | Monocypher (skarbiec), Wuffs (dekoder), fortify-headers (każdy program) i libva + i965 + libdrm (dekoder filmów; tylko sumy źródeł `va/zrodla.txt`, budowa `scripts/zbuduj-va.sh`) — jedyne obce biblioteki w systemie (`docs/ZALEZNOSCI.md`) |
 | `narzedzia/` | (host) | czcionki IBM Plex → bitmapy, ekran startowy GRUB-a, podpis, klucz Secure Boot |
-| `jadro/` | `k1.efi`, `bzImage` | `k1.config`, `k1-zamkniete.config`, `k1-odrzucone.txt` + `strefa-odrzucone.txt` (opcje „domyślnie tak”, których świadomie nie chcemy — robot pyta o resztę, `scripts/porownaj-jadro.sh`, ADR 0047), `README.md` (zmiana wersji jądra; robot: `scripts/robot.sh`, `.github/workflows/robot.yml`), `oprogramowanie-kart.txt` (pliki od producentów kart Wi-Fi wbudowane w jądro — jedna tabela z sumami; 0.9.1, ADR 0041) |
+| `jadro/` | `k1.efi`, `bzImage` | `k1.config`, `k1-zamkniete.config`, `k1-odrzucone.txt` + `strefa-odrzucone.txt` (opcje „domyślnie tak”, których świadomie nie chcemy — robot pyta o resztę, `scripts/porownaj-jadro.sh`, ADR 0047), `README.md` (zmiana wersji jądra; robot: `scripts/robot.sh`, `.github/workflows/robot.yml`), `oprogramowanie-kart.txt` (pliki od producentów kart Wi-Fi wbudowane w jądro — jedna tabela z sumami, ADR 0041) |
 | `musl/` | (w każdym programie) | biblioteka C: `wersja.env`, `klucze/`, `latki/`, `README.md` (zmiana wersji, łatki) |
 | `testy/host/`, `testy/system/`, `testy/qemu/` | — | testy na hoście i fuzzing; program testowy w systemie; biblioteka `k1qemu.py` |
 | `scripts/` | — | budowa (`zbuduj*.sh`), testy (`testy.sh`, `test-m*.sh`, `test-pliki.sh`, `test-pendrive.sh`), sprawdzenia (`sprawdz-*.sh`), `wspolne.sh` |
@@ -182,25 +179,25 @@ Każdego pilnuje test. Zmiana któregokolwiek = zmiana architektury → ADR i de
 1. **Nic nie jest jednocześnie zapisywalne i wykonywalne.** Korzeń i `/rdzen` ro, zapis tylko w noexec,
    `vm.memfd_noexec=2`, bez `BINFMT_SCRIPT` (`#!`) i `binfmt_misc`. Dlatego żadnego JIT w świecie natywnym.
 2. **Brak powłoki, terminali i interpreterów:** bez `/bin/sh`, getty, VT, pty/devpts, SysRq. Log tylko
-   jednokierunkowo na port szeregowy — i tylko w testach (`jadro/cmdline`, `k1-test.efi`); wydanie od 0.13.0 krok 4
+   jednokierunkowo na port szeregowy — i tylko w testach (`jadro/cmdline`, `k1-test.efi`); wydanie
    (ADR 0059) ma `console=ttynull` (`jadro/cmdline-wydanie`): log w pamięci nadzorcy, raport na pendrive.
 3. **Jądro tylko przez fragment** `jadro/k1.config` na `allnoconfig`, każda linia z komentarzem. Bez modułów,
-   swapu, hibernacji, io_uring, BPF, userfaultfd, kexec, 32-bit, IPv6 i zapory (ADR 0039: IPv4 od 0.9.0, gniazdo
+   swapu, hibernacji, io_uring, BPF, userfaultfd, kexec, 32-bit, IPv6 i zapory (ADR 0039: tylko IPv4, gniazdo
    sieciowe otwiera tylko nadzorca, jądro nie wysyła ICMP — sysctl w init); lockdown confidentiality,
    Landlock, Yama.
 4. **Programy: statyczne PIE z flagami SPEC §11** (`-Werror`), sprawdzane przez `scripts/sprawdz-binaria.sh`.
-   Od 0.9.0: nasz musl 1.2.5 (`musl/`: suma, podpis PGP, łatki; `scripts/zbuduj-musl.sh` → `build/musl`) i
+   Nasz musl 1.2.5 (`musl/`: suma, podpis PGP, łatki; `scripts/zbuduj-musl.sh` → `build/musl`) i
    `_FORTIFY_SOURCE=3` z fortify-headers (`src/zewnetrzne/fortify-headers`) — przepełnienie = SIGILL (pułapka `ud2`).
    Obca biblioteka tylko z wpisem i uzasadnieniem w `docs/ZALEZNOSCI.md` (np. grafika bez libdrm — ioctl
    z nagłówków UAPI w `build/naglowki`).
-5. **PID 1 nie wychodzi sam z siebie** — błąd krytyczny → `k1_awaria()` (komunikat; od 0.13.0 krok 4, ADR 0059 **ekran
+5. **PID 1 nie wychodzi sam z siebie** — błąd krytyczny → `k1_awaria()` (komunikat; ADR 0059 **ekran
    awarii**: log jądra wyczyszczony, opis po polsku bez polskich liter w `/dev/kmsg`, koniec PID 1 → panika jądra rysuje go
-   — `DRM_PANIC` — do `panic=60`, potem restart; do 0.12.3: 5 s i wyłączenie). Usługa przy błędzie → `k1_koniec()`; awaria
+   — `DRM_PANIC` — do `panic=60`, potem restart). Usługa przy błędzie → `k1_koniec()`; awaria
    usługi nie zatrzymuje systemu.
 6. **Każdy komunikat sprawdzany pole po polu przez odbiorcę** (wersja, typ, długość, zakresy, zarezerwowane = 0),
    z testami i fuzzingiem. Odbiór przez `k1_odbierz_komunikat()`. Kanał od nadzorcy to zawsze fd 3.
-7. **Jeden właściciel zasobu i klatka dla każdego:** tylko `ekran` steruje obrazem (węzeł card karty, DRM master; od
-   0.10.9 krok 2, ADR 0049: węzeł render karty i915 otwiera nadzorca tylko dla dekodera filmów `filmy` i — od kroku 5 —
+7. **Jeden właściciel zasobu i klatka dla każdego:** tylko `ekran` steruje obrazem (węzeł card karty, DRM master;
+   ADR 0049: węzeł render karty i915 otwiera nadzorca tylko dla dekodera filmów `filmy` i
    pośrednika grafiki `posrednik`, każdego jednego na strefę — nigdy dla ekranu, aplikacji ani VMM-a), tylko `wejscie`
    urządzeń wejścia, tylko `skarbiec` partycji K1-DANE; urządzenia otwiera nadzorca i przekazuje deskryptory.
    Klatka (ADR 0007): własny UID, 0 capabilities, NO_NEW_PRIVS, Landlock bez ścieżek, seccomp z białą listą
@@ -242,10 +239,10 @@ Komentarze i commity po angielsku; nazwy w kodzie po polsku, zgodnie ze słownik
    każdy `.c` w katalogu się kompiluje.
 3. Z listy wynika samo: usługa i klatka w nadzorcy, menu i pasek, nazwa okna, Zasoby, obraz, spis w testach.
 4. Ręcznie: ikona `K1_IK_*` w `k1_rysuj.c`, scenariusz w `test-m4.sh`, opis w `docs/komponenty/aplikacje.md`, pojęcia
-   w słowniku. **Opis ekranu** (0.10.2, ADR 0045): przyciski, menu i segmenty przybornika trafiają do opisu same; własne
+   w słowniku. **Opis ekranu** (ADR 0045): przyciski, menu i segmenty przybornika trafiają do opisu same; własne
    elementy (sekcje, kafelki) zgłoś `k1_el(K1_EL_…, "nazwa K1", x, y, w, h, stan)` tam, gdzie je rysujesz — test klika
    `q.klik_w("<tytuł okna>", "<nazwa>")`. Nigdy tekst użytkownika, nazwa pliku ani sesji (wtedy „plik N”, „sesja N”).
-   **Zrzut wzorcowy** (0.10.2 krok 3): `q.wzorzec("<okno>-jasny", "<tytuł>")` i `-ciemny` w `test-wzorce.sh`; liczby, czas,
+   **Zrzut wzorcowy**: `q.wzorzec("<okno>-jasny", "<tytuł>")` i `-ciemny` w `test-wzorce.sh`; liczby, czas,
    wykresy — `k1_el(K1_EL_ZMIENNE, "nazwa K1", …)`; pierwszy przebieg daje obraz „po” — właściciel go ogląda, potem
    `scripts/przyjmij-wzorce.sh` (D3).
 5. Dane spoza okna — kanał w ostatniej kolumnie wiersza (`(KANAL_ZASOBOW)`; nazwy w `src/nadzorca/kanaly.h`, nowy
@@ -253,9 +250,9 @@ Komentarze i commity po angielsku; nazwy w kodzie po polsku, zgodnie ze słownik
 Gotowe części przybornika: `k1_przycisk`, `k1_pole_klawisz`, `k1_menu` (menu pod prawym przyciskiem), `k1_przeciaganie`
 (tabela reguł przeciągania, okienko pytania, karteczka i znak przy kursorze), `k1_zaznaczenie` (wiele zaznaczonych),
 `k1_liczba.h` (też `k1_odmiana`: „1 plik / 3 pliki / 5 plików”), kolory `k1_motyw` / `K1_*` (`k1_grafika.h`).
-Ctrl/Shift przy kliknięciu: `apl.mody` (ekran podaje je w `WSKAZNIK` e, 0.8.2).
+Ctrl/Shift przy kliknięciu: `apl.mody` (ekran podaje je w `WSKAZNIK` e).
 
-**Nowa usługa systemowa** (wzór: `siec`, 0.9.0 krok 6) — jeden wiersz w tabeli (0.9.0 krok 1):
+**Nowa usługa systemowa** (wzór: `siec`) — jeden wiersz w tabeli:
 1. Wiersz w `K1_SYSTEM` (`src/wspolne/k1_uslugi.h`): nazwa, profil, UID, program, nazwa w Zasobach, kiedy startuje
    (`PRZY_STARCIE` — i ponownie po awarii — albo `NA_PROSBE` przez swój moduł), rola przy ekranie (`BRAK`, gdy nie ma
    okna) i kanały od nadzorcy po kolei od fd 3 (u klienta ekranu od fd 4), np. `(KANAL_SIECI)`. Z wiersza wynika:
@@ -301,15 +298,15 @@ Sans/Serif, ikony liniowe; pulpit jak w Windows 11 (pasek na dole, wyśrodkowany
 | aplikacja ze Sklepu | `scripts/test-<aplikacja>.sh` (np. `test-discord.sh`) | **poza kompletem** (decyzja właściciela 2026-12-02): uruchamiasz go, gdy pracujesz nad tą aplikacją; nie w `testy.sh` ani w CI |
 | wszystko | `scripts/testy.sh` | to samo uruchamia CI (z KVM po tyle naraz, ile procesorów — `K1_TESTY_NARAZ`; nigdy wszystkie naraz, decyzja właściciela 2026-11-22) — przed scaleniem: CI na PR-ze (§9) |
 
-- **Po nazwach (0.10.2, ADR 0045):** pulpit i okna K1 — obraz testowy z dyskiem `k1-test-opis` (wzór: `test-m4`, przebieg
+- **Po nazwach (ADR 0045):** pulpit i okna K1 — obraz testowy z dyskiem `k1-test-opis` (wzór: `test-m4`, przebieg
   `pulpit`), `q.klik_w("Menu Start", "Notatki")`, `q.czekaj_na_element(okno, nazwa)`; położenia z logu tylko tam, gdzie
   opisu nie ma (`docs/TESTY.md`). Rola `TEST` i `OPIS_PYTANIE` tylko w ekranie i testach (pilnuje `sprawdz-czytelnosc`).
-- **Zrzuty wzorcowe (0.10.2 krok 3, D3/D4):** `test-wzorce.sh` porównuje okna K1 co do piksela z `testy/wzorce/*.png`
+- **Zrzuty wzorcowe (D3/D4):** `test-wzorce.sh` porównuje okna K1 co do piksela z `testy/wzorce/*.png`
   (`q.wzorzec(...)`, `testy/qemu/k1wzorce.py`); różnica → `build/testy/wzorce/<nazwa>-przed/-po/-roznica.png` (w CI:
   artefakt z logami). **Wzorce zmieniasz tylko po „OK” właściciela** na obrazy „przed / po” (`SendUserFile`), skryptem
   `scripts/przyjmij-wzorce.sh`, osobnym commitem. Zmienne miejsca (czas, liczby, wersja) — `K1_EL_ZMIENNE` w programie.
 - **Bez stałych pauz:** `Maszyna.czekaj`/`czekaj_na` na log, `klik` czeka na potwierdzenie ekranu, `przeciagnij`
-  (wciśnięcie, kilka ruchów, puszczenie), `klik_z("ctrl", x, y)` (QEMU `sendkey ctrl 1500` + klik), `klawisze(("alt", 1), ("tab", 1), …)` (0.10.5 krok 6: klawisze po kolei przez QMP — `sendkey` nie przytrzyma Alt przy kilku Tab),
+  (wciśnięcie, kilka ruchów, puszczenie), `klik_z("ctrl", x, y)` (QEMU `sendkey ctrl 1500` + klik), `klawisze(("alt", 1), ("tab", 1), …)` (klawisze po kolei przez QMP — `sendkey` nie przytrzyma Alt przy kilku Tab),
   `zrzut(nazwa, gdy=…)` na stan ekranu, `cisza(wzór, s)` na „nic się nie dzieje”. Żadnego `time.sleep`.
 - Ekran loguje kursor i lewy przycisk najwyżej 2×/s: podwójne kliknięcie — `Maszyna.dwuklik` (oba kliknięcia
   jednym poleceniem monitora), prawy przycisk — `prawy_klik` (potem czekaj na „menu kontekstowe”).
@@ -326,20 +323,20 @@ Sans/Serif, ikony liniowe; pulpit jak w Windows 11 (pasek na dole, wyśrodkowany
   (`k1-<wersja>-obraz`, przebieg CI) i krótka lista „co kliknąć, co powinno się stać”; właściciel uruchamia go
   z pendrive'a na X230 / IdeaPadzie. Działa na sprzęcie → test w CI omija to zachowanie, z notatką w skrypcie i w
   `docs/TESTY.md` (wzór: dawny `test-przegladarka.sh` bez Entera — przebiegi 95–103 PR-a #119, cały dzień szukania;
-  od 0.10.1 testu przeglądarki w CI nie ma wcale — decyzja właściciela 2026-11-17, niżej §9).
+  testu przeglądarki w CI nie ma wcale — decyzja właściciela 2026-11-17, niżej §9).
 
 **Pułapki, które już wystąpiły:**
-- *Jądro 7.x (0.10.5 krok 7):* nowe nazwy opcji wychodzą w `scripts/porownaj-jadro.sh` jako „ZNIKNĘŁA” + „PYTANIE”
+- *Jądro 7.x:* nowe nazwy opcji wychodzą w `scripts/porownaj-jadro.sh` jako „ZNIKNĘŁA” + „PYTANIE”
   (`PROC_SYSCTL` → `SYSCTL`, `RANDOM_KMALLOC_CACHES` → `KMALLOC_PARTITION_*`, `MEMORY_BALLOON` → `BALLOON`); wybory
   (choice) allnoconfig potrafią się zmienić (TSX „auto”) — wpisuj je wprost; nowe pola UAPI łamią inicjalizację pozycyjną
   struktur (`-Werror`) — inicjuj po nazwach; jądro gościa z `HRTIMER_REARM_DEFERRED` pod emulowanym SVM gubi czas
   (klawisz po minutach) — VMM daje gościowi `highres=off` tylko w emulacji. Ścieżka gniazda monitora QEMU < 108 B: drzewo
   robocze w długim katalogu (scratchpad) psuje wszystkie testy QEMU — trzymaj je pod krótką ścieżką.
-- *Dysk strefy (0.10.0 krok 5):* gość w trybie testowym 5 (`TRYB_DYSK`) jest uczciwy — VMM traktuje jako złośliwe tylko
+- *Dysk strefy:* gość w trybie testowym 5 (`TRYB_DYSK`) jest uczciwy — VMM traktuje jako złośliwe tylko
   tryby 1–4 (`zlosliwy_gosc()`); strefa pamięta tylko z danymi na dysku (test-strefa dodaje K1-DANE),
   a nadzorca daje dysk dopiero po wczytaniu sesji ze skarbca; nazwy sesji to tekst użytkownika — nigdy w logu (menu gui
   loguje „sesja N”); `mke2fs` bez `MKE2FS_CONFIG=/dev/null` bierze cechy z konfiguracji komputera budowy (niepowtarzalnie).
-- *Strefy (0.10.0, ADR 0042 T10):* QEMU 8.2 w TCG udaje AMD SVM z NPT, ale gość **bez stronicowania** (tryb rzeczywisty,
+- *Strefy (ADR 0042 T10):* QEMU 8.2 w TCG udaje AMD SVM z NPT, ale gość **bez stronicowania** (tryb rzeczywisty,
   przełączanie na LA57) widzi złą pamięć — start jądra strefy prosto w trybie 64-bit, CPUID bez LA57, strefa testowa
   z 1 procesorem; QEMU zostawia typ zdarzenia w `exit_int_info`, KVM 6.18 widzi „dostarczanie w toku” przy MMIO tuż po
   przerwaniu (`KVM_INTERNAL_ERROR_DELIVERY_EV`) — VMM ponawia, gość z x2APIC; bez `KVM_SET_CPUID2` gość nie wejdzie w tryb
@@ -348,80 +345,80 @@ Sans/Serif, ikony liniowe; pulpit jak w Windows 11 (pasek na dole, wyśrodkowany
   wykrywa tryby), tablica nie mniejsza niż liczba trybów; `/proc/cmdline` nie istnieje dla procesów K1 (`subset=pid`) —
   tryb testu stref oznacza dysk z numerem seryjnym `k1-test-strefy` (`addr=0x1e`, żeby rdzeń został `/dev/vda`);
   zrzut ekranu ma kursor — piksel do sprawdzenia obok jego czubka; element strefy na pasku przesuwa wyśrodkowany pasek.
-- *Kompozytor strefy na hoście (0.10.1 krok 1):* błąd Firefoksa w strefie da się odtworzyć bez maszyny — Firefox z kopii
+- *Kompozytor strefy na hoście:* błąd Firefoksa w strefie da się odtworzyć bez maszyny — Firefox z kopii
   `build/strefa-przegladarka` w chroot (bind `/dev/null`, `/dev/urandom`…, tmpfs `/run`, `/tmp`, `/home`, `/dev/shm`;
   użytkownik 1000, środowisko jak w `gosc/przegladarka.c`) i kompozytor zbudowany na hoście z ASan: `drm.c` zastąpiony
   wyświetlaczem w pamięci (zrzut PPM), `/dev/input/eventN` — kolejka FIFO, do której skrypt pisze `struct input_event`
   (EV_ABS 0…32767). Tak znaleziono regułę 28 (podgląd karty). Rola powierzchni: ta sama rola drugi raz jest dozwolona.
-  Od 0.10.1 krok 5 gotowe narzędzie: `scripts/stanowisko.sh [scenariusz]` (`testy/stanowisko/`, opis w TESTY.md).
-- *Przewijanie w strefie (0.10.1 krok 5):* GTK kończy gest touchpada przeglądarki tylko ramką z `axis_stop` — i tylko
+  Gotowe narzędzie: `scripts/stanowisko.sh [scenariusz]` (`testy/stanowisko/`, opis w TESTY.md).
+- *Przewijanie w strefie:* GTK kończy gest touchpada przeglądarki tylko ramką z `axis_stop` — i tylko
   z `axis_source` „finger” w tej samej ramce (bez niego bierze koniec za kółko); Firefox (APZ) wysyła każdą ramkę
   niezakończonego gestu do celu z jego początku — bez `axis_stop` po nowej karcie nic się nie przewijało, w żadnej karcie.
   Ramkę palców oznacza VMM (`BTN_TOOL_FINGER`), nie „same części ząbka” — tak wygląda też precyzyjne kółko. QEMU nie
   udaje touchpada ani precyzyjnego kółka: palce w Firefoksie sprawdza stanowisko.
-- *Balon (0.10.1 krok 2):* bez FREE_PAGE_HINT zgłaszanie to kolejka 3; zgłaszane bloki to bufory do zapisu; pamięć
+- *Balon:* bez FREE_PAGE_HINT zgłaszanie to kolejka 3; zgłaszane bloki to bufory do zapisu; pamięć
   wraca przez `fallocate(PUNCH_HOLE)` (nie `MADV_DONTNEED` — memfd współdzielony); gość ponad 3 GiB ma drugą część od
   4 GiB (`gosc_pamiec.dol`) — adres gościa zawsze przez `gp_wsk`. W emulacji (kontener) bezczynny gość bywa budzony
   z dużym opóźnieniem („rcu_sched self-detected stall”) — scenariusze gościa czekają aktywnie, nie śpią.
-- *Rozdzielacz (0.10.1 krok 3):* rządzi balonem każdej strefy z gui, a ze stref programu testowego tylko trybu 10 —
+- *Rozdzielacz:* rządzi balonem każdej strefy z gui, a ze stref programu testowego tylko trybu 10 —
   tryby 0–9 w test-strefa mają balon „testowy” (K1 w teście ma 1 GiB, czyli mniej niż rezerwa 768 MiB: rozdzielacz
   pompowałby balon i pokazywał „Mało pamięci” w środku klikania); okienka gui spoza menu (sesje, „Mało pamięci”) rysuje się
   na panelu menu kontekstowego przez `struct okienko_wlasne` (`kontekst_wlasne`), nie nowym panelem.
-- *Pamięć strefy (0.10.0 krok 3):* gość ma stałą pamięć z wiersza `K1_STREFY` i bez wymiany — przy braku pamięci jego
+- *Pamięć strefy:* gość ma stałą pamięć z wiersza `K1_STREFY` i bez wymiany — przy braku pamięci jego
   jądro zabija największy proces (często przeglądarkę = koniec strefy); dlatego zram w jądrze strefy (`gosc/pamiec.c`,
   nagłówek wymiany piszemy sami — obraz nie ma `mkswap`) i `oom_score_adj`; `/proc/vmstat` ma `oom_kill` tylko z
   `VM_EVENT_COUNTERS` (za EXPERT); katalog domowy przeglądarki to tmpfs — każda „pamięć podręczna na dysku” to pamięć.
   Firefox z obrazu strefy da się uruchomić w kontenerze pod Xvfb (`chroot` w kopię `build/strefa-przegladarka`,
   `GDK_BACKEND=x11`, `MOZ_GTK_TITLEBAR_DECORATION=client` udaje dekoracje Waylanda) — tak sprawdzono S28 (zrzut).
-- *Przewijanie (0.10.0 krok 4):* QEMU `mouse_move 0 0 dz` — dz > 0 to kółko od siebie (`Maszyna.kolko(x, y, w_dol)`
+- *Przewijanie:* QEMU `mouse_move 0 0 dz` — dz > 0 to kółko od siebie (`Maszyna.kolko(x, y, w_dol)`
   odwraca znak sam); QEMU nie udaje touchpada wielodotykowego — touchpad sprawdza właściciel na sprzęcie (log wejścia:
   nazwa i identyfikatory). Touchpad we własnym trybie nie ma `REL_X/REL_Y` — bez `touchpad.c` byłby martwy.
-- *Wyłączanie (0.8.6):* init zatrzymuje najpierw samego nadzorcę (ten zapisuje historię baterii, póki skarbiec działa),
+- *Wyłączanie:* init zatrzymuje najpierw samego nadzorcę (ten zapisuje historię baterii, póki skarbiec działa),
   potem resztę; usługi giną razem z nadzorcą (`PR_SET_PDEATHSIG`), więc nic w usłudze nie może liczyć na sprzątanie.
-- *Wi-Fi (0.9.1):* sysfs jest w K1 tylko do odczytu — przełącznik radia przez `/dev/rfkill` (`RFKILL_OP_CHANGE`), nie
+- *Wi-Fi:* sysfs jest w K1 tylko do odczytu — przełącznik radia przez `/dev/rfkill` (`RFKILL_OP_CHANGE`), nie
   `rfkillN/soft`; typ komunikatu niesie deskryptor zawsze albo nigdy (`k1_komunikat_z_deskryptorem`, inaczej odbiorca go
   odrzuca — stąd osobny `SIEC_WIFI_EAPOL`); klatka, która pisze memfd (np. dla skarbca), potrzebuje `.rozmiar_pliku`
   (inaczej SIGXFSZ = 25); jądro potrafi wpisać swój komunikat w środek wiersza K1 na porcie szeregowym, nawet w środku
   znaku UTF-8 — `k1qemu.py` usuwa je z bajtów przed dekodowaniem, a skrypty w powłoce czytają log przez `log_k1`
-  (`scripts/wspolne.sh`; 0.10.5: `test-m5` padł w CI na „partycja danych [ 2.79] sda: sda1 sda2⏎K1-DANE otwarta”); bez `MAC80211_RC_MINSTREL` (za EXPERT) mac80211 nie rejestruje kart bez własnego doboru prędkości
+  (`scripts/wspolne.sh`; `test-m5` padł w CI na „partycja danych [ 2.79] sda: sda1 sda2⏎K1-DANE otwarta”); bez `MAC80211_RC_MINSTREL` (za EXPERT) mac80211 nie rejestruje kart bez własnego doboru prędkości
   („Failed to select rate control algorithm”: ath9k, rtw88, hwsim); `Maszyna.czekaj(wzor, od=n)` — `n` to liczba
   wcześniejszych dopasowań (`q.ile(wzor)`), nie długość logu; pętla `timeout … until grep KONIEC` mogła skończyć się
-  limitem — przed nowym przebiegiem testu sprawdź `pgrep -af wifi.py|qemu`, inaczej dwa przebiegi mieszają log (0.10.2: to
+  limitem — przed nowym przebiegiem testu sprawdź `pgrep -af wifi.py|qemu`, inaczej dwa przebiegi mieszają log (to
   samo z `test-wzorce` — koniec starego przebiegu zamknął gniazdem monitora maszynę nowego).
-- *Obraz przeglądarki poza rdzeniem (0.10.9 krok 4, 4b):* miejsce A/B 768 MiB (k1.efi 20 MiB + obraz zstd 126 MiB, zapas
+- *Obraz przeglądarki poza rdzeniem:* miejsce A/B 768 MiB (k1.efi 20 MiB + obraz zstd 126 MiB, zapas
   620 MiB); `zbuduj-usb.sh` przerywa z „brakuje N KiB”. Obrazy testów na hoście zostają przy miejscach 128 MiB (format czyta
   każdy rozmiar od 128 MiB do 2 GiB) — nie powiększaj ich: `mcopy` pisze zera całego miejsca. Pendrive 1,6 GB: kopiuj go
   `cp --sparse=always`, `dd … conv=sparse`. Urządzenie blokowe nie ma `st_size` — rozmiar
   przez `lseek(SEEK_END)`. Test w systemie `t_sprzet` liczy deskryptory urządzeń blokowych: nadzorca może trzymać tylko
   obraz strefy `k1-strefa-*` pod dm-verity, do odczytu. Wyłączanie: nadzorca czeka co najmniej obieg kropek (1,5 s) — bez
   tego init kończył ekran, zanim narysował „Wyłączanie” (X230, 2026-11-19).
-- *Nowsze karty Intela (0.10.11 krok 3):* na Alder Lake P, Raptor Lake i Meteor / Arrow Lake i915 zleca pracę tylko przez
+- *Nowsze karty Intela:* na Alder Lake P, Raptor Lake i Meteor / Arrow Lake i915 zleca pracę tylko przez
   GuC — bez pliku GuC w `jadro/oprogramowanie-kart.txt` karta jest „zawieszona” od startu (obraz działa, rysowanie nie);
   Mesa na Meteor / Arrow Lake dodaje do każdego bufora rozszerzenie `SET_PAT` (pośrednik je przyjmuje); pliki sysfs samej
   karty z dwiema częściami (gt0, gt1) dają min / max obu — czytaj `gt/gt0/`. Tabela generacji: `docs/komponenty/jadro.md`.
-- *GRUB i grubenv (0.13.0 krok 3):* zmienne w `menuentry` widać tylko po `export`; funkcje GRUB-a (`function`) działają pod
+- *GRUB i grubenv:* zmienne w `menuentry` widać tylko po `export`; funkcje GRUB-a (`function`) działają pod
   Secure Boot z gcdx64 Ubuntu; nowa zmienna grubenv = wiersz w tabeli `ZMIENNE` (`k1_uklad.c`) i w `host-test_uklad`
   (`grub-editenv`); testy, które sprawdzają grubenv tekstem, widzą też `k1_licznik=` `k1_tryb=`. W teście QEMU start
-  „nieudany” = maszyna bez karty graficznej (`--vga none`, od 0.13.0 krok 5): z KVM obraz zdążał przed `quit`, nawet
+  „nieudany” = maszyna bez karty graficznej (`--vga none`): z KVM obraz zdążał przed `quit`, nawet
   wysłanym przy pierwszym wierszu initramfs (CI 393, 395) — nie wyłączaj „na czas”, odbierz możliwość.
-- *Ekran awarii w QEMU (0.13.0 krok 4):* `DRM_PANIC` rysuje tylko na obrazie, który sterownik już wyświetla — `bochs`
+- *Ekran awarii w QEMU:* `DRM_PANIC` rysuje tylko na obrazie, który sterownik już wyświetla — `bochs`
   (SeaBIOS, `-vga std`) przed ekranem K1 nie ma ustawionego trybu i panika w initramfs zostawia tekst SeaBIOS-u; test
   idzie przez UEFI z `-vga virtio` (obraz z firmware, simpledrm): `uruchom-qemu.sh --uefi --vga virtio` (bez `--iso`).
   Wiersze initramfs i init nie trafiają do logu w pamięci (`logi.c` zaczyna od nadzorcy) — raport ich nie ma. Plik wyniku
   testu nie może pasować do `rm -f $TESTY/<przedrostek>-*` samego skryptu.
-- *Zgoda USB w QEMU (0.13.0 krok 5):* QEMU kieruje `mouse_move` do **najnowszej** myszy — tej, która czeka na zgodę, więc
+- *Zgoda USB w QEMU:* QEMU kieruje `mouse_move` do **najnowszej** myszy — tej, która czeka na zgodę, więc
   „Pozwól” trzeba kliknąć starą: `mouse_set` z numerem z `info mice` (`q.monitor_tekst`, `test-m5.sh`); klawisze `sendkey`
   idą do najnowszej klawiatury (test negatywny „Nie pozwalaj” z tego korzysta). Kopia testowa (konsola na porcie szeregowym)
   nie pokazuje „Ustaw hasło” — tylko z dyskiem-znakiem „k1-test-haslo” (`test-m5`); obraz wydania — zawsze (`test-wydanie`).
-- *Ctrl+Alt+Del w QEMU (0.13.0 krok 6):* `monitor("sendkey ctrl-alt-delete")` — ekran daje go powłoce (ekran
+- *Ctrl+Alt+Del w QEMU:* `monitor("sendkey ctrl-alt-delete")` — ekran daje go powłoce (ekran
   zabezpieczeń, log „Ctrl+Alt+Del: do powłoki”); jego wiersze i pola testy biorą z logu gui „ekran zabezpieczeń: …”, Esc
   zamyka (z formularza — dwa razy). Hasło K1 ustawiają testy tylko tam (Ustawienia → Hasło to sam stan). `test-m4`
   w kontenerze bez KVM: żadnych innych wywołań w trakcie — kontener stoi między nimi, maszyna „gubi” kliknięcia.
-- *TPM w QEMU (0.13.0 krok 2):* swtpm (`swtpm socket --tpm2 --tpmstate dir=… --ctrl type=unixio,path=…`) + `-tpmdev
+- *TPM w QEMU:* swtpm (`swtpm socket --tpm2 --tpmstate dir=… --ctrl type=unixio,path=…`) + `-tpmdev
   emulator` + `-device tpm-tis` — ACPI `MSFT0101`, jądro bez PNP go widzi; numer seryjny dysku virtio ma najwyżej 20 znaków
   („k1-test-tpm-generacja” obcięte pasowało do „k1-test-tpm” — znaki krótkie). `jadro/k1-odrzucone.txt` zmienia tylko
   człowiek — opcję „domyślnie tak”, której nie chcesz, wyłącz wprost we fragmencie (`# CONFIG_X is not set` z komentarzem).
-- *Czas lokalny (0.10.7 krok 5):* `localtime_r`, `mktime`, `strftime` z musl czytają strefę z `/etc/localtime` (`open`) —
+- *Czas lokalny:* `localtime_r`, `mktime`, `strftime` z musl czytają strefę z `/etc/localtime` (`open`) —
   w klatce to kod 159 (Ustawienia → Aktualizacje padały dopiero w widoku „Sprawdzono o …”); czas polski tylko
   `k1_czas_warszawa` (`src/przybornik/k1_czas.h`), pilnuje `sprawdz-czytelnosc` (punkt 12).
 - *Jądro i procesy:* `/proc/cmdline` nie istnieje dla usług (`subset=pid`) — o nośniku czytaj z sysfs;
@@ -437,32 +434,32 @@ Sans/Serif, ikony liniowe; pulpit jak w Windows 11 (pasek na dole, wyśrodkowany
 - *QEMU:* usuń stary log i gniazdo **przed** startem QEMU w tle; q35 ma wbudowany AHCI (`bus=ide.0`);
   `mouse_move`/`sendkey` idą do ostatnio aktywnego urządzenia (z USB — do USB); „przerwanie w trakcie” (monitor `quit` po
   wpisie w logu) w CI z KVM przychodzi za późno — zapis kończy się wcześniej; spowolnij dysk tego przebiegu
-  (`throttling.bps-write`, test-m5f, 0.9.0) i sprawdź, że przerwanie trafiło przed końcem; USB bez PS/2:
+  (`throttling.bps-write`, test-m5f) i sprawdź, że przerwanie trafiło przed końcem; USB bez PS/2:
   `--maszyna ",i8042=off"`. **Wydajności nie widać w TCG** — emulator ignoruje typy pamięci (brak PAT dał na
-  X230 zacinający się pulpit, 0.5.4).
+  X230 zacinający się pulpit).
 - *GRUB i ekran startowy:* `background_image` rysuje się po wypisaniu czegoś (`echo ""`); `set color_normal=
   black/black` **po** `terminal_output gfxterm`; `quiet` wycisza „EFI stub”; w QEMU fazę GRUB-a widać na
   zrzutach dopiero z `sleep` w kopii `grub.cfg` (`mcopy -i obraz@@1M`).
-- *Robot i numery wersji (0.10.5, ADR 0047, S19, S33):* robot i człowiek mogą podbić `VERSION` do tego samego numeru — git
+- *Robot i numery wersji (ADR 0047, S19, S33):* robot i człowiek mogą podbić `VERSION` do tego samego numeru — git
   połączy dwie takie same zmiany bez konfliktu, a CHANGELOG dostanie dwa wpisy; dlatego obie strony sprawdzają `VERSION`
   na `main` tuż przed scaleniem. `k1.yml` na `main` nie anuluje trwającej budowy (kolejka) i taguje tylko `VERSION`, który
   `main` wciąż ma. Zdarzenia `GITHUB_TOKEN` nie uruchamiają workflow — robot woła `k1.yml` przez `workflow_dispatch`.
-- *CI i testy naraz (0.11.1, decyzja właściciela 2026-11-22 — na stałe):* `testy.sh` puszcza testy QEMU po tyle naraz, ile
+- *CI i testy naraz (decyzja właściciela 2026-11-22 — na stałe):* `testy.sh` puszcza testy QEMU po tyle naraz, ile
   procesorów (najdłuższe pierwsze), nigdy wszystkie 14 — inaczej runner (4 procesory, 16 GB) dławi się: strefy w środku
   nie zdążają (losowe „D2”, awarie jądra gościa w `test-most`, #159, #208), a runner pada bez logów (kod 143, brak
   artefaktu, API: 404). Każde czekanie skryptu na linię gościa kończy też koniec jego maszyny (`albo_koniec` w
   `test-most.sh`) — po awarii gościa test ma paść od razu, a nie czekać do limitu kroku. Program testowy patrzy na krótko
   żyjące strefy co 50 ms, nie co kilka sekund.
-- *Okna dialogowe w strefie (0.11.4):* okno wyboru pliku GTK („Zapisz obraz jako…”) ma ok. 1124×859 px — więcej niż okno
+- *Okna dialogowe w strefie:* okno wyboru pliku GTK („Zapisz obraz jako…”) ma ok. 1124×859 px — więcej niż okno
   sesji na laptopie (1366×768: ok. 640 px); kompozytor strefy daje dialogowi większemu niż ekran `configure` z rozmiarem
   ekranu i nie stawia go ponad górną krawędzią. Stanowisko z ekranem laptopa: `K1_EKRAN=1366x640 scripts/stanowisko.sh …`.
-- *Obraz strefy bez skryptów pakietów (0.11.1):* `zbuduj-strefe.sh` rozpakowuje pakiety bez ich skryptów — to, co robią
+- *Obraz strefy bez skryptów pakietów:* `zbuduj-strefe.sh` rozpakowuje pakiety bez ich skryptów — to, co robią
   wyzwalacze Debiana (spis typów plików, `loaders.cache`, `gschemas.compiled`), robimy sami programem z pakietu. Brak
   `gschemas.compiled` kończył Firefoksa („GLib-GIO-ERROR: No GSettings schemas”) przy pierwszym oknie wyboru pliku
   („Zapisz obraz jako…”), a za nim strefę; GTK w strefie — `GSETTINGS_BACKEND=memory` (bez D-Bus). Scenariusz `menu.py`.
-- *Przeglądarka w CI (0.10.0–0.10.1):* test z prawdziwym Firefoksem w strefie (CI z KVM) przez wiele dni padał na
+- *Przeglądarka w CI:* test z prawdziwym Firefoksem w strefie (CI z KVM) przez wiele dni padał na
   zachowaniu Firefoksa (Enter bez skutku, lista podpowiedzi niewidoczna, limity czasu), którego na sprzęcie nie było —
-  od 0.10.1 go nie ma (decyzja właściciela 2026-11-17). Firefox w strefie ocenia sieć po kartach systemu (strefa ich nie
+  go nie ma (decyzja właściciela 2026-11-17). Firefox w strefie ocenia sieć po kartach systemu (strefa ich nie
   ma) — `network.manage-offline-status` wyłączone w `strefy/przegladarka/k1.js`. Pełny Firefox w emulacji zagnieżdżonej
   (kontener bez KVM) nie rysuje okna — do szukania błędów: stanowisko (`scripts/stanowisko.sh`), obraz strefy wprost
   w QEMU z jednorazowym przekaźnikiem albo sonda zamiast Firefoksa w K1 (tak znaleziono zamykanie fd 0 w VMM).
@@ -480,7 +477,7 @@ aktualizacje przez sieć; ADR 0020, 0024, 0025) → **0.11 Pliki ze stref** (ADR
 w `docs/DO_ZROBIENIA.txt` (tu tego nie powtarzamy). ADR-y i zamknięte plany mówią M0…M12 (żywe dokumenty — tylko numery wersji, ADR 0067) — tłumaczenie: tabela w ADR 0035 (M7 = 0.9,
 M8 = 0.10, M9 = 0.11, M5.3 Laptop = PATCH w dowolnej wersji) z poprawką ADR 0053 (M10 = 0.13, M12 = 0.14 — od ADR 0064: 0.15, od ADR 0069: 0.16; „0.12” i „0.13”
 w dokumentach sprzed 2026-11-22 to Bezpieczny start i Audyt, „0.14” sprzed 2026-11-27 — Audyt).
-**Robot a plany (od 0.10.5):** robot wydaje z `main` codziennie — scalony krok planu musi być gotowy dla użytkownika,
+**Robot a plany:** robot wydaje z `main` codziennie — scalony krok planu musi być gotowy dla użytkownika,
 a numer wydania z planu może zająć robot (zasady: `AGENTS.md`, „Robot aktualizacji”; plany, punkt 0 „Robot i wydania”).
 
 **Przepływ plików (ADR 0027):** Pliki K1 to jedyny węzeł; oryginał zawsze w Plikach, strefy dostają kopie;
@@ -500,12 +497,12 @@ Konflikt SPEC z Linuksem → najmniejsza bezpieczna korekta, ADR, dopisek w SPEC
   CI nie testuje (decyzja właściciela 2026-11-17, `docs/TESTY.md`): w raporcie wydania daj właścicielowi listę „co
   sprawdzić w przeglądarce” (DO_ZROBIENIA, punkt 4); jego zgłoszenia odtwarzaj na stanowisku. Pełny `scripts/testy.sh`
   w kontenerze tylko, gdy CI nie działa. Sama dokumentacja — bez testów.
-- **Wersja** (`VERSION`, raz na paczkę; ADR 0035): nowy temat z mapy drogi → MINOR (0.9, 0.10…), kroki planu
+- **Wersja** (`VERSION`, raz na paczkę; ADR 0035): nowy temat z mapy drogi → MINOR (0.10…), kroki planu
   wersji, poprawki i jądro → PATCH, docs/CI → bez zmiany; **robot** (ADR 0047) wydaje sam tylko PATCH z poprawionym jądrem
   i pakietami przeglądarki — MINOR i kroki planów robią ludzie. Przed scaleniem PR-a ze zmianą `VERSION` zaktualizuj gałąź
   z `main` tuż przed scaleniem: robot wydał w tym czasie → Twój numer to następny, wpis CHANGELOG nad wpisem robota; nie
   scalaj, gdy na `main` trwa budowa wydania; przeszkadzający PR robota możesz zamknąć (zrobi nowy jutro); robota wyłącza
-  się na czas dużych prac (Actions → Disable workflow + wpis „Tymczasowe” w DO_ZROBIENIA). Wpis od 0.10.5 ma wiersz
+  się na czas dużych prac (Actions → Disable workflow + wpis „Tymczasowe” w DO_ZROBIENIA). Wpis ma wiersz
   „Opis w K1:” (ADR 0046, `scripts/opisy-wersji.py`, pilnuje `sprawdz-czytelnosc`); wpis
   w `CHANGELOG.md`. `VERSION`, `CHANGELOG.md` i `DO_ZROBIENIA.txt` zmienia ten, kto robi wydanie. CI trwa ok. 25 min
   (budowa ~11, na PR-ze z jądrem z pamięci podręcznej mniej; testy ~12); repo jest publiczne, więc minuty CI są bezpłatne.

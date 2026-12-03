@@ -1,4 +1,4 @@
-/* K1 nadzorca — disks for the installer and the data partition (M5f, ADR 0018).
+/* K1 nadzorca — disks for the installer and the data partition (ADR 0018).
  * Reads sysfs only (`sys` = its mount point; the host test passes a fake tree). */
 #ifndef K1_DYSKI_H
 #define K1_DYSKI_H

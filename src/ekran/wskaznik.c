@@ -1,6 +1,6 @@
 /* K1 ekran — input routing: the pointer (speed, hit testing against the pixels of the surfaces,
  * implicit grab, dragging windows), the keyboard (modifiers, focus, the Super key and Alt+Tab for the shell,
- * arrows as a keyboard-only pointer; Ctrl+Alt+Del and the security screen — zabezpieczenia.c). Split out of main.c in M4.1. */
+ * arrows as a keyboard-only pointer; Ctrl+Alt+Del and the security screen — zabezpieczenia.c). Split out of main.c. */
 #include <string.h>
 
 #include <linux/input-event-codes.h>
@@ -228,7 +228,7 @@ static void klawisz(const struct k1_zdarzenie *z)
             wyslij(s.p[s.fokus].kl, k1_komunikat_nowy(K1_KOM_KLAWISZ, s.p[s.fokus].id, z->kod, z->wartosc, s.mody, 0, 0));
         return;
     }
-    /* The password screen (M5e) takes every key: nothing else is on screen while it runs. */
+    /* The password screen takes every key: nothing else is on screen while it runs. */
     if ((i = logowanie()) >= 0) {
         int j;
         for (j = 0; j < MAKS_POW; j++)

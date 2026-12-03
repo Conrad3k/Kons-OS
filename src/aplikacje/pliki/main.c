@@ -62,7 +62,7 @@ const struct k1_dok_wpis *wpis_tu(uint32_t id)
 
 static const struct k1_dok_wpis *sortowane; /* the entries porownaj compares (qsort takes no context) */
 
-/* Folders first, then by name; the same names in the order of the list (as before 0.8.2: insertion sort). */
+/* Folders first, then by name; the same names in the order of the list (insertion sort: stable). */
 static int porownaj(const void *a, const void *b)
 {
     int x = *(const int *)a, y = *(const int *)b;

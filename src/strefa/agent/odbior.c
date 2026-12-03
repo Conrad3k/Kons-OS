@@ -45,10 +45,6 @@ int odbior_start(const char *z_k1, const char *fifo_)
     return katalog >= 0 ? 0 : -1;
 }
 
-int odbior_katalog(void)
-{
-    return katalog;
-}
 
 static void wynik(uint32_t nr, uint32_t w)
 {

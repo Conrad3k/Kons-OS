@@ -28,12 +28,6 @@
 #define GRAFIKA_NAPIS "Szybka grafika i filmy"
 #define MIKROFON_NAPIS "Mikrofon" /* as on the browser's sessions (przegladarka.c) */
 
-static const char *const zgoda_slowa[] = {
-#define X_SLOWO(n, bit, slowo) [bit] = slowo,
-    K1_ZGODY(X_SLOWO)
-#undef X_SLOWO
-};
-
 static struct {
     int zainstalowana[K1_STREFY_MAKS + 1];
     int32_t mib[K1_STREFY_MAKS + 1];
@@ -112,12 +106,11 @@ static void uklad(int i, struct k1_przycisk p[P_LICZBA])
 /* "Ma dostęp do: internetu, głośników." (the line under "Zajmuje ok. 3 MB.") */
 static void opis(int nr, char *t, size_t n)
 {
-    const struct k1_strefa_opis *z = k1_strefa(nr);
+    const char *slowa[8];
     size_t d = 0;
-    int ile = 0;
-    for (unsigned b = 0; b < sizeof zgoda_slowa / sizeof zgoda_slowa[0] && d < n; b++)
-        if (zgoda_slowa[b] != NULL && (z->zgody >> b & 1u))
-            d += (size_t)snprintf(t + d, n - d, "%s%s", ile++ ? ", " : "Ma dostęp do: ", zgoda_slowa[b]);
+    int ile = k1_zgody_slowa(nr, slowa, 8);
+    for (int i = 0; i < ile && d < n; i++)
+        d += (size_t)snprintf(t + d, n - d, "%s%s", i ? ", " : "Ma dostęp do: ", slowa[i]);
     if (d < n)
         snprintf(t + d, n - d, "%s", ile ? "." : "Ma dostęp tylko do swojego okna.");
 }

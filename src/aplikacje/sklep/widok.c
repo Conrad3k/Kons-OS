@@ -22,12 +22,6 @@
 #define PYT_W 340
 #define PYT_H 204
 
-static const char *const zgoda_slowa[] = {
-#define X_SLOWO(n, bit, slowo) [bit] = slowo,
-    K1_ZGODY(X_SLOWO)
-#undef X_SLOWO
-};
-
 int widok_kafelki(int *nr)
 {
     int n = 0;
@@ -199,9 +193,7 @@ static void szczegoly(struct k1_obraz *o, const struct k1_motyw *m)
     if (z->opis[0])
         k1_tekst(o, K1_CZ_MALA, PRAWA_X, y, z->opis, k1_kolor(m->tekst2, 255), apl.szer - PRAWA_X - 24);
     y += 34;
-    for (unsigned b = 0; b < sizeof zgoda_slowa / sizeof zgoda_slowa[0]; b++)
-        if (zgoda_slowa[b] != NULL && (z->zgody >> b & 1u))
-            zgody[n++] = zgoda_slowa[b];
+    n = k1_zgody_slowa(wybrana, zgody, 7);
     if (n == 0)
         zgody[n++] = "niczego poza swoim oknem";
     y = sekcja(o, m, y, "Ma dostęp do", zgody, n, 1);

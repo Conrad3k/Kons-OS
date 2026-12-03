@@ -51,7 +51,7 @@ void t_okna_ipc(void)
         m3 = memfd(rozmiar, 1), m4 = memfd(rozmiar, 1), m5 = memfd(rozmiar, 1),
         m6 = memfd(rozmiar, 1), ok, ramka, ramka_obcy, ramka_zab;
     if (fd < 0 || obcy < 0 || null < 0 || m1 < 0 || m2 < 0 || m3 < 0 || m4 < 0 || m5 < 0 || m6 < 0) {
-        check(0, "M4: protokół okien", "przygotowanie: %d %d %d %d %d %d %d %d", fd, obcy, null, m1, m2, m3, m4, m5);
+        check(0, "protokół okien", "przygotowanie: %d %d %d %d %d %d %d %d", fd, obcy, null, m1, m2, m3, m4, m5);
         return;
     }
     ok = czekaj_na(fd, K1_KOM_WITAJ, 0, 5000);
@@ -373,7 +373,7 @@ void t_gui_crash(void)
         msleep(100);
     }
     check(zabity && nowy > 0 && nowy != gui && zegar > 0 && find_process("zegar") == zegar,
-          "M4: awaria pulpitu (gui) — wraca sam, okna aplikacji zostają", "gui %ld → %ld, zegar %ld → %ld", gui, nowy,
+          "awaria pulpitu (gui) — wraca sam, okna aplikacji zostają", "gui %ld → %ld, zegar %ld → %ld", gui, nowy,
           zegar, find_process("zegar"));
 }
 
@@ -383,9 +383,9 @@ void t_aplikacja_bez_restartu(void)
     long zegar = find_process("zegar");
     int zabity = zegar > 0 && kill((pid_t)zegar, SIGKILL) == 0;
     msleep(2500);
-    check(zabity && find_process("zegar") == 0, "M4: zamknięta aplikacja nie uruchamia się sama ponownie", "zegar=%ld",
+    check(zabity && find_process("zegar") == 0, "zamknięta aplikacja nie uruchamia się sama ponownie", "zegar=%ld",
           find_process("zegar"));
 }
 
 /* A crash of the screen process must not take the system down (SPEC §7) and ekran must come back
- * (M3), together with its clients (wejscie). */
+ *, together with its clients (wejscie). */

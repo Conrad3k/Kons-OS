@@ -41,7 +41,7 @@ static int kreski, kreski_zalogowane; /* 0.9.1 step 2: the bars of Wi-Fi when co
 static int32_t siec_x_zalogowane; /* the tests find the icon by the log line */
 static int siec_zalogowana = -1;
 
-/* 0.11.5: "Zablokuj" only with a password (0.7.2–0.11.4: "Wyloguj" only when K1 was installed here) */
+/* "Zablokuj" only with a password */
 static void sesja(int haslo)
 {
     if (haslo != zablokuj_mozna)

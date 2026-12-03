@@ -123,10 +123,6 @@ uint16_t k1_nl_u16(const struct nlattr *a)
     return v;
 }
 
-uint8_t k1_nl_u8(const struct nlattr *a)
-{
-    return a != NULL && k1_nl_dl(a) >= 1 ? *(const uint8_t *)k1_nl_dane(a) : 0;
-}
 
 /* One received datagram (n bytes): every message in it. 1 = the request is finished (*wynik set), 0 = more. */
 static int przeczytaj(const char *buf, size_t n, uint32_t seq, k1_nl_odp odp, void *ctx, int *wynik)

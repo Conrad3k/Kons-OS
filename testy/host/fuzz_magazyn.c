@@ -1,4 +1,4 @@
-/* libFuzzer harness for the Blob Vault (src/skarbiec/magazyn.c, M5c; format 2: ADR 0036). What is on the partition
+/* libFuzzer harness for the Blob Vault (src/skarbiec/magazyn.c; format 2: ADR 0036). What is on the partition
  * may come from anyone who had the medium in hand — and without a password such a person even knows the key, so
  * authenticated garbage is possible too. Modes (first input byte % 4; format 1 and its modes are gone since 0.10.0):
  *   0: the input is the raw partition (headers and records) — check + open must never misbehave;

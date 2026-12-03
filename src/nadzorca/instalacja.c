@@ -1,4 +1,4 @@
-/* K1 nadzorca — the installer (M5f, ADR 0018): disk list, starting the writing program, progress. Part of nadzorca (see main.c).
+/* K1 nadzorca — the installer (ADR 0018): disk list, starting the writing program, progress. Part of nadzorca (see main.c).
  * 0.10.5 step 2b (ADR 0046): also its jobs for updates through the network (inst_siec, for aktualizacja.c).
  * Two windows ask for it (0.10.5 step 1, plan T1): Instalator (UID 204) installs on a disk and turns on Secure Boot,
  * Ustawienia → Aktualizacje (UID 202, its own channel) updates K1 on a disk — each only its own job, one job at a time. */

@@ -50,6 +50,5 @@ const void *k1_nl_dane(const struct nlattr *a);
 size_t k1_nl_dl(const struct nlattr *a);
 uint32_t k1_nl_u32(const struct nlattr *a);
 uint16_t k1_nl_u16(const struct nlattr *a);
-uint8_t k1_nl_u8(const struct nlattr *a);
 
 #endif

@@ -77,7 +77,7 @@ int proba(const char *profil)
         proba_bledy++;
         k1_log("K1-PROBA", "[BŁĄD] uruchomienie innego programu: r=%ld errno=%d", r, e);
     }
-    /* No profile opens files since M5d (Notatki keeps its note in skarbiec). */
+    /* No profile opens files (Notatki keeps its note in skarbiec). */
     zablokowane("otwarcie pliku (open)", SYS_open, (long)"/rdzen/init", O_RDONLY, 0, 0, 0);
     zablokowane("otwarcie pliku (openat)", SYS_openat, AT_FDCWD, (long)"/rdzen/jadro/proc/1/status", O_RDONLY, 0, 0);
     zablokowane("otwarcie dysku (openat)", SYS_openat, AT_FDCWD, (long)"/rdzen/jadro/dev/vda", O_RDWR, 0, 0);

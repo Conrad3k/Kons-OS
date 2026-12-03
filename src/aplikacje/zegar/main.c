@@ -1,4 +1,4 @@
-/* K1 Zegar — native application: an analog dial and the time and date for Poland (M4, ADR 0008).
+/* K1 Zegar — native application: an analog dial and the time and date for Poland (ADR 0008).
  * Sandbox: UID 200, seccomp (base + memfd_create, ftruncate), Landlock without any path.
  * Documentation: docs/komponenty/aplikacje.md. */
 #include <math.h>

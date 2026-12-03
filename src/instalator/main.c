@@ -1,10 +1,10 @@
-/* K1 instalator — writes Kons K1 to the disk of this computer (M5f, ADR 0018). No window: the
+/* K1 instalator — writes Kons K1 to the disk of this computer (ADR 0018). No window: the
  * Instalator application asks nadzorca, the owner confirms there, nadzorca starts this program with:
  *   fd 3  channel to nadzorca: INST_ZADANIE in (mode, sector size), INST_ETAP / INST_GOTOWE out
  *   fd 4  the source: the "K1-EFI" partition of the K1 stick we booted from (read only)
  *   fd 5  the target: the whole disk (install) or its "K1-EFI" partition (update — the data partition
  *         is never handed to us, so an update cannot touch the owner's data)
- * First the stick: its slot A (the system: slot manifest, M6a) and its boot files (the manifest of the boot files,
+ * First the stick: its slot A (the system: slot manifest) and its boot files (the manifest of the boot files,
  * 0.9.0, ADR 0038) checked against the release's signed manifests before anything is written.
  * Install: wipe the old tables (first and last MiB), copy the stick's K1-EFI (format 2, k1_uklad.h: boot files and
  * slot A; slot B is not copied, grubenv is written new), read it back and compare, the boot files on the disk checked
@@ -360,7 +360,7 @@ static int skrot(int fd, uint64_t off, uint64_t n, uint8_t out[32], int od, int 
 }
 
 /* A manifest at `man_off` of the source, of `format`: readable and, when this K1 was built with the release key,
- * with a valid signature of that key (M6a, ADR 0021). Checked before anything is written. */
+ * with a valid signature of that key (ADR 0021). Checked before anything is written. */
 static int manifest_zrodla(uint64_t man_off, uint32_t format, struct k1_manifest *m)
 {
     uint8_t man[K1_MANIFEST_BAJTY];

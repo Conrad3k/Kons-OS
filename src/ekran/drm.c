@@ -1,4 +1,4 @@
-/* K1 ekran — KMS part (split out of main.c in M4): output, mode, dumb buffers. Uses the kernel KMS
+/* K1 ekran — KMS part (split out of main.c): output, mode, dumb buffers. Uses the kernel KMS
  * API directly (ioctl on the card the supervisor passed as fd 4) — no libdrm. */
 #include <errno.h>
 #include <string.h>

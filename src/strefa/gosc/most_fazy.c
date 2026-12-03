@@ -4,7 +4,6 @@
  * times (the bridge's throughput and delay go to the description of Raptor Bridge). Counts only in the log. */
 #include <arpa/inet.h>
 #include <errno.h>
-#include <fcntl.h>
 #include <netinet/in.h>
 #include <poll.h>
 #include <stdio.h>
@@ -232,13 +231,7 @@ static int przekaznik(void)
     karta = rozmowy_karta();
     if (karta >= 0)
         argv[1] = "udp";
-    p = fork();
-    if (p == 0) {
-        if (karta >= 0 && (karta == 3 ? fcntl(3, F_SETFD, 0) : dup2(karta, 3) - 3) != 0)
-            _exit(126);
-        execve(PRZEKAZNIK, argv, env);
-        _exit(127);
-    }
+    p = sesja_uruchom(PRZEKAZNIK, argv, env, 0, karta); /* as root here (the test zone), the card on its fd 3 */
     if (karta >= 0)
         close(karta);
     for (i = 0; p > 0 && i < 100; i++) {
