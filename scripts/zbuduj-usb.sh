@@ -178,7 +178,8 @@ python3 -I "$K1_REPO/scripts/opisy-wersji.py" "$K1_REPO/CHANGELOG.md" "$K1_WERSJ
 NOWA_LINIA=; python3 -I "$K1_REPO/scripts/opisy-wersji.py" --nowa-linia "$K1_REPO/CHANGELOG.md" "$K1_WERSJA" && NOWA_LINIA=nowa-linia
 "$WYDANIE" paczka "$ESP" "$PACZKA" || blad "paczka aktualizacji"
 "$WYDANIE" ogloszenie "$PACZKA" "$USB/opisy.txt" "$SOURCE_DATE_EPOCH" "$OGL" "$OGL2" $NOWA_LINIA || blad "ogłoszenie wydania"
-# 0.14.0 step 2a (ADR 0066 pkt 5): the catalog of the Sklep — this release's base image and (step 3, ADR 0070) the layer
+# 0.14.0 step 2a (ADR 0066 pkt 5): the catalog of the Sklep — this release's base image's compatibility (ADR 0073:
+# zbuduj-obraz.sh, the same as in the core) and (step 3, ADR 0070) the layer
 # of every application from the Sklep this release builds (scripts/aplikacje-sklepu.py: its zone's number, the line of
 # k1-sklep-<obraz>.img — scripts/zbuduj-strefe.sh); the images themselves are the release's assets (k1.yml)
 APL_SKLEPU=
@@ -187,7 +188,7 @@ for o in $(python3 -I "$K1_REPO/scripts/aplikacje-sklepu.py" | tr ' ' ':'); do
     APL_SKLEPU="$APL_SKLEPU ${o%%:*} $K1_WYNIK/k1-sklep-${o#*:}.img.linia"
 done
 # shellcheck disable=SC2086 # the pairs "number line" as separate arguments
-"$WYDANIE" sklep "$K1_WERSJA" "$K1_WYNIK/strefa-baza.skrot" "$SOURCE_DATE_EPOCH" "$K1_WYNIK/k1-sklep.bin" $APL_SKLEPU ||
+"$WYDANIE" sklep "$K1_WERSJA" "$K1_WYNIK/strefa-baza.zgodnosc" "$SOURCE_DATE_EPOCH" "$K1_WYNIK/k1-sklep.bin" $APL_SKLEPU ||
     blad "katalog Sklepu"
 fi
 

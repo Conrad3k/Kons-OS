@@ -33,8 +33,11 @@ bazowym), a to, który obraz jest właściwy, mówi **katalog Sklepu** — podpi
 3. **Zwłoka (ADR 0056, D1: A):** obraz, który K1 widzi pierwszy raz, czeka 20 minut (czas serwera); dopiero następny
    katalog, który wciąż go ma, potwierdza go — wtedy „Zainstaluj”. Obraz, którego katalog już nie ma, jest zapominany.
    Co K1 widział, trzyma w pamięci: po restarcie niezainstalowany obraz czeka od nowa.
-4. **Inny obraz bazowy (T6):** skrót bazy w katalogu ≠ skrót bazy tego K1 (`/rdzen/strefy/baza.skrot`) — aplikacja czeka
-   na aktualizację K1 („Potrzebna nowsza wersja K1”).
+4. **Niezgodny obraz bazowy (T6, ADR 0073):** **zgodność bazy** w katalogu ≠ zgodność tego K1 (`/rdzen/strefy/baza.zgodnosc`)
+   — aplikacja czeka na aktualizację K1 („Potrzebna nowsza wersja K1”, „Zainstaluj” wyszarzony). Zgodność liczy
+   `scripts/zgodnosc-bazy.py` z wydania Debiana i nazw pakietów `strefy/baza.txt` (bez wersji): wydania robota jej nie
+   zmieniają, więc starszy K1 instaluje aplikacje z najnowszego katalogu. Do 0.14.3 było tu skrótem obrazu bazowego,
+   który zmieniał się przy każdym wydaniu.
 5. Wpis strefy, która nie jest wierszem `SKLEP` w tym K1 — pominięty (nowa aplikacja przychodzi z wydaniem K1).
 
 ## Instalacja i usuwanie (nadzorca `sklep.c`)

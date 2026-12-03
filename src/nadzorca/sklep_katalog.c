@@ -8,8 +8,10 @@
  *   - when: once after K1 has a network (PO_SIECI s), then every CO_ILE s; when the Sklep window opens and the last check
  *     is older than SWIEZY s; after the waiting of an image (ADR 0056 D1: A — K1_OGL_ZWLOKA after K1 first saw it, a
  *     later catalog that still names it confirms it for "Zainstaluj"; the times are the server's);
- *   - an entry for a zone that is not a row with zrodlo SKLEP in this K1 is skipped; an image built for another base image
- *     (T6: the catalog's base hash against /rdzen/strefy/baza.skrot) waits for an update of K1 (INNA_BAZA).
+ *   - an entry for a zone that is not a row with zrodlo SKLEP in this K1 is skipped; an image built for an incompatible base
+ *     image (T6, since ADR 0073 the base's compatibility — Debian's release and the base's package names, not the image's
+ *     root hash, which changes with every release: the catalog's against /rdzen/strefy/baza.zgodnosc) waits for an update
+ *     of K1 (INNA_BAZA).
  * The test image checks by itself only with the disk "k1-test-sklep" (scripts/test-sklep.sh: the test server; the zone in
  * test mode, a developer build takes the catalog unsigned; a check every CO_ILE_TEST s). What K1 saw is kept in memory:
  * after a restart an image that is not installed yet (or a new image of an installed application — step 2b, the update
@@ -33,7 +35,7 @@
 #define LIMIT_S (10.0 * 60)
 #define PONOW (10.0 * 60)          /* a check that failed: the next one */
 #define ZNAK_TESTU "k1-test-sklep"
-#define BAZA "/rdzen/strefy/baza.skrot"
+#define BAZA "/rdzen/strefy/baza.zgodnosc" /* ADR 0073: scripts/zgodnosc-bazy.py */
 
 struct sklep_apl sklep_apl[K1_STREFY_MAKS + 1];
 int sklep_katalog_stan = K1_SKLEP_KAT_NIE_MA;
@@ -46,7 +48,7 @@ static uint64_t kat_czas;          /* the server's time it came with */
 static struct k1_sklep_zwloka zw[K1_STREFY_MAKS + 1];
 static int praca, wynik_mem = -1, gniazdo = -1;
 static double praca_od, nastepne = -1, siec_od = -1, potwierdz = -1;
-static char baza[65];              /* this K1's base image's root hash ("": none read) */
+static char baza[65];              /* this K1's base image's compatibility hash ("": none read) */
 
 static void zamknij(int *fd)
 {

@@ -413,23 +413,27 @@ class Maszyna:
                 okna[-1]["elementy"].append(e)
         return okna
 
-    def element(self, okno, nazwa=None, rodzaj=None):
-        """The topmost element `nazwa` (kind `rodzaj`, any when None) of the window or panel named `okno` — or that window
-        itself when `nazwa` is None; None when the newest description has none."""
+    NIEDOSTEPNY = 2  # K1_EL_NIEDOSTEPNY (k1_opis.h): muted — a click does nothing
+
+    def element(self, okno, nazwa=None, rodzaj=None, dostepny=False):
+        """The topmost element `nazwa` (kind `rodzaj`, any when None; with `dostepny` only one that is not muted) of the
+        window or panel named `okno` — or that window itself when `nazwa` is None; None when the newest description has
+        none."""
         for o in reversed(self.ekran()):
             if o["nazwa"] != okno:
                 continue
             if nazwa is None:
                 return o
             for e in o["elementy"]:
-                if e["nazwa"] == nazwa and (rodzaj is None or e["rodzaj"] == rodzaj):
+                if e["nazwa"] == nazwa and (rodzaj is None or e["rodzaj"] == rodzaj) and \
+                        not (dostepny and e["stan"] & self.NIEDOSTEPNY):
                     return e
         return None
 
-    def czekaj_na_element(self, okno, nazwa=None, rodzaj=None, czas=30):
+    def czekaj_na_element(self, okno, nazwa=None, rodzaj=None, czas=30, dostepny=False):
         """The element as soon as the description has it; None after `czas` s."""
         wynik = []
-        self.czekaj_na(lambda: wynik.append(self.element(okno, nazwa, rodzaj)) or wynik[-1] is not None, czas)
+        self.czekaj_na(lambda: wynik.append(self.element(okno, nazwa, rodzaj, dostepny)) or wynik[-1] is not None, czas)
         return wynik[-1] if wynik else None
 
     @staticmethod
@@ -458,12 +462,12 @@ class Maszyna:
         return self.element(okno, nazwa, rodzaj)
 
     def klik_w(self, okno, nazwa, rodzaj=None, czas=30):
-        """A click in the middle of element `nazwa` of window or panel `okno` (waits for it; a list that scrolls is
-        scrolled to it); the element or None."""
+        """A click in the middle of element `nazwa` of window or panel `okno` (waits for it, and for it not to be muted —
+        the Sklep's "Zainstaluj" while the image waits; a list that scrolls is scrolled to it); the element or None."""
         e = None
         if okno in self.PRZEWIJANE and self.czekaj_na_element(okno, czas=czas) is not None:
             e = self.czekaj_na_element(okno, nazwa, rodzaj, czas=3) or self.przewin_do(okno, nazwa, rodzaj)
-        e = e or self.czekaj_na_element(okno, nazwa, rodzaj, czas)
+        e = e or self.czekaj_na_element(okno, nazwa, rodzaj, czas, dostepny=True)  # 0.14.5: a muted button waits
         if e is None:
             print(f"  [uwaga] brak elementu „{nazwa}” w „{okno}” w opisie ekranu", flush=True)
             return None

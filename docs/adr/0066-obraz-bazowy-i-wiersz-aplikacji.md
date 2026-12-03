@@ -130,7 +130,8 @@ razy, a pamięć K1 liczy się do klatki strefy, która czytała pierwsza.
      „widziane” przyjdzie z aktualizacjami obrazów, krok 2b). Nadzorca czyta tylko katalog przyjęty przez program
      zapisujący, tym samym parserem (fuzzing). Sprawdza: 60 s po sieci i co 6 h, przy otwarciu okna (gdy ostatnio ponad
      10 min temu), po zwłoce; po nieudanym — za 10 min.
-   - **T6: zgodność z obrazem bazowym** — w katalogu skrót główny bazy, do której zbudowano obrazy; inny niż baza tego K1
+   - **T6: zgodność z obrazem bazowym** [korekta: ADR 0073 — zamiast skrótu bazy jej **zgodność** (Debian 13 i nazwy
+     pakietów bazy); skrót zmieniał się przy każdym wydaniu] — w katalogu skrót główny bazy, do której zbudowano obrazy; inny niż baza tego K1
      (`/rdzen/strefy/baza.skrot`) — aplikacja czeka na aktualizację K1 („Potrzebna nowsza wersja K1”). Bez nowych numerów:
      skrót jednoznacznie nazywa bazę.
    - **Zainstalowane po starcie:** nadzorca czyta raz ze skarbca linię każdej aplikacji ze Sklepu (spis, kanałem obrazu)

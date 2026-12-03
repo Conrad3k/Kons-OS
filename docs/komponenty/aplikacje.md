@@ -374,11 +374,14 @@ najdłuższa x ms, ostra y ms”.
 ### Sklep
 (0.14.0 krok 2a, ADR 0066 pkt 5, `src/aplikacje/sklep/`, UID 209, profil 26) — **aplikacje ze Sklepu**: obce aplikacje,
 każda w swojej strefie (Discord od kroku 3). Okno 720 × 520, wygląd: szkic B „Kafelki” (decyzja właściciela D2,
-`docs/WYGLAD.md`): z lewej tytuł „Sklep” i kafelki aplikacji (ikona w kolorze aplikacji, nazwa, rozmiar obrazu), z prawej
-szczegóły wybranej — ikona, nazwa, „ok. N MB na dysku”, co można teraz zrobić (**„Zainstaluj”**; „Do instalacji za N min”
-— zwłoka nowego obrazu; „Potrzebna nowsza wersja K1”; „Pobieram… N %” z paskiem; **„Otwórz”** i **„Usuń”**; „Usuwam…”),
-co poszło źle (brak miejsca, pobieranie, uszkodzony obraz), opis, „Ma dostęp do” (słowa z tabeli `K1_ZGODY` — tylko zgody
-z wiersza aplikacji w K1), „Nie ma dostępu do”, „Pamięć na start”, „Po zamknięciu”. Pod kafelkami — stan katalogu
+`docs/WYGLAD.md`), prawa strona od 0.14.4 według szkicu A „dwa panele” (wybór właściciela 2026-12-03, ADR 0073): z lewej
+tytuł „Sklep” i kafelki aplikacji (ikona w kolorze aplikacji, nazwa, stan jednym słowem), z prawej szczegóły wybranej —
+ikona, nazwa, wiersz z menu Start, **przycisk zawsze w tym samym miejscu** (**„Zainstaluj”** — wyszarzony, gdy obraz czeka
+albo potrzebny nowszy K1; pasek „Pobieram… N %”; **„Otwórz”** i **„Usuń”**; „Usuwam…”) i pod nim jeden wiersz: ile się
+pobierze („Teraz N MB, przy pierwszym otwarciu ok. M MB”), dlaczego czekać („Gotowa za N min…”, „Potrzebna nowsza wersja
+K1…”), gdzie jest zainstalowana aplikacja albo co poszło źle (brak miejsca, pobieranie, uszkodzony obraz); dalej cały opis
+(zawijany) i w dwóch kolumnach „Ma dostęp do” (słowa z tabeli `K1_ZGODY` — tylko zgody z wiersza
+aplikacji w K1), „Nie ma dostępu do”, „Po zamknięciu”, „Pamięć na start”. Pod kafelkami — stan katalogu
 („Sprawdzam Sklep…”, „Brak internetu” (decyzja właściciela 2026-12-02), „Nie udało się sprawdzić Sklepu.”). **„Usuń”** pyta
 „Usunąć aplikację …?” z polem **„Usuń też dane aplikacji”** (logowanie i ustawienia — dysk strefy w skarbcu), domyślnie
 odznaczonym (D3: A — po ponownej instalacji jesteś dalej zalogowany); Esc albo kliknięcie obok = Anuluj. Pierwsza aplikacja

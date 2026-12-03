@@ -118,7 +118,7 @@ architekturę.)
 
 3. KROKI
 --------
-KROK 1: Mapa granic zaufania; niezmienniki pod testami; rejestr ustaleń   L · D1, T1, T2 · ADR 0079
+KROK 1: Mapa granic zaufania; niezmienniki pod testami; rejestr ustaleń   L · D1, T1, T2 · ADR 0080
   a. Rejestr ustaleń (T1): nowy `AUDYT.md` (w docs) — tabela „A<numer> | część | ustalenie | waga | dowód | stan | termin”,
      nad nią zasady (co jest ustaleniem, wagi jak w RYZYKA, kiedy wiersz trafia do repo — D1). RYZYKA zostają rejestrem
      znanych ograniczeń; AUDYT — tym, co audyt znalazł i co z tym zrobiono; wiersz rejestru może odsyłać do R<nr>.
@@ -139,7 +139,7 @@ KROK 1: Mapa granic zaufania; niezmienniki pod testami; rejestr ustaleń   L · 
      i limity cgroup (pamięć, procesy, rozmiar pliku).
   e. Testy: `test-m1` (nowe testy w systemie), `make testy-host`, sprawdzenie tabeli w testach czytelności; pełny komplet
      w CI.
-  Dokumenty: ADR 0079, `AUDYT.md` (w docs) (nowy), TESTY (niezmiennik → test), SLOWNIK (rejestr ustaleń, granica zaufania —
+  Dokumenty: ADR 0080, `AUDYT.md` (w docs) (nowy), TESTY (niezmiennik → test), SLOWNIK (rejestr ustaleń, granica zaufania —
   jeśli brak), AGENTS.md (ustalenie audytu = wiersz rejestru, zasada D1), skill kons-dev (§7, §10).
 
 KROK 2: Analiza statyczna, pokrycie fuzzingu, nocny fuzzing                L · D2, T3, T4
@@ -187,7 +187,7 @@ KROK 3: Próby ucieczki: klatki, strefy, sieć, nośniki, aktualizacje        L 
      całego kompletu w CI zapisany (zasada 2026-11-22: po tyle naraz, ile procesorów).
   Dokumenty: TESTY (katalog prób), AUDYT (wyniki), RYZYKA (przy próbach, które coś zmieniły), komponenty dotkniętych usług.
 
-KROK 4: Przegląd ryzyk i zgłoszeń; naprawy małe; propozycja serii audytów   L · D3–D5, T7 · ADR 0080
+KROK 4: Przegląd ryzyk i zgłoszeń; naprawy małe; propozycja serii audytów   L · D3–D5, T7 · ADR 0081
   a. Przegląd: każdy wiersz `docs/RYZYKA.md` z terminem „0.16” (Z KODU: 35 wierszy) i każde zgłoszenie „bezpieczeństwo”
      (#231 jądro, #232 VMM i łącznik, #233 poprawki Firefoksa, #234 nadzorca jako root, #237 obcy kod obok K1, #238 sieć)
      oraz punkty z DO_ZROBIENIA („0.16 Audyt”) dostają decyzję (T7): **teraz** (mała zmiana, ten krok), **następny audyt**
@@ -205,7 +205,7 @@ KROK 4: Przegląd ryzyk i zgłoszeń; naprawy małe; propozycja serii audytów  
      przegląd kogoś spoza projektu, jeśli właściciel zechce) i warunek 1.0 (ADR 0068 pkt 2) — do decyzji właściciela;
      zapis w `docs/DO_ZROBIENIA.txt` (mapa drogi).
   e. Testy: każda naprawa z testem, który bez niej pada; test-m1, skrypty zmienianej części, pełny komplet w CI.
-  Dokumenty: ADR 0080, RYZYKA (każdy przejrzany wiersz: nowy termin albo „zaakceptowane”), AUDYT, DO_ZROBIENIA (mapa
+  Dokumenty: ADR 0081, RYZYKA (każdy przejrzany wiersz: nowy termin albo „zaakceptowane”), AUDYT, DO_ZROBIENIA (mapa
   drogi z propozycją serii, „0.16 Audyt” → „Następne audyty”), zgłoszenia na GitHubie (komentarz z decyzją, zamknięcie
   tych naprawionych).
 
