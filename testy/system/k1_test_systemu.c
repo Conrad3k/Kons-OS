@@ -1,13 +1,13 @@
 /* K1 — in-system test (only in the TEST image, /rdzen/system/test-systemu, started by nadzorca).
  *
- * Runs inside the booted K1, checks the properties M1–M3 promise and — above all — that the
+ * Runs inside the booted K1, checks the properties of the system and — above all — that the
  * things that must NOT work do not work (SPEC §2.5). Prints one line per check on the serial
  * console and a summary line parsed by scripts/test-m1.sh:
  *     K1-TEST: WYNIK: OK (n/n)       or      K1-TEST: WYNIK: BŁĄD (k z n)
  * Exits 0/1; nadzorca ends with that code and init powers the machine off.
  *
  * Runs as root with all capabilities, unsandboxed, with fd 3 = test channel to nadzorca
- * (k1_komunikat TEST_POLACZ / TEST_PROBA). Service isolation (M3) is checked from outside
+ * (k1_komunikat TEST_POLACZ / TEST_PROBA). Service isolation is checked from outside
  * (/proc/<pid>/status, cgroups, descriptors) and from inside: with `--proba <profile>` this
  * program is started by nadzorca in the sandbox of that service and tries forbidden things. */
 #include "k1_test.h"
@@ -41,7 +41,7 @@ int main(int argc, char **argv)
             pause();
     if (tryb_wifi()) /* 0.9.1: simulated Wi-Fi cards — the test access points of scripts/test-wifi.sh, not the checks */
         return t_wifi_punkty_dostepu();
-    k1_log(TAG, "start testów M1–M5a (pid %d)", (int)getpid());
+    k1_log(TAG, "start testów (pid %d)", (int)getpid());
     t_parent();
     t_root_layout();
     t_readonly();

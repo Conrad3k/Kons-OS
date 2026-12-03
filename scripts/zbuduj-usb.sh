@@ -1,5 +1,5 @@
 #!/bin/sh
-# Składa obraz K1 na pendrive z miejscem na dane (M5d, ADR 0016; A/B od 0.7.0, ADR 0022):
+# Składa obraz K1 na pendrive z miejscem na dane (ADR 0016; A/B od 0.7.0, ADR 0022):
 #   build/wynik/k1-<wersja>-usb.img (+ .img.xz do pobrania; z --test: k1-<wersja>-test-usb.img z k1-test.efi — testy)
 # GPT:  1. „K1-EFI”  (FAT32, 1600 MiB — do 0.10.9 krok 4 280 MiB; format 2 — src/wspolne/k1_uklad.h): shim + GRUB (z Ubuntu),
 #          MokManager, grub.cfg, grubenv, dwa miejsca na system: /k1/a.img (k1.efi tej wersji i za nim obraz strefy
@@ -65,7 +65,7 @@ truncate -s ${SLOT_MIB}M "$USB/b.img" # slot B: empty until the first update
 # Tryb ratunkowy (0.13.0 krok 3, ADR 0058): Esc w ciągu 1 s albo dwa starty potwierdzonego miejsca bez pulpitu
 # (k1_licznik: 1, 2 — K1 zeruje go, gdy pokaże pulpit) → menu: K1, tryb ratunkowy (k1_tryb=r — ten sam k1.efi, nadzorca
 # uruchamia tylko ekran ratunkowy), poprzednia wersja (drugie miejsce jako próba). Menu na konsoli firmware (ASCII).
-# M5f: everything from the partition GRUB itself was loaded from — with K1 on the disk and a K1 stick
+# Everything from the partition GRUB itself was loaded from — with K1 on the disk and a K1 stick
 # plugged in, its search by /.disk/info may find the other one first.
 regexp --set=1:k1_dysk '^\(([^)]+)\)' "\$cmdpath"
 if [ -n "\$k1_dysk" -a -e "(\$k1_dysk)/k1/a.img" ]; then set root=\$k1_dysk; fi

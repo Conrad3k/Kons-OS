@@ -1,4 +1,4 @@
-/* K1 — sealed memfd for handing data between services (M5d). See k1_memfd.h. */
+/* K1 — sealed memfd for handing data between services. See k1_memfd.h. */
 #include "k1_memfd.h"
 
 #include <errno.h>

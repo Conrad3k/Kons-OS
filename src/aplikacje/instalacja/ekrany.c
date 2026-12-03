@@ -125,8 +125,8 @@ static void rysuj_liste(struct k1_obraz *o, const struct k1_motyw *m)
     else
         rysuj_dyski(o, m);
     karta(o, m);
-    /* 0.8.5 step 4: also without a system to copy — K1 started from the disk it was installed on is where Secure
-     * Boot is turned on (until 0.8.3 the link was drawn only next to the disks; the owner's X230 showed none) */
+    /* Also without a system to copy — K1 started from the disk it was installed on is where Secure Boot is turned
+     * on, and that K1 lists no disk to install to */
     if (sb >= 0)
         k1_tekst(o, K1_CZ_TEKST, LEWO, przyciski_y() + 23, SB_LINK, k1_kolor(hover == 12 ? m->akcent : m->akcent_tekst, 255),
                  0);

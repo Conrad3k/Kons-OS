@@ -51,10 +51,6 @@ int nagr_kanaly(void)
     return kanaly;
 }
 
-unsigned long nagr_przepelnienia(void)
-{
-    return przepelnienia;
-}
 
 int nagr_przyjmij(int fd, int nr, int urzadzenie)
 {

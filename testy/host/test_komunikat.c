@@ -169,7 +169,7 @@ static void od_ekranu(void)
     EXPECT(zle(K(K1_KOM_OKNO, 7, 0, K1_OKNO_AKTYWNE, 0, 0, 0), K1_KIER_OD_EKRANU));
     EXPECT(ok(K(K1_KOM_USTAWIENIE, 0, K1_UST_SEKUNDY, 0, 0, 0, 0), K1_KIER_OD_EKRANU));
     EXPECT(zle(K(K1_KOM_USTAWIENIE, 0, K1_UST_SEKUNDY, 0, 0, 0, 0), K1_KIER_DO_NADZORCY));
-    /* M4.1: screen modes */
+    /* Screen modes */
     EXPECT(ok(K(K1_KOM_USTAWIENIE, 0, K1_UST_ROZDZIELCZOSC, 1, 0, 0, 0), K1_KIER_OD_EKRANU));
     EXPECT(ok(K(K1_KOM_USTAWIENIE, 0, K1_UST_ROZDZIELCZOSC, K1_TRYBY_MAKS, 0, 0, 0), K1_KIER_OD_EKRANU));
     EXPECT(zle(K(K1_KOM_USTAWIENIE, 0, K1_UST_ROZDZIELCZOSC, 0, 0, 0, 0), K1_KIER_OD_EKRANU));
@@ -186,7 +186,7 @@ static void od_ekranu(void)
     EXPECT(zle(K(K1_KOM_TRYB, 1, 1920, 1080, 60, 0, 0), K1_KIER_DO_EKRANU));
 }
 
-/* M4.1: nadzorca → Zasoby */
+/* Nadzorca → Zasoby */
 static void zasoby(void)
 {
     EXPECT(ok(K(K1_KOM_ZASOBY_SYSTEM, 0, 125, 300, 2048, 4, 3600), K1_KIER_OD_NADZORCY));
@@ -207,7 +207,7 @@ static void zasoby(void)
     EXPECT(zle(K(K1_KOM_ZASOBY_USLUGA, K1_PROFIL_EKRAN, 52, 1, 2, 0, 0), K1_KIER_OD_NADZORCY));
     EXPECT(zle(K(K1_KOM_ZASOBY_USLUGA, K1_PROFIL_EKRAN, 52, 1, 1, 0, 9), K1_KIER_OD_NADZORCY));
     EXPECT(!k1_komunikat_z_deskryptorem(K1_KOM_ZASOBY_SYSTEM, K1_KIER_OD_NADZORCY));
-    /* installer (M5f): window ↔ nadzorca, writing program ↔ nadzorca */
+    /* installer: window ↔ nadzorca, writing program ↔ nadzorca */
     EXPECT(ok(K(K1_KOM_INST_DYSKI, 0, 0, 0, 0, 0, 0), K1_KIER_DO_NADZORCY));
     EXPECT(zle(K(K1_KOM_INST_DYSKI, 0, 0, 0, 0, 0, 0), K1_KIER_OD_NADZORCY));
     EXPECT(ok(K(K1_KOM_INST_START, 1, K1_INST_INSTALUJ, 0, 0, 0, 0), K1_KIER_DO_NADZORCY));
@@ -400,7 +400,7 @@ static void zasoby(void)
     EXPECT(zle(K(K1_KOM_BATERIA_HIST, 0, 30, (int32_t)0xffffff10, -1, -1, -1), K1_KIER_DO_NADZORCY));
 }
 
-/* skarbiec (M5d): control from nadzorca, requests from clients, replies */
+/* skarbiec: control from nadzorca, requests from clients, replies */
 static void skarbiec(void)
 {
     EXPECT(ok(K(K1_KOM_SKARB_KLIENT, 0, K1_PROFIL_EKRAN, K1_UID_EKRAN, 0, 0, 0), K1_KIER_STEROWANIE));
@@ -433,7 +433,7 @@ static void skarbiec(void)
     EXPECT(zle(K(K1_KOM_SKARB_WYNIK, 2, K1_KOM_SKARB_CZYTAJ, -9, 0, 0, 0), K1_KIER_OD_SKARBCA));
     EXPECT(zle(K(K1_KOM_SKARB_WYNIK, 2, K1_KOM_SKARB_DANE, 0, 0, 0, 0), K1_KIER_OD_SKARBCA));   /* request type */
     EXPECT(zle(K(K1_KOM_SKARB_WYNIK, 2, K1_KOM_SKARB_CZYTAJ, 0, 3, 0, 0), K1_KIER_OD_SKARBCA));  /* mode */
-    /* M5e: password */
+    /* Password */
     EXPECT(ok(K(K1_KOM_SKARB_WYNIK, 1, K1_KOM_SKARB_ODBLOKUJ, -1, K1_SKARB_ZABLOKOWANY, 1, 20), K1_KIER_OD_SKARBCA));
     EXPECT(ok(K(K1_KOM_SKARB_WYNIK, 1, K1_KOM_SKARB_ODBLOKUJ, -1, 2, 3, 0), K1_KIER_OD_SKARBCA));       /* d: USB */
     EXPECT(zle(K(K1_KOM_SKARB_WYNIK, 1, K1_KOM_SKARB_ODBLOKUJ, -1, 2, 4, 0), K1_KIER_OD_SKARBCA));      /* d */

@@ -1,4 +1,4 @@
-/* K1 — a verified image: dm-verity over a read-only loop device (M6b, ADR 0021; 0.10.9 step 4, ADR 0050).
+/* K1 — a verified image: dm-verity over a read-only loop device (ADR 0021; 0.10.9 step 4, ADR 0050).
  * One code for the core (k1-initramfs, before /rdzen exists) and for the zone images outside the core (nadzorca).
  * The layout of such an image: its data in K1_VERITY_BLOK blocks, then its hash tree, no superblock, the build's fixed
  * salt (scripts/wspolne.sh: verity). The root hash comes from what the signed kernel vouches for: the command line

@@ -1,4 +1,4 @@
-/* K1 skarbiec — Blob Vault on a raw partition (M5c, ADR 0015): the public functions, the disk and the index of
+/* K1 skarbiec — Blob Vault on a raw partition (ADR 0015): the public functions, the disk and the index of
  * objects; the records are in odcinki.c and spis.c (format 2, ADR 0036), the header in naglowek.c. Format and
  * reasoning: magazyn.h, docs/komponenty/skarbiec.md. All integers on disk are little-endian; nothing read from the disk is trusted before
  * its checks (header: fields, then MAC with the master key; records: AEAD). */

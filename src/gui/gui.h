@@ -306,7 +306,7 @@ void rysuj_zab(void);
 void zab_klawisz(const struct k1_komunikat *m); /* keys on P_ZABEZPIECZENIA (Ctrl+Alt+Del opens it) */
 void wskaznik_zab(const struct k1_komunikat *m);
 void zab_wynik_skarbca(const struct k1_komunikat *w); /* SKARB_WYNIK on fd 6: the vault's state, the password's result */
-/* haslo.c — the password's form (since 0.13.0 step 6 on the security screen; M5e–0.13.0 step 5 in Ustawienia) */
+/* haslo.c — the password's form (on the security screen) */
 enum { HF_BRAK, HF_USTAW, HF_ZMIEN, HF_WYLACZ };
 struct haslo_stan {
     int znane, tryb, wlaczone, usb; /* the vault as skarbiec said (K1_SKARB_* tryb) */

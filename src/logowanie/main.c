@@ -1,4 +1,4 @@
-/* K1 logowanie — the boot password screen (M5e, ADR 0017), the owner's sketch B „Zegar”.
+/* K1 logowanie — the boot password screen (ADR 0017), the owner's sketch B „Zegar”.
  *
  * Started by nadzorca instead of the desktop while the data vault waits for its password: one
  * full-screen panel (role LOGOWANIE: ekran gives it every key), a big clock and the date on the

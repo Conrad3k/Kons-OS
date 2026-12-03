@@ -1,7 +1,7 @@
 /* K1 nadzorca — skarbiec (Blob Vault): its channels and the state of the vault at boot. Part of nadzorca (see main.c). */
 #include "nadzorca.h"
 
-int skarb_ster = -1;  /* our end of skarbiec's control channel (M5d) */
+int skarb_ster = -1;  /* our end of skarbiec's control channel */
 int stan_skarbca = -1; /* K1_SKARB_* reported by skarbiec (-1: not yet) — M5e */
 int haslo_skarbca;     /* skarbiec reported a password set (SKARB_STAN b) — 0.11.5: "Zablokuj" only then */
 
@@ -38,7 +38,7 @@ enum etap_startu etap_startu(void)
     return etap;
 }
 int skarb_bez_dysku;   /* skarbiec runs without any K1-DANE: keep looking for a late one (0.5.8) */
-char skarb_dane[32];   /* the K1-DANE partition skarbiec has (M5f: "in use" for the installer) */
+char skarb_dane[32];   /* the K1-DANE partition skarbiec has ("in use" for the installer) */
 /* The session can be locked (0.11.5): the vault is open and has a password — "Zablokuj" closes the applications and
  * the password screen comes back. Without a password it would only close everything (one account per computer). */
 int blokada_mozliwa(void)
@@ -59,7 +59,7 @@ int zacheta_hasla(void)
     return znak;
 }
 
-/* A channel between a client and skarbiec (M5d): skarbiec gets one end with SKARB_KLIENT(owner, uid)
+/* A channel between a client and skarbiec: skarbiec gets one end with SKARB_KLIENT(owner, uid)
  * and checks the sender of every packet; the client's end also has SO_PASSCRED (it checks that
  * the replies come from skarbiec). Returns the client's end or -1 (no skarbiec: no persistence). */
 static int kanal(int wlasciciel, int uid, int e)
@@ -119,7 +119,7 @@ void szukaj_pozno(void)
 
 /* Ends the session: the desktop and the apps first (quietly, so that they do not see ekran go away),
  * then skarbiec — it forgets the key; the new one reports the vault locked (the password screen) or
- * open (no password: the desktop again). Used for "Zablokuj" (0.6.3 "Wyloguj") and for a late K1-DANE. */
+ * open (no password: the desktop again). Used for "Zablokuj" and for a late K1-DANE. */
 void zamknij_sesje(void)
 {
     for (size_t i = 0; i < N_USLUG; i++)
@@ -150,7 +150,7 @@ static void uruchom_z_plikiem(int apl, uint32_t plik)
     k1_log(TAG, "skarbiec: aplikacja %d uruchomiona %s", apl, plik != 0 ? "z plikiem" : "(okno wyboru pliku)");
 }
 
-/* State of the vault from skarbiec (M5e): locked → the password screen instead of the desktop;
+/* State of the vault from skarbiec: locked → the password screen instead of the desktop;
  * unlocked → restart ekran (the settings are readable now) and with it the desktop. */
 void obsluz_skarbiec(void)
 {

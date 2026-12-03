@@ -1,4 +1,4 @@
-/* K1 nadzorca — starts, isolates and restarts the native services (M3, ADR 0007).
+/* K1 nadzorca — starts, isolates and restarts the native services (ADR 0007).
  *
  * Every service runs in its own sandbox (src/wspolne/k1_klatka.h): own UID/GID, no capabilities,
  * no_new_privs, Landlock, seccomp allow list, cgroup limits. The supervisor opens the devices a

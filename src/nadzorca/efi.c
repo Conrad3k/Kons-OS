@@ -1,4 +1,4 @@
-/* K1 nadzorca — UEFI variables: Secure Boot and the K1 key (M6d, ADR 0022). Part of nadzorca (see main.c).
+/* K1 nadzorca — UEFI variables: Secure Boot and the K1 key (ADR 0022). Part of nadzorca (see main.c).
  *
  * efivarfs is mounted only for the moment of a read or a write (services in their cages cannot reach it
  * anyway: Landlock without paths). Read: SecureBoot (on/off), MokNew (a key waits for MokManager),

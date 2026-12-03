@@ -150,7 +150,7 @@ int kolejnosc(int *idx); /* visible surfaces bottom to top; returns how many */
 void zapisz_klatke(struct bufor *b, struct drm_clip_rect *zmiany, unsigned *n_zmian);
 void sprawdz_sterownik(void);
 
-/* zapis.c — the settings saved in skarbiec (M5d) */
+/* zapis.c — the settings saved in skarbiec */
 void ustawienia_wczytaj(void);
 void ustawienia_po_starcie(void);
 void ustawienia_zapisz(void);
@@ -305,7 +305,6 @@ struct bufor_strefy *strefa_bufor(int i);             /* the buffer surface i sh
 const char *strefa_bufor_przyjmij(int kl, const struct k1_komunikat *m, int fd); /* STREFA_BUFOR: NULL or why refused */
 const char *strefa_obraz(int kl, const struct k1_komunikat *m);                  /* STREFA_OBRAZ */
 void strefa_bufor_skladaj(const struct pow *p, const struct bufor_strefy *b, const struct prost *k);
-void strefa_bufory_liczniki(unsigned long *przyjete, unsigned long *odrzucone);
 
 /* warstwa.c — the layer of the card for a zone's window seen whole (0.10.11 step 2, ADR 0051 T3, D4: A) */
 void warstwa_start(void);           /* after the output is chosen: atomic, an overlay plane and the cursor's */

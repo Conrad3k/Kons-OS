@@ -1,4 +1,4 @@
-/* K1 — client side of skarbiec (M5d). See k1_skarb_klient.h. */
+/* K1 — client side of skarbiec. See k1_skarb_klient.h. */
 #include "k1_skarb_klient.h"
 
 #include <errno.h>

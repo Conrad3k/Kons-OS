@@ -21,7 +21,7 @@ int otworz_karte(void)
 }
 
 /* The data partition: a block device partition named "K1-DANE" (GPT, sysfs PARTNAME —
- * block/partitions/core.c part_uevent). Exactly one, or (M5f, ADR 0018) exactly one on an internal disk:
+ * block/partitions/core.c part_uevent). Exactly one, or (ADR 0018) exactly one on an internal disk:
  * an installed K1 keeps its data there even when started from a K1 stick (an update), the stick's own
  * partition is then left alone. Otherwise -1 (*ile = how many were found; errno set if open failed). */
 int otworz_partycje_danych(int *ile)

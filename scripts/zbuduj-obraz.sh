@@ -59,7 +59,7 @@ przygotuj_rdzen() { # $1 = katalog docelowy
     install -m 0444 "$K1_WYNIK/strefa-jadro" "$1/strefy/jadro"
     for n in $K1_OBRAZY_STREF; do install -m 0444 "$K1_WYNIK/strefa-$n.skrot" "$1/strefy/$n.skrot"; done # 0.14.0 step 1
     cp --sparse=always "$K1_WYNIK/strefa-dysk.img" "$1/strefy/dysk.img" && chmod 0444 "$1/strefy/dysk.img"
-    # Built-in native applications (M4); signed application images come with M10 (/aplikacje).
+    # Built-in native applications; signed application images come with M10 (/aplikacje).
     for d in "$K1_REPO"/src/aplikacje/*/; do p=$(basename "$d"); install -m 0555 "$K1_BUDOWA/bin/$p" "$1/aplikacje/$p"; done
     chmod 0755 "$1" "$1/jadro" "$1/jadro/dev" "$1/jadro/proc" "$1/jadro/sys" "$1/system" "$1/aplikacje" "$1/strefy"
 }
@@ -110,7 +110,7 @@ squashfs() { # $1 = katalog, $2 = plik wynikowy
     wydanie "$1"
     rm -f "$2"
     mksquashfs "$1" "$2" -quiet -no-progress -noappend -comp zstd -all-root -no-xattrs >/dev/null
-    verity "$2" # M6b: hash tree appended, root hash in $2.skrot
+    verity "$2" # Hash tree appended, root hash in $2.skrot
 }
 
 info "rdzen.squashfs"

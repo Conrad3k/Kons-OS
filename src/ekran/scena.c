@@ -1,6 +1,6 @@
 /* K1 ekran — the scene: damaged areas, stacking order, window shadows, composing the wallpaper
  * and the surfaces of the clients into our own copy of the screen, and showing it (dumb buffers,
- * page flip or DIRTYFB). Split out of main.c in M4.1. */
+ * page flip or DIRTYFB). Split out of main.c. */
 #include <errno.h>
 #include <math.h>
 #include <string.h>

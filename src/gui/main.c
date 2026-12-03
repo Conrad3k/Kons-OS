@@ -1,4 +1,4 @@
-/* K1 gui — the desktop shell (M4, ADR 0008; desktop icons and menus 0.7.5, ADR 0028).
+/* K1 gui — the desktop shell (ADR 0008; desktop icons and menus 0.7.5, ADR 0028).
  *
  * Draws the desktop into its own surfaces and hands them to ekran: the desktop layer with the icons
  * (above the wallpaper, below the windows), the top bar (name of the active application, battery on

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Test etapu M5f (ADR 0018): instalator — K1 z pendrive'a na pusty dysk SATA i start z dysku.
+# Test etapu (ADR 0018): instalator — K1 z pendrive'a na pusty dysk SATA i start z dysku.
 # 1. pendrive (obraz USB) + pusty dysk 4 GiB: Instalator z menu Start → dysk → „USUŃ” → instalacja;
 #    na dysku GPT z „K1-EFI” i „K1-DANE” (sfdisk), program zapisujący w klatce (UID 105);
 # 2. start z samego dysku (UEFI, bez pendrive'a): pulpit, nowy magazyn na K1-DANE dysku;
@@ -14,7 +14,7 @@
 #    magazyn z kroku 2 otwarty (dane przetrwały);
 # 5. wycofanie (A/B): „nowe” miejsce A jest uszkodzone — GRUB wraca do B, K1 zgłasza nieudaną aktualizację: okienko na
 #    pulpicie (0.10.5 krok 1), „Pokaż w Ustawieniach” otwiera Ustawienia → Aktualizacje z „nieudaną próbą”;
-# 6. (M6a) na dysku nowsza wersja niż na pendrivie — Ustawienia → Aktualizacje bez przycisku, nic się nie zaczyna;
+# 6. na dysku nowsza wersja niż na pendrivie — Ustawienia → Aktualizacje bez przycisku, nic się nie zaczyna;
 # 7. (0.10.10 krok 1) ten sam dysk z danymi: Instalator z pendrive'a → „Zainstaluj od nowa” → „USUŃ” — skarbiec oddaje
 #    partycję, instalacja na cały dysk; start z dysku: nowy pusty magazyn.
 # Z dysku (bez pendrive'a) Instalator nie ma ekranu aktualizacji: karta z linkiem do Ustawień → Aktualizacje.
@@ -162,7 +162,7 @@ if tryb in ("aktualizuj", "pliki-zle", "przerwij", "starsza"):  # 0.10.5 step 1:
                 and czekaj(r"K1-SKARBIEC: magazyn otwarty", czas=5))
     u = aktualizacje(g)
     a = u and u[2]
-    if tryb == "starsza":  # M6a: the disk says 99.0.0 — the stick is older
+    if tryb == "starsza":  # The disk says 99.0.0 — the stick is older
         sprawdz("Ustawienia → Aktualizacje: na dysku nowsza wersja (99.0.0) niż na pendrivie — bez przycisku",
                 a and a.group(1) == "dysk nowszy" and a.group(2) == "99.0.0" and a.group(4) == "-1", a.group(0) if a else "brak")
         zrzut("6-starsza")
@@ -242,7 +242,7 @@ if tryb == "z-iso":
             cisza(r"potwierdzono|instalator: odmowa", 3))
     koniec()
 
-if tryb == "uszkodzony":  # M6a: one byte of the system on the stick changed
+if tryb == "uszkodzony":  # One byte of the system on the stick changed
     klik(px, py)
     monitor("sendkey u", "sendkey s", "sendkey u", "sendkey n")
     klik(px, py)
@@ -309,7 +309,7 @@ PY
 
 SATA="-drive if=none,id=dysk,file=$DYSK,format=raw -device ide-hd,bus=ide.0,drive=dysk"
 uruchom z-iso 0-z-iso --iso "$K1_WYNIK/k1-$K1_WERSJA-test.iso" --uefi --vga virtio --qemu "$SATA"
-# M6a: a stick whose system was changed (one byte of slot A that the checksum covers, near the end of the slot's image:
+# A stick whose system was changed (one byte of slot A that the checksum covers, near the end of the slot's image:
 # since 0.10.9 step 4 the zone image's hash tree, which no start reads — the stick itself still starts) — refused before
 # any write.
 # The layout block (k1_uklad.h) at 1 KiB of K1-EFI (which starts at 1 MiB) says where the slots are.
@@ -397,7 +397,7 @@ PY
 uruchom wycofanie 5-wycofanie --dysk-uefi "$DYSK"
 if env_dysku | grep -q 'k1_slot=b k1_start=b k1_nowy= k1_proba= k1_licznik= k1_tryb=$'; then echo "  [OK]    grubenv dysku po wycofaniu: działa B, próba wyczyszczona"
 else echo "  [BŁĄD]  grubenv dysku po wycofaniu: $(env_dysku)"; r=1; fi
-# M6a: pretend the disk runs 99.0.0 (the manifest of its confirmed slot B, in the slot's last MiB)
+# Pretend the disk runs 99.0.0 (the manifest of its confirmed slot B, in the slot's last MiB)
 python3 -I -c 'import sys; f=open(sys.argv[1],"r+b"); o=int(sys.argv[2])+int(sys.argv[3])-1048576; f.seek(o+8); f.write((99<<16).to_bytes(4,"little")); f.seek(o+24); f.write(b"99.0.0".ljust(24,b"\0")); f.close()' "$DYSK" "$(uklad "$DYSK" 40)" "$(slot_bajty "$DYSK")"
 uruchom starsza 6-starsza --pendrive "$PEN" --qemu "$SATA"
 # 0.10.10 step 1: the same disk (K1 "99.0.0" with the data of step 2) installed anew from the stick

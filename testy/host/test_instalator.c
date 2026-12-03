@@ -1,4 +1,4 @@
-/* Host tests of the installer (M5f, ADR 0018):
+/* Host tests of the installer (ADR 0018):
  *  - the GPT of an installed K1 (layout, CRCs, both copies, protective MBR) for 512- and 4096-byte
  *    sectors; with a path argument it also writes a 4 GiB sparse image there for sfdisk to read back;
  *  - the disk list of nadzorca (dyski.c) on a fake sysfs tree: internal disks, USB stick as the

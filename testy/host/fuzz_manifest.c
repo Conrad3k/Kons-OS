@@ -1,4 +1,4 @@
-/* libFuzzer harness for the manifest reader and signature check (M6a): arbitrary 512 bytes. */
+/* libFuzzer harness for the manifest reader and signature check: arbitrary 512 bytes. */
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>

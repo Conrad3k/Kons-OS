@@ -1,4 +1,4 @@
-/* K1 instalator — the partition table of an installed K1 (M5f, ADR 0018).
+/* K1 instalator — the partition table of an installed K1 (ADR 0018).
  *
  * Layout on the target disk (1 MiB alignment):
  *   1 MiB … +3 GiB     "K1-EFI"  (EFI system partition: the K1 stick's partition copied byte for byte, then the

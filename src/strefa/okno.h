@@ -36,7 +36,6 @@ int okno_bufor_jest(uint32_t res, uint32_t *w, uint32_t *h); /* res is the shown
 int okno_bufor_pokazany(void);                     /* the number of the shown one, 0: own pixels */
 void okno_bufor_wylacz(void);                      /* SET_SCANOUT of a 2D resource: own pixels again */
 int okno_bufor_wyslij(int fd, uint32_t id, uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1); /* to ekran */
-void okno_bufor_liczniki(unsigned long *wyslane, unsigned long *odrzucone);
 void okno_bufor_start(void);
 
 #endif

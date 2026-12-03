@@ -406,7 +406,7 @@ void bateria_archiwum(double t)
 }
 
 /* Before power off: this boot's history once more, and a moment for skarbiec to write it. init stops us first and
- * alone (0.8.6), so skarbiec still runs; until 0.8.5 it was stopped at the same moment and this save was lost. */
+ * alone, so skarbiec still runs. */
 void bateria_archiwum_koniec(void)
 {
     struct pollfd p;

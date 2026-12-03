@@ -1,6 +1,6 @@
 /* K1 — parsing the kernel command line (/proc/cmdline).
  *
- * Trust: in M1 the command line comes from the bootloader/QEMU; from M10 on it is part of the
+ * Trust: the command line comes from the bootloader/QEMU; on it is part of the
  * signed UKI. It is still treated as untrusted input: strict limits, no quoting, duplicates
  * rejected. Pure functions, no syscalls — tested on the host with ASan/UBSan and libFuzzer. */
 #ifndef K1_CMDLINE_H

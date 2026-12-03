@@ -6,8 +6,8 @@
  * configuration beyond one kernel command line parameter (k1.rdzen=/dev/XXX).
  * k1.rdzen=wbudowany (k1.efi, 0.7.0): the core image is the file /rdzen.squashfs inside the initramfs
  * built into the kernel and is mounted through a read-only loop device — no storage drivers needed.
- * M6b (ADR 0021): the image is mounted through dm-verity — its hash tree follows the SquashFS data,
- * the root hash is k1.rdzen_skrot= (signed with the kernel in M6d). The whole device is read once
+ * (ADR 0021): the image is mounted through dm-verity — its hash tree follows the SquashFS data,
+ * the root hash is k1.rdzen_skrot= (signed with the kernel). The whole device is read once
  * before the mount: one changed byte stops the boot here, before the kernel parses anything of it.
  *
  * Any error ends in k1_awaria(): message on the console, power-off. Never exit(): PID 1
@@ -90,7 +90,7 @@ static int attach_builtin(char *device, size_t size)
     return loop;
 }
 
-/* M6b: puts a dm-verity device over `device` (data: the SquashFS rounded up to 4 KiB, then the hash
+/* Puts a dm-verity device over `device` (data: the SquashFS rounded up to 4 KiB, then the hash
  * tree; no superblock), reads it all once and writes its path ("/dev/dm-N") into `out`. */
 static void verity(const char *device, const char *skrot, char *out, size_t outsz)
 {
@@ -226,7 +226,7 @@ int main(void)
     make_dir(NEW_ROOT "/aplikacje");
     make_dir(NEW_ROOT "/dane_uzytkownika");
 
-    verity(device, skrot, dm, sizeof dm); /* M6b: the kernel parses only verified bytes */
+    verity(device, skrot, dm, sizeof dm); /* The kernel parses only verified bytes */
     if (mount(dm, CORE_DIR, "squashfs", MS_RDONLY | MS_NOSUID | MS_NODEV, NULL) != 0)
         k1_awaria(TAG, "nie udało się zamontować obrazu rdzenia z %s: %s", device, strerror(errno));
     if (loop >= 0)

@@ -1,4 +1,4 @@
-/* K1 — the manifests of a release (M6a, ADR 0021; format 2: ADR 0022; format 3: 0.9.0, ADR 0038).
+/* K1 — the manifests of a release (ADR 0021; format 2: ADR 0022; format 3: 0.9.0, ADR 0038).
  *
  * 512 bytes, little-endian:
  *    0  "K1M1"                       48  BLAKE2b-256 (format 2: of the slot's inner image; 3: of the boot files)

@@ -28,7 +28,6 @@ void foldery_czas(void);   /* files quiet long enough go to plik_gotowy */
 
 /* odbior.c — files from K1 into the session's folder "Z K1" (0.11.0 step 3) */
 int odbior_start(const char *z_k1, const char *fifo); /* the folder, the compositor's FIFO ("Otwórz w…"); 0 or -1 */
-int odbior_katalog(void);                    /* the folder "Z K1" (a descriptor) */
 void odbior_ramka(const struct k1_ps_ramka *r); /* PLIK, BAJTY */
 void odbior_rozlacz(void);                   /* the port went: a file being received is dropped */
 /* K1's number of a file K1 gave, of which `nazwa` is a changed version: in the folder of downloads (z_k1 0) the same

@@ -37,7 +37,6 @@ int lista_znajdz(const uint8_t nazwa[K1_WIFI_NAZWA_MAKS], int dl, int zabezpiecz
 void polacz_start(int karta, const struct k1_wifi_siec *s, const struct k1_wifi_cel *cel, const uint8_t *pmk, int nowa,
                   int reczna);
 void polacz_rozlacz(void);
-int polacz_zajety(void);  /* joining now */
 int polacz_mozna_samemu(double t); /* not connected, not joining, not right after a failed attempt */
 /* the connection: K1_WIFI_P_*, its card, the network's security and name as in the list */
 int polacz_stan(int *karta, int *zabezpieczenie, uint8_t nazwa[K1_WIFI_NAZWA_MAKS], int *dl);

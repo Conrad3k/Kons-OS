@@ -74,7 +74,7 @@ static const struct prym ik_ekran[] = { { P_PROST, 3.5f, 4.5f, 17, 12, 2 }, { P_
 static const struct prym ik_bateria[] = { { P_PROST, 3.5f, 7.5f, 15, 9, 2 }, { P_KRESKA, 20.5f, 10.5f, 20.5f, 13.5f, 0 },
                                          { P_KRESKA, 6.5f, 12, 11.5f, 12, 0 } };
 
-/* disk: a drive body, its line and the activity light (M5f, Instalator) */
+/* disk: a drive body, its line and the activity light (Instalator) */
 static const struct prym ik_dysk[] = { { P_PROST, 3.5f, 5.5f, 17, 13, 2.5f }, { P_KRESKA, 3.5f, 13.5f, 20.5f, 13.5f, 0 },
                                        { P_KOLO, 16.5f, 16, 1.2f, 0, 0 } };
 

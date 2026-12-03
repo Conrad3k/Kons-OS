@@ -18,7 +18,7 @@
  * A scene keeps the loudness the sound has without it (0.13.0, ADR 0055 point 21: its mean power over the octaves, half
  * the same in both channels, half unrelated); the loudest point it may lift — a sound the same in both channels at any
  * frequency, or the power of two unrelated channels (k1_prz_moc) — goes at most K1_DZW_ZAPAS above 100 %, and the limiter
- * at the end of the path takes it (until 0.13.0 every point was bounded by 100 %: the whole sound was much quieter). A scene
+ * at the end of the path takes it (bounding every point by 100 % would make the whole sound much quieter). A scene
  * off ("Wyłączony") computes nothing: the path stays transparent sample for sample. A change crosses over one period.
  *
  * No libm, no -ffast-math: our own series (k1_korektor.h), the same numbers on the host, in the fuzzer and in K1. The

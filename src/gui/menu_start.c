@@ -1,6 +1,6 @@
 /* K1 gui — the Start menu: every application with its description, and the footer buttons "Zablokuj" (only with
- * a password, 0.11.5; before: "Wyloguj" when K1 is installed here), "Uruchom ponownie", "Wyłącz". The Super key
- * opens it; the right button on an application opens its menu (0.7.5: pin to the bar, add to the desktop).
+ * a password), "Uruchom ponownie", "Wyłącz". The Super key opens it; the right button on an application opens its
+ * menu (pin to the bar, add to the desktop).
  *
  * 0.11.8 step 1 (owner's decisions D1: A, D2: A): the list shows MENU_WIDAC rows (fewer on a low screen); the others
  * hide above its top edge — every opening shows the end of the list, the one nearest the Start button. The wheel or two

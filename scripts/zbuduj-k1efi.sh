@@ -1,5 +1,5 @@
 #!/bin/sh
-# Składa zamknięte jądro K1 (M6d, ADR 0022): build/wynik/k1.efi — jądro z wbudowaną linią poleceń i initramfs
+# Składa zamknięte jądro K1 (ADR 0022): build/wynik/k1.efi — jądro z wbudowaną linią poleceń i initramfs
 # z obrazem rdzenia, podpisane do Secure Boot kluczem K1 (narzedzia/klucz_sb.py: z sekretu K1_KLUCZ_PODPISU,
 # bez niego — publiczny klucz deweloperski). Ten jeden plik uruchamia GRUB z pendrive'a, z dysku i z ISO.
 # Od 0.13.0 krok 4 (ADR 0059) także build/wynik/k1-test.efi — to samo z logiem na porcie szeregowym, tylko do obrazów

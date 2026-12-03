@@ -2,7 +2,7 @@
  * Part of nadzorca (see main.c).
  *
  * nadzorca opens /dev/input/eventN and hands them to wejscie (its fds 4..); a device that appears later restarts
- * wejscie with the full set (M5a). Since 0.13.0 a device on USB that appears after the desktop showed for the first time
+ * wejscie with the full set. Since 0.13.0 a device on USB that appears after the desktop showed for the first time
  * (a "pendrive" that pretends to be a keyboard and types by itself — BadUSB, RYZYKA R33) **waits**: wejscie does not get
  * it, so not one of its keys reaches K1, until the owner clicks "Pozwól" in gui's window (OCHRONA USB → gui, USB_ZGODA
  * back). Always at once: devices that are not on USB (the laptop's keyboard, touchpad, its buttons), USB ones seen

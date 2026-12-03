@@ -13,7 +13,7 @@
 #   „nieudany” na pewno, 0.13.0 krok 5)
 #                           testów przez UEFI z obrazem z firmware — 0.13.0 krok 4, ekran awarii)
 #   scripts/uruchom-qemu.sh --pendrive PLIK ...   (obraz USB jako pamięć USB, start przez UEFI — M5d)
-#   scripts/uruchom-qemu.sh --dysk-uefi PLIK ...  (dysk SATA, start z niego przez UEFI — zainstalowany K1, M5f)
+#   scripts/uruchom-qemu.sh --dysk-uefi PLIK ...  (dysk SATA, start z niego przez UEFI — zainstalowany K1)
 #   ... --zmienne-uefi PLIK                      (z --pendrive/--dysk-uefi: OVMF z obsługą Secure Boot i trwałymi
 #                                                 zmiennymi UEFI w PLIKU — klucze, MOK, stan SB; M6d, 0.7.0)
 #
@@ -75,13 +75,13 @@ if [ -n "$OBRAZ" ] && [ "$OBRAZ_STREFY" != - ]; then
         ADRES=$((ADRES + 1))
     done
 fi
-# M6b: the image's dm-verity root hash (OBRAZ.skrot from the build) unless the command line has one
+# The image's dm-verity root hash (OBRAZ.skrot from the build) unless the command line has one
 # already (negative tests pass their own — or none).
 if [ -n "$OBRAZ" ] && [ -f "$OBRAZ.skrot" ] && ! echo "$CMDLINE" | grep -q 'k1\.rdzen_skrot='; then
     CMDLINE="$CMDLINE k1.rdzen_skrot=$(cat "$OBRAZ.skrot")"
 fi
 
-# UEFI firmware: OVMF without stored variables, or (M6d) the Secure Boot build with a variable store in a
+# UEFI firmware: OVMF without stored variables, or the Secure Boot build with a variable store in a
 # file (SMM protects it, as on a real computer): Secure Boot on or off depends on what that file holds.
 FW="-bios /usr/share/ovmf/OVMF.fd"
 if [ -n "$ZMIENNE" ]; then
@@ -91,7 +91,7 @@ if [ -n "$ZMIENNE" ]; then
         -drive if=pflash,format=raw,unit=1,file=$ZMIENNE"
 fi
 if [ -n "$DYSK_UEFI" ]; then
-    # An installed K1 (M5f): UEFI firmware boots the SATA disk (AHCI of q35, like the X230's disk).
+    # An installed K1: UEFI firmware boots the SATA disk (AHCI of q35, like the X230's disk).
     set -- -machine "q35$MASZYNA" $AKCEL -m $P512 -smp 2 -nodefaults -no-reboot $FW \
         -vga "${VGA:-virtio}" -display none -nic none -serial "file:$LOG" -monitor "unix:$MONITOR,server,nowait" \
         -drive if=none,id=dysk,file="$DYSK_UEFI",format=raw -device ide-hd,bus=ide.0,drive=dysk,bootindex=1

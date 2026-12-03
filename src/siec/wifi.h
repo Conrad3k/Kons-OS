@@ -13,7 +13,6 @@
 enum {
     K1_WIFI_ZLY_ELEMENT = -1, /* an element longer than what is left */
     K1_WIFI_ZLE_RSN = -2,     /* the security element (RSN) does not add up */
-    K1_WIFI_ZLE_POLA = -3,    /* the frequency or the signal out of range */
 };
 
 /* 1 when K1 can join a network of this security from the list (D2: open, WPA2, WPA2/WPA3 as WPA2) with `grupa`. */

@@ -83,10 +83,6 @@ int polacz_stan(int *karta, int *zabezpieczenie, uint8_t nazwa[K1_WIFI_NAZWA_MAK
     return c.stan;
 }
 
-int polacz_zajety(void)
-{
-    return c.faza != 0;
-}
 
 /* Join network `s` of the list of card `karta` (cel: how) with network key `pmk` (NULL: an open network). */
 void polacz_start(int karta, const struct k1_wifi_siec *s, const struct k1_wifi_cel *cel, const uint8_t *pmk, int nowa,

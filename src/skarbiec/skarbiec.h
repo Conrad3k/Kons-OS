@@ -29,7 +29,7 @@
 extern struct k1_magazyn mag;
 extern struct k1_mag_dysk dysk;
 extern int trwaly;      /* 1: the vault on the partition is open */
-extern int zablokowany; /* 1: a vault with a password, not opened yet (M5e) */
+extern int zablokowany; /* 1: a vault with a password, not opened yet */
 void ob_otworz_magazyn(int fd_dysk);
 int ob_tryb(void);      /* K1_SKARB_TRWALY / _RAM / _ZABLOKOWANY */
 /* Objects of owner `wl` by name (1..31 bytes): results K1_MAG_*. */

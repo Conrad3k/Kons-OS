@@ -1,4 +1,4 @@
-/* K1 skarbiec — the Blob Vault service (M5d, ADR 0015).
+/* K1 skarbiec — the Blob Vault service (ADR 0015).
  *
  * The only process with access to the K1-DANE data partition (fd 4, opened by nadzorca; absent →
  * objects are kept in memory until power off). Clients (ekran: settings, Notatki: the note,

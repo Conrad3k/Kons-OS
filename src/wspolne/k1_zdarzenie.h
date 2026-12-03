@@ -1,7 +1,7 @@
 /* K1 — input event protocol: `wejscie` → `ekran` (SPEC §12).
  *
  * Fixed-size binary messages with a version, an operation type and a length; every field is
- * validated by the receiver (k1_zdarzenie_sprawdz). Transport in M2: a packet-mode pipe
+ * validated by the receiver (k1_zdarzenie_sprawdz). Transport: a packet-mode pipe
  * (pipe2 O_DIRECT) created by the supervisor — one write = one message, atomic (16 bytes <
  * PIPE_BUF). Both ends run on the same machine, so fields are in native byte order (little-endian
  * on x86_64). Documentation: docs/komponenty/wejscie.md. */

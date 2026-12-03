@@ -1,4 +1,4 @@
-/* Host tests of the manifests of a release (M6a, ADR 0021; the slot: ADR 0022; the boot files: ADR 0038): versions
+/* Host tests of the manifests of a release (ADR 0021; the slot: ADR 0022; the boot files: ADR 0038): versions
  * from text, build + read back, signature valid only with the right key and unchanged bytes, unsigned manifests never
  * "signed", malformed manifests (and the format 1 of K1 0.6.2–0.6.3, no longer read since 0.9.0) rejected. */
 #include <stdio.h>

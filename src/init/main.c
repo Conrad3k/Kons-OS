@@ -4,9 +4,8 @@
  * supervisor, reap orphans, handle signals, controlled shutdown. No application logic, no
  * configuration files, no parsing of external input. Documentation: docs/komponenty/init.md.
  *
- * M1: the supervisor (/rdzen/system/nadzorca) does not exist yet (M3). If the image contains
- * a program at that path (the test image does), init starts it and powers the machine off when
- * it exits. Without it, init just waits. */
+ * init starts the supervisor (/rdzen/system/nadzorca) and powers the machine off when it exits; an image without
+ * it does not start (k1_awaria). */
 #include <errno.h>
 #include <signal.h>
 #include <stdio.h>
@@ -41,7 +40,7 @@ static const struct k1_mount mounts[] = {
     { "sysfs", "/rdzen/jadro/sys", "sysfs", MS_RDONLY | MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL },
     { "cgroup2", "/rdzen/jadro/sys/fs/cgroup", "cgroup2", MS_NOSUID | MS_NODEV | MS_NOEXEC,
       "nsdelegate" },
-    /* RAM only, lost on power-off: what must last is kept by skarbiec on the K1-DANE partition (M5). */
+    /* RAM only, lost on power-off: what must last is kept by skarbiec on the K1-DANE partition. */
     { "dane", "/dane_uzytkownika", "tmpfs", MS_NOSUID | MS_NODEV | MS_NOEXEC,
       "mode=0711,size=16m,nr_inodes=4096" }, /* 0711: services may enter their own subdirectory */
 };
@@ -144,16 +143,14 @@ static void mount_all(void)
     k1_log(TAG, "zamontowano: /rdzen/jadro/{dev,proc,sys}, cgroup2, /dane_uzytkownika (tmpfs)");
 }
 
-/* Returns the supervisor's pid, or 0 if there is no supervisor in the image. */
+/* Returns the supervisor's pid. An image without it is broken: fail closed (SPEC invariant 10). */
 static pid_t start_supervisor(void)
 {
     struct stat st;
     pid_t pid;
 
-    if (stat(SUPERVISOR, &st) != 0) {
-        k1_log(TAG, "brak nadzorcy (%s, etap M3) — system czeka", SUPERVISOR);
-        return 0;
-    }
+    if (stat(SUPERVISOR, &st) != 0)
+        k1_awaria(TAG, "brak nadzorcy w obrazie rdzenia (%s)", SUPERVISOR);
     pid = fork();
     if (pid < 0)
         k1_awaria(TAG, "fork: %s", strerror(errno));
@@ -197,8 +194,8 @@ static int reap_children(pid_t supervisor)
 
 /* Waits until child `who` has ended (who > 0) or nobody is left (who == 0), at most the grace period after the
  * last child that ended. Every ended child is reaped before the next wait: several of them may stand behind one
- * SIGCHLD, and waiting for a signal after the last one would always take the whole grace period (until 0.8.5 every
- * power-off took 3 s longer). */
+ * SIGCHLD, and waiting for a signal after the last one would always take the whole grace period (3 s longer
+ * at every power-off). */
 static void wait_for_end(pid_t who)
 {
     sigset_t chld;
@@ -222,15 +219,15 @@ static void wait_for_end(pid_t who)
 static _Noreturn void shutdown_system(int cmd, const char *reason, pid_t supervisor)
 {
     k1_log(TAG, "zamykanie systemu: %s", reason);
-    /* The supervisor first, alone (0.8.6): it saves what it keeps (the battery history) while its services still
-     * run, then stops them. Until 0.8.5 everything got SIGTERM at once and skarbiec was gone before that save. */
+    /* The supervisor first, alone: it saves what it keeps (the battery history) while its services still run, then
+     * stops them (SIGTERM to everything at once would stop skarbiec before that save). */
     if (supervisor > 0 && kill(supervisor, SIGTERM) == 0)
         wait_for_end(supervisor);
     kill(-1, SIGTERM); /* -1: every process except PID 1 */
     wait_for_end(0);
     kill(-1, SIGKILL);
-    /* 0.10.7 step 6: at most the grace period after the last one that ended — a process stuck in the kernel must not
-     * keep the computer on (fail closed: it powers off anyway; until 0.10.7 init waited for every one of them) */
+    /* At most the grace period after the last one that ended — a process stuck in the kernel must not keep the
+     * computer on (fail closed: it powers off anyway) */
     wait_for_end(0);
     if (waitpid(-1, NULL, WNOHANG) == 0)
         k1_log(TAG, "zamykanie systemu: nie wszystkie procesy skończyły się w czasie — mimo to dalej");
@@ -272,8 +269,7 @@ int main(void)
         switch (sig) {
         case SIGCHLD:
             if (reap_children(supervisor)) {
-                /* M1 policy: the supervisor exists only in the test image; it exiting ends the
-                 * session. M3 replaces this with restart/recovery rules. */
+                /* The supervisor restarts the services; if it ends itself, the session ends (power off). */
                 shutdown_system(RB_POWER_OFF, "nadzorca zakończył pracę", 0);
             }
             break;

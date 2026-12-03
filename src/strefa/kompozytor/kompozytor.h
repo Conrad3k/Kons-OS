@@ -27,7 +27,6 @@
 #define BUFOR_WY (256 * 1024)     /* events not yet sent; full: the client ends (it does not read) */
 #define POWIERZCHNIA_MAKS 4096    /* a buffer's side in pixels */
 #define DZIECI_MAKS 32            /* subsurfaces of one surface */
-#define WYSKAKUJACE_MAKS 8        /* popups at once */
 #define WYWOLANIA_MAKS 64         /* frame callbacks waiting on one surface */
 #define URZ_KLIENTA 4             /* wl_pointer, wl_keyboard and wl_data_device objects of one client */
 #define SERWEROWE_ID 0xff000000u  /* ids of the objects the compositor makes (wl_data_offer; libwayland's server range) */
@@ -267,7 +266,6 @@ struct powierzchnia {
     struct obiekt *wywolania[WYWOLANIA_MAKS]; /* frame callbacks committed, done after the next composition */
     unsigned n_wywolan;
 };
-struct powierzchnia *powierzchnia_z(struct obiekt *o); /* NULL for a destroyed one */
 int powierzchnia_widoczna(const struct powierzchnia *p);
 void powierzchnia_klatka_gotowa(struct powierzchnia *p, uint32_t ms); /* frame callbacks done */
 void powierzchnie_klatka_gotowa(uint32_t ms);  /* every surface */

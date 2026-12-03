@@ -1,4 +1,4 @@
-/* K1 — the K1-EFI partition, format 2: two system slots (A/B) and GRUB's state (M6c, ADR 0022).
+/* K1 — the K1-EFI partition, format 2: two system slots (A/B) and GRUB's state (ADR 0022).
  *
  * A FAT32 file system (the EFI system partition) holding shim, GRUB, grub.cfg and three files that never
  * move once the image is built (contiguous clusters):

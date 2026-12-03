@@ -1,4 +1,4 @@
-/* K1 nadzorca — disks for the installer (M5f). See dyski.h. */
+/* K1 nadzorca — disks for the installer. See dyski.h. */
 #include "dyski.h"
 
 #include <dirent.h>

@@ -8,8 +8,8 @@
  * the sound (0.13.0, ADR 0055 point 21: the curve's mean power over the octaves of 20 Hz … 20 kHz, K-weighted as LUFS
  * measures — k1_kor_waga) — the bands
  * raised are louder, those lowered quieter, the rest as before; the loudest point of the curve (also at each band's middle)
- * goes at most K1_DZW_ZAPAS above 100 %, and the limiter of step 1 at the end of the path takes it (until 0.13.0 the level
- * came down by that loudest point: "Więcej basu" made everything but the bass 7 dB quieter). A flat
+ * goes at most K1_DZW_ZAPAS above 100 %, and the limiter at the end of the path takes it (bringing the level down by that
+ * loudest point instead would make "Więcej basu" turn everything but the bass 7 dB quieter). A flat
  * equalizer (all bands 0) computes nothing: the path stays transparent sample for sample. A change of the settings crosses
  * from the old filters to the new ones over one period (no click).
  *

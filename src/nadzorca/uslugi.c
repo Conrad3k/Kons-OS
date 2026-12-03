@@ -289,7 +289,7 @@ static void start_skarbiec(struct usluga *u, const struct k1_profil *p)
     if (dysk >= 0)
         fds[n++] = dysk; /* fd 4: the partition */
     {
-        int tak = 1; /* we check that the state comes from skarbiec (M5e) */
+        int tak = 1; /* we check that the state comes from skarbiec */
         setsockopt(para[1], SOL_SOCKET, SO_PASSCRED, &tak, sizeof tak);
     }
     if (uruchom(u, p, fds, n) > 0) {
@@ -333,7 +333,7 @@ static void start_ekran(struct usluga *u, const struct k1_profil *p)
     n = 2;
     skarb = kanal_do_skarbca(K1_PROFIL_EKRAN, (int)p->uid);
     if (skarb >= 0)
-        fds[n++] = skarb; /* fd 5 = skarbiec: the saved settings (M5d) */
+        fds[n++] = skarb; /* fd 5 = skarbiec: the saved settings */
     if (uruchom(u, p, fds, n) > 0) {
         if (sterowanie >= 0)
             close(sterowanie);
@@ -358,7 +358,7 @@ static void start_z_kanalami(struct usluga *u, const struct k1_profil *p)
     int fds[MAKS_URZADZEN + K1_KANALY_MAKS], n = 0, i;
     unsigned j;
 
-    /* M5e: the desktop only when the vault is not waiting for its password; the password screen only
+    /* The desktop only when the vault is not waiting for its password; the password screen only
      * when it is. Without word from skarbiec for 20 s after boot: the desktop. */
     if (u->profil == K1_PROFIL_LOGOWANIE && etap_startu() != E_HASLO)
         return; /* not scheduled: started when skarbiec reports a locked vault */
@@ -540,7 +540,7 @@ void obsluz_gui(void)
             gui_kanal = -1;
             return;
         }
-        /* gui: start an application, power off, log out; the password screen (M5e): power off only */
+        /* gui: start an application, power off, "Zablokuj"; the password screen: power off only */
         if (w != K1_ODB_JEST ||
             (k.typ != K1_KOM_URUCHOM && k.typ != K1_KOM_WYLACZ && k.typ != K1_KOM_URUCHOM_STREFE &&
              k.typ != K1_KOM_STREFA_FOKUS && k.typ != K1_KOM_OTWORZ_AKTUALIZACJE && k.typ != K1_KOM_POBRANIE_DECYZJA &&

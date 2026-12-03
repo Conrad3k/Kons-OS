@@ -102,16 +102,16 @@ echo "[k1] obrazy do testów negatywnych"
 dd if=/dev/zero of="$TESTY/zera.img" bs=1M count=4 status=none
 rm -rf "$TESTY/bez-init"; mkdir -p "$TESTY/bez-init/jadro/dev" "$TESTY/bez-init/jadro/proc" "$TESTY/bez-init/jadro/sys"
 mksquashfs "$TESTY/bez-init" "$TESTY/bez-init.squashfs" -quiet -no-progress -noappend -comp zstd -all-root -no-xattrs >/dev/null
-verity "$TESTY/bez-init.squashfs"  # M6b: a correctly verified image — only /rdzen/init is missing
+verity "$TESTY/bez-init.squashfs"  # A correctly verified image — only /rdzen/init is missing
 ZERA_SKROT=0000000000000000000000000000000000000000000000000000000000000000
 echo "$ZERA_SKROT" > "$TESTY/zera.img.skrot"
-# M6b: the image without its root hash; the image with one changed byte (its correct root hash)
+# The image without its root hash; the image with one changed byte (its correct root hash)
 cp "$K1_WYNIK/rdzen.squashfs" "$TESTY/bez-skrotu.squashfs"
 cp "$K1_WYNIK/rdzen.squashfs" "$TESTY/zmieniony.squashfs"
 cp "$K1_WYNIK/rdzen.squashfs.skrot" "$TESTY/zmieniony.squashfs.skrot"
 python3 -I -c 'import sys; f=open(sys.argv[1],"r+b"); f.seek(200000); b=f.read(1); f.seek(200000); f.write(bytes([b[0]^1])); f.close()' \
     "$TESTY/zmieniony.squashfs"
-# M5a: extra hardware for the in-system test — SATA disk (q35's built-in AHCI) with a GPT partition
+# Extra hardware for the in-system test — SATA disk (q35's built-in AHCI) with a GPT partition
 # "K1-DANE", NVMe disk with an old MBR table, USB stick on EHCI, USB keyboard on xHCI, mouse on OHCI.
 for d in sata:16 nvme:8 usb:4; do
     dd if=/dev/zero of="$TESTY/${d%:*}.img" bs=1M count="${d#*:}" status=none
@@ -167,7 +167,7 @@ neg neg-obraz-bez-init awaria "$TESTY/bez-init.squashfs" "$CMDLINE" \
 # are checked on the host (test_cmdline, fuzz_cmdline) — since 0.10.0 not one start each.
 neg neg-zly-parametr awaria "$K1_WYNIK/rdzen.squashfs" "$BAZA k1.rdzen=/dev/../vda" \
     "niepoprawny parametr k1.rdzen: dozwolone tylko"
-# M6b (ADR 0021): dm-verity — no root hash, a wrong one, one changed byte in the image
+# (ADR 0021): dm-verity — no root hash, a wrong one, one changed byte in the image
 neg neg-brak-skrotu awaria "$TESTY/bez-skrotu.squashfs" "$CMDLINE" \
     "brak parametru k1.rdzen_skrot"
 neg neg-zly-skrot awaria "$K1_WYNIK/rdzen.squashfs" "$CMDLINE k1.rdzen_skrot=$(echo "$ZERA_SKROT" | tr 0 a)" \

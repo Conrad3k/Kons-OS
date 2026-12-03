@@ -1,4 +1,4 @@
-/* K1 nadzorca — A/B after a start (M6c, ADR 0022). Part of nadzorca (see main.c).
+/* K1 nadzorca — A/B after a start (ADR 0022). Part of nadzorca (see main.c).
  *
  * After an update GRUB starts the new slot once (grubenv: k1_proba = k1_start). When the system came up
  * (the desktop or the password screen for ROZRUCH_OK seconds, counted from the moment ekran said its picture is on the

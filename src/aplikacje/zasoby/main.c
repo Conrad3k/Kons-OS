@@ -1,5 +1,5 @@
 /* K1 Zasoby — native application: processor and memory use of the whole system over the last
- * minute and of every service (M4.1); the battery with the power draw and the time left (0.6.3); every running
+ * minute and of every service; the battery with the power draw and the time left (0.6.3); every running
  * session's memory — what it uses of what it may get (0.10.1 step 3, the owner's D3: sketch B "paski sesji").
  * 0.10.10 step 2 (the owner's choice of 2026-11-20): two tabs — "Procesor i pamięć" (all the above) and "Karta
  * graficzna" (karta.c: how busy the card is, its clock, the power draw of the card and of the laptop).
