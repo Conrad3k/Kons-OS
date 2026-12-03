@@ -9,14 +9,13 @@
 #include "k1_opis_klient.h"
 #include "instalacja.h"
 
+/* "Dysk NVMe · 512 GB" (0.14.5 step 1: the sizes of the map's legend — "1 TB", not "1000 GB"). */
 static void opis_dysku(int i, char *buf, size_t n)
 {
     static const char *const rodzaje[] = { "", "Dysk SATA", "Dysk NVMe", "Dysk wirtualny", "Dysk" };
-    int32_t mib = dyski[i].mib;
-    if ((double)mib * 1048576.0 >= 999.5e9) /* 0.14.5 step 1: a "1 TB" disk has 953 869 MiB — not "1000 GB" */
-        snprintf(buf, n, "%s · %.1f TB", rodzaje[dyski[i].rodzaj], (double)mib * 1048576.0 / 1e12);
-    else
-        snprintf(buf, n, "%s · %d GB", rodzaje[dyski[i].rodzaj], (int)((double)mib * 1048576.0 / 1e9 + 0.5));
+    char r[24];
+    mapa_rozmiar(dyski[i].mib, r, sizeof r);
+    snprintf(buf, n, "%s · %s", rodzaje[dyski[i].rodzaj], r);
 }
 
 static void rysuj_naglowek_listy(struct k1_obraz *o, const struct k1_motyw *m)

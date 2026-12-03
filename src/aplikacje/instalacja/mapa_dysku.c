@@ -51,8 +51,10 @@ void mapa_rozmiar(int64_t mib, char *b, size_t n)
         snprintf(b, n, "%d MB", (int)(gb * 1000 + 0.5));
     else if (gb < 10)
         snprintf(b, n, "%d,%d GB", (int)(gb * 10 + 0.5) / 10, (int)(gb * 10 + 0.5) % 10);
-    else if (gb < 1000)
+    else if (gb < 999.5)
         snprintf(b, n, "%d GB", (int)(gb + 0.5));
+    else if ((int)(gb / 100 + 0.5) % 10 == 0)
+        snprintf(b, n, "%d TB", (int)(gb / 100 + 0.5) / 10);
     else
         snprintf(b, n, "%d,%d TB", (int)(gb / 100 + 0.5) / 10, (int)(gb / 100 + 0.5) % 10);
 }
