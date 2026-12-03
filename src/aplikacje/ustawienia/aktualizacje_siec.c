@@ -91,9 +91,9 @@ static const char *etykieta(void)
     switch (widok()) {
     case W_GOTOWA: return "Zainstaluj i uruchom ponownie";
     case W_WROC: return "Wróć i uruchom ponownie";
+    case W_ZWLOKA: return "Zainstaluj teraz"; /* 0.14.6 (ADR 0074): the user's choice, without the rest of the waiting */
     case W_SPRAWDZA:
     case W_POBIERA:
-    case W_ZWLOKA:
     case W_INSTALUJE: return NULL;
     default: return "Sprawdź teraz";
     }
@@ -219,7 +219,8 @@ static int32_t zdania(struct k1_obraz *o, const struct k1_motyw *m, int32_t y, i
                    k1_kolor(m->tekst2, 255), szer);
     } else if (v == W_ZWLOKA) { /* 0.13.0 (D1: A): why it waits */
         y = akapit(o, y, "Nowa wersja czeka 20 minut od pojawienia się. Gdyby ktoś wydał ją bez zgody, w tym czasie "
-                         "można ją zatrzymać. Potem K1 sprawdzi ją jeszcze raz.", k1_kolor(m->tekst2, 255), szer);
+                         "można ją zatrzymać. Potem K1 sprawdzi ją jeszcze raz. „Zainstaluj teraz” nie czeka: instaluje "
+                         "od razu i uruchamia komputer ponownie.", k1_kolor(m->tekst2, 255), szer);
     } else if (v == W_STARE) { /* 0.13.0 (T1): an announcement signed more than 7 days ago */
         y = akapit(o, y, "Informacja o wydaniach jest starsza niż 7 dni. K1 spróbuje ponownie później.",
                    k1_kolor(m->tekst2, 255), szer);
@@ -296,6 +297,7 @@ int akt_siec_klik(int32_t x, int32_t y)
         return 0;
     switch (widok()) {
     case W_GOTOWA: k1_log(TAG, "aktualizacje: zainstaluj"); prosba(K1_AKT_P_ZAINSTALUJ); break;
+    case W_ZWLOKA: k1_log(TAG, "aktualizacje: zainstaluj teraz (bez czekania)"); prosba(K1_AKT_P_ZAINSTALUJ_TERAZ); break;
     case W_WROC: k1_log(TAG, "aktualizacje: wróć do poprzedniej wersji"); pytanie_wroc = 0; prosba(K1_AKT_P_WROC); break;
     default: k1_log(TAG, "aktualizacje: sprawdź teraz"); prosba(K1_AKT_P_SPRAWDZ); break;
     }

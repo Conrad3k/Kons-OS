@@ -34,6 +34,8 @@ musi być dokładna — **każde nowe pole w tym samym pliku zamknęłoby drogę
    „K1 0.13.1 jest pobrana. Za kilka minut będzie gotowa.” i dlaczego; okienko gui „Jest nowa wersja K1” — dopiero po
    zwłoce (`AKT_STAN` b = 0, c = wersja z `K1_AKT_FL_ZWLOKA`). Nie B (drugi podpis właściciela poza CI): każde wydanie,
    także robota, czekałoby na właściciela i jego drugi klucz — zostaje w „Później” jako mocniejsza ochrona.
+   [korekta: ADR 0074 — od 0.14.6 użytkownik może zwłokę pominąć sam: „Zainstaluj teraz” w Ustawieniach → Aktualizacje;
+   K1 sam dalej proponuje wersję dopiero po zwłoce. Aplikacje ze Sklepu — bez zwłoki]
 2. **Ogłoszenie formatu 2 w osobnym pliku (T1).** Każde wydanie ma od 0.13.0 dwa pliki: `k1-ogloszenie.bin` — format 1,
    bajt w bajt jak dotąd (czyta go K1 do 0.12.x; nigdy się nie zmienia, także przez „Ogłoszenie dnia”) i
    `k1-ogloszenie2.bin` (`K1_OGL_PLIK`) — **format 2**: te same pola i **czas podpisu** (`podpisano`, u64 w bajtach 96–103;

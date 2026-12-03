@@ -4,8 +4,9 @@
 #include "nadzorca.h"
 
 /* 0.10.5 step 2b (ADR 0046): the writing program in mode `tryb` (K1_INST_SIEC_*) for aktualizacja.c — fd 4 `zrodlo`,
- * fd 5 the K1-EFI of the disk K1 runs from (a stick's: read only, STAN only), fd 6 `ogl` (-1: /dev/null for both). */
-int inst_siec(int tryb, int zrodlo, int ogl, int test)
+ * fd 5 the K1-EFI of the disk K1 runs from (a stick's: read only, STAN only), fd 6 `ogl` (-1: /dev/null for both);
+ * `c` — INST_ZADANIE c: K1_INST_SIEC_TEST, with ZAINSTALUJ also K1_INST_SIEC_TERAZ (0.14.6). */
+int inst_siec(int tryb, int zrodlo, int ogl, int c)
 {
     char efi[32];
     int fds[3], pendrive, r;
@@ -20,7 +21,7 @@ int inst_siec(int tryb, int zrodlo, int ogl, int test)
         k1_log(TAG, "aktualizacja: %s niedostępny: %s", efi, strerror(errno));
         return K1_INST_BLAD_ZAJETY;
     }
-    r = inst_uruchom(fds, 3, tryb, ZADANIE_SIEC, 512, test);
+    r = inst_uruchom(fds, 3, tryb, ZADANIE_SIEC, 512, c);
     close(fds[1]);
     return r;
 }

@@ -3,6 +3,34 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.14.6] — 2026-12-03
+
+**Bez czekania 20 minut** (Twoja decyzja z 2026-12-03: „zniesie wymóg czekania 20 min na aplikacje ze sklepu, bo to
+idiotyczne, i doda przycisk »Zainstaluj teraz«… bo to wtedy decyzja świadoma użytkownika”). Aplikacje ze Sklepu instalują
+się i aktualizują od razu. Nowa wersja K1 dalej czeka 20 minut, zanim K1 sam ją zaproponuje — ale w Ustawieniach →
+Aktualizacje możesz ją zainstalować od razu przyciskiem „Zainstaluj teraz”. ADR 0074.
+
+Opis w K1: Aplikacje ze Sklepu instalują się od razu. Nową wersję K1 możesz zainstalować od razu w Ustawieniach.
+
+### Zmienione
+- Sklep: obraz aplikacji z przyjętego katalogu (podpis, świeżość, zgodny obraz bazowy — bez zmian) jest **od razu** do
+  instalacji; nowy obraz zainstalowanej aplikacji od razu pobiera się w tle. Znika „Gotowa za N min” i ponowne sprawdzanie
+  katalogu po 20 minutach (`k1_sklep_zwloka`, stan `CZEKA` — numer 1 w `SKLEP_STAN` odrzucany).
+- Ustawienia → Aktualizacje: gdy pobrana wersja K1 jest w zwłoce — przycisk **„Zainstaluj teraz”** i zdanie, że instaluje od
+  razu i uruchamia komputer ponownie (`K1_AKT_P_ZAINSTALUJ_TERAZ`, tylko z Ustawień; program zapisujący z
+  `K1_INST_SIEC_TERAZ` przyjmuje wersję jeszcze niepotwierdzoną — skrót paczki, podpisy i próba A/B jak przy
+  „Zainstaluj”). Okienko na pulpicie — dalej dopiero po zwłoce.
+
+### Bezpieczeństwo
+- Mniej zwłoki przy przejętym wydaniu: RYZYKA R123 (aplikacja zostaje w swojej strefie; wersję K1 w zwłoce instaluje tylko
+  Twoje kliknięcie).
+
+### Testy
+- `test_siec_instalatora`: „Zainstaluj teraz” w zwłoce zapisuje; NEGATYWNE: zmieniona paczka odrzucona także bez zwłoki,
+  bez pobranej wersji nic. `test_komunikat`, `test_komunikat_strefy`: flaga tylko z `ZAINSTALUJ`, stan 1 Sklepu odrzucany.
+- `test-sklep.sh`: obraz gotowy od razu po przyjęciu katalogu (serwer nie przesuwa już `Date`); `test-aktualizacja-siec.sh`:
+  przebieg 4 — wersja w zwłoce, Ustawienia → „Zainstaluj teraz”, miejsce B, okienka na pulpicie nie ma.
+
 ## [0.14.5] — 2026-12-03
 
 **Poprawka Discorda — część 1** (Twoje zgłoszenia z 2026-12-03: „wciąż nie ma swej prawdziwej ikony”, „otwiera się tak jak

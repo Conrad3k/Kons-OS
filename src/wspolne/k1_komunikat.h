@@ -735,8 +735,8 @@ enum k1_komunikat_typ {
     /* 0.14.0 step 2a (ADR 0066 pkt 5): the Sklep — nadzorca → the Sklep window (its fd 4) and gui (fd 5), K1_KIER_OD_NADZORCY
      * (until the 16-bit types: STREFA_STAN with obiekt 1 and 2) */
     K1_KOM_SKLEP_STAN = 256,       /* obiekt=0, a=a zone from the Sklep, b=K1_SKLEP_* its state, c=MiB of its image (0..1024),
-                                    * d=while it downloads the percent 0..100, while it waits (K1_SKLEP_CZEKA) the minutes
-                                    * left 0..20, else 0, e=K1_SKLEP_BL_* what went wrong with its last job (0: nothing) */
+                                    * d=while it downloads the percent 0..100, else 0, e=K1_SKLEP_BL_* what went wrong
+                                    * with its last job (0: nothing) */
     K1_KOM_SKLEP_KATALOG = 257,    /* to the Sklep window only: obiekt=0, a=K1_SKLEP_KAT_* the catalog, b=1 K1 has a network,
                                     * c..e=0 */
     /* 0.14.0 step 2b (ADR 0066 pkt 6): the VMM → nadzorca (its fd 7, K1_KIER_DO_NADZORCY), once — the guest's first
@@ -819,12 +819,12 @@ enum { K1_STREFA_BEZ_WIRTUALIZACJI = 1, K1_STREFA_ZA_MALO_PAMIECI = 2, K1_STREFA
 #define K1_STREFA_STAN_MAKS 9
 enum { K1_STREFA_INSTALUJ = 1, K1_STREFA_USUN = 2 }; /* URUCHOM_STREFE c (the test program, 0.14.0 step 1b) */
 /* 0.14.0 step 2a (ADR 0066 pkt 5): an application's state in the Sklep (SKLEP_STAN b) — BRAK: not in the
- * catalog and not installed (the Sklep does not show it), CZEKA: in the catalog, its image waits K1_OGL_ZWLOKA after K1
- * first saw it, DO_INSTALACJI, INNA_BAZA: the catalog's image needs another base image (a newer K1), POBIERA, ZAINSTALOWANA,
+ * catalog and not installed (the Sklep does not show it), DO_INSTALACJI (1: the waiting of an image, until 0.14.5 —
+ * ADR 0074 removed it), INNA_BAZA: the catalog's image needs another base image (a newer K1), POBIERA, ZAINSTALOWANA,
  * USUWA; what went wrong (e) — MIEJSCE: no room in skarbiec, POBIERANIE: the download did not end well, OBRAZ: its image
  * was wrong (deleted); the catalog (SKLEP_KATALOG a) — NIE_MA: not checked yet, SPRAWDZA, DOBRY, STARY: signed too long
  * ago, BLAD: the download or the signature */
-enum { K1_SKLEP_BRAK = 0, K1_SKLEP_CZEKA = 1, K1_SKLEP_DO_INSTALACJI = 2, K1_SKLEP_INNA_BAZA = 3, K1_SKLEP_POBIERA = 4,
+enum { K1_SKLEP_BRAK = 0, K1_SKLEP_DO_INSTALACJI = 2, K1_SKLEP_INNA_BAZA = 3, K1_SKLEP_POBIERA = 4,
        K1_SKLEP_ZAINSTALOWANA = 5, K1_SKLEP_USUWA = 6 };
 #define K1_SKLEP_STAN_MAKS 6
 enum { K1_SKLEP_BL_MIEJSCE = 1, K1_SKLEP_BL_POBIERANIE = 2, K1_SKLEP_BL_OBRAZ = 3 };
@@ -1014,6 +1014,10 @@ enum { K1_INST_SIEC_STAN = 3, K1_INST_SIEC_POBIERZ = 4, K1_INST_SIEC_ZAINSTALUJ 
  * HTTPS server's time; fd 6: a memfd that gets the server's time (u64) and the catalog's bytes (nadzorca sklep_katalog.c);
  * fd 5: /dev/null (no disk); INST_ZADANIE c = 1 in the test of the Sklep (a developer build takes it unsigned) */
 #define K1_INST_SIEC_SKLEP 8
+/* INST_ZADANIE c of the network modes: 1 — a test; with ZAINSTALUJ also TERAZ (0.14.6, ADR 0074): the user chose
+ * "Zainstaluj teraz" — a downloaded version that still waits out K1_OGL_ZWLOKA is installed */
+#define K1_INST_SIEC_TEST 1
+#define K1_INST_SIEC_TERAZ 2
 /* 0.14.8 step 1 (ADR 0072): the map of the disks (k1_mapa.h) — fd 4: a memfd with nadzorca's question, the writing
  * program writes the map over it; fd 5…: the disks, read only; INST_ZADANIE c = their number 1..K1_INST_DYSKI_MAKS */
 #define K1_INST_MAPA 9
@@ -1067,8 +1071,11 @@ enum { K1_AKT_W_NIC = 0 /* not yet */, K1_AKT_W_OK = 1, K1_AKT_W_BRAK_SIECI = 2 
        K1_AKT_W_NIEUDANE = 3 /* no announcement came */, K1_AKT_W_ODRZUCONE = 4 /* it came, refused */,
        K1_AKT_W_STARE = 5 /* 0.13.0: it came signed, but older than K1_OGL_WAZNE — "nie wiem, czy to najnowsza" */ };
 #define K1_AKT_W_MAKS 5
-enum { K1_AKT_P_SPRAWDZ = 1, K1_AKT_P_ZAINSTALUJ = 2, K1_AKT_P_WROC = 3, K1_AKT_P_SAM_WL = 4, K1_AKT_P_SAM_WYL = 5 };
-#define K1_AKT_P_MAKS 5
+/* ZAINSTALUJ_TERAZ (0.14.6, ADR 0074): the user's own choice in Ustawienia — the downloaded version without the rest of
+ * its waiting (K1_OGL_ZWLOKA); K1 itself never proposes a version before the waiting ends */
+enum { K1_AKT_P_SPRAWDZ = 1, K1_AKT_P_ZAINSTALUJ = 2, K1_AKT_P_WROC = 3, K1_AKT_P_SAM_WL = 4, K1_AKT_P_SAM_WYL = 5,
+       K1_AKT_P_ZAINSTALUJ_TERAZ = 6 };
+#define K1_AKT_P_MAKS 6
 #define K1_OGL_MAKS_BAJTOW 8192 /* AKT_OPIS a: K1_OGL_MAKS (k1_ogloszenie.h; checked there) */
 #define K1_INST_WERSJA 0x1000000 /* INST_DYSK c: flag "version follows" (major<<16|minor<<8|patch) */
 enum { K1_DYSK_SATA = 1, K1_DYSK_NVME = 2, K1_DYSK_VIRTIO = 3, K1_DYSK_INNY = 4 };

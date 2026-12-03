@@ -4,12 +4,13 @@ K1 — PLAN I CO DO ZROBIENIA
 Jedno miejsce na plan (ADR 0035): tu jest mapa drogi, co teraz, co w kolejnych wersjach, Twoje otwarte decyzje,
 testy na laptopach, rozwiązania tymczasowe i otwarte decyzje techniczne. Kroki bieżącej wersji — w jej planie (punkt 1).
 Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamknięte plany — docs/archiwum/.
-Stan: 0.14.5 (poprawka Discorda, część 1: logo, jedna ikona na pasku, raport mówi, który program w strefie padł; awaria
-Discorda — w punkcie 4, „Najpierw — Discord i Sklep”); przed nią 0.14.4 (poprawka Sklepu: aplikacje niezależne od wydań
+Stan: 0.14.6 (aplikacje ze Sklepu bez czekania 20 minut, „Zainstaluj teraz” w Ustawieniach → Aktualizacje — ADR 0074);
+przed nią 0.14.5 (poprawka Discorda, część 1: logo, jedna ikona na pasku, raport mówi, który program w strefie padł; awaria
+Discorda — w punkcie 4, „Najpierw — Discord i Sklep”), 0.14.4 (poprawka Sklepu: aplikacje niezależne od wydań
 K1 — ADR 0073, nowe okno Sklepu; z nią krok 1 planu 0.14.8), 0.14.3 (poprawka szybkiej grafiki) i 0.14.2 — temat „Aplikacje” (Sklep w K1, aplikacje ze Sklepu we własnych
 strefach z dostępem zapisanym w K1, aktualizacje aplikacji w tle; pierwsza aplikacja — Discord z rozmowami głosowymi)
 i porządki przed dużymi planami.
-Najpierw — awaria Discorda (punkt 4; poprawki biorą 0.14.6 i 0.14.7); potem plan 0.14.8 „Uniwersalizm” (docs/PLAN-0.14.8.txt,
+Najpierw — awaria Discorda (punkt 4; poprawka bierze 0.14.7); potem plan 0.14.8 „Uniwersalizm” (docs/PLAN-0.14.8.txt,
 krok 2; do 2026-12-03 nazywał się planem 0.14.5 — przeniesiony na Twoją prośbę).
 Data: 2026-12-03.
 
@@ -170,8 +171,8 @@ Najpierw — Discord i Sklep (0.14.2; X230 i IdeaPad):
         „Usuń…” z „Usuń też dane aplikacji”, zainstaluj go od nowa w Sklepie, otwórz; jeśli znów padnie — raport
         (Ustawienia → Informacje → „Zapisz raport na pendrive”): wiersz „program … zakończony sygnałem …” powie, który
         program Discorda pada.
-    [ ] Sklep (menu Start): kafelek „Discord” z logo; „Ma dostęp do: internetu, głośników, mikrofonu, rozmów głosowych”; „Zainstaluj” (najwcześniej
-        20 minut po tym, jak K1 pierwszy raz zobaczył obraz — zwłoka) → postęp → Discord na dolnym pasku
+    [ ] Sklep (menu Start): kafelek „Discord” z logo; „Ma dostęp do: internetu, głośników, mikrofonu, rozmów głosowych”; „Zainstaluj” (od 0.14.6
+        od razu, bez czekania 20 minut) → postęp → Discord na dolnym pasku
     [ ] pierwsze otwarcie: ekran startu „Pobieram: Discord… N %”, potem okno instalatora Discorda (ok. 100 MB — kilka
         minut), potem ekran logowania; zaloguj się (hasło albo kod QR z telefonu); bez internetu przy pierwszym otwarciu —
         „Discord potrzebuje internetu przy pierwszym uruchomieniu”, po podłączeniu kabla/Wi-Fi rusza sam

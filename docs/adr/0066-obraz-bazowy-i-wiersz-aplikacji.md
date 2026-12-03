@@ -126,6 +126,7 @@ razy, a pamięć K1 liczy się do klatki strefy, która czytała pierwsza.
      bez podpisu tylko w teście Sklepu), format, świeżość (7 dni od podpisu według czasu serwera HTTPS). „Ogłoszenie
      dnia” podpisuje go co dzień od nowa (`wydanie odswiez-sklep`). **Zwłoka obrazu:** obraz, który K1 widzi pierwszy raz,
      czeka 20 minut; dopiero następny katalog, który wciąż go ma, pozwala go zainstalować (`k1_sklep_zwloka`, czysta).
+   [korekta: ADR 0074 — od 0.14.6 bez zwłoki: obraz z przyjętego katalogu od razu]
      Co K1 widział, nadzorca trzyma w pamięci — po restarcie niezainstalowany obraz czeka od nowa (rzadkie; trwałe
      „widziane” przyjdzie z aktualizacjami obrazów, krok 2b). Nadzorca czyta tylko katalog przyjęty przez program
      zapisujący, tym samym parserem (fuzzing). Sprawdza: 60 s po sieci i co 6 h, przy otwarciu okna (gdy ostatnio ponad

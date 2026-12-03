@@ -42,6 +42,7 @@ static int gniazdo = -1;           /* the zone's end of the pair, until its VMM 
 static struct k1_komunikat wyslane_etap, wyslane_stan;
 static int gui_fd = -1;            /* the gui channel the state went to last */
 static int nastepna = -1;          /* a job to start once the writing program and the zone have ended (-1: none) */
+static int teraz;                  /* 0.14.6 (ADR 0074): the next ZAINSTALUJ is the user's "Zainstaluj teraz" */
 static char nastepny_cel[K1_STREFA_CEL_MAKS + 1];
 
 static int jest_znak_testu(void)
@@ -130,7 +131,9 @@ static void zacznij(int tryb, const char *cel)
         zamknij(&ogl);
         ogl = k1_memfd_nowy("k1-ogloszenie");
     }
-    r = inst_siec(tryb, para[1], tryb == K1_INST_SIEC_STAN ? ogl : tryb == K1_INST_SIEC_POBIERZ ? pokaz : -1, test == 1);
+    r = inst_siec(tryb, para[1], tryb == K1_INST_SIEC_STAN ? ogl : tryb == K1_INST_SIEC_POBIERZ ? pokaz : -1,
+                  (test == 1 ? K1_INST_SIEC_TEST : 0) | (tryb == K1_INST_SIEC_ZAINSTALUJ && teraz ? K1_INST_SIEC_TERAZ : 0));
+    teraz = 0;
     zamknij(&para[1]);
     if (r != 0) {
         k1_log(TAG, "aktualizacja: program zapisujący się nie uruchomił (%d)", r);
@@ -258,6 +261,11 @@ void akt_prosba(int a)
         z_ustawien = 1;
         sprawdz();
     } else if (a == K1_AKT_P_ZAINSTALUJ && stan_jest && stan.b != 0 && !(stan.d & K1_SIEC_FL_ZWLOKA)) {
+        teraz = 0;
+        zacznij(K1_INST_SIEC_ZAINSTALUJ, NULL);
+    } else if (a == K1_AKT_P_ZAINSTALUJ_TERAZ && stan_jest && stan.b != 0) { /* 0.14.6 (ADR 0074): the user's choice */
+        k1_log(TAG, "aktualizacja: „Zainstaluj teraz” — bez reszty zwłoki wydania, wybór użytkownika");
+        teraz = 1;
         zacznij(K1_INST_SIEC_ZAINSTALUJ, NULL);
     } else if (a == K1_AKT_P_WROC && stan_jest && stan.e != 0) {
         zacznij(K1_INST_SIEC_WROC, NULL);

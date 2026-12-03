@@ -27,7 +27,7 @@ działa najwyżej 7 dni (termin ważności); czas do terminów — z nagłówka 
 | nadzorca | `src/nadzorca/aktualizacja.c`, `aktualizacja_ust.c` | kiedy sprawdzać, strefa i program zapisujący, stan dla okien, „Sprawdzaj sam” w skarbcu |
 | strefa pobierania | wiersz `POBIERANIE` w `K1_STREFY` (bez okna), `src/strefa/gosc/pobieranie.c` | curl przez przekaźnik; bajty do K1 połączeniem `pobrane.k1` |
 | łącznik | `src/strefa/lacznik.c` (`lacznik_cel`, `K1_HOSTY_POBIERANIA`) | strefa pobierania łączy się tylko z hostami wydań GitHuba |
-| Ustawienia | `src/aplikacje/ustawienia/aktualizacje_siec.c` | stan, „Sprawdź teraz”, „Sprawdzaj sam”, opis, „Zainstaluj…”, „Wróć…” |
+| Ustawienia | `src/aplikacje/ustawienia/aktualizacje_siec.c` | stan, „Sprawdź teraz”, „Sprawdzaj sam”, opis, „Zainstaluj…”, „Zainstaluj teraz” (0.14.6), „Wróć…” |
 | gui | `src/gui/aktualizacja.c` | okienko „Jest nowa wersja K1”, kropka przy Start |
 
 ## Droga danych
@@ -53,6 +53,10 @@ działa najwyżej 7 dni (termin ważności); czas do terminów — z nagłówka 
    jest pobrana. Za kilka minut będzie gotowa.”. Po 21 minutach nadzorca sprawdza jeszcze raz (także przy wyłączonym
    „Sprawdzaj sam”): świeże ogłoszenie tego samego wydania → „potwierdzone”, `AKT_STAN` b = czeka; ogłoszenie starszej
    wersji (wydanie usunięte z GitHuba) → wersja usunięta z poczekalni.
+3b. **„Zainstaluj teraz”** (0.14.6, ADR 0074): w zwłoce Ustawienia mają przycisk „Zainstaluj teraz” — wybór użytkownika.
+   `AKT_PROSBA` a = `ZAINSTALUJ_TERAZ` (tylko Ustawienia) → tryb `ZAINSTALUJ` z `K1_INST_SIEC_TERAZ` w c: program
+   zapisujący przyjmuje wersję jeszcze niepotwierdzoną; skrót paczki, podpisy i próba A/B — jak przy „Zainstaluj”.
+   Okienko gui i „Zainstaluj” bez tego przycisku — dalej dopiero po zwłoce.
 4. **Pytanie:** gui pokazuje okienko „Jest nowa wersja K1” — raz na start pulpitu i po pobraniu — z najnowszym opisem.
    Kropka przy Start świeci, dopóki wersja czeka. Ustawienia pokazują pełny opis.
 5. **„Zainstaluj”** (Ustawienia albo okienko): tryb `ZAINSTALUJ`, potem ponowne uruchomienie. Nowa wersja startuje na
@@ -69,13 +73,13 @@ plik ponad 600 MB i łącze wolniejsze niż 1 KB/s przez 2 min.
 ## Komunikaty
 | Komunikat | Kierunek | Pola |
 |---|---|---|
-| `INST_ZADANIE` | nadzorca → program zapisujący | a = `K1_INST_SIEC_*` (3…6), b = 512, c = 1 test aktualizacji |
+| `INST_ZADANIE` | nadzorca → program zapisujący | a = `K1_INST_SIEC_*` (3…6), b = 512, c = `K1_INST_SIEC_TEST` (1) test aktualizacji, z `ZAINSTALUJ` też `K1_INST_SIEC_TERAZ` (2, 0.14.6) |
 | `INST_SIEC` | program zapisujący → nadzorca | a = działa, b = czeka, c = nowsza do pobrania, d = `K1_SIEC_FL_*`, e = poprzednia |
 | `STREFA_POLACZ` c = `K1_STREFA_POBRANE` | VMM strefy pobierania → nadzorca | a = b = 0: koniec pary do programu zapisującego (raz); odpowiedź `STREFA_GNIAZDO` a = `POBRANE` + fd |
 | `AKT_STAN` | nadzorca → Ustawienia (fd 7), gui (fd 5) | a = działa, b = czeka, c = nowsza w wydaniu (z `K1_AKT_FL_ZWLOKA`: pobrana, w zwłoce), d = poprzednia, e = `K1_AKT_FL_*` (nowa linia jądra, pendrive, „Sprawdzaj sam”, próba w toku, K1 na dysku, 0.13.0: zwłoka wydania) |
 | `AKT_ETAP` | nadzorca → Ustawienia, gui | a = `K1_AKT_E_*` (sprawdza, pobiera, instaluje, wraca), b = procent, c = `K1_AKT_W_*` ostatnie sprawdzenie (0.13.0: też `STARE` — ogłoszenie podpisane ponad 7 dni temu), d = kiedy (s), e = wynik ostatniego zadania |
 | `AKT_OPIS` | nadzorca → Ustawienia, gui | a = bajty; + memfd zapieczętowany z ogłoszeniem (odbiorca czyta je `k1_ogloszenie_czytaj`) |
-| `AKT_PROSBA` | Ustawienia (fd 7; gui fd 5 — tylko `ZAINSTALUJ`) → nadzorca | a = `K1_AKT_P_*`: sprawdź, zainstaluj, wróć, „Sprawdzaj sam” wł./wył. |
+| `AKT_PROSBA` | Ustawienia (fd 7; gui fd 5 — tylko `ZAINSTALUJ`) → nadzorca | a = `K1_AKT_P_*`: sprawdź, zainstaluj, wróć, „Sprawdzaj sam” wł./wył., zainstaluj teraz (0.14.6, tylko Ustawienia) |
 
 Kto o co może prosić: `inst_prawa.c` (Ustawienia — `AKT_PROSBA`; Instalator — nie), `obsluz_gui` (gui — tylko
 „Zainstaluj”). Złe pola odrzuca `k1_odbierz_komunikat` (`test_komunikat`).
@@ -93,7 +97,7 @@ Scenariusz: `scripts/test-aktualizacja-siec.sh` (`docs/TESTY.md`).
 ## Testy
 - Na hoście: `test_ogloszenie` (od 0.13.0: format 2, termin, zgodność z zamrożonym czytnikiem 0.12.3), `test_paczka`
   (znak 2, zwłoka), `test_stopka`, `test_siec_instalatora` (cała droga programu zapisującego na obrazach K1-EFI; od
-  0.13.0 stopka, za stare / odświeżone ogłoszenie, zwłoka, wycofanie), `test_lacznik` (lista hostów, cel strefy),
+  0.13.0 stopka, za stare / odświeżone ogłoszenie, zwłoka, wycofanie; 0.14.6 „Zainstaluj teraz”), `test_lacznik` (lista hostów, cel strefy),
   `test_komunikat`, `test_inst_prawa`; `obrazy_paczki.sh` (`wydanie odswiez` i jego odmowy). Fuzzing: `fuzz_ogloszenie`,
   `fuzz_paczka`, `fuzz_stopka`.
-- QEMU: `scripts/test-aktualizacja-siec.sh`.
+- QEMU: `scripts/test-aktualizacja-siec.sh` (0.14.6: przebieg 4 — „Zainstaluj teraz” w zwłoce).

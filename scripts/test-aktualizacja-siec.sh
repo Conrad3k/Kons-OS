@@ -22,6 +22,9 @@
 #   (20 min) mija bez czekania: K1 sprawdza jeszcze raz (w teście po 20 s), wydanie wciąż jest — dopiero wtedy okienko
 #   „Jest nowa wersja K1” (nie wcześniej); w przebiegu 3 najpierw Date o 8 dni naprzód — „ogłoszenie za stare”
 #   (Ustawienia: „Nie mogę sprawdzić, czy masz najnowszą wersję”), potem bez przesunięcia „Sprawdź teraz” — najnowsza.
+# 0.14.6 (ADR 0074): przebieg 4 — znów działa 0.0.1, serwer nie przesuwa Date (zwłoka trwa); Ustawienia → Aktualizacje
+#   pokazują „zwłoka wydania” z przyciskiem „Zainstaluj teraz” (okienka na pulpicie nie ma — NEGATYWNE); klik: program
+#   zapisujący zapisuje nową wersję do miejsca B bez reszty zwłoki, K1 uruchamia się ponownie.
 # Bez KVM (emulacja QEMU, kontener) — ten sam pełny scenariusz (2026-11-18: ok. 8 min, paczka 130 MB też).
 # Dowody: build/testy/akt-*.log, akt-*.png.
 . "$(dirname "$0")/wspolne.sh"
@@ -83,7 +86,7 @@ with open(dysk, "r+b") as p:
     p.seek(MIB + SLOT_A + MAN + 8); p.write(struct.pack("<I", 1))
     p.seek(MIB + SLOT_A + MAN + 24); p.write(b"0.0.1".ljust(24, b"\0"))
 
-dane = {"zla": False, "zapytania": [], "przesun": 0}
+dane = {"zla": False, "zapytania": [], "przesun": 0, "koniec_zwloki": True}
 class Serwer(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -107,7 +110,7 @@ class Serwer(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(b)))
         self.end_headers()
         self.wfile.write(b)
-        if self.path.endswith(".k1a") and dane["przesun"] == 0:
+        if self.path.endswith(".k1a") and dane["przesun"] == 0 and dane["koniec_zwloki"]:
             dane["przesun"] = 25 * 60  # 0.13.0 (D1: A): from now on the server is 25 minutes later — the waiting is over
 
 serwer = http.server.ThreadingHTTPServer(("127.0.0.1", 8443), Serwer)
@@ -248,6 +251,42 @@ q3.zrzut("3-najnowsza")
 q3.czysty_log()
 q.wyniki += q3.wyniki
 q3.monitor("quit")
+
+# 0.14.6 (ADR 0074): "Zainstaluj teraz" — the user's choice in Ustawienia installs a version still in its waiting
+with open(dysk, "r+b") as p:  # 0.0.1 runs again, nothing tried, nothing waits
+    p.seek(MIB + SLOT_A + MAN + 8); p.write(struct.pack("<I", 1))
+    p.seek(MIB + SLOT_A + MAN + 24); p.write(b"0.0.1".ljust(24, b"\0"))
+    p.seek(MIB + GENV); p.write(GENV_PRZED)
+    p.seek(MIB + SLOT_B + MAN); p.write(b"\0" * 1024)
+dane["przesun"], dane["koniec_zwloki"] = 0, False  # the server's time stays: the waiting does not end by itself
+q4 = uruchom("4", opis=True)
+q4.sprawdz("przebieg 4: paczka pobrana, nowa wersja w zwłoce wydania",
+           q4.czekaj(r"K1-INSTALATOR: gotowe: \S+ czeka w poczekalni", czas=1800) and
+           q4.czekaj(r"K1-INSTALATOR: aktualizacja przez sieć: .* \(zwłoka wydania\)", czas=120))
+q4.klik(*q4.srodek(q4.czekaj_na_element("Pasek", "Start", czas=60) or {"x": 0, "y": 0, "w": 0, "h": 0}))
+q4.klik_w("Menu Start", "Ustawienia")
+for _ in range(3):
+    q4.klik_w("Ustawienia", "Aktualizacje", "zakladka", czas=60)
+    if q4.czekaj_na(lambda: (q4.element("Ustawienia", "Aktualizacje", "zakladka") or {"stan": 0})["stan"] & 1, 10):
+        break
+q4.sprawdz("Ustawienia → Aktualizacje: „zwłoka wydania” z przyciskiem „Zainstaluj teraz”",
+           q4.czekaj(r"K1-USTAWIENIA: aktualizacje: sieć — zwłoka wydania .*przycisk \d+,\d+", czas=60) and
+           q4.czekaj_na_element("Ustawienia", "Zainstaluj teraz", "przycisk", czas=30) is not None)
+q4.zrzut("4-zainstaluj-teraz")
+q4.sprawdz("NEGATYWNE: K1 sam nie proponuje wersji w zwłoce (okienka na pulpicie nie ma)",
+           "okienko (jest nowa wersja)" not in q4.tekst())
+q4.klik_w("Ustawienia", "Zainstaluj teraz", "przycisk")
+q4.sprawdz("„Zainstaluj teraz”: nadzorca i program zapisujący — bez reszty zwłoki, wersja w miejscu B",
+           q4.czekaj(r"K1-NADZORCA: aktualizacja: „Zainstaluj teraz” — bez reszty zwłoki wydania", czas=60) and
+           q4.czekaj(r"K1-INSTALATOR: zainstaluj: „Zainstaluj teraz” — bez reszty zwłoki wydania", czas=120) and
+           q4.czekaj(r"K1-INSTALATOR: gotowe: \S+ w miejscu b — wystartuje na próbę", czas=600) and
+           q4.czekaj(r"K1-NADZORCA: aktualizacja: nowa wersja zapisana — uruchamiam ponownie", czas=60))
+q4.czysty_log()
+q4.czekaj(r"K1-INIT: (wyłączam|uruchamiam ponownie)", czas=120)
+env = czytaj(dysk, MIB + GENV, 1024).decode("ascii", "replace")
+q4.sprawdz("dysk po „Zainstaluj teraz”: grubenv „spróbuj miejsca B raz”", "k1_nowy=b" in env, env.split("\n")[1:5])
+q.wyniki += q4.wyniki
+q4.monitor("quit")
 q.koniec(wylacz=False)
 PY
 
