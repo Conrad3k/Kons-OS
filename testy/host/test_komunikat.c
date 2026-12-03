@@ -577,6 +577,7 @@ int main(void)
     pendrive();
     dekoder();
     raport();
+    mapa();
     ochrona();
     kanal();
     strefy();

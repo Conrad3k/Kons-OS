@@ -150,6 +150,7 @@ void rozruch_po_starcie(double t)
         return;
     }
     tpm_potwierdzony(); /* the TPM learns this generation (tpm.c) */
+    efi_wpis_przy_starcie(); /* 0.14.5 step 1: "Kons K1" in the firmware's boot entries, made again if lost */
     if (k1_dyski_skanuj(SYS, &l) == 0)
         for (i = 0; i < l.n; i++)
             if (l.d[i].efi[0] && l.d[i].dane[0])

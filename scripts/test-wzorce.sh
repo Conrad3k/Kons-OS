@@ -216,14 +216,9 @@ q.czysty_log()
 q.koniec()
 PY
 
-# 0.10.7 step 6 (T8): the screen "Wyłączanie" lasts too short in QEMU for a picture (without a zone K1 powers off in a
-# moment) — the same function ekran draws it with (k1_wylaczanie) on the host, 1280 × 800, its still frame
-info "test wzorców: ekran „Wyłączanie” (k1_wylaczanie na hoście)"
-make -C "$K1_REPO" -s "$K1_BUDOWA/obj/podglad_wylaczania" >/dev/null || r=1
-for motyw in jasny ciemny; do
-    "$K1_BUDOWA/obj/podglad_wylaczania" 1280 800 "$([ $motyw = ciemny ] && echo 1 || echo 0)" 0 0 \
-        > "$TESTY/.wylaczanie-$motyw.ppm" || r=1
-    K1_TESTY_PY="$K1_REPO/testy/qemu" python3 -I - "$TESTY/.wylaczanie-$motyw.ppm" "wylaczanie-$motyw" "$TESTY/wzorce" <<'PY' || r=1
+# A picture drawn on the host (PPM) against its reference: porownaj PLIK.ppm NAZWA
+porownaj() {
+    K1_TESTY_PY="$K1_REPO/testy/qemu" python3 -I - "$1" "$2" "$TESTY/wzorce" <<'PY' || r=1
 import os, re, sys
 sys.path.insert(0, os.environ["K1_TESTY_PY"])
 import k1wzorce
@@ -246,7 +241,29 @@ if wzor and wzor[:2] == (w, h):
 print(f"  [BŁĄD]  wzorzec {nazwa}: " + ("różny" if wzor else "brak obrazu wzorcowego") + f" — wzorce/{nazwa}-po.png")
 sys.exit(1)
 PY
-    rm -f "$TESTY/.wylaczanie-$motyw.ppm"
+    rm -f "$1"
+}
+
+# 0.10.7 step 6 (T8): the screen "Wyłączanie" lasts too short in QEMU for a picture (without a zone K1 powers off in a
+# moment) — the same function ekran draws it with (k1_wylaczanie) on the host, 1280 × 800, its still frame
+info "test wzorców: ekran „Wyłączanie” (k1_wylaczanie na hoście)"
+make -C "$K1_REPO" -s "$K1_BUDOWA/obj/podglad_wylaczania" >/dev/null || r=1
+for motyw in jasny ciemny; do
+    "$K1_BUDOWA/obj/podglad_wylaczania" 1280 800 "$([ $motyw = ciemny ] && echo 1 || echo 0)" 0 0 \
+        > "$TESTY/.wylaczanie-$motyw.ppm" || r=1
+    porownaj "$TESTY/.wylaczanie-$motyw.ppm" "wylaczanie-$motyw"
+done
+
+# 0.14.5 step 1 (D2 sketch B): the Instalator window with the map of the disks — the list and "co zniknie"; QEMU has no
+# disk with Windows for it, the host draws it with the window's own code (podglad_instalatora)
+info "test wzorców: Instalator z mapą dysków (na hoście)"
+make -C "$K1_REPO" -s "$K1_BUDOWA/obj/podglad_instalatora" >/dev/null || r=1
+for ekran in lista potwierdz; do
+    for motyw in jasny ciemny; do
+        "$K1_BUDOWA/obj/podglad_instalatora" $ekran "$([ $motyw = ciemny ] && echo 1 || echo 0)" \
+            > "$TESTY/.instalator-$ekran-$motyw.ppm" || r=1
+        porownaj "$TESTY/.instalator-$ekran-$motyw.ppm" "instalator-$ekran-$motyw"
+    done
 done
 
 info "test wzorców: wygląd okien K1 co do piksela (obraz testowy z opisem ekranu)"

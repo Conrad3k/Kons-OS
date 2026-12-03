@@ -220,6 +220,11 @@ i nowszych zasila łącze kodeka HDMI — analogowy działa i bez niego). Kodeki
 nie ma usypiania kodeka (`power_save`) — kartę zatrzymuje usługa dźwięku po 5 s ciszy; PM — decyzja kroku 2 z pomiarem.
 Węzły `/dev/snd` otwiera tylko nadzorca i daje tylko usłudze dźwięku (`docs/komponenty/dzwiek.md`).
 
+DMI (0.14.5 krok 1, ADR 0072): `DMI` i `DMIID` — model komputera z firmware w `/sys/class/dmi/id` (producent, model, płyta,
+BIOS; numery seryjne i UUID czyta tylko root, raport ich nie bierze) dla działu „Sprzęt” w raporcie i poprawki jądra dla
+konkretnych modeli (`dmi_check_system` w ACPI, i915, sterownikach touchpadów i dźwięku). Do 0.14.3 wyłączone (pierwsze
+wypełnienie listy „świadomie nie chcemy” z `allnoconfig`, ADR 0003) — zdjęte z `jadro/k1-odrzucone.txt`.
+
 ## Wywołania systemowe usunięte z jądra (test: `t_syscalls`)
 `init_module`, `finit_module`, `kexec_load`, `kexec_file_load`, `io_uring_setup`, `bpf`,
 `userfaultfd`, `modify_ldt`, `iopl`, `ioperm` → `ENOSYS`. Gniazda `AF_INET6` → `EAFNOSUPPORT`; `AF_INET` (od 0.9.0) i UNIX

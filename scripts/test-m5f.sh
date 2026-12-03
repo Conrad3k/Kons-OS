@@ -212,6 +212,7 @@ klik(int(m.group(1)), int(m.group(2)) + 4 * int(m.group(3)))
 o = czekaj(r"K1-EKRAN: okno (\d+) \(instalacja\) (\d+)x(\d+) w (\d+),(\d+)", czas=30)
 d = czekaj(r"K1-INSTALACJA: dyski: (\d+) \(system do skopiowania: ([\w' ]+)(?:; K1 działa z dysku)?\); dysk 1 (\d+),(\d+) co (\d+); przycisk (\d+),(\d+)", czas=30)
 bez_zrodla = tryb in ("z-iso", "z-dysku")
+POTW = r"K1-INSTALACJA: potwierdzenie: dysk \d+; usuń i zainstaluj (\d+),(\d+), anuluj (\d+),(\d+)"
 sprawdz("Instalator: okno z listą dysków (1 dysk" + (")" if bez_zrodla else ", system do skopiowania z pendrive'a)"),
         o and d and d.group(1) == "1" and (bez_zrodla or d.group(2) == "jest"), d.group(0) if d else "brak listy")
 if not (o and d): koniec()
@@ -243,9 +244,12 @@ if tryb == "z-iso":
     koniec()
 
 if tryb == "uszkodzony":  # One byte of the system on the stick changed
+    n_p = q.ile(POTW)
     klik(px, py)
+    p_ = czekaj(POTW, od=n_p, czas=10)
+    if not p_: sprawdz("ekran „Na pewno?”", False); koniec()
     monitor("sendkey u", "sendkey s", "sendkey u", "sendkey n")
-    klik(px, py)
+    klik(ox + int(p_.group(1)), oy + int(p_.group(2)))  # Usuń wszystko i zainstaluj
     sprawdz("uszkodzony system na pendrivie: instalator odmawia przed zapisem (skrót niezgodny z manifestem)",
             czekaj(r"K1-INSTALATOR: źródło [0-9.]+: skrót nie zgadza się z manifestem", czas=120)
             and czekaj(r"K1-INSTALACJA: kod -8", czas=20))
@@ -257,12 +261,18 @@ if tryb == "instaluj":
     sprawdz("sesja z pendrive'a, bez hasła: w menu Start nie ma „Zablokuj”", "K1-GUI: bez hasła: bez Zablokuj" in tekst())
     zrzut("1-lista")
     klik(ox + int(d.group(3)), oy + int(d.group(4)))  # the disk
+    n_p = q.ile(POTW)
     klik(px, py)                                      # Zainstaluj
-    klik(px, py)                                      # without „USUŃ”: nothing happens
+    p_ = czekaj(POTW, od=n_p, czas=10)
+    sprawdz("(0.14.5) ekran „Na pewno?”: „Usuń wszystko i zainstaluj” nie jest głównym przyciskiem", p_)
+    if not p_: koniec()
+    ux, uy = ox + int(p_.group(1)), oy + int(p_.group(2))
+    klik(ux, uy)                                      # without „USUŃ”: nothing happens
     sprawdz("bez wpisania „USUŃ” instalacja się nie zaczyna", cisza(r"potwierdzono", 3))
-    monitor("sendkey u", "sendkey s", "sendkey u", "sendkey alt_r-n")  # usuń
+    monitor("sendkey u", "sendkey s", "sendkey u", "sendkey alt_r-n", "sendkey ret")  # usuń, Enter
+    sprawdz("(0.14.5) NEGATYWNY: Enter po „usuń” nie usuwa dysku (przycisk nie jest domyślny)", cisza(r"potwierdzono", 3))
     zrzut("1-potwierdzenie")
-    klik(px, py)
+    klik(ux, uy)
     sprawdz("potwierdzone po wpisaniu „usuń”", czekaj(r"K1-INSTALACJA: potwierdzono: instalacja na dysku 1", czas=10))
     sprawdz("nadzorca: program zapisujący w klatce (UID 105), źródło = K1-EFI pendrive'a",
             czekaj(r"K1-NADZORCA: instalator: instalacja na dysku — sda \(z sd\w+, okno: Instalator\), pid \d+, uid 105", czas=10))
@@ -282,10 +292,13 @@ if tryb == "od-nowa":  # 0.10.10 step 1 (the owner's choice of 2026-11-20): anew
             and czekaj(r"K1-INSTALACJA: dysk 1: \d+ MiB, rodzaj 1, Kons K1: tak \(dane otwarte\)", czas=5))
     klik(ox + int(d.group(3)), oy + int(d.group(4)))  # the disk
     zrzut("7-od-nowa-lista")
+    n_p = q.ile(POTW)
     klik(px, py)                                      # Zainstaluj od nowa
+    p_ = czekaj(POTW, od=n_p, czas=10)
+    if not p_: sprawdz("ekran „Na pewno?”", False); koniec()
     monitor("sendkey u", "sendkey s", "sendkey u", "sendkey alt_r-n")  # usuń
     zrzut("7-od-nowa-potwierdzenie")
-    klik(px, py)
+    klik(ox + int(p_.group(1)), oy + int(p_.group(2)))  # Usuń wszystko i zainstaluj
     sprawdz("„Zainstaluj od nowa” przy dysku z otwartymi danymi, potwierdzone po „usuń”",
             czekaj(r"K1-INSTALACJA: potwierdzono: instalacja na dysku 1", czas=10))
     sprawdz("nadzorca zamyka dane: skarbiec oddaje partycję, dane dalej tylko w pamięci",

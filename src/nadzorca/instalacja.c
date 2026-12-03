@@ -4,6 +4,7 @@
  * Ustawienia → Aktualizacje (UID 202, its own channel) updates K1 on a disk — each only its own job, one job at a time. */
 #include "nadzorca.h"
 #include "inst_prawa.h"
+#include "k1_mapa.h"
 
 int inst_kanal = -1;   /* our end of the Instalator window's channel (its fd 4) — M5f */
 int akt_kanal = -1;    /* our end of Ustawienia's channel of updates (its fd 7) — 0.10.5 step 1 */
@@ -22,10 +23,7 @@ static const struct {
 };
 static struct k1_dyski listy[OKIEN]; /* the list each window saw (INST_START refers to it) */
 static int sukces[OKIEN];            /* a finished job of this window: it may ask for a restart */
-static int zadanie = -1;             /* the window whose job runs (progress and result go to it); ZADANIE_SIEC: */
-#define ZADANIE_SIEC (-2)            /* 0.10.5 step 2b: an update through the network (aktualizacja.c) */
-#define ZADANIE_RAPORT (-3)          /* 0.13.0 step 3: the rescue mode's report onto a USB stick (ratunek.c) */
-#define ZADANIE_SKLEP (-4)           /* 0.14.0 step 2a: the Sklep's catalog checked (sklep_katalog.c) */
+static int zadanie = -1;             /* the window whose job runs (progress and result go to it), or ZADANIE_* */
 
 struct usluga *instalator(void)
 {
@@ -75,12 +73,12 @@ static uint32_t wersja_partycji(const char *nazwa, int *podpis, struct k1_komuni
     return m->wersja;
 }
 
-static void lista_dyskow(int okno)
+/* The list the window `okno` asked for (listy[okno]), with the map of its disks when there is one (0.14.5 step 1). */
+static void wyslij_liste(int okno, const struct k1_mapa *mapa)
 {
+    static struct k1_komunikat km[1 + K1_MAPA_CZESCI];
     struct k1_dyski *l = &listy[okno];
-    int i;
-    if (k1_dyski_skanuj(SYS, l) != 0)
-        l->n = 0;
+    int i, j, n;
     for (i = 0; i < l->n; i++) {
         const struct k1_dysk *d = &l->d[i];
         long long mib = (long long)(d->bajty >> 20);
@@ -97,6 +95,9 @@ static void lista_dyskow(int okno)
             ab.obiekt = (uint32_t)i + 1;
             wyslij(okno, ab);
         }
+        n = inst_mapa_komunikaty(mapa, i, km, (int)(sizeof km / sizeof km[0]));
+        for (j = 0; j < n; j++)
+            wyslij(okno, km[j]);
     }
     if (okno == OKNO_INSTALATOR)
         wyslij(okno, sb_komunikat());
@@ -107,8 +108,19 @@ static void lista_dyskow(int okno)
         wyslij(okno, k1_komunikat_nowy(K1_KOM_INST_LISTA, 0, l->n, l->zrodlo[0] ? 1 : (l->zrodel > 1 ? 2 : 0), (int32_t)w,
                                        w ? podpis : 0, 0));
     }
-    k1_log(TAG, "instalator: dysków %d, system do skopiowania: %s (okno: %s)", l->n,
-           l->zrodlo[0] ? l->zrodlo : "brak (nie z pendrive'a K1)", okna[okno].nazwa);
+    k1_log(TAG, "instalator: dysków %d, system do skopiowania: %s (okno: %s%s)", l->n,
+           l->zrodlo[0] ? l->zrodlo : "brak (nie z pendrive'a K1)", okna[okno].nazwa, mapa ? ", z mapą" : "");
+}
+
+/* INST_DYSKI: the disks now. The Instalator window gets the map of them too (0.14.5 step 1, ADR 0072): the list waits for
+ * the writing program (inst_mapa.c); when it cannot run now, the list goes without the map. */
+static void lista_dyskow(int okno)
+{
+    if (k1_dyski_skanuj(SYS, &listy[okno]) != 0)
+        listy[okno].n = 0;
+    if (okno == OKNO_INSTALATOR && inst_mapa_start(&listy[okno]) == 0)
+        return;
+    wyslij_liste(okno, NULL);
 }
 
 int otworz_urzadzenie(const char *nazwa, int flagi)
@@ -118,6 +130,9 @@ int otworz_urzadzenie(const char *nazwa, int flagi)
     return open(sciezka, flagi | O_CLOEXEC | O_NOFOLLOW);
 }
 
+static char inst_cel[32]; /* the disk of the last install: its boot entry once the writing program ends (0.14.5) */
+static int wpis_czeka;
+
 /* Starts the writing program for disk `nr` (1-based, from the list window `okno` saw). The disk must
  * still be there with the same size; install opens the whole disk exclusively (fails while anything
  * on it is open — the data partition of the running system too), update only its K1-EFI. */
@@ -125,9 +140,8 @@ int inst_zapis(int okno, int nr, int tryb)
 {
     struct k1_dyski teraz_l;
     const struct k1_dysk *d;
-    struct k1_komunikat k;
     char cel[32];
-    int fds[3], para[2], tak = 1, i;
+    int fds[3], i, r;
     if (instalator()->pid > 0)
         return K1_INST_BLAD_TRWA; /* the other window's job (or this one's) still runs */
     if (nr < 1 || nr > listy[okno].n)
@@ -147,6 +161,7 @@ int inst_zapis(int okno, int nr, int tryb)
     if (tryb == K1_INST_INSTALUJ && teraz_l.d[i].dane[0] && skarb_dane[0] && strcmp(teraz_l.d[i].dane, skarb_dane) == 0)
         return od_nowa_start(okno, nr); /* 0.10.10 step 1: its data first closed (od_nowa.c) */
     snprintf(cel, sizeof cel, "%s", tryb == K1_INST_INSTALUJ ? d->nazwa : teraz_l.d[i].efi);
+    snprintf(inst_cel, sizeof inst_cel, "%s", cel);
     fds[1] = otworz_urzadzenie(teraz_l.zrodlo, O_RDONLY);
     if (fds[1] < 0)
         return K1_INST_BLAD_ZRODLO;
@@ -157,32 +172,51 @@ int inst_zapis(int okno, int nr, int tryb)
         k1_log(TAG, "instalator: %s niedostępny: %s", cel, strerror(e));
         return e == EBUSY ? K1_INST_BLAD_ZAJETY : K1_INST_BLAD_ARG;
     }
-    if (k1_kanal_utworz(para) != 0 || setsockopt(para[1], SOL_SOCKET, SO_PASSCRED, &tak, sizeof tak) != 0) {
-        close(fds[1]);
-        close(fds[2]);
-        return K1_INST_BLAD_ARG;
-    }
-    fds[0] = para[0];
-    inst_tryb = tryb;
-    inst_wynik_wyslany = 0;
     sukces[okno] = 0;
-    if (uruchom(instalator(), &profile[K1_PROFIL_INSTALATOR], fds, 3) <= 0) {
-        for (i = 0; i < 3; i++)
-            close(fds[i]);
-        close(para[1]);
-        return K1_INST_BLAD_ARG;
-    }
-    for (i = 0; i < 3; i++)
-        close(fds[i]);
-    if (inst_ster >= 0)
-        close(inst_ster);
-    inst_ster = para[1];
-    zadanie = okno;
-    k = k1_komunikat_nowy(K1_KOM_INST_ZADANIE, 0, tryb, d->sektor, 0, 0, 0);
-    k1_kanal_wyslij(inst_ster, &k, sizeof k, -1);
+    r = inst_uruchom(fds + 1, 2, tryb, okno, d->sektor, 0);
+    close(fds[1]);
+    close(fds[2]);
+    if (r != 0)
+        return r;
     k1_log(TAG, "instalator: %s — %s (z %s, okno: %s), pid %d, uid %d",
            tryb == K1_INST_INSTALUJ ? "instalacja na dysku" : "aktualizacja", cel, teraz_l.zrodlo, okna[okno].nazwa,
            (int)instalator()->pid, (int)profile[K1_PROFIL_INSTALATOR].uid);
+    return 0;
+}
+
+/* The writing program in mode `tryb` with `n` descriptors `fds` (its fd 4…; the caller closes them) for job `zad` (a
+ * window, or ZADANIE_*): its channel (fd 3), its start, INST_ZADANIE (b = `sektor`, c = `c`). 0, K1_INST_BLAD_TRWA or
+ * K1_INST_BLAD_ARG. */
+int inst_uruchom(const int *fds, int n, int tryb, int zad, int sektor, int c)
+{
+    struct k1_komunikat k;
+    int wszystkie[MAKS_URZADZEN], para[2], tak = 1, i;
+    if (instalator()->pid > 0)
+        return K1_INST_BLAD_TRWA;
+    if (n < 0 || n + 1 > MAKS_URZADZEN || k1_kanal_utworz(para) != 0)
+        return K1_INST_BLAD_ARG;
+    if (setsockopt(para[1], SOL_SOCKET, SO_PASSCRED, &tak, sizeof tak) != 0) {
+        close(para[0]);
+        close(para[1]);
+        return K1_INST_BLAD_ARG;
+    }
+    wszystkie[0] = para[0];
+    for (i = 0; i < n; i++)
+        wszystkie[1 + i] = fds[i];
+    inst_tryb = tryb;
+    inst_wynik_wyslany = 0;
+    i = uruchom(instalator(), &profile[K1_PROFIL_INSTALATOR], wszystkie, n + 1) > 0;
+    close(para[0]);
+    if (!i) {
+        close(para[1]);
+        return K1_INST_BLAD_ARG;
+    }
+    if (inst_ster >= 0)
+        close(inst_ster);
+    inst_ster = para[1];
+    zadanie = zad;
+    k = k1_komunikat_nowy(K1_KOM_INST_ZADANIE, 0, tryb, sektor, c, 0, 0);
+    k1_kanal_wyslij(inst_ster, &k, sizeof k, -1);
     return 0;
 }
 
@@ -206,118 +240,6 @@ int inst_efi_k1(char *efi, size_t n, int *pendrive)
         return 0;
     }
     return -1;
-}
-
-/* 0.10.5 step 2b (ADR 0046): the writing program in mode `tryb` (K1_INST_SIEC_*) for aktualizacja.c — fd 4 `zrodlo`,
- * fd 5 the K1-EFI of the disk K1 runs from (a stick's: read only, STAN only), fd 6 `ogl` (-1: /dev/null for both). */
-int inst_siec(int tryb, int zrodlo, int ogl, int test)
-{
-    struct k1_komunikat k;
-    char efi[32];
-    int fds[4], para[2], tak = 1, pendrive, i;
-    if (instalator()->pid > 0)
-        return K1_INST_BLAD_TRWA;
-    if (inst_efi_k1(efi, sizeof efi, &pendrive) != 0 || (pendrive && tryb != K1_INST_SIEC_STAN))
-        return K1_INST_BLAD_MIEJSCE;
-    fds[1] = zrodlo >= 0 ? zrodlo : zero;
-    fds[2] = otworz_urzadzenie(efi, pendrive ? O_RDONLY : O_RDWR | O_EXCL);
-    fds[3] = ogl >= 0 ? ogl : zero;
-    if (fds[2] < 0) {
-        k1_log(TAG, "aktualizacja: %s niedostępny: %s", efi, strerror(errno));
-        return K1_INST_BLAD_ZAJETY;
-    }
-    if (k1_kanal_utworz(para) != 0 || setsockopt(para[1], SOL_SOCKET, SO_PASSCRED, &tak, sizeof tak) != 0) {
-        close(fds[2]);
-        return K1_INST_BLAD_ARG;
-    }
-    fds[0] = para[0];
-    inst_tryb = tryb;
-    inst_wynik_wyslany = 0;
-    i = uruchom(instalator(), &profile[K1_PROFIL_INSTALATOR], fds, 4) > 0;
-    close(fds[0]);
-    close(fds[2]);
-    if (!i) {
-        close(para[1]);
-        return K1_INST_BLAD_ARG;
-    }
-    if (inst_ster >= 0)
-        close(inst_ster);
-    inst_ster = para[1];
-    zadanie = ZADANIE_SIEC;
-    k = k1_komunikat_nowy(K1_KOM_INST_ZADANIE, 0, tryb, 512, test, 0, 0);
-    k1_kanal_wyslij(inst_ster, &k, sizeof k, -1);
-    return 0;
-}
-
-/* 0.14.0 step 2a (ADR 0066 pkt 5): the writing program in mode SKLEP for sklep_katalog.c — fd 4 `zrodlo` (the catalog from
- * the download zone), fd 5 /dev/null (no disk), fd 6 `wynik` (an empty memfd: the time and the catalog checked). */
-int inst_sklep(int zrodlo, int wynik, int test)
-{
-    struct k1_komunikat k;
-    int fds[4], para[2], tak = 1, i;
-    if (instalator()->pid > 0)
-        return K1_INST_BLAD_TRWA;
-    if (k1_kanal_utworz(para) != 0 || setsockopt(para[1], SOL_SOCKET, SO_PASSCRED, &tak, sizeof tak) != 0)
-        return K1_INST_BLAD_ARG;
-    fds[0] = para[0], fds[1] = zrodlo, fds[2] = zero, fds[3] = wynik;
-    inst_tryb = K1_INST_SIEC_SKLEP;
-    inst_wynik_wyslany = 0;
-    i = uruchom(instalator(), &profile[K1_PROFIL_INSTALATOR], fds, 4) > 0;
-    close(fds[0]);
-    if (!i) {
-        close(para[1]);
-        return K1_INST_BLAD_ARG;
-    }
-    if (inst_ster >= 0)
-        close(inst_ster);
-    inst_ster = para[1];
-    zadanie = ZADANIE_SKLEP;
-    k = k1_komunikat_nowy(K1_KOM_INST_ZADANIE, 0, K1_INST_SIEC_SKLEP, 512, test, 0, 0);
-    k1_kanal_wyslij(inst_ster, &k, sizeof k, -1);
-    return 0;
-}
-
-/* 0.13.0 step 3 (ADR 0058): the writing program with the report (nadzorca raport.c) — fd 4 the report (`fd_raport`, `dl`
- * bytes), fd 5 the first USB stick that is not K1's, whole and exclusively (instalator raport.c writes one file in its
- * FAT). The result to `okno` (step 4: Ustawienia → Informacje), okno < 0: to the rescue mode.
- * 0, K1_INST_BLAD_ZRODLO (no stick), K1_INST_BLAD_ZAJETY, K1_INST_BLAD_TRWA, K1_INST_BLAD_ARG. */
-int inst_raport(int fd_raport, uint32_t dl, int okno)
-{
-    struct k1_komunikat k;
-    char dysk[32];
-    int fds[3], para[2], tak = 1, i;
-    if (instalator()->pid > 0)
-        return K1_INST_BLAD_TRWA;
-    if (!k1_pendrive_znajdz(SYS, dysk))
-        return K1_INST_BLAD_ZRODLO;
-    fds[1] = fd_raport;
-    fds[2] = otworz_urzadzenie(dysk, O_RDWR | O_EXCL);
-    if (fds[2] < 0) {
-        k1_log(TAG, "raport: pendrive %s niedostępny: %s", dysk, strerror(errno));
-        return K1_INST_BLAD_ZAJETY;
-    }
-    if (k1_kanal_utworz(para) != 0 || setsockopt(para[1], SOL_SOCKET, SO_PASSCRED, &tak, sizeof tak) != 0) {
-        close(fds[2]);
-        return K1_INST_BLAD_ARG;
-    }
-    fds[0] = para[0];
-    inst_tryb = K1_INST_RAPORT;
-    inst_wynik_wyslany = 0;
-    i = uruchom(instalator(), &profile[K1_PROFIL_INSTALATOR], fds, 3) > 0;
-    close(fds[0]);
-    close(fds[2]);
-    if (!i) {
-        close(para[1]);
-        return K1_INST_BLAD_ARG;
-    }
-    if (inst_ster >= 0)
-        close(inst_ster);
-    inst_ster = para[1];
-    zadanie = okno >= 0 ? okno : ZADANIE_RAPORT;
-    k = k1_komunikat_nowy(K1_KOM_INST_ZADANIE, 0, K1_INST_RAPORT, 512, (int32_t)dl, 0, 0);
-    k1_kanal_wyslij(inst_ster, &k, sizeof k, -1);
-    k1_log(TAG, "raport: zapis na pendrive %s (pid %d)", dysk, (int)instalator()->pid);
-    return 0;
 }
 
 /* Opens Ustawienia on Aktualizacje (0.10.5 step 1, S4: the Instalator's link; gui's window of a failed try): started if
@@ -413,7 +335,14 @@ void obsluz_zapis(void)
             k1_log(TAG, "odrzucono komunikat od instalatora");
             continue;
         }
-        if (zadanie == ZADANIE_SKLEP) { /* 0.14.0 step 2a: sklep_katalog.c (its progress is nobody's) */
+        if (zadanie == ZADANIE_MAPA) { /* 0.14.5 step 1: the list with the map (inst_mapa.c) */
+            if (k.typ == K1_KOM_INST_GOTOWE) {
+                const struct k1_mapa *m = inst_mapa_wynik(k.a);
+                inst_wynik_wyslany = 1;
+                if (!raport_mapa()) /* step 1d: else the report's (raport.c) */
+                    wyslij_liste(OKNO_INSTALATOR, m);
+            }
+        } else if (zadanie == ZADANIE_SKLEP) { /* 0.14.0 step 2a: sklep_katalog.c (its progress is nobody's) */
             if (k.typ == K1_KOM_INST_GOTOWE) {
                 inst_wynik_wyslany = 1;
                 sklep_katalog_wynik(k.a);
@@ -432,7 +361,10 @@ void obsluz_zapis(void)
             inst_wynik_wyslany = 1;
             if (zadanie >= 0) /* a report written is no job that may ask for a restart */
                 sukces[zadanie] = k.a == 0 && inst_tryb != K1_INST_RAPORT;
-            wyslij(zadanie, k1_komunikat_nowy(K1_KOM_INST_WYNIK, 0, k.a, inst_tryb, k.b, 0, 0));
+            if (k.a == 0 && inst_tryb == K1_INST_INSTALUJ) /* 0.14.5 step 1: the result after the boot entry */
+                wpis_czeka = 1;
+            else
+                wyslij(zadanie, k1_komunikat_nowy(K1_KOM_INST_WYNIK, 0, k.a, inst_tryb, k.b, 0, 0));
             k1_log(TAG, "instalator: %s", k.a != 0                   ? "błąd"
                                           : inst_tryb == K1_INST_RAPORT ? "raport zapisany"
                                           : k.b                         ? "zakończono pomyślnie (nowe miejsce A/B)"
@@ -447,9 +379,17 @@ void inst_koniec(void)
     if (inst_ster >= 0)
         close(inst_ster);
     inst_ster = -1;
+    if (wpis_czeka) { /* 0.14.5 step 1: the disk is free now — the kernel reads its table, then the boot entry */
+        wpis_czeka = 0;
+        wyslij(zadanie, k1_komunikat_nowy(K1_KOM_INST_WYNIK, 0, 0, K1_INST_INSTALUJ, 0, efi_wpis_po_instalacji(inst_cel), 0));
+    }
     if (!inst_wynik_wyslany && zadanie == ZADANIE_SIEC) {
         struct k1_komunikat k = k1_komunikat_nowy(K1_KOM_INST_GOTOWE, 0, K1_INST_BLAD_PRZERWANE, 0, 0, 0, 0);
         akt_od_zapisu(&k);
+    } else if (!inst_wynik_wyslany && zadanie == ZADANIE_MAPA) {
+        const struct k1_mapa *m = inst_mapa_wynik(K1_INST_BLAD_PRZERWANE);
+        if (!raport_mapa())
+            wyslij_liste(OKNO_INSTALATOR, m);
     } else if (!inst_wynik_wyslany && zadanie == ZADANIE_SKLEP) {
         sklep_katalog_wynik(K1_INST_BLAD_PRZERWANE);
     } else if (!inst_wynik_wyslany && zadanie == ZADANIE_RAPORT) {
@@ -458,4 +398,5 @@ void inst_koniec(void)
         wyslij(zadanie, k1_komunikat_nowy(K1_KOM_INST_WYNIK, 0, K1_INST_BLAD_PRZERWANE, inst_tryb, 0, 0, 0));
     }
     inst_wynik_wyslany = 1;
+    raport_po_mapie(); /* step 1d: the report waited for the map — the writing program may start again now */
 }

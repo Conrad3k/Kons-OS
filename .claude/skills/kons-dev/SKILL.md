@@ -120,7 +120,15 @@ panic=-1`) i z niej obrazy `k1-<wersja>-test.iso`, `-test-usb.img` (`zbuduj-iso.
 testy QEMU z ISO/USB (`test-m4`, `-m5`, `-m5f`, `-m6`, `test-ratunek`) biorą je, wydanie i artefakt PR-a nie. Obraz
 wydania sprawdza `test-wydanie.sh` (zrzuty, port pusty). `mac80211_hwsim` tylko w `bzImage` (`k1-zamkniete.config`).
 „Zapisz raport na pendrive”: tryb ratunkowy i Ustawienia → Informacje (`src/nadzorca/raport.c`, `INST_START` a =
-`K1_INST_RAPORT`).
+`K1_INST_RAPORT`; od 0.14.5 dział „Sprzęt” — `raport_sprzet.c`: DMI, CPUID, PCI, USB, ACPI, I2C, wejście, dźwięk, mapa dysków;
+raport najpierw prosi o mapę dysków). **Mapa dysku i wpis startowy (ADR 0072, korekta ADR 0018):** obce tablice partycji czyta
+program zapisujący w trybie `K1_INST_MAPA` (dyski `O_RDONLY`, memfd `k1_mapa.h`, czytnik `src/instalator/gpt_czytaj.c`,
+rodzaje — tabela `K1_RODZAJE_CZESCI`), nadzorca `inst_mapa.c` sprawdza (`k1_mapa_sprawdz`) i wysyła oknu `INST_MAPA`/`INST_CZESC`
+— nazwy z dysku nigdy poza klatką; okno: pasek + legenda (`mapa_dysku.c`), „Usuń wszystko i zainstaluj” nie domyślny. Po
+instalacji nadzorca `efi_wpis.c` (w `inst_koniec`, po `BLKRRPART`) pisze `Boot####` „Kons K1” → HD(GUID K1-EFI)/shim w
+`EFI/BOOT`, pierwszy w `BootOrder` (bajty: czyste `k1_efi_wpis.c`, `test_efi_wpis` z `efibootmgr`); przy potwierdzanym starcie
+z dysku zgubiony wpis wraca na koniec kolejności. Test: `scripts/test-obok.sh` (OVMF z trwałymi zmiennymi,
+`uruchom-qemu.sh --kolejnosc-uefi` — bez bootindex, `virt-fw-vars --print -v` na hoście).
 
 **Sprzęt właściciela:** ThinkPad X230 (8 GB, SATA/AHCI, PS/2, EHCI+xHCI, Intel HD 4000 — przez i915,
 TPM 1.2; kabel: Intel 82579LM, `e1000e`) i Lenovo IdeaPad 110-15ISK (Skylake, tylko xHCI, Intel HD 520;

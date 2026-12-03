@@ -17,6 +17,7 @@
  * block (K1 older than 0.7.0) or with an unreadable grubenv gets the stick's K1-EFI as an install does.
  * 0.10.5 step 2 (ADR 0046): the modes for updates through the network (the announcement and the package from the
  * download zone, the waiting room, "Zainstaluj", "Wróć do poprzedniej wersji") — siec.c, siec_instaluj.c.
+ * 0.14.5 step 1 (ADR 0072): the mode MAPA — the partition tables of the disks, which nadzorca opens read only (mapa.c).
  * Sandbox: UID 105, seccomp = base + pread64, pwrite64, fdatasync, getrandom; Landlock without paths;
  * the only devices it has are the two above. */
 #include <errno.h>
@@ -40,9 +41,11 @@
 #include "k1_odbior.h"
 #include "k1_uklad.h"
 #include "k1_uslugi.h"
+#include "mapa.h"
 #include "monocypher.h"
 #include "siec.h"
 #include "start.h"
+#include "zrodlo.h"
 
 #define TAG "K1-INSTALATOR"
 #define KAWALEK K1_GPT_MIB
@@ -129,48 +132,6 @@ static int zeruj(uint64_t off, uint64_t n)
         if (k1_pisz_calosc(FD_CEL, bufor, n - i < KAWALEK ? (size_t)(n - i) : KAWALEK, off + i) != 0)
             return -1;
     return 0;
-}
-
-/* A device as k1_fat32 and start.c read and write it: `fd` from byte `od`, `n` bytes. */
-struct urzadzenie {
-    int fd;
-    uint64_t od;
-};
-
-static int czytaj_urz(void *ctx, uint64_t od, void *buf, uint32_t n)
-{
-    const struct urzadzenie *u = ctx;
-    return k1_czytaj_calosc(u->fd, buf, n, u->od + od);
-}
-
-static int pisz_urz(void *ctx, uint64_t od, const void *buf, uint32_t n)
-{
-    const struct urzadzenie *u = ctx;
-    return k1_pisz_calosc(u->fd, buf, n, u->od + od);
-}
-
-static int synchronizuj_urz(void *ctx)
-{
-    return fdatasync(((const struct urzadzenie *)ctx)->fd);
-}
-
-/* What zbuduj-usb.sh signed (narzedzia/podpisz.c start): the source's manifest of the boot files and the places
- * whose content the digest leaves out (grubenv, slots A and B). */
-static struct k1_manifest man_startu;
-static uint64_t bez[3];
-
-/* The digest of the boot files of the K1-EFI at byte `od` of `fd` (`n` bytes): 0 when it is the manifest's. */
-static int pliki_startowe_zgodne(int fd, uint64_t od, uint64_t n)
-{
-    static struct k1_fat32 f;
-    static struct k1_fat32_drzewo d;
-    static uint8_t zajete[K1_FAT32_MAPA];
-    struct urzadzenie u = { fd, od };
-    struct k1_fat32_we we = { czytaj_urz, &u, n };
-    uint8_t s[32];
-    if (k1_fat32_otworz(&f, &we) != 0 || k1_fat32_drzewo(&f, &d, zajete) != 0 || k1_fat32_skrot(&f, &d, bez, 3, s) != 0)
-        return -1;
-    return crypto_verify32(s, man_startu.skrot) == 0 ? 0 : -1;
 }
 
 /* The stick's K1-EFI to byte `cel_off` of the target: everything but slot B (an empty place there; not checked by
@@ -342,76 +303,6 @@ static int aktualizuj_slot(const struct k1_uklad *zr, const struct k1_manifest *
     return 0;
 }
 
-/* BLAKE2b-256 of [off, off+n) of `fd`; progress od..do_ %. */
-static int skrot(int fd, uint64_t off, uint64_t n, uint8_t out[32], int od, int do_)
-{
-    crypto_blake2b_ctx ctx;
-    uint64_t i;
-    crypto_blake2b_init(&ctx, 32);
-    for (i = 0; i < n; i += KAWALEK) {
-        size_t ile = n - i < KAWALEK ? (size_t)(n - i) : KAWALEK;
-        if (k1_czytaj_calosc(fd, bufor, ile, off + i) != 0)
-            return -1;
-        crypto_blake2b_update(&ctx, bufor, ile);
-        etap(od + (int)((uint64_t)(do_ - od) * (i + ile) / n), K1_INST_ETAP_SPRAWDZANIE);
-    }
-    crypto_blake2b_final(&ctx, out);
-    return 0;
-}
-
-/* A manifest at `man_off` of the source, of `format`: readable and, when this K1 was built with the release key,
- * with a valid signature of that key (ADR 0021). Checked before anything is written. */
-static int manifest_zrodla(uint64_t man_off, uint32_t format, struct k1_manifest *m)
-{
-    uint8_t man[K1_MANIFEST_BAJTY];
-    if (k1_czytaj_calosc(FD_ZRODLO, man, sizeof man, man_off) != 0 || k1_manifest_czytaj(man, m) != 0 || m->format != format) {
-        k1_log(TAG, "źródło bez manifestu %s — to nie jest system K1 %s lub nowszy",
-               format == K1_MANIFEST_SLOT ? "systemu" : "plików startowych", format == K1_MANIFEST_SLOT ? "0.7.0" : "0.9.0");
-        return K1_INST_BLAD_PODPIS;
-    }
-    if (K1_KLUCZ_JEST && k1_manifest_sprawdz_podpis(man, k1_klucz_publiczny) != 0) {
-        k1_log(TAG, "źródło %s: %s", m->tekst, m->flagi & K1_MANIFEST_PODPISANY ? "podpis niezgodny z kluczem K1"
-                                                                                  : "brak podpisu (wersja deweloperska)");
-        return K1_INST_BLAD_PODPIS;
-    }
-    return 0;
-}
-
-/* The stick's slot A: its system (the digest of its inner image) and its boot files (the digest of the files of
- * its K1-EFI, ADR 0038), both as the signed manifests of one release say. */
-static int sprawdz_zrodlo(const struct k1_uklad *u, struct k1_manifest *m)
-{
-    uint8_t s[32];
-    int r = manifest_zrodla(u->slot_off[0] + k1_slot_man_off(u->slot_bajty), K1_MANIFEST_SLOT, m);
-    if (r == 0)
-        r = manifest_zrodla(u->slot_off[0] + k1_slot_start_off(u->slot_bajty), K1_MANIFEST_START, &man_startu);
-    if (r != 0)
-        return r;
-    if (m->fat_bajty > k1_slot_man_off(u->slot_bajty)) {
-        k1_log(TAG, "źródło %s: system większy niż jego miejsce", m->tekst);
-        return K1_INST_BLAD_PODPIS;
-    }
-    if (man_startu.wersja != m->wersja || memcmp(man_startu.wydanie, m->wydanie, sizeof m->wydanie) != 0 ||
-        man_startu.fat_bajty != u->fat_bajty) {
-        k1_log(TAG, "źródło %s: manifest plików startowych z innego wydania", m->tekst);
-        return K1_INST_BLAD_PODPIS;
-    }
-    if (skrot(FD_ZRODLO, u->slot_off[0], m->fat_bajty, s, 0, 2) != 0)
-        return K1_INST_BLAD_ZAPIS;
-    if (crypto_verify32(s, m->skrot) != 0) {
-        k1_log(TAG, "źródło %s: skrót nie zgadza się z manifestem (uszkodzone albo zmienione)", m->tekst);
-        return K1_INST_BLAD_PODPIS;
-    }
-    bez[0] = u->grubenv_off;
-    bez[1] = u->slot_off[0];
-    bez[2] = u->slot_off[1];
-    if (pliki_startowe_zgodne(FD_ZRODLO, 0, u->fat_bajty) != 0) {
-        k1_log(TAG, "źródło %s: pliki startowe nie zgadzają się z manifestem (uszkodzone albo zmienione)", m->tekst);
-        return K1_INST_BLAD_PODPIS;
-    }
-    return 0;
-}
-
 int main(void)
 {
     struct k1_efi zr, dysk;
@@ -432,6 +323,8 @@ int main(void)
         k1_log(TAG, "raport: %s", r == 0 ? "zapisany" : "nie zapisany");
         koniec(r);
     }
+    if (tryb == K1_INST_MAPA) /* 0.14.5 step 1 (ADR 0072): the map of the disks, read only — mapa.c */
+        koniec(mapa_zadanie(test));
     if (tryb >= K1_INST_SIEC_STAN) { /* 0.10.5 step 2 (ADR 0046): updates through the network — siec.c */
         r = siec_zadanie(tryb, test, &nowy_slot);
         koniec(r);

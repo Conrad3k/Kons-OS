@@ -8,7 +8,8 @@
 #      raport zapisany; „Uruchom poprzednią wersję” → grubenv k1_nowy=b, ponowne uruchomienie
 #   4. „poprzednia”: GRUB próbuje miejsca B, K1 wstaje (pulpit), licznik wyzerowany przy pierwszym obrazie, po 15 s
 #      miejsce B potwierdzone
-# Na hoście: K1RAPORT.TXT na pendrivie (mtools) z wersją, grubenv (k1_licznik=2, k1_tryb=r), dyskami i logiem; fsck.fat
+# Na hoście: K1RAPORT.TXT na pendrivie (mtools) z wersją, grubenv (k1_licznik=2, k1_tryb=r), dyskami i logiem, od 0.14.5
+# (krok 1d) ze spisem sprzętu (model z DMI, PCI, ACPI, wejście) i mapą dysków (rodzaje i rozmiary); fsck.fat
 # bez błędów; NEGATYWNE: w raporcie nic spoza logu (słowo „hasło” tylko jak w logu — bez wpisanych znaków).
 # Dowody: build/testy/ratunek-*.log, zrzut build/testy/ratunek-ekran.png. Wymaga: scripts/zbuduj.sh.
 . "$(dirname "$0")/wspolne.sh"
@@ -122,6 +123,15 @@ sprawdz_raport "miejsca A i B" "miejsce A: [0-9.]+, miejsce B: [0-9.]+"
 sprawdz_raport "dysk SATA z K1-EFI i K1-DANE" "SATA, [0-9]+ GiB, K1-EFI, K1-DANE"
 sprawdz_raport "TPM" "^TPM"
 sprawdz_raport "log tego startu" "K1-NADZORCA: TRYB RATUNKOWY"
+# 0.14.5 step 1d (ADR 0072): the hardware and the map of the disks (kinds and sizes, never a name from a disk)
+sprawdz_raport "model komputera z firmware (DMI)" "^Komputer: QEMU "
+sprawdz_raport "procesor" "^Procesor: [^ ]"
+sprawdz_raport "urządzenia PCI z numerami, klasą i sterownikiem" "^  0000:00:[0-9a-f]{2}\.[0-7] [0-9a-f]{4}:[0-9a-f]{4} \([0-9a-f]{4}:[0-9a-f]{4}\) klasa [0-9a-f]{6}, sterownik "
+sprawdz_raport "urządzenia ACPI" "^  PNP0A0[38] ×1"
+sprawdz_raport "urządzenia wejścia" "^  input[0-9]+: .* \([0-9a-f]{4}:[0-9a-f]{4}:[0-9a-f]{4}\)"
+sprawdz_raport "mapa dysków przeczytana przed raportem: dysk z GPT" "^  dysk [0-9]+: [0-9]+ MiB, sektor 512 B, GPT"
+sprawdz_raport "mapa dysków: część systemowa K1" "^    Kons K1 \(system\): [0-9]+ MiB od 1 MiB"
+sprawdz_raport "mapa dysków: część z danymi K1" "^    Kons K1 \(Twoje dane\): [0-9]+ MiB od [0-9]+ MiB"
 if "$(command -v fsck.fat || echo /usr/sbin/fsck.fat)" -n "$STICK" >/dev/null 2>&1; then
     echo "  [OK]    pendrive: fsck.fat bez błędów"
 else

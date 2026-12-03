@@ -187,12 +187,25 @@ void inst_koniec(void); /* the writing program ended */
 void otworz_aktualizacje(void); /* Ustawienia on Aktualizacje (Instalator's link, gui's window) */
 int inst_efi_k1(char *efi, size_t n, int *pendrive); /* the K1-EFI K1 runs from (0.10.5 step 2b) */
 int inst_zapis(int okno, int nr, int tryb);         /* the writing program for disk nr of the window's list */
+int inst_uruchom(const int *fds, int n, int tryb, int zad, int sektor, int c); /* the writing program for one job */
+/* The jobs of the writing program that no window's disk list starts (inst_uruchom `zad`; a window's job: its number) */
+#define ZADANIE_SIEC (-2)   /* 0.10.5 step 2b: an update through the network (aktualizacja.c) */
+#define ZADANIE_RAPORT (-3) /* 0.13.0 step 3: the rescue mode's report onto a USB stick (ratunek.c) */
+#define ZADANIE_SKLEP (-4)  /* 0.14.0 step 2a: the Sklep's catalog checked (sklep_katalog.c) */
+#define ZADANIE_MAPA (-5)   /* 0.14.5 step 1: the map of the disks for the Instalator window (inst_mapa.c) */
+/* inst_mapa.c (0.14.5 step 1, ADR 0072): the map of the disks, read by the writing program, checked here */
+struct k1_mapa;
+int inst_mapa_start(const struct k1_dyski *l);         /* 0: the writing program reads the tables of l's disks */
+const struct k1_mapa *inst_mapa_wynik(int wynik);      /* its answer checked: the map, or NULL */
+const struct k1_mapa *inst_mapa_ostatnia(void);        /* the last map checked (the report), or NULL */
+int inst_mapa_komunikaty(const struct k1_mapa *m, int i, struct k1_komunikat *k, int maks); /* INST_MAPA, INST_CZESC */
 void inst_odmowa(int okno, int tryb, int r);        /* a refused job: its result to the window */
 /* od_nowa.c (0.10.10 step 1): the Instalator installs anew on the disk of the data in use */
 int od_nowa_start(int okno, int nr);
 void od_nowa_zwolnione(void); /* skarbiec's SKARB_ZWOLNIONO */
 void od_nowa_krok(double t);  /* from the main loop */
 int od_nowa_bez_danych(void); /* 1: no K1-DANE for skarbiec any more */
+/* inst_zadania.c (0.14.5 step 1: out of instalacja.c) */
 int inst_siec(int tryb, int zrodlo, int ogl, int test); /* the writing program for updates through the network */
 int inst_sklep(int zrodlo, int wynik, int test); /* 0.14.0 step 2a: the writing program checks the Sklep's catalog */
 
@@ -502,13 +515,17 @@ void ratunek_prosba(int a);
 void ratunek_raport_wynik(int wynik, int numer);
 void ratunek_nowy_ekran(void);
 void ratunek_okresowe(void);
-/* instalacja.c: the writing program with the report and the USB stick; its result to window `okno` (OKNO_USTAWIENIA:
+/* inst_zadania.c: the writing program with the report and the USB stick; its result to window `okno` (OKNO_USTAWIENIA:
  * INST_WYNIK), or — okno < 0 — to the rescue mode (ratunek_raport_wynik) */
 int inst_raport(int fd_raport, uint32_t dl, int okno);
 int ratunek_nosnik(int i, struct k1_efi *e, const char **nazwa); /* the media K1 started from (the report) */
 /* raport.c (0.13.0 step 4, ADR 0059): the report (the rescue mode: okno < 0; Ustawienia → Informacje: OKNO_USTAWIENIA)
- * — 0: the writing program writes it, or K1_INST_BLAD_* */
+ * — 0: the writing program writes it (0.14.5 step 1d: first it reads the map of the disks), or K1_INST_BLAD_* */
 int raport_zapisz(int okno);
+int raport_mapa(void);      /* 1: the map the writing program read is the report's (no list for the Instalator window) */
+void raport_po_mapie(void); /* the writing program ended: the report waiting for the map goes to the stick now */
+size_t raport_dopisz(char *b, size_t n, size_t p, const char *fmt, ...) __attribute__((format(printf, 4, 5)));
+size_t raport_sprzet(char *b, size_t n, size_t p); /* raport_sprzet.c (0.14.5 step 1d): the hardware, the disk map */
 /* obraz_strefy.c (0.10.9 step 4, ADR 0050): a zone image for the VMM (fd, read only), from the core or from the slot of
  * this build under dm-verity; -1 when there is none that verifies */
 int obraz_strefy_otworz(const char *nazwa);
@@ -519,6 +536,17 @@ void obrazy_stref_zwolnij(void); /* 0.10.10 step 1: the devices let go (od_nowa.
 extern int sb_czeka;
 struct k1_komunikat sb_komunikat(void);
 void sb_przygotuj_klucz(void);
+/* efivarfs, mounted only for the moment of a read or a write (also efi_wpis.c): a variable's data without its 4 bytes of
+ * attributes — its length or -1; written with NON_VOLATILE | BOOTSERVICE_ACCESS | RUNTIME_ACCESS (at most 4 KiB) */
+#define EFIVARS SYS "/firmware/efi/efivars"
+#define GLOBALNA "8be4df61-93ca-11d2-aa0d-00e098032b8c"
+int efi_zamontuj(void);
+void efi_odmontuj(void);
+ssize_t efi_czytaj(const char *nazwa, uint8_t *buf, size_t maks);
+int efi_zapisz(const char *nazwa, const uint8_t *dane, size_t n);
+/* efi_wpis.c — the UEFI boot entry "Kons K1" (0.14.5 step 1, ADR 0072) */
+int efi_wpis_po_instalacji(const char *dysk); /* K1_WPIS_ZAPISANY or K1_WPIS_BRAK */
+void efi_wpis_przy_starcie(void);
 
 /* zasoby.c */
 extern int zasoby_kanal;

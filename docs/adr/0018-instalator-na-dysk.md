@@ -1,6 +1,6 @@
 # 0018. Instalator: K1 na dysku komputera (M5f)
 
-- Status: Przyjęty
+- Status: Przyjęty; pkt 5 i „Rozważone i odrzucone” (wpis w NVRAM, instalacja obok innego systemu) [korekta: ADR 0072]
 - Data: 2026-11-07
 - Dotyczy: ADR 0016 (obraz USB, „dysk laptopa nietknięty” — **zmienione**), ADR 0015, ADR 0007 (klatki),
   SPEC §6 (start, aktualizacje), etap M5f
@@ -33,7 +33,8 @@ pendrive można zgubić razem z danymi). Instalator to pierwszy program K1, któ
    przy pierwszym starcie) → **tablica partycji na końcu**. Przerwana instalacja zostawia dysk bez
    tablicy — nigdy pół-działający system.
 5. **Start z dysku:** firmware UEFI ładuje `\EFI\BOOT\BOOTX64.EFI` (ścieżka domyślna — bez wpisów w
-   NVRAM, których zapis na ThinkPadach bywa ryzykowny). GRUB (USB i dysk) bierze jądro z **partycji, z
+   NVRAM, których zapis na ThinkPadach bywa ryzykowny). [korekta: ADR 0072 — od 0.14.5 także wpis startowy „Kons K1”;
+   ścieżka domyślna zostaje jako zapas] GRUB (USB i dysk) bierze jądro z **partycji, z
    której sam wystartował** (`$cmdpath`) — z podłączonym pendrive'em K1 nie pomyli nośników.
 6. **Które dane:** nadzorca daje skarbcowi partycję „K1-DANE”, gdy jest jedna, albo — gdy są dwie —
    tę z **dysku wewnętrznym** (nie USB). Zainstalowany K1 ma swoje dane także przy starcie z pendrive'a
@@ -60,6 +61,7 @@ pendrive można zgubić razem z danymi). Instalator to pierwszy program K1, któ
 - **Kopiowanie plików systemu zamiast całej partycji** — wymaga sterownika FAT w K1; kopia partycji
   bajt w bajt jest prostsza i daje ten sam, sprawdzalny obraz co wydanie.
 - **Wpis rozruchowy w NVRAM (efivarfs)** — znane problemy firmware ThinkPadów z zapisem zmiennych;
-  ścieżka domyślna wystarcza.
+  ścieżka domyślna wystarcza. [korekta: ADR 0072 — wpis „Kons K1” od 0.14.5, bo na dysku z Windowsem albo na drugim
+  dysku ścieżka domyślna nie wystarcza]
 - **Instalacja obok innego systemu (dzielenie dysku)** — właściciel nie potrzebuje; większe ryzyko
-  pomyłki; odrzucone na teraz.
+  pomyłki; odrzucone na teraz. [korekta: ADR 0072 — plan 0.14.5: mapa dysku w kroku 1, instalacja obok w kroku 2]
