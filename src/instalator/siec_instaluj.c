@@ -83,7 +83,7 @@ static int blake_dysku(uint64_t od, uint64_t n, uint8_t out[32])
 }
 
 /* The waiting package whole: its SHA-256 (the mark's = the signed announcement's), its header and manifests. */
-static int sprawdz_paczke(const struct siec_dysk *d, int test, struct k1_paczka *p)
+static int sprawdz_paczke(const struct siec_dysk *d, int test, int teraz, struct k1_paczka *p)
 {
     static struct k1_ogloszenie o;
     uint8_t sha2[32], naglowek[K1_PACZKA_NAGLOWEK];
@@ -94,7 +94,9 @@ static int sprawdz_paczke(const struct siec_dysk *d, int test, struct k1_paczka 
         k1_log(TAG, "zainstaluj: w poczekalni nie czeka żadna nowsza wersja");
         return K1_INST_BLAD_MIEJSCE;
     }
-    if (z.potwierdzone == 0) { /* 0.13.0 (ADR 0056, D1: A): the release must still be there after the waiting */
+    if (z.potwierdzone == 0 && teraz) /* 0.14.6 (ADR 0074): the user chose not to wait — the signature still counts */
+        k1_log(TAG, "zainstaluj: „Zainstaluj teraz” — bez reszty zwłoki wydania (wybór użytkownika)");
+    else if (z.potwierdzone == 0) { /* 0.13.0 (ADR 0056, D1: A): the release must still be there after the waiting */
         k1_log(TAG, "zainstaluj: nowa wersja czeka jeszcze na koniec zwłoki wydania (%u min) — nic nie zmieniono",
                K1_OGL_ZWLOKA / 60u);
         return K1_INST_BLAD_MIEJSCE;
@@ -198,13 +200,13 @@ static int sprobuj(const struct siec_dysk *d, int slot)
     return 0;
 }
 
-int siec_zainstaluj(const struct siec_dysk *d, int test)
+int siec_zainstaluj(const struct siec_dysk *d, int test, int teraz)
 {
     static uint8_t man[2 * K1_MANIFEST_BAJTY];
     uint64_t slot = d->e.uklad.slot_off[d->wolne], od = d->pocz + K1_POCZ_PACZKA_OFF;
     uint8_t s[32], zera[K1_POCZ_ZNAK];
     struct k1_paczka p;
-    int r = sprawdz_paczke(d, test, &p);
+    int r = sprawdz_paczke(d, test, teraz, &p);
     if (r != 0)
         return r;
     if (k1_paczka_slot(&p) != d->e.uklad.slot_bajty) { /* 0.10.9 step 4b: an older K1's slots — nothing written */

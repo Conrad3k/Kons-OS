@@ -154,22 +154,6 @@ static void swiezosc(void)
     EXPECT(!k1_sklep_swiezy(&s, 0));
 }
 
-static void zwloka(void)
-{
-    struct k1_sklep_zwloka z;
-    memset(&z, 0, sizeof z);
-    EXPECT(k1_sklep_zwloka_zostalo(&z, 100) == 0);
-    EXPECT(k1_sklep_zwloka(&z, LINIA_A, 1000) == 0 && z.widziane == 1000);
-    EXPECT(k1_sklep_zwloka_zostalo(&z, 1000) == K1_OGL_ZWLOKA && k1_sklep_zwloka_zostalo(&z, 1600) == K1_OGL_ZWLOKA - 600);
-    EXPECT(k1_sklep_zwloka(&z, LINIA_A, 1000 + K1_OGL_ZWLOKA - 1) == 0);
-    EXPECT(k1_sklep_zwloka(&z, LINIA_A, 999) == 0 && k1_sklep_zwloka_zostalo(&z, 999) == K1_OGL_ZWLOKA); /* clock back */
-    EXPECT(k1_sklep_zwloka(&z, LINIA_A, 1000 + K1_OGL_ZWLOKA) == 1 && k1_sklep_zwloka_zostalo(&z, 1) == 0);
-    EXPECT(k1_sklep_zwloka(&z, LINIA_A, 5) == 1); /* confirmed stays confirmed for the same line */
-    EXPECT(k1_sklep_zwloka(&z, LINIA_B, 9000) == 0 && z.widziane == 9000); /* a new image waits again */
-    EXPECT(k1_sklep_zwloka(&z, NULL, 9500) == 0 && z.linia[0] == '\0'); /* withdrawn: forgotten */
-    EXPECT(k1_sklep_zwloka(&z, LINIA_B, 9600) == 0 && z.widziane == 9600); /* back: waits from the start */
-}
-
 /* 0.14.0 step 2b: the two places after a start — every state a stopped job can leave (the order of sklep_obrazy.c). */
 static int miejsca(int l0, int l1, int nowy, int biezace, int nowe, int s0, int s1, int znacznik)
 {
@@ -201,6 +185,5 @@ int main(void)
     czytanie();
     negatywne();
     swiezosc();
-    zwloka();
     return K1_TEST_KONIEC("test_sklep");
 }

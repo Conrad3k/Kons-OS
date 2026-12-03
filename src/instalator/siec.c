@@ -435,10 +435,10 @@ static int sklep(int test)
     return 0;
 }
 
-int siec_zadanie(int tryb, int test, int *nowy)
+int siec_zadanie(int tryb, int c, int *nowy)
 {
     struct siec_dysk d;
-    int r;
+    int test = !!(c & K1_INST_SIEC_TEST), r;
     *nowy = 0;
     switch (tryb) {
     case K1_INST_SIEC_STAN:
@@ -453,7 +453,7 @@ int siec_zadanie(int tryb, int test, int *nowy)
         if (r == 0 && (k1_slot_nr(d.e.env.nowy) >= 0 || k1_slot_nr(d.e.env.proba) >= 0))
             r = K1_INST_BLAD_TRWA;
         if (r == 0)
-            r = tryb == K1_INST_SIEC_ZAINSTALUJ ? siec_zainstaluj(&d, test) : siec_wroc(&d, test);
+            r = tryb == K1_INST_SIEC_ZAINSTALUJ ? siec_zainstaluj(&d, test, !!(c & K1_INST_SIEC_TERAZ)) : siec_wroc(&d, test);
         *nowy = r == 0;
         return r;
     default:

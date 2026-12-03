@@ -109,7 +109,6 @@ static const char *slowo_stanu(const struct sklep_stan *s, char *t, size_t n)
 {
     switch (s->stan) {
     case K1_SKLEP_DO_INSTALACJI: return "Do pobrania";
-    case K1_SKLEP_CZEKA: snprintf(t, n, "Za %d min", (int)(s->d > 0 ? s->d : 1)); return t;
     case K1_SKLEP_INNA_BAZA: return "Czeka na K1";
     case K1_SKLEP_POBIERA: snprintf(t, n, "Pobieram %d %%", (int)s->d); return t;
     case K1_SKLEP_ZAINSTALOWANA: return "Zainstalowana";
@@ -182,9 +181,6 @@ static const char *pod_przyciskiem(const struct sklep_stan *s, const struct k1_s
         else
             snprintf(t, n, "Pobierze ok. %d MB", (int)s->mib);
         return t;
-    case K1_SKLEP_CZEKA:
-        snprintf(t, n, "Gotowa za %d min (nowe aplikacje czekają 20 minut, dla bezpieczeństwa)", (int)(s->d > 0 ? s->d : 1));
-        return t;
     case K1_SKLEP_INNA_BAZA: return "Potrzebna nowsza wersja K1. Zaktualizuj K1 w Ustawieniach → Aktualizacje.";
     case K1_SKLEP_POBIERA: return "Możesz zamknąć to okno, pobieranie trwa dalej.";
     case K1_SKLEP_ZAINSTALOWANA: return "Zainstalowana. Jest też w menu Start i na pasku.";
@@ -198,7 +194,7 @@ static int32_t akcja(struct k1_obraz *o, const struct k1_motyw *m, const struct 
 {
     char t[128];
     const char *pod;
-    if (s->stan == K1_SKLEP_CZEKA || s->stan == K1_SKLEP_INNA_BAZA) {
+    if (s->stan == K1_SKLEP_INNA_BAZA) {
         struct k1_przycisk p = { PRAWA_X, AKCJA_Y, AKCJA_W, AKCJA_H, "Zainstaluj", K1_PRZ_GLOWNY };
         k1_przycisk(o, m, &p, K1_CZ_MALA_MOCNA, 0, 0);
     } else if (s->stan == K1_SKLEP_POBIERA) {

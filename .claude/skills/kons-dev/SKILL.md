@@ -73,8 +73,8 @@ hosty, głośniki, mikrofon) w wierszu `K1_STREFY`; obrazy czytane z pominięcie
 pobierania); VMM dostaje fd 11 = kanał do skarbca, fd 12 = linię obrazu od K1 i sprawdza drzewo dm-verity sam (`drzewo.c`,
 `warstwa_skarb.c`); zły blok → kod 9, nadzorca usuwa obraz. **Katalog Sklepu** `k1-sklep.bin` (`k1_sklep.h`: wersja
 wydania z obrazami, skrót obrazu bazowego, linie obrazów; podpis jak ogłoszenie, 7 dni, odświeża „Ogłoszenie dnia”) sprawdza
-program zapisujący (tryb `K1_INST_SIEC_SKLEP`); nadzorca `sklep_katalog.c` (zwłoka obrazu 20 min) instaluje tylko potwierdzony
-obraz. Nowy obraz pobiera się w tle do drugiego miejsca; pierwszy obraz w oknie (`STREFA_OBRAZ_W_OKNIE`) go zostawia, zły
+program zapisujący (tryb `K1_INST_SIEC_SKLEP`); nadzorca `sklep_katalog.c` instaluje obraz z przyjętego katalogu od razu (od 0.14.6 bez zwłoki —
+ADR 0074). Nowy obraz pobiera się w tle do drugiego miejsca; pierwszy obraz w oknie (`STREFA_OBRAZ_W_OKNIE`) go zostawia, zły
 obraz albo awaria — powrót do starego (czysta reguła `k1_sklep_miejsca`). Okno Sklepu: aplikacja 10, `KANAL_SKLEPU`; gui
 `sklep.c` (menu Start, pasek; `SKLEP_STAN`, `SKLEP_KATALOG`); Ustawienia → Aplikacje → „Ze Sklepu” (`aplikacje_sklep.c`).
 Robot odświeża tabele aplikacji (`APLIKACJE` w `odswiez-strefe.py`, błąd → Issue). Discord: program startowy pobiera paczkę
@@ -112,7 +112,8 @@ przy dziurze, która nie może wrócić. **Łańcuch wydań (ADR 0056):** przez 
 `testy/host/zgodnosc/`, nigdy nie zmieniaj formatu 1); workflow „Ogłoszenie dnia” (`ogloszenie.yml`) podpisuje go co dzień
 od nowa; strefa pobierania dokleja **stopkę** z czasem `Date` serwera HTTPS (`k1_stopka.h`) — według niego liczone są
 terminy; pobrana wersja czeka **20 minut** (zwłoka wydania, D1 właściciela) i dopiero ogłoszenie tego samego wydania po
-zwłoce ją potwierdza (znak poczekalni format 2), starsze — wycofuje. Akcje GitHuba przypięte skrótem commita (Dependabot).
+zwłoce ją potwierdza (znak poczekalni format 2), starsze — wycofuje; od 0.14.6 „Zainstaluj teraz” w Ustawieniach → Aktualizacje
+pomija resztę zwłoki na wybór użytkownika (`K1_AKT_P_ZAINSTALUJ_TERAZ` → `K1_INST_SIEC_TERAZ`, ADR 0074). Akcje GitHuba przypięte skrótem commita (Dependabot).
 
 **Obraz wydania (ADR 0059):** `k1.efi` z `jadro/cmdline-wydanie` (`console=ttynull panic=60`) — nic na port
 szeregowy; `scripts/zbuduj-k1efi.sh` składa też **kopię testową wydania** `k1-test.efi` (ta sama linia + `console=ttyS0

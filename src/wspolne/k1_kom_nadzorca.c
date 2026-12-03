@@ -42,17 +42,18 @@ static int klient(const struct k1_komunikat *k)
 /* SKLEP_STAN (0.14.0 step 2a): an application in the Sklep. */
 static int sklep_stan(const struct k1_komunikat *k)
 {
-    return k->obiekt == 0 && k1_strefa_ze_sklepu(k->a) && w(k->b, 0, K1_SKLEP_STAN_MAKS) && w(k->c, 0, 1024) &&
-           w(k->d, 0, k->b == K1_SKLEP_POBIERA ? 100 : k->b == K1_SKLEP_CZEKA ? 20 : 0) && w(k->e, 0, K1_SKLEP_BL_MAKS);
+    return k->obiekt == 0 && k1_strefa_ze_sklepu(k->a) && w(k->b, 0, K1_SKLEP_STAN_MAKS) && k->b != 1 /* 0.14.6: no waiting */ &&
+           w(k->c, 0, 1024) && w(k->d, 0, k->b == K1_SKLEP_POBIERA ? 100 : 0) && w(k->e, 0, K1_SKLEP_BL_MAKS);
 }
 
-/* INST_ZADANIE c: 0.10.5 a test of a network update (0/1); 0.13.0 step 3 the report's bytes; 0.14.8 step 1 the disks of
- * the map. */
+/* INST_ZADANIE c: 0.10.5 a test of a network update (0/1; 0.14.6 ZAINSTALUJ also K1_INST_SIEC_TERAZ); 0.13.0 step 3 the
+ * report's bytes; 0.14.8 step 1 the disks of the map. */
 static int inst_c(const struct k1_komunikat *k)
 {
     return k->a == K1_INST_RAPORT ? w(k->c, 1, K1_RAPORT_BAJTY)
            : k->a == K1_INST_MAPA ? w(k->c, 1, K1_INST_DYSKI_MAKS)
-                                  : w(k->c, 0, k->a >= K1_INST_SIEC_STAN);
+                                  : k->a == K1_INST_SIEC_ZAINSTALUJ ? w(k->c, 0, K1_INST_SIEC_TEST | K1_INST_SIEC_TERAZ)
+                                                                    : w(k->c, 0, k->a >= K1_INST_SIEC_STAN);
 }
 
 /* INST_START: a disk from the list; 0.13.0 step 4: the report — no disk. */

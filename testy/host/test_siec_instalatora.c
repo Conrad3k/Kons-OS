@@ -101,6 +101,8 @@ static void na(const char *plik, int fd, int flagi)
         close(f);
 }
 
+static int zadanie_c; /* INST_ZADANIE c (0.14.6: K1_INST_SIEC_TERAZ — "Zainstaluj teraz") */
+
 /* Runs mode `tryb` with fd 4 = `zrodlo`, fd 5 = d.img, fd 6 = `ogl` (STAN: emptied first); INST_SIEC into *s. */
 static int uruchom(int tryb, const char *zrodlo, const char *ogl, struct k1_komunikat *s, int *nowy)
 {
@@ -123,7 +125,7 @@ static int uruchom(int tryb, const char *zrodlo, const char *ogl, struct k1_komu
     na(z, FD_ZRODLO, O_RDONLY);
     na(p("d.img"), FD_CEL, O_RDWR);
     na(o, FD_OGL, tryb == K1_INST_SIEC_STAN ? O_RDWR | O_CREAT | O_TRUNC : O_RDONLY);
-    r = siec_zadanie(tryb, 0, nowy);
+    r = siec_zadanie(tryb, zadanie_c, nowy);
     memset(s, 0, sizeof *s);
     while (recv(para[0], &k, sizeof k, MSG_DONTWAIT) == (ssize_t)sizeof k)
         if (k.typ == K1_KOM_INST_SIEC)
@@ -356,6 +358,31 @@ static void wycofane(void)
            s.c == W(0, 11, 0) && s.b == 0);
 }
 
+/* 0.14.6 (ADR 0074): "Zainstaluj teraz" — the user's choice installs a downloaded version still in its waiting; the
+ * package is checked all the same, and with nothing downloaded there is nothing to install. */
+static void teraz(void)
+{
+    struct k1_komunikat s;
+    struct k1_efi e;
+    int nowy;
+    nowy_dysk();
+    zadanie_c = K1_INST_SIEC_TERAZ;
+    EXPECT(uruchom(K1_INST_SIEC_ZAINSTALUJ, "/dev/null", "/dev/null", &s, &nowy) == K1_INST_BLAD_MIEJSCE && !nowy);
+    zadanie_c = 0;
+    EXPECT(uruchom(K1_INST_SIEC_POBIERZ, ze_stopka("paczka.k1a", T0 + 100), p("ogloszenie.bin"), &s, &nowy) == 0);
+    EXPECT(uruchom(K1_INST_SIEC_STAN, "/dev/null", p("pokaz.bin"), &s, &nowy) == 0 && (s.d & K1_SIEC_FL_ZWLOKA));
+    e = czytaj_dysk();
+    zmien(p("d.img"), k1_pocz_od(e.uklad.fat_bajty) + K1_POCZ_PACZKA_OFF + K1_PACZKA_NAGLOWEK + 777);
+    zadanie_c = K1_INST_SIEC_TERAZ;
+    EXPECT(uruchom(K1_INST_SIEC_ZAINSTALUJ, "/dev/null", "/dev/null", &s, &nowy) == K1_INST_BLAD_PODPIS && !nowy);
+    EXPECT(czytaj_dysk().env.nowy == 0); /* NEGATIVE: a changed package — nothing written, also without the waiting */
+    zmien(p("d.img"), k1_pocz_od(e.uklad.fat_bajty) + K1_POCZ_PACZKA_OFF + K1_PACZKA_NAGLOWEK + 777); /* back */
+    EXPECT(uruchom(K1_INST_SIEC_ZAINSTALUJ, "/dev/null", "/dev/null", &s, &nowy) == 0 && nowy);
+    zadanie_c = 0;
+    e = czytaj_dysk();
+    EXPECT(e.slot[1].wersja == (uint32_t)W(0, 11, 0) && e.env.nowy == 'b' && e.env.slot == 'a');
+}
+
 static void powrot(void)
 {
     struct k1_komunikat s;
@@ -382,6 +409,7 @@ int main(int argc, char **argv)
     instalacja();
     inny_uklad();
     wycofane();
+    teraz();
     powrot();
     return K1_TEST_KONIEC("test_siec_instalatora");
 }

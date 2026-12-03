@@ -206,7 +206,7 @@ void od_nowa_zwolnione(void); /* skarbiec's SKARB_ZWOLNIONO */
 void od_nowa_krok(double t);  /* from the main loop */
 int od_nowa_bez_danych(void); /* 1: no K1-DANE for skarbiec any more */
 /* inst_zadania.c (0.14.8 step 1: out of instalacja.c) */
-int inst_siec(int tryb, int zrodlo, int ogl, int test); /* the writing program for updates through the network */
+int inst_siec(int tryb, int zrodlo, int ogl, int c); /* the writing program for updates through the network */
 int inst_sklep(int zrodlo, int wynik, int test); /* 0.14.0 step 2a: the writing program checks the Sklep's catalog */
 
 /* aktualizacja.c, aktualizacja_ust.c — updates through the network (0.10.5 step 2b, ADR 0046) */

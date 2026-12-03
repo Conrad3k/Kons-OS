@@ -21,12 +21,12 @@
 # 0.14.0 krok 2a (ADR 0066 pkt 5): obraz instaluje się tylko, gdy nazywa go katalog Sklepu (k1-sklep.bin z serwera; wersja
 # deweloperska bierze go bez podpisu tylko w tym teście; robi go budowa — w CI podpisany kluczem wydań, jak ogłoszenie). Serwer podaje katalog:
 # za 1. razem zepsuty (NEGATYWNE: odrzucony, K1 próbuje znowu), potem dobry — z wpisem aplikacji próbnej i wpisem strefy,
-# której ten K1 nie ma (pominięty); nowy obraz czeka 20 minut zwłoki: serwer przesuwa wtedy swój Date o 25 minut, K1
-# sprawdza katalog jeszcze raz (w teście po 20 s) — dopiero wtedy instalacja (do tej pory prośba programu testowego jest
-# odrzucana, -2). Pulpit: po instalacji aplikacja na pasku, po usunięciu — zdjęta. Na końcu okno Sklepu (opis ekranu):
+# której ten K1 nie ma (pominięty); obraz z przyjętego katalogu jest od razu gotowy do instalacji (0.14.6, ADR 0074: bez
+# zwłoki 20 minut; do przyjęcia katalogu prośba programu testowego jest odrzucana, -2). Pulpit: po instalacji aplikacja
+# na pasku, po usunięciu — zdjęta. Na końcu okno Sklepu (opis ekranu):
 # kafelek aplikacji, „Usuń” z polem „Usuń też dane aplikacji”, „Zainstaluj” — po nazwach.
 # 0.14.0 krok 2b (ADR 0066 pkt 6): aktualizacja obrazu w tle. Serwer podaje drugi katalog (sklep-test-2.bin: obraz 2
-# aplikacji próbnej — inne bajty pliku warstwy) i znów przesuwa Date (zwłoka); K1 pobiera nowy obraz w tle do drugiego
+# aplikacji próbnej — inne bajty pliku warstwy); K1 od razu pobiera nowy obraz w tle do drugiego
 # miejsca w skarbcu, aplikacja dalej startuje ze starego. Serwer daje go najpierw ze zmienionym blokiem drzewa:
 # „Otwórz” w oknie Sklepu = pierwszy start nowego obrazu — VMM odrzuca drzewo (9), K1 wraca do starego obrazu (bez
 # okienka) i otwiera aplikację znowu ze starym (NEGATYWNE); potem dobry: pierwszy start, pierwszy obraz w oknie — nowy
@@ -101,25 +101,15 @@ for c in PLIK:
 DRUGI_ZLE_DRZEWO = DRUGI[:bloki2 * 4096 + 40] + bytes([DRUGI[bloki2 * 4096 + 40] ^ 0x5A]) + DRUGI[bloki2 * 4096 + 41:]
 ODPOWIEDZI = [DOBRY, DOBRY[: bajty // 2], zmieniony(srodek + 100), zmieniony(bloki * 4096 + 40), DOBRY, DOBRY,
               DRUGI_ZLE_DRZEWO, DRUGI]
-dane = {"zapytania": [], "katalogi": 0, "przesun": 0, "katalog2": 0}
+dane = {"zapytania": [], "katalogi": 0, "katalog2": 0}
 
 class Serwer(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
-    def date_time_string(self, timestamp=None):  # the header Date — the time K1 counts the waiting by, moved by the test
-        import email.utils, time
-        return email.utils.formatdate(time.time() + dane["przesun"], usegmt=True)
     def do_GET(self):
-        if self.path == SCIEZKA_KAT:  # 0.14.0 step 2a: the catalog — broken first, then good; after the 2nd the waiting
-            dane["katalogi"] += 1     # is over (the server 25 minutes later)
-            b = ZLY_KATALOG if dane["katalogi"] == 1 else KATALOG
-            if dane["katalogi"] == 3:
-                dane["przesun"] = 25 * 60
-            if dane["katalog2"]:      # step 2b: the second catalog — its image's waiting is over at its 2nd download
-                dane["katalog2"] += 1
-                b = KATALOG2
-                if dane["katalog2"] == 3:
-                    dane["przesun"] = 50 * 60
+        if self.path == SCIEZKA_KAT:  # 0.14.0 step 2a: the catalog — broken first, then good
+            dane["katalogi"] += 1
+            b = KATALOG2 if dane["katalog2"] else ZLY_KATALOG if dane["katalogi"] == 1 else KATALOG  # step 2b: the second
         else:
             n = len(dane["zapytania"])
             dane["zapytania"].append(self.path)
@@ -159,11 +149,10 @@ sprawdz("obraz testowy w trybie testu Sklepu, K1 ma sieć", czekaj(r"K1-TEST: sk
 sprawdz("NEGATYWNE: zepsuty katalog Sklepu odrzucony (program zapisujący), K1 sprawdza jeszcze raz",
         czekaj(r"K1-INSTALATOR: katalog Sklepu: zły format", czas=900) and
         czekaj(r"K1-NADZORCA: sklep: katalog nie przyjęty", czas=60))
-sprawdz("katalog przyjęty; nowy obraz aplikacji czeka (zwłoka wydania) — strefy spoza tego K1 pominięte",
+sprawdz("katalog przyjęty; obraz aplikacji od razu gotowy do instalacji (0.14.6: bez zwłoki) — strefy spoza K1 pominięte",
         czekaj(r"K1-NADZORCA: sklep: katalog przyjęty \(2 aplikacji\)", czas=900) and
-        czekaj(r"K1-NADZORCA: sklep: Aplikacja próbna — nowy obraz czeka \(zwłoka wydania\)", czas=10))
-sprawdz("po zwłoce (Date serwera +25 min) katalog wciąż ma ten obraz — gotowy do instalacji",
-        czekaj(r"K1-NADZORCA: sklep: Aplikacja próbna — obraz gotowy do instalacji", czas=900))
+        czekaj(r"K1-NADZORCA: sklep: Aplikacja próbna — obraz gotowy do instalacji", czas=10) and
+        q.ile(r"K1-NADZORCA: sklep: .*zwłok") == 0)
 sprawdz("NEGATYWNE: przed instalacją aplikacja nie rusza („nie jest zainstalowana”), pulpit mówi to okienkiem",
         czekaj(APL.format("przed instalacją"), czas=600) and q.ile(NIE_MA) == 1 and q.ile(KONIEC_3) == 0 and
         czekaj(r"K1-GUI: strefa 6 nie ruszyła \(powód 3\): okienko", czas=30))
@@ -275,7 +264,7 @@ def zamknij(o):  # the pointer into its picture, then onto its bar (ekran logs i
 dane["katalog2"] = 1
 okienka_9 = q.ile(r"K1-GUI: strefa 6 zamknęła się \(powód 9\): okienko")
 m0 = q.ile(MIEJSCE.format(bloki, 0))
-sprawdz("aktualizacja: drugi katalog ma nowy obraz — czeka (zwłoka), potem K1 pobiera go w tle do drugiego miejsca",
+sprawdz("aktualizacja: drugi katalog ma nowy obraz — K1 od razu pobiera go w tle do drugiego miejsca",
         czekaj(r"K1-NADZORCA: sklep: Aplikacja próbna — nowa wersja obrazu gotowa \(aktualizacja w tle\)", czas=900) and
         czekaj(r"K1-NADZORCA: sklep: Aplikacja próbna — nowa wersja obrazu w katalogu: pobieram ją w tle \(miejsce 1\)",
                czas=300) and

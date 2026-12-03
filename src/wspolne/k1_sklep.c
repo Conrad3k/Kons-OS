@@ -115,32 +115,6 @@ int k1_sklep_ta_sama_baza(const char *hex, const uint8_t b[32])
     return 1;
 }
 
-int k1_sklep_zwloka(struct k1_sklep_zwloka *z, const char *linia, uint64_t teraz)
-{
-    if (linia == NULL || linia[0] == '\0' || strlen(linia) > K1_SKLEP_LINIA_MAKS) {
-        memset(z, 0, sizeof *z); /* withdrawn: what was seen is forgotten (a later return waits again) */
-        return 0;
-    }
-    if (strcmp(z->linia, linia) != 0) {
-        memset(z, 0, sizeof *z);
-        strcpy(z->linia, linia);
-        z->widziane = teraz;
-        return 0;
-    }
-    if (!z->potwierdzone && teraz >= z->widziane && teraz - z->widziane >= K1_OGL_ZWLOKA)
-        z->potwierdzone = 1;
-    return z->potwierdzone;
-}
-
-uint64_t k1_sklep_zwloka_zostalo(const struct k1_sklep_zwloka *z, uint64_t teraz)
-{
-    if (z->linia[0] == '\0' || z->potwierdzone)
-        return 0;
-    if (teraz < z->widziane)
-        return K1_OGL_ZWLOKA;
-    return teraz - z->widziane >= K1_OGL_ZWLOKA ? 0 : K1_OGL_ZWLOKA - (teraz - z->widziane);
-}
-
 /* The order of the jobs (nadzorca's sklep.c) makes every stop readable: an update writes the mark first, then the new
  * place's line last; the switch deletes the old line first, then the mark; a rollback the new line first. */
 void k1_sklep_miejsca(const int linia[2], int nowy, struct k1_sklep_miejsca *m)

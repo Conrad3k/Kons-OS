@@ -21,8 +21,8 @@
  * The image's address is not here: K1 makes it from the release's version and the row's image name
  * (download/k1-v<w>/k1-sklep-<obraz>.img) — no text from the network goes into an address.
  * Like the announcement of format 2 (ADR 0056): the workflow "Ogłoszenie dnia" signs it again every day; K1 takes none
- * signed more than K1_OGL_WAZNE before the server's time, and an image it sees for the first time waits K1_OGL_ZWLOKA
- * (k1_sklep_zwloka) before "Zainstaluj". Pure functions (host test + fuzzing); the signature: k1_sklep_podpis.c. */
+ * signed more than K1_OGL_WAZNE before the server's time. An image of an accepted catalog may be installed at once (0.14.6,
+ * ADR 0074: no waiting K1_OGL_ZWLOKA, as K1's own releases have). Pure functions (host test + fuzzing); the signature: k1_sklep_podpis.c. */
 #ifndef K1_SKLEP_H
 #define K1_SKLEP_H
 
@@ -69,20 +69,6 @@ const struct k1_sklep_wpis *k1_sklep_wpis(const struct k1_sklep *s, uint32_t nr)
 
 /* 1: the 64 lowercase hex digits `hex` are the 32 bytes `b` (the base image's root hash against the catalog's). */
 int k1_sklep_ta_sama_baza(const char *hex, const uint8_t b[32]);
-
-/* The waiting of an image (ADR 0056 D1: A): what K1 remembers of one application's entry — the line it saw and when
- * (the server's time), and whether a later catalog confirmed it after the waiting. */
-struct k1_sklep_zwloka {
-    char linia[K1_SKLEP_LINIA_MAKS + 1]; /* "": none seen */
-    uint64_t widziane;
-    int potwierdzone;
-};
-/* A fresh catalog at `teraz` names `linia` (NULL: it names no image for this application any more — withdrawn) for one
- * application: a new line starts its waiting, the same line is confirmed once K1_OGL_ZWLOKA has passed since it was
- * seen. 1: confirmed (it may be installed), 0: waiting or none. */
-int k1_sklep_zwloka(struct k1_sklep_zwloka *z, const char *linia, uint64_t teraz);
-/* Seconds left of the waiting at `teraz` (0: none left or nothing waits). */
-uint64_t k1_sklep_zwloka_zostalo(const struct k1_sklep_zwloka *z, uint64_t teraz);
 
 /* 0.14.0 step 2b (ADR 0066 pkt 6): the two places of an application's image as skarbiec holds them after a start —
  * `linia[m]` 1: place m has its line, `nowy` the place K1_OB_OBRAZ_NOWY names (-1: none). Which image the application

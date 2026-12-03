@@ -7,7 +7,7 @@
 # (testy/strefa/discord_probny.c), który mówi kodem wyjścia, czy dostał argumenty i proxy jak Discord, i — wersja 2 —
 # czy HTTP CONNECT przez przekaźnik strefy (127.0.0.1:1081) dochodzi przez łącznik K1 do serwera. Prawdziwego Discorda
 # CI nie uruchamia (konto, internet — ADR 0064); sprawdza go stanowisko (scripts/stanowisko.sh) i właściciel na laptopie.
-#   0. instalacja Discorda ze Sklepu (katalog, zwłoka — serwer przesuwa Date — pobranie warstwy do skarbca)
+#   0. instalacja Discorda ze Sklepu (katalog — od 0.14.6 bez zwłoki — pobranie warstwy do skarbca)
 #   1. NEGATYWNE: pierwszy start bez odpowiedzi producenta — ekran startu „potrzebuje internetu”, program startowy
 #      pyta znowu; potem serwer odpowiada: pobranie 1.0.1, start (kod 41)
 #   2. ta sama wersja — bez pobierania (kod 41)
@@ -85,16 +85,12 @@ ODP = ["404", "1.0.1",            # start 1: no answer, then (its question again
        "obcy",                    # start 4: a redirection to a host outside the row's
        "1.0.2",                   # start 5: a good one
        "404"]                     # start 6: no answer
-dane = {"pytania": 0, "katalogi": 0, "przesun": 0, "paczki": [], "obrazy": 0}
+dane = {"pytania": 0, "katalogi": 0, "paczki": [], "obrazy": 0}
 
 
 class Serwer(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
-
-    def date_time_string(self, timestamp=None):  # the header Date — K1 counts the Sklep's waiting by it
-        import email.utils, time
-        return email.utils.formatdate(time.time() + dane["przesun"], usegmt=True)
 
     def odpowiedz(self, kod, b=b"", naglowki=()):
         self.send_response(kod)
@@ -105,10 +101,8 @@ class Serwer(http.server.BaseHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_GET(self):
-        if self.path == SCIEZKA_KAT:  # the catalog; after its 2nd download the waiting is over (Date + 25 min)
+        if self.path == SCIEZKA_KAT:  # the catalog (0.14.6: its image is ready at once)
             dane["katalogi"] += 1
-            if dane["katalogi"] == 2:
-                dane["przesun"] = 25 * 60
             return self.odpowiedz(200, KATALOG)
         if self.path == SCIEZKA_OBR:
             dane["obrazy"] += 1
@@ -158,7 +152,7 @@ def start(n, kod):  # start n ended; the "Discord" of its package said `kod`
 
 
 sprawdz("obraz testowy w trybie testu Discorda, K1 ma sieć", czekaj(r"K1-TEST: discord: tryb testu Discorda, sieć jest", czas=900))
-sprawdz("instalacja Discorda ze Sklepu: katalog, zwłoka, warstwa w skarbcu",
+sprawdz("instalacja Discorda ze Sklepu: katalog, warstwa w skarbcu",
         czekaj(r"K1-NADZORCA: sklep: Discord — obraz gotowy do instalacji", czas=900) and
         czekaj(r"K1-TEST: discord: instalacja: zainstalowana", czas=limit * 0.3) and
         czekaj(r"K1-NADZORCA: sklep: Discord — obraz zainstalowany w skarbcu", czas=10))

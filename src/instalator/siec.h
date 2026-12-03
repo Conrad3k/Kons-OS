@@ -25,9 +25,11 @@
 /* main.c */
 void etap(int procent, int nr);
 
-/* siec.c: the mode `tryb` (K1_INST_SIEC_*); `test` = the test of updates (a developer build then takes unsigned
- * files); *nowy = 1 when a slot waits to be tried on the next start. A K1_INST_* result. */
-int siec_zadanie(int tryb, int test, int *nowy);
+/* siec.c: the mode `tryb` (K1_INST_SIEC_*); `c` — INST_ZADANIE c: K1_INST_SIEC_TEST the test of updates (a developer
+ * build then takes unsigned files), K1_INST_SIEC_TERAZ with ZAINSTALUJ (0.14.6, ADR 0074: the user's "Zainstaluj
+ * teraz" — without the rest of the waiting); *nowy = 1 when a slot waits to be tried on the next start. A K1_INST_*
+ * result. */
+int siec_zadanie(int tryb, int c, int *nowy);
 
 /* What the disk holds (siec.c): the partition, its waiting room and the slots. */
 struct siec_dysk {
@@ -44,7 +46,7 @@ int siec_czeka(const struct siec_dysk *d, int test, struct k1_ogloszenie *o, str
 
 /* siec_instaluj.c: "Zainstaluj" (the waiting version into the free slot, the boot files, k1_nowy) and "Wróć do
  * poprzedniej wersji" (k1_nowy = the free slot holding the previous, older version). */
-int siec_zainstaluj(const struct siec_dysk *d, int test);
+int siec_zainstaluj(const struct siec_dysk *d, int test, int teraz);
 int siec_wroc(const struct siec_dysk *d, int test);
 
 #endif
