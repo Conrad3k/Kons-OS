@@ -134,14 +134,15 @@ czekaj(r"K1-WEJSCIE: gotowe", czas=60)
 
 if tryb == "z-wpisu":
     nr = open(WPIS).read().strip()
-    b = czekaj(r"K1-NADZORCA: wpis startowy: start z Boot([0-9A-F]{4})", czas=10)
+    # nadzorca looks at the boot entries when it confirms the start (rozruch.c: 15 s after the first picture)
+    b = czekaj(r"K1-NADZORCA: wpis startowy: start z Boot([0-9A-F]{4})", czas=90)
     sprawdz(f"firmware uruchomił K1 z wpisu „Kons K1” (BootCurrent = Boot{nr}, bez bootindex QEMU)",
             b and b.group(1) == nr, b.group(0) if b else "brak BootCurrent")
     sprawdz("K1 widzi swój wpis (nic nie zapisuje)", czekaj(rf"K1-NADZORCA: wpis startowy: Boot{nr} „Kons K1” jest", czas=10))
     koniec()
 if tryb == "odtworzenie":
     o = czekaj(r"K1-NADZORCA: wpis startowy: wpis „Kons K1” zniknął — odtworzony jako Boot([0-9A-F]{4}), na końcu kolejności",
-               czas=10)
+               czas=90)
     sprawdz("zmienne UEFI bez wpisu (jak po aktualizacji firmware): K1 odtwarza wpis na końcu kolejności startu", o)
     if o:
         open(WPIS, "w").write(o.group(1))
