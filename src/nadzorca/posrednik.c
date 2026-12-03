@@ -122,10 +122,32 @@ static int pamiec_testowa(void)
     return fd;
 }
 
+/* 0.14.0: the broker of the zone's previous start may not be reaped yet (its VMM ended, the broker after it — the next
+ * start came in the same turn of the main loop, test-strefa in CI): then the new zone got no broker at all (no fast
+ * graphics, no films). With the zone's VMM gone, that broker serves nobody: it is ended and reaped here (at most 2 s;
+ * the usual end — zakonczona). */
+static void stary_zebrany(struct usluga *u, int nr)
+{
+    struct usluga *vmm = usluga_profilu(k1_strefa(nr)->profil);
+    int status = 0;
+    pid_t w = 0;
+    if (u == NULL || u->pid <= 0 || (vmm != NULL && vmm->pid > 0))
+        return;
+    kill(u->pid, SIGKILL);
+    for (int i = 0; i < 200 && (w = waitpid(u->pid, &status, WNOHANG)) == 0; i++) {
+        struct timespec t = { 0, 10 * 1000 * 1000 };
+        nanosleep(&t, NULL);
+    }
+    if (w == u->pid)
+        zakonczona(u, status);
+}
+
 int posrednik_dla_strefy(int nr, int test)
 {
     struct usluga *u = karta_usluga_strefy(K1_PROFIL_POSREDNIK, nr);
-    int fd = test ? pamiec_testowa() : karta_render(), klient;
+    int fd, klient;
+    stary_zebrany(u, nr);
+    fd = test ? pamiec_testowa() : karta_render();
     if (u == NULL || (!test && (fd < 0 || karta.stan != K1_POSR_KARTA_UMIE))) {
         if (fd >= 0)
             close(fd);
