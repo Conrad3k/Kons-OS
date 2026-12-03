@@ -132,7 +132,7 @@ nowy układ dokumentacji i decyzji, styl dokumentów, README jako dokument opiek
 
 3. KROKI
 --------
-KROK 1: Adres w jednym miejscu; K1 zna drogę do nowego repozytorium    L · D1, D2, D5, T1–T3 · ADR 0077
+KROK 1: Adres w jednym miejscu; K1 zna drogę do nowego repozytorium    L · D1, D2, D5, T1–T3 · ADR 0078
   a. Gdzie jest adres (Z KODU, 2026-11-30): `src/strefa/gosc/pobieranie.c` (`ADRES
      "https://github.com/Conrad3k/Kons-OS/releases/"` — skąd strefa pobierania bierze ogłoszenie, paczkę i od 0.14.0
      katalog Sklepu), `scripts/zbuduj-k1efi.sh` (sekcja `.sbat` — adres projektu), `.github/workflows/` (sprzątanie),
@@ -158,10 +158,10 @@ KROK 1: Adres w jednym miejscu; K1 zna drogę do nowego repozytorium    L · D1,
      (3) nowy podaje wydanie podpisane innym kluczem → odrzucone, K1 nie wraca „po cichu” do starego z tym samym
      numerem wersji (NEGATYWNY); (4) nowy niedostępny → stary. Host: tabela adresów (`test_zrodla_wydan`), fuzzing bez
      zmian (formaty te same).
-  Dokumenty: ADR 0077 (korekta ADR 0046 o adresie), aktualizacja.md, sklep.md, strefa.md (strefa pobierania),
+  Dokumenty: ADR 0078 (korekta ADR 0046 o adresie), aktualizacja.md, sklep.md, strefa.md (strefa pobierania),
   robot.md, RYZYKA (dwa źródła wydań — dostępność, nie zaufanie), SLOWNIK (źródło wydań).
 
-KROK 2: Dokumentacja od nowa (1): SPEC, decyzje, architektura, styl      L · D3, D8, T4, T7 · ADR 0078
+KROK 2: Dokumentacja od nowa (1): SPEC, decyzje, architektura, styl      L · D3, D8, T4, T7 · ADR 0079
   a. SPEC w wersji 3 (T4): Z KODU — 21 dopisków „[korekta: ADR …]” w `docs/SPEC.md`; każdy wpisany w tekst (jak jest
      dziś), §14 „Wersje” jako krótka lista tematów (szczegóły — CHANGELOG), bez historii zmian specyfikacji. Zasada
      „SPEC zmienia się wyłącznie przez decyzję zapisaną w zbiorze decyzji (ADR)” zostaje.
@@ -175,7 +175,7 @@ KROK 2: Dokumentacja od nowa (1): SPEC, decyzje, architektura, styl      L · D3
          decyzji ma na dole „historia: ADR 00xx w archiwum” z linkiem;
        B — wszystkie ADR-y przechodzą bez zmian, archiwum planów też (dzisiejszy stan, ADR 0067 pkt 4);
        C — ADR-y przechodzą, plany z archiwum — nie (odesłania do planów w ADR-ach prowadzą do starego repozytorium).
-     Tabela przejścia „ADR → dokument decyzji, punkt” w ADR 0078 — żadna obowiązująca decyzja nie może zniknąć
+     Tabela przejścia „ADR → dokument decyzji, punkt” w ADR 0079 — żadna obowiązująca decyzja nie może zniknąć
      (sprawdzenie: każdy ADR ze statusem „Przyjęty” ma wiersz). Plany 0.16–0.18 (niezamknięte) przechodzą zawsze —
      krok 3 przepisuje je w nowym stylu.
   c. **Styl dokumentów i planów (D8, T7)** — zasada w AGENTS.md (jedno źródło, czytają ją Claude i Codex) i wzór
@@ -206,7 +206,7 @@ KROK 2: Dokumentacja od nowa (1): SPEC, decyzje, architektura, styl      L · D3
      wyłącznie z tym, czego testy na sprzęcie jeszcze nie potwierdziły; styl z c.
   g. Testy: `sprawdz-czytelnosc.py` (spis decyzji i ścieżki `docs/…` w nowym układzie, styl z c, README z d); bez
      testów QEMU (same dokumenty).
-  Dokumenty: ADR 0078 (korekta ADR 0035 pkt o archiwum i ADR 0067 pkt 4), SPEC, nowe dokumenty decyzji (D3 = A),
+  Dokumenty: ADR 0079 (korekta ADR 0035 pkt o archiwum i ADR 0067 pkt 4), SPEC, nowe dokumenty decyzji (D3 = A),
   ARCHITEKTURA, AGENTS, CLAUDE, skill, DO_ZROBIENIA.
 
 KROK 3: Dokumentacja od nowa (2) i ślady w kodzie                         L · D3, D7, D8, T5

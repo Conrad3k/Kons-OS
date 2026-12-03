@@ -105,7 +105,8 @@ enum k1_zgoda { K1_ZGODY(K1_X_ZGODA) };
  *   it nothing else, whatever its image says; ADR 0064 pkt 3),
  *   0.14.0 step 1b (ADR 0066 pkt 4): WHERE ITS IMAGE COMES FROM (WYDANIE: with the release of K1 — the A/B slot, the core;
  *   SKLEP: an application from the Sklep — its layer in skarbiec, installed by nadzorca: sklep.c) and its description in
- *   the Sklep ("" for the zones of the release)).
+ *   the Sklep ("" for the zones of the release)), the MB of its maker's package it downloads itself at its first opening
+ *   (ADR 0070; 0: none — the Sklep window says it beside "Zainstaluj").
  * The numbers never change (a STALA zone's disk in skarbiec belongs to its profile). The test zone's image is only in
  * the test image: the production image has no file for it, nadzorca refuses to start it. 0.10.0 step 2 (ADR 0043, D2):
  * the browser's sessions — each its own zone (machine, colour, UID); since step 5 Ogólna and Bank remember, Prywatna
@@ -121,24 +122,24 @@ enum k1_zgoda { K1_ZGODY(K1_X_ZGODA) };
 #define K1_STREFA_PROCESORY_MAKS 254
 #define K1_STREFY(X)                                                                                                    \
     X(PROBNA, 1, 19, 300, "probna", "Strefa próbna", "", 128, 1, 0xA8834A, STALA, EKRAN, 1, "", 1, 0,                \
-      "ze strefy próbnej", "", K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON | K1_ZGODA_ROZMOWY, WYDANIE, "") \
+      "ze strefy próbnej", "", K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON | K1_ZGODA_ROZMOWY, WYDANIE, "", 0) \
     X(OGOLNA, 2, 20, 301, "przegladarka", "Przeglądarka", "Ogólna", 1536, K1_STREFA_PROCESORY_MAKS, 0x5F8A6A, STALA, \
       PRZEGLADARKA, 0, "Strony internetowe w osobnej maszynie", 1, 1, "z przeglądarki", "baza",                 \
-      K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON, WYDANIE, "")                                   \
+      K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON, WYDANIE, "", 0)                                \
     X(BANK, 3, 21, 302, "przegladarka", "Przeglądarka", "Bank", 1536, K1_STREFA_PROCESORY_MAKS, 0x4A6FA5, STALA,     \
       PRZEGLADARKA, 0, "", 1, 0, "z przeglądarki", "baza", K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON,  \
-      WYDANIE, "")                                                                                              \
+      WYDANIE, "", 0)                                                                                           \
     X(PRYWATNA, 4, 22, 303, "przegladarka", "Przeglądarka", "Prywatna", 1536, K1_STREFA_PROCESORY_MAKS, 0x8B6AA8,     \
       JEDNORAZOWA, PRZEGLADARKA, 0, "", 1, 0, "z przeglądarki", "baza",                                         \
-      K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON, WYDANIE, "")                                   \
+      K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON, WYDANIE, "", 0)                                \
     X(POBIERANIE, 5, 23, 304, "", "Pobieranie aktualizacji", "", 384, 1, 0x8D8A84, JEDNORAZOWA, AKTUALIZACJE, 0, "", \
-      0, 0, "ze strefy pobierania", "baza", K1_ZGODA_HOSTY, WYDANIE, "")                                        \
+      0, 0, "ze strefy pobierania", "baza", K1_ZGODA_HOSTY, WYDANIE, "", 0)                                     \
     X(APLIKACJA_PROBNA, 6, 25, 305, "aplikacja-probna", "Aplikacja próbna", "", 128, 1, 0x6A8D8A, JEDNORAZOWA, EKRAN, \
-      1, "Aplikacja ze Sklepu do testów", 1, 0, "z aplikacji próbnej", "baza", 0, SKLEP, "Strefa próbna jako aplikacja ze Sklepu (tylko testy)") \
+      1, "Aplikacja ze Sklepu do testów", 1, 0, "z aplikacji próbnej", "baza", 0, SKLEP, "Strefa próbna jako aplikacja ze Sklepu (tylko testy)", 0) \
     X(DISCORD, 7, 27, 306, "discord", "Discord", "", 768, K1_STREFA_PROCESORY_MAKS, 0x5865F2, STALA, DISCORD, 0,       \
       "Czat i serwery w osobnej maszynie", 1, 0, "z Discorda", "baza",                                     \
       K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON | K1_ZGODA_ROZMOWY, SKLEP,                        \
-      "Czat i serwery Discorda. Przy pierwszym uruchomieniu K1 pobiera Discorda od jego twórców (ok. 100 MB), potem każdą nową wersję.")
+      "Czat i serwery Discorda. Przy pierwszym uruchomieniu K1 pobiera Discorda od jego twórców (ok. 100 MB), potem każdą nową wersję.", 100)
 
 /* 0.10.9 step 2 (ADR 0049 pkt 2): the film decoder of each zone — derived from the zone's row: its own UID
  * (K1_UID_FILMY_STREF + the zone's number) and profile (K1_PROFIL_FILMY + the number: its sandbox KLATKA_FILMY, its own
@@ -197,6 +198,9 @@ struct k1_strefa_opis {
     unsigned zgody;          /* 0.14.0 step 1: K1_ZGODA_* */
     int zrodlo;              /* 0.14.0 step 1b: K1_OBRAZ_WYDANIE / K1_OBRAZ_SKLEP */
     const char *opis;        /* 0.14.0 step 1b: its description in the Sklep ("": a zone of the release) */
+    const char *menu;        /* its line in the Start menu ("": none) — the Sklep shows it under the name */
+    unsigned paczka_mib;     /* the Sklep: about how many MB it downloads itself at its first opening (its maker's package,
+                              * ADR 0070; 0: nothing) — the Sklep says it beside "Zainstaluj" */
 };
 /* 0.14.0 step 1b (ADR 0066 pkt 4): where a zone's image comes from — its row's column */
 enum k1_zrodlo_obrazu { K1_OBRAZ_WYDANIE = 0, K1_OBRAZ_SKLEP = 1 };
@@ -207,7 +211,7 @@ static inline int k1_strefa_moze(const struct k1_strefa_opis *z, unsigned zgoda)
 }
 /* 1: zone `nr`'s image comes from the Sklep (0.14.0 step 1b; inline: the checks of messages link no table). */
 #define K1_X_ZE_SKLEPU(n_, nr_, profil_, uid_, obraz_, tytul_, sesja_, pamiec_, procesory_, kolor_, trwalosc_, ikona_, \
-                       log_, menu_, okno_, grafika_, poch_, baza_, zgody_, zrodlo_, opis_)                            \
+                       log_, menu_, okno_, grafika_, poch_, baza_, zgody_, zrodlo_, opis_, paczka_)          \
     || (nr == (nr_) && K1_OBRAZ_##zrodlo_ == K1_OBRAZ_SKLEP)
 static inline int k1_strefa_ze_sklepu(int nr)
 {

@@ -125,7 +125,7 @@ architekturę.)
 
 3. KROKI
 --------
-KROK 1: Skala od środka                                                 L · D1, T1–T4, T6 · ADR 0081
+KROK 1: Skala od środka                                                 L · D1, T1–T4, T6 · ADR 0082
   a. Punkty (T1): przybornik (`src/przybornik/k1_rysuj.c`, `k1_okno.c`, `k1_aplikacja.c`…) i grafika (`src/grafika/`)
      przyjmują położenia i wymiary w **punktach**; mnożenie przez skalę w jednym miejscu (rysowanie prostokątów, linii,
      tekstu, ikon, obrazów), bufor okna w pikselach. Skala jako ułamek o stałym mianowniku (np. ×4: 100 % = 4, 125 % = 5 …
@@ -154,7 +154,7 @@ KROK 1: Skala od środka                                                 L · D1
      --ekran 2560x1600` (nowa opcja) i skala testowa z dysku-znaku. Test na hoście: `podglad_grafiki` rysuje tekst, ikony
      i okno w każdej skali (porównanie z obrazami w `testy/wzorce/`, jak wzorce QEMU). `test-m4` przy 1366 × 768 i 100 %
      bez zmian; nowy przebieg `test-m4` przy 2560 × 1600 i 200 % (pulpit startuje, klik w menu Start w punktach trafia).
-  Dokumenty: ADR 0081 (korekta ADR 0012 pkt 2), WYGLAD (punkty, tabela skal), ekran.md, aplikacje.md (przybornik
+  Dokumenty: ADR 0082 (korekta ADR 0012 pkt 2), WYGLAD (punkty, tabela skal), ekran.md, aplikacje.md (przybornik
   w punktach), SLOWNIK (skala interfejsu, punkt), TESTY (`--ekran`, wzorce w skalach), RYZYKA (pamięć ekranu).
 
 KROK 2: Pulpit i powłoka w skali i w każdych proporcjach                  L · D5, T7
@@ -205,7 +205,7 @@ KROK 3: Aplikacje K1 w skali i na małych ekranach                         L · 
      wzorce aplikacji w 200 % — po „OK”).
   Dokumenty: aplikacje.md, WYGLAD (wymiary okien w punktach), TESTY.
 
-KROK 4: Strefy w skali                                                   L · T5 · ADR 0082
+KROK 4: Strefy w skali                                                   L · T5 · ADR 0083
   a. Kompozytor strefy (T5): Z KODU — `wl_output.scale` = 1 (`src/strefa/kompozytor/interfejsy.c`),
      `set_buffer_scale` przyjęte i pominięte (`powierzchnia.c`: „the zone shows 1:1”). Dochodzi: skala całkowita przez
      `wl_output.scale` i `wl_surface.set_buffer_scale` (200 %), ułamkowa przez `wp_fractional_scale_v1` + `wp_viewporter`
@@ -223,7 +223,7 @@ KROK 4: Strefy w skali                                                   L · T5
   e. Testy: stanowisko na hoście (`K1_EKRAN=2560x1600 K1_SKALA=150 scripts/stanowisko.sh` — nowe zmienne): Firefox
      rysuje w skali, tekst ostry (zrzut), kliknięcie trafia; `test-strefa` (strefa próbna przy 200 %), `test-pobrane`,
      `test-most`; fuzzing nowych interfejsów kompozytora. Firefox na sprzęcie — właściciel (Zephyrus: 150 %).
-  Dokumenty: ADR 0082, strefa.md (kompozytor, EDID), raptor-bridge.md (bez zmian — sprawdzić), TESTY (stanowisko),
+  Dokumenty: ADR 0083, strefa.md (kompozytor, EDID), raptor-bridge.md (bez zmian — sprawdzić), TESTY (stanowisko),
   RYZYKA (nowe parsery kompozytora).
 
 KROK 5: Ustawienia → Ekran; skala automatyczna; wzorce; porządki; wydanie  L · D2, D3

@@ -3,6 +3,35 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.14.4] — 2026-12-03
+
+**Poprawka Sklepu** (Twoje zgłoszenie z 2026-12-03: „nie ma przycisku zainstaluj… ucięty napis… nieintuicyjne”). Aplikacje
+ze Sklepu nie zależą już od tego, czy masz najnowsze wydanie K1, a okno Sklepu jest uporządkowane według szkicu A, który
+wybrałeś. Wydanie niesie też krok 1 planu 0.14.5: mapę dysków w Instalatorze, wpis „Kons K1” w menu startowym komputera
+i spis sprzętu w raporcie (ADR 0072).
+
+Opis w K1: Sklep działa z każdą wersją K1 i ma zawsze widoczny przycisk. Instalator pokazuje, co jest na dyskach.
+
+Uwaga: K1 do 0.14.3 zobaczy w Sklepie jeszcze raz „Potrzebna nowsza wersja K1”. Po tej jednej aktualizacji to znika.
+
+### Naprawione
+- Sklep: „Potrzebna nowsza wersja K1” zamiast „Zainstaluj” na każdym K1 poza najnowszym. Katalog Sklepu porównywał skrót
+  obrazu bazowego, który zmienia się przy każdym wydaniu (a robot wydaje co dzień). Teraz porównuje **zgodność bazy**:
+  wydanie Debiana i nazwy pakietów obrazu bazowego (`scripts/zgodnosc-bazy.py`, `/rdzen/strefy/baza.zgodnosc`; format
+  katalogu bez zmian). Wydania robota jej nie zmieniają (ADR 0073, korekta ADR 0066 T6).
+- Sklep: opis aplikacji był ucięty do jednego wiersza. Teraz jest cały, zawijany.
+
+### Zmienione
+- Okno Sklepu (szkic A „dwa panele”): przycisk zawsze w tym samym miejscu pod nazwą. „Zainstaluj” jest wyszarzony, gdy
+  trzeba poczekać, a pod nim jest napisane dlaczego. Pod przyciskiem jest też, ile się pobierze („Teraz 3 MB, przy
+  pierwszym otwarciu ok. 100 MB”) i gdzie jest zainstalowana aplikacja. Pod kafelkiem jest stan („Do pobrania”,
+  „Zainstalowana”…), a nie rozmiar. Wiersz strefy ma nową kolumnę: ile MB aplikacja pobiera sama przy pierwszym otwarciu.
+- Instalator (krok 1 planu 0.14.5, ADR 0072): pokazuje mapę każdego dysku (pasek i legenda: Windows, wolne miejsce,
+  BitLocker) i „co zniknie”. Po instalacji K1 dopisuje się do menu startowego komputera jako „Kons K1”. Raport na pendrive
+  ma dział „Sprzęt” (model, procesor, karty, urządzenia; bez numerów seryjnych).
+- Testy w QEMU klikają tylko przycisk, który nie jest wyszarzony (`k1qemu.py`).
+- Numery ADR przewidziane w planach 0.14.5–0.18.0 przesunięte o jeden (nowy ADR 0073).
+
 ## [0.14.3] — 2026-12-03
 
 **Poprawka** szybkiej grafiki w sesjach. Sesja przeglądarki albo Discord otwarte tuż po zamknięciu mogły ruszyć bez szybkiej

@@ -516,14 +516,20 @@ pasku** („da się ją odpiąć — jak każdą”), usuwanie z **pytaniem o da
 - **Okno** 720 × 520, tytuł „Sklep”, ikona `K1_IK_SKLEP` (torba z uchwytem). Z lewej „Sklep” (Plex Serif 24, linia 76),
   kafelki 108 × 116 w dwóch kolumnach co 116 px od (28, 96): zaokrąglenie 10, tło `pole` (wybrany — `zaznaczenie`, pod
   kursorem — `najechanie`), obwódka `linia`; ikona aplikacji 48 px na kwadracie w jej kolorze (zaokrąglenie 12, symbol
-  biały 60 %), nazwa Medium 13 i rozmiar Sans 13 (`tekst3`) wyśrodkowane. Pod kafelkami u dołu — stan katalogu (Sans 13,
+  biały 60 %), nazwa Medium 13 i stan Sans 13 (`tekst3`) wyśrodkowane. Pod kafelkami u dołu — stan katalogu (Sans 13,
   `tekst3`). Kreska `linia` 1 px na x = 268.
-- **Szczegóły** od x = 292: ikona 64 px, nazwa Plex Serif 24, „ok. N MB na dysku” (`tekst3`); przyciski 32 px od x = 372:
-  „Zainstaluj” (akcent), „Otwórz” (akcent) i „Usuń” (zwykły); zamiast przycisku — Medium 13 `tekst2` („Do instalacji za
-  N min”, „Potrzebna nowsza wersja K1”, „Pobieram… N %” z paskiem 200 × 6 w akcencie, „Usuwam…”) i pod nim Sans 13
-  `tekst3`; co poszło źle — Sans 13 w kolorze `akcent_tekst`. Potem opis i cztery sekcje (nagłówek Medium 13, wiersze
-  Sans 13 `tekst2` co 22 px): „Ma dostęp do” (kropki 3 px w akcencie; słowa z `K1_ZGODY`, bez zgód: „niczego poza swoim
-  oknem”), „Nie ma dostępu do”, „Pamięć na start”, „Po zamknięciu”.
+- **Szczegóły** (od 0.14.4 — szkic A „dwa panele”, wybór właściciela 2026-12-03 po zgłoszeniu „nieintuicyjne”, ADR 0073)
+  od x = 292 do 28 px od prawej: ikona 64 px, nazwa Plex Serif 24 (linia 92), wiersz aplikacji z menu Start Sans 13
+  `tekst3` (linia 116). **Przycisk zawsze w tym samym miejscu**: 140 × 36 od (292, 148) — „Zainstaluj” (akcent;
+  wyszarzony, gdy obraz czeka albo potrzebny nowszy K1), „Otwórz” (akcent) i obok „Usuń” (zwykły, 96 px), w czasie
+  pobierania pasek 140 × 8 w akcencie z „Pobieram… N %” (Medium 13 `tekst2`) obok, „Usuwam…”. Pod nim jeden wiersz Sans 13
+  `tekst3`, zawijany: ile się pobierze („Teraz N MB, przy pierwszym otwarciu ok. M MB” — M z wiersza strefy), dlaczego
+  czekać („Gotowa za N min…”, „Potrzebna nowsza wersja K1…”), gdzie jest („Zainstalowana. Jest też w menu Start i na
+  pasku.”); co poszło źle — w tym miejscu, w kolorze `akcent_tekst`. Kreska `linia`, potem **cały opis** (Sans 13
+  `tekst2`, zawijany co 20 px, nigdy ucięty) i w dwóch kolumnach (nagłówek Medium 13, tekst Sans 13 `tekst2`, zawijany):
+  „Ma dostęp do” (słowa z `K1_ZGODY` po przecinku, bez zgód: „niczego poza swoim oknem”), „Nie ma dostępu do”, „Po
+  zamknięciu”, „Pamięć na start”. Pod nazwą na kafelku — stan jednym słowem („Do pobrania”, „Za N min”, „Czeka na K1”,
+  „Pobieram N %”, „Zainstalowana” w `akcent_tekst`, „Usuwam…”), nie rozmiar.
 - **„Usunąć aplikację …?”**: okno przyciemnione (czarny 25 %), panel 340 × 204 (`pole`, zaokrąglenie 12, cień), tytuł
   Medium 15, dwa wiersze Sans 13, pole 16 px „Usuń też dane aplikacji” (zaznaczone: wypełnione akcentem z ✓) z dopiskiem
   „(logowanie i ustawienia)”, „Anuluj” i „Usuń” (akcent) 88 × 32 w prawym dolnym rogu.

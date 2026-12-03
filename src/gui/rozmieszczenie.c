@@ -18,7 +18,7 @@ static const int8_t w_menu[K1_STREFY_MAKS + 1] = { K1_STREFY(X_MENU) };
 /* …of the release: on the bar and the desktop at the first start (0.14.0 step 2a: an application from the Sklep — only
  * when it is installed, gui's sklep.c) */
 #define X_DOMYSLNA(n, nr, profil, uid, obraz, tytul, sesja, pamiec, procesory, kolor, trwalosc, ikona, log, menu, okno,  \
-                   grafika, poch, baza, zgody, zrodlo, opis)                                                           \
+                   grafika, poch, baza, zgody, zrodlo, opis, paczka)                                                           \
     [nr] = sizeof(menu) > 1 && K1_OBRAZ_##zrodlo == K1_OBRAZ_WYDANIE,
 static const int8_t domyslna[K1_STREFY_MAKS + 1] = { K1_STREFY(X_DOMYSLNA) };
 #undef X_DOMYSLNA

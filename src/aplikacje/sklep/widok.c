@@ -1,12 +1,15 @@
-/* K1 Sklep — the look (the owner's D2: sketch B "Kafelki", 2026-11-29): on the left the title and the tiles of the
- * applications (two columns, 108 × 116: the icon in the application's colour, the name, the size), a hairline, on the
- * right the details of the chosen one — its icon, name and size, what can be done now (Zainstaluj, the waiting, the
- * download's percent, Otwórz and Usuń), what went wrong, its description, what it has access to and what not (the words of
- * K1_ZGODY), the memory at start, whether it remembers. Over all, when asked: "Usunąć …?" with the box "Usuń też dane
+/* K1 Sklep — the look (the owner's D2: sketch B "Kafelki", 2026-11-29; 0.14.5: sketch A "dwa panele", the owner
+ * 2026-12-03 after "nieintuicyjne"): on the left the title and the tiles of the applications (two columns, 108 × 116: the
+ * icon in the application's colour, the name, its state in one word), a hairline, on the right the details of the chosen
+ * one — its icon, name and line from the Start menu; the button ALWAYS in the same place under them (Zainstaluj — muted
+ * while it cannot be installed, the download's bar, Otwórz and Usuń) and under it one line why or how much (what went
+ * wrong instead); a hairline; its whole description, wrapped; in two columns what it has access to and what not (the words
+ * of K1_ZGODY), whether it remembers, the memory at start. Over all, when asked: "Usunąć …?" with the box "Usuń też dane
  * aplikacji" (D3: A — off). The layout is only here: drawing and clicks take the same rectangles (widok_pod). */
 #include <stdio.h>
 #include <string.h>
 
+#include "k1_menu.h"
 #include "k1_opis_klient.h"
 #include "k1_rysuj.h"
 #include "sklep.h"
@@ -18,7 +21,11 @@
 #define KAF_ODST 8
 #define KRESKA_X 268
 #define PRAWA_X 292
-#define AKCJA_Y 124
+#define PRAWA_W (apl.szer - PRAWA_X - 28)
+#define AKCJA_Y 148
+#define AKCJA_W 140
+#define AKCJA_H 36
+#define LINIA 20 /* the line of K1_CZ_MALA in wrapped text */
 #define PYT_W 340
 #define PYT_H 204
 
@@ -53,12 +60,12 @@ static int przyciski(struct k1_przycisk *p, int *rodzaj)
     if (s == NULL)
         return 0;
     if (s->stan == K1_SKLEP_DO_INSTALACJI) {
-        p[n] = (struct k1_przycisk){ PRAWA_X + 80, AKCJA_Y, 112, 32, "Zainstaluj", K1_PRZ_GLOWNY };
+        p[n] = (struct k1_przycisk){ PRAWA_X, AKCJA_Y, AKCJA_W, AKCJA_H, "Zainstaluj", K1_PRZ_GLOWNY };
         rodzaj[n++] = W_ZAINSTALUJ;
     } else if (s->stan == K1_SKLEP_ZAINSTALOWANA) {
-        p[n] = (struct k1_przycisk){ PRAWA_X + 80, AKCJA_Y, 96, 32, "Otwórz", K1_PRZ_GLOWNY };
+        p[n] = (struct k1_przycisk){ PRAWA_X, AKCJA_Y, AKCJA_W, AKCJA_H, "Otwórz", K1_PRZ_GLOWNY };
         rodzaj[n++] = W_OTWORZ;
-        p[n] = (struct k1_przycisk){ PRAWA_X + 184, AKCJA_Y, 88, 32, "Usuń", K1_PRZ_ZWYKLY };
+        p[n] = (struct k1_przycisk){ PRAWA_X + AKCJA_W + 8, AKCJA_Y, 96, AKCJA_H, "Usuń", K1_PRZ_ZWYKLY };
         rodzaj[n++] = W_USUN;
     }
     return n;
@@ -99,6 +106,20 @@ static void srodkiem(struct k1_obraz *o, enum k1_cz cz, int32_t x, int32_t w, in
     k1_tekst(o, cz, x + (w - k1_tekst_szer(cz, t)) / 2, y, t, kolor, w);
 }
 
+/* The state of an application in one word (under its tile). */
+static const char *slowo_stanu(const struct sklep_stan *s, char *t, size_t n)
+{
+    switch (s->stan) {
+    case K1_SKLEP_DO_INSTALACJI: return "Do pobrania";
+    case K1_SKLEP_CZEKA: snprintf(t, n, "Za %d min", (int)(s->d > 0 ? s->d : 1)); return t;
+    case K1_SKLEP_INNA_BAZA: return "Czeka na K1";
+    case K1_SKLEP_POBIERA: snprintf(t, n, "Pobieram %d %%", (int)s->d); return t;
+    case K1_SKLEP_ZAINSTALOWANA: return "Zainstalowana";
+    case K1_SKLEP_USUWA: return "Usuwam…";
+    default: return "";
+    }
+}
+
 static void kafelki(struct k1_obraz *o, const struct k1_motyw *m)
 {
     int nr[K1_STREFY_MAKS + 1], n = widok_kafelki(nr);
@@ -112,8 +133,8 @@ static void kafelki(struct k1_obraz *o, const struct k1_motyw *m)
         k1_obrys(o, (float)x, (float)y, KAF_W, KAF_H, 10, 1, k1_kolor(m->linia, 255));
         ikona(o, nr[i], x + 30, y + 16, 48);
         srodkiem(o, K1_CZ_MALA_MOCNA, x, KAF_W, y + 88, nazwa, k1_kolor(m->tekst, 255));
-        snprintf(t, sizeof t, "%d MB", (int)stany[nr[i]].mib);
-        srodkiem(o, K1_CZ_MALA, x, KAF_W, y + 106, t, k1_kolor(m->tekst3, 255));
+        srodkiem(o, K1_CZ_MALA, x, KAF_W, y + 106, slowo_stanu(&stany[nr[i]], t, sizeof t),
+                 k1_kolor(stany[nr[i]].stan == K1_SKLEP_ZAINSTALOWANA ? m->akcent_tekst : m->tekst3, 255));
         k1_el(K1_EL_KAFELEK, nazwa, x, y, KAF_W, KAF_H, nr[i] == wybrana ? K1_EL_WYBRANY : 0);
     }
 }
@@ -129,87 +150,112 @@ static const char *o_katalogu(void)
                                             : "";
 }
 
-/* The line of what can be done now (no button) and of what went wrong; the next y. */
-static int32_t akcja(struct k1_obraz *o, const struct k1_motyw *m, const struct sklep_stan *s)
+/* Wrapped text (never cut, 0.14.5: the owner saw the description cut) from baseline `y`; the baseline after it. */
+struct zawijany {
+    struct k1_obraz *o;
+    enum k1_cz cz;
+    int32_t x, y, w;
+    uint32_t kolor;
+};
+
+static void linia_tekstu(const char *t, int nr, void *k)
 {
-    int32_t x = PRAWA_X + 80;
-    char t[96];
-    const char *gora = NULL, *dol = NULL;
-    if (s->stan == K1_SKLEP_CZEKA) {
-        snprintf(t, sizeof t, "Do instalacji za %d min", (int)(s->d > 0 ? s->d : 1));
-        gora = t, dol = "Dla bezpieczeństwa nowe obrazy czekają 20 minut.";
-    } else if (s->stan == K1_SKLEP_INNA_BAZA) {
-        gora = "Potrzebna nowsza wersja K1", dol = "Zaktualizuj K1 w Ustawieniach → Aktualizacje.";
-    } else if (s->stan == K1_SKLEP_USUWA) {
-        gora = "Usuwam…";
-    } else if (s->stan == K1_SKLEP_POBIERA) {
-        snprintf(t, sizeof t, "Pobieram… %d %%", (int)s->d);
-        k1_tekst(o, K1_CZ_MALA_MOCNA, x, AKCJA_Y + 14, t, k1_kolor(m->tekst2, 255), 0);
-        k1_zaokraglony(o, (float)x, AKCJA_Y + 24, 200, 6, 3, k1_kolor(m->zaznaczenie, 255));
-        k1_zaokraglony(o, (float)x, AKCJA_Y + 24, 2.0f * (float)s->d, 6, 3, k1_kolor(m->akcent, 255));
-        k1_el(K1_EL_ZMIENNE, "Postęp pobierania", x, AKCJA_Y, 200, 32, 0);
-    }
-    if (gora != NULL)
-        k1_tekst(o, K1_CZ_MALA_MOCNA, x, AKCJA_Y + 14, gora, k1_kolor(m->tekst2, 255), 0);
-    if (dol != NULL)
-        k1_tekst(o, K1_CZ_MALA, x, AKCJA_Y + 32, dol, k1_kolor(m->tekst3, 255), apl.szer - x - 24);
-    if (s->blad) {
-        snprintf(t, sizeof t, "%s",
-                 s->blad == K1_SKLEP_BL_MIEJSCE    ? "Za mało miejsca na dysku. Zwolnij miejsce i spróbuj znowu."
-                 : s->blad == K1_SKLEP_BL_OBRAZ    ? "Obraz był uszkodzony, więc K1 go usunął. Zainstaluj ją znowu."
-                                                   : "Pobieranie nie udało się. Spróbuj znowu.");
-        k1_tekst(o, K1_CZ_MALA, PRAWA_X, AKCJA_Y + 60, t, k1_kolor(m->akcent_tekst, 255), apl.szer - PRAWA_X - 24);
-    }
-    return AKCJA_Y + 76;
+    const struct zawijany *z = k;
+    k1_tekst(z->o, z->cz, z->x, z->y + nr * LINIA, t, z->kolor, z->w);
 }
 
-/* A heading and its lines (a dot before each when `kropki`); the next y. */
-static int32_t sekcja(struct k1_obraz *o, const struct k1_motyw *m, int32_t y, const char *naglowek, const char *const *t,
-                      int n, int kropki)
+static int32_t zawiniety(struct k1_obraz *o, enum k1_cz cz, int32_t x, int32_t y, int32_t w, const char *t, uint32_t kolor)
 {
-    k1_tekst(o, K1_CZ_MALA_MOCNA, PRAWA_X, y, naglowek, k1_kolor(m->tekst, 255), 0);
-    for (int i = 0; i < n; i++) {
-        y += 22;
-        if (kropki)
-            k1_kolo(o, PRAWA_X + 5, (float)y - 4, 3, k1_kolor(m->akcent, 255));
-        k1_tekst(o, K1_CZ_MALA, PRAWA_X + 16, y, t[i], k1_kolor(m->tekst2, 255), apl.szer - PRAWA_X - 40);
+    struct zawijany z = { o, cz, x, y, w, kolor };
+    return y + k1_zawin(t, w, cz, linia_tekstu, &z) * LINIA;
+}
+
+/* The line under the button: why it cannot be installed now, how much it downloads, where it is. */
+static const char *pod_przyciskiem(const struct sklep_stan *s, const struct k1_strefa_opis *z, char *t, size_t n)
+{
+    if (s->blad)
+        return s->blad == K1_SKLEP_BL_MIEJSCE ? "Za mało miejsca na dysku. Zwolnij miejsce i spróbuj znowu."
+               : s->blad == K1_SKLEP_BL_OBRAZ ? "Obraz był uszkodzony, więc K1 go usunął. Zainstaluj ją znowu."
+                                              : "Pobieranie nie udało się. Spróbuj znowu.";
+    switch (s->stan) {
+    case K1_SKLEP_DO_INSTALACJI:
+        if (z->paczka_mib > 0)
+            snprintf(t, n, "Teraz %d MB, przy pierwszym otwarciu ok. %u MB", (int)s->mib, z->paczka_mib);
+        else
+            snprintf(t, n, "Pobierze ok. %d MB", (int)s->mib);
+        return t;
+    case K1_SKLEP_CZEKA:
+        snprintf(t, n, "Gotowa za %d min (nowe aplikacje czekają 20 minut, dla bezpieczeństwa)", (int)(s->d > 0 ? s->d : 1));
+        return t;
+    case K1_SKLEP_INNA_BAZA: return "Potrzebna nowsza wersja K1. Zaktualizuj K1 w Ustawieniach → Aktualizacje.";
+    case K1_SKLEP_POBIERA: return "Możesz zamknąć to okno, pobieranie trwa dalej.";
+    case K1_SKLEP_ZAINSTALOWANA: return "Zainstalowana. Jest też w menu Start i na pasku.";
+    default: return "";
     }
-    return y + 34;
+}
+
+/* What can be done now — always at AKCJA_Y: the muted "Zainstaluj" (the clickable buttons: przyciski), the download's bar,
+ * "Usuwam…" — and the line under it; the y under all. */
+static int32_t akcja(struct k1_obraz *o, const struct k1_motyw *m, const struct sklep_stan *s, const struct k1_strefa_opis *z)
+{
+    char t[128];
+    const char *pod;
+    if (s->stan == K1_SKLEP_CZEKA || s->stan == K1_SKLEP_INNA_BAZA) {
+        struct k1_przycisk p = { PRAWA_X, AKCJA_Y, AKCJA_W, AKCJA_H, "Zainstaluj", K1_PRZ_GLOWNY };
+        k1_przycisk(o, m, &p, K1_CZ_MALA_MOCNA, 0, 0);
+    } else if (s->stan == K1_SKLEP_POBIERA) {
+        k1_zaokraglony(o, PRAWA_X, AKCJA_Y + 14, AKCJA_W, 8, 4, k1_kolor(m->zaznaczenie, 255));
+        k1_zaokraglony(o, PRAWA_X, AKCJA_Y + 14, (float)AKCJA_W * (float)s->d / 100.0f, 8, 4, k1_kolor(m->akcent, 255));
+        snprintf(t, sizeof t, "Pobieram… %d %%", (int)s->d);
+        k1_tekst(o, K1_CZ_MALA_MOCNA, PRAWA_X + AKCJA_W + 16, AKCJA_Y + 23, t, k1_kolor(m->tekst2, 255), 0);
+        k1_el(K1_EL_ZMIENNE, "Postęp pobierania", PRAWA_X, AKCJA_Y, PRAWA_W, AKCJA_H, 0);
+    } else if (s->stan == K1_SKLEP_USUWA) {
+        k1_tekst(o, K1_CZ_MALA_MOCNA, PRAWA_X, AKCJA_Y + 23, "Usuwam…", k1_kolor(m->tekst2, 255), 0);
+    }
+    pod = pod_przyciskiem(s, z, t, sizeof t);
+    if (!pod[0])
+        return AKCJA_Y + AKCJA_H + 4;
+    return zawiniety(o, K1_CZ_MALA, PRAWA_X, AKCJA_Y + AKCJA_H + 22, PRAWA_W, pod,
+                     k1_kolor(s->blad ? m->akcent_tekst : m->tekst3, 255)) - LINIA + 4;
+}
+
+/* A heading and its wrapped text in a column; the baseline after it. */
+static int32_t fakt(struct k1_obraz *o, const struct k1_motyw *m, int32_t x, int32_t y, int32_t w, const char *naglowek,
+                    const char *t)
+{
+    k1_tekst(o, K1_CZ_MALA_MOCNA, x, y, naglowek, k1_kolor(m->tekst, 255), w);
+    return zawiniety(o, K1_CZ_MALA, x, y + LINIA, w, t, k1_kolor(m->tekst2, 255));
 }
 
 static void szczegoly(struct k1_obraz *o, const struct k1_motyw *m)
 {
     const struct k1_strefa_opis *z = k1_strefa(wybrana);
-    const struct sklep_stan *s = &stany[wybrana];
-    const char *zgody[8], *t[1];
-    char pam[64], rozm[48];
-    int n = 0;
-    int32_t y;
+    const char *zgody[8];
+    char dostep[160] = "", pam[64];
+    int32_t y, y2, kol = (PRAWA_W - 24) / 2;
+    int n = k1_zgody_slowa(wybrana, zgody, 7);
     ikona(o, wybrana, PRAWA_X, 64, 64);
-    k1_tekst(o, K1_CZ_TYTUL, PRAWA_X + 80, 90, z->tytul, k1_kolor(m->tekst, 255), apl.szer - PRAWA_X - 104);
-    snprintf(rozm, sizeof rozm, "ok. %d MB na dysku", (int)s->mib);
-    k1_tekst(o, K1_CZ_MALA, PRAWA_X + 80, 112, rozm, k1_kolor(m->tekst3, 255), 0);
-    y = akcja(o, m, s);
-    if (z->opis[0])
-        k1_tekst(o, K1_CZ_MALA, PRAWA_X, y, z->opis, k1_kolor(m->tekst2, 255), apl.szer - PRAWA_X - 24);
-    y += 34;
-    n = k1_zgody_slowa(wybrana, zgody, 7);
-    if (n == 0)
-        zgody[n++] = "niczego poza swoim oknem";
-    y = sekcja(o, m, y, "Ma dostęp do", zgody, n, 1);
-    t[0] = "Twoich plików (tylko tych, które sam jej dasz), kamery, ekranu";
-    y = sekcja(o, m, y, "Nie ma dostępu do", t, 1, 0);
+    k1_tekst(o, K1_CZ_TYTUL, PRAWA_X + 80, 92, z->tytul, k1_kolor(m->tekst, 255), PRAWA_W - 80);
+    k1_tekst(o, K1_CZ_MALA, PRAWA_X + 80, 116, z->menu, k1_kolor(m->tekst3, 255), PRAWA_W - 80);
+    y = akcja(o, m, &stany[wybrana], z);
+    k1_prostokat(o, PRAWA_X, y + 8, PRAWA_W, 1, k1_kolor(m->linia, 255));
+    y = zawiniety(o, K1_CZ_MALA, PRAWA_X, y + 36, PRAWA_W, z->opis, k1_kolor(m->tekst2, 255)) + 18;
+    for (int i = 0; i < n; i++)
+        snprintf(dostep + strlen(dostep), sizeof dostep - strlen(dostep), "%s%s", i ? ", " : "", zgody[i]);
+    y2 = fakt(o, m, PRAWA_X, y, kol, "Ma dostęp do", n ? dostep : "niczego poza swoim oknem");
+    y = fakt(o, m, PRAWA_X + kol + 24, y, kol, "Nie ma dostępu do",
+             "Twoich plików (tylko tych, które sam jej dasz), kamery, ekranu");
+    y = (y > y2 ? y : y2) + 14;
+    fakt(o, m, PRAWA_X, y, kol, "Po zamknięciu",
+         z->trwalosc == K1_STALA ? "pamięta logowanie i ustawienia" : "zapomina wszystko");
     snprintf(pam, sizeof pam, "%u MB, więcej, gdy jest wolna", z->pamiec_mib);
-    t[0] = pam;
-    y = sekcja(o, m, y, "Pamięć na start", t, 1, 0);
-    t[0] = z->trwalosc == K1_STALA ? "pamięta logowanie i ustawienia" : "zapomina wszystko";
-    sekcja(o, m, y, "Po zamknięciu", t, 1, 0);
+    fakt(o, m, PRAWA_X + kol + 24, y, kol, "Pamięć na start", pam);
 }
 
 /* No application chosen — the Sklep has none to show yet (no catalog: no network, or the first check still to come) */
 static void pusto(struct k1_obraz *o, const struct k1_motyw *m)
 {
-    int32_t w = apl.szer - PRAWA_X - 24;
+    int32_t w = PRAWA_W;
     k1_tekst(o, K1_CZ_TYTUL, PRAWA_X, 90, "Aplikacje w osobnych maszynach", k1_kolor(m->tekst, 255), w);
     k1_tekst(o, K1_CZ_MALA, PRAWA_X, 124, "Aplikacje pojawią się tutaj, gdy K1 sprawdzi Sklep", k1_kolor(m->tekst2, 255), w);
     k1_tekst(o, K1_CZ_MALA, PRAWA_X, 144, "(potrzebny internet).", k1_kolor(m->tekst2, 255), w);

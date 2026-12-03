@@ -15,8 +15,8 @@
  *                                               at CZAS (never earlier than it was) — nothing else changes
  *   wydanie sklep WERSJA BAZA CZAS WYJSCIE [NR LINIA]…
  *                                               0.14.0 step 2a (ADR 0066 pkt 5): the Sklep's catalog (k1_sklep.h) of
- *                                               release WERSJA ("0.14.0"), its base image's hash line BAZA (the
- *                                               core's baza.skrot), signed at CZAS; for each application its zone's
+ *                                               release WERSJA ("0.14.0"), the file BAZA with its base image's
+ *                                               compatibility (the core's baza.zgodnosc, ADR 0073), signed at CZAS; for each application its zone's
  *                                               number NR and the file LINIA with its image's line (strefa-*.img.linia)
  *   wydanie odswiez-sklep WE CZAS WYJSCIE        the catalog in WE, signed by this very key, signed again at CZAS (the
  *                                               daily workflow, as odswiez)
@@ -328,7 +328,7 @@ static int sklep(int argc, char **argv)
     int i, jest, r;
     memset(&s, 0, sizeof s);
     if (sscanf(argv[2], "%u.%u.%u", &a, &b, &c) != 3 || a > 255 || b > 255 || c > 255 || plik_tekst(argv[3], baza, sizeof baza) < 64) {
-        fprintf(stderr, "wydanie sklep: wersja albo linia obrazu bazowego nie do odczytania\n");
+        fprintf(stderr, "wydanie sklep: wersja albo zgodność obrazu bazowego nie do odczytania\n");
         return 1;
     }
     s.wersja = a << 16 | b << 8 | c;
@@ -339,7 +339,7 @@ static int sklep(int argc, char **argv)
         s.baza[i] = (uint8_t)x;
     }
     if (!k1_sklep_ta_sama_baza(baza, s.baza)) {
-        fprintf(stderr, "wydanie sklep: skrót obrazu bazowego to nie 64 małe cyfry szesnastkowe\n");
+        fprintf(stderr, "wydanie sklep: zgodność obrazu bazowego to nie 64 małe cyfry szesnastkowe\n");
         return 1;
     }
     s.podpisano = strtoull(argv[4], NULL, 10);

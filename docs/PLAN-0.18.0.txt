@@ -127,7 +127,7 @@ i silnik (korekta „Później”: „Przeglądarka PDF K1: PDF czyta jednorazow
 
 3. KROKI
 --------
-KROK 1: Typy plików muzyki; dekoder muzyki                              L · D1, T1–T3 · ADR 0083
+KROK 1: Typy plików muzyki; dekoder muzyki                              L · D1, T1–T3 · ADR 0084
   a. Typy plików (zasada 5): Z KODU — `K1_TYPY` w `src/wspolne/k1_dokument.h` (9 typów, rodzina tylko „obrazy”),
      `k1_dok_typ` rozpoznaje po pierwszych bajtach, nigdy po nazwie. Dochodzą wiersze (D1): MP3 (ramka MPEG Audio
      albo nagłówek ID3v2 — ZE ŹRÓDEŁ do potwierdzenia: same bajty synchronizacji ramki MPEG bywają w innych plikach;
@@ -159,7 +159,7 @@ KROK 1: Typy plików muzyki; dekoder muzyki                              L · D1
      na hoście — NIEPEWNE, które są w kontenerze i w CI; uszkodzone i obcięte; tagi ze znakami sterującymi), fuzzing,
      test w systemie (klatka, próby, złośliwy plik — dekoder kończy się, usługa dźwięku żyje), `test-dzwiek` (WAV z karty
      HDA ≈ zdekodowany utwór — porównanie z tolerancją po przejściu przez tor dźwięku), Pliki: typy w szczegółach.
-  Dokumenty: ADR 0083, `dekoder-muzyki.md` (w katalogu komponentów) (nowy), dzwiek.md (klient „muzyka”), dekoder.md (okładki),
+  Dokumenty: ADR 0084, `dekoder-muzyki.md` (w katalogu komponentów) (nowy), dzwiek.md (klient „muzyka”), dekoder.md (okładki),
   skarbiec.md (typy), ZALEZNOSCI, RYZYKA (złośliwy plik muzyki — jak R53), SLOWNIK (dekoder muzyki, utwór, tag).
 
 KROK 2: Aplikacja Muzyka                                                 L · D2, D3, T4
@@ -190,7 +190,7 @@ KROK 2: Aplikacja Muzyka                                                 L · D2
   Dokumenty: aplikacje.md (Muzyka), gui.md (okienko „Dźwięk” z odtwarzaczem), ekran.md (klawisze multimedialne), WYGLAD
   (okno Muzyki, ikona), SLOWNIK (kolejka, biblioteka muzyki), TESTY.
 
-KROK 3: Dekoder PDF                                                      L · D4, T5, T6 · ADR 0084
+KROK 3: Dekoder PDF                                                      L · D4, T5, T6 · ADR 0085
   a. Silnik (D4): ZE ŹRÓDEŁ (do potwierdzenia przy kroku — wersje, licencje, rozmiar):
        A — MuPDF (C, Artifex; licencja AGPL-3.0 albo komercyjna): mały i szybki, budowany bez JavaScriptu (mujs),
            bez HTML/EPUB i bez „extract”; potrzebuje freetype, harfbuzz, zlib, libjpeg, openjpeg, jbig2dec, lcms2 (część
@@ -221,7 +221,7 @@ KROK 3: Dekoder PDF                                                      L · D4
      zaszyfrowany, uszkodzony, obcięty; `fuzz_dekoder_pdf` — ZE ŹRÓDEŁ: silniki mają własne fuzzery w OSS-Fuzz; nasz
      fuzzer obejmuje całą drogę prośba → strona), test w systemie (klatka, próby, PDF-bomba kończy się limitem czasu,
      dekoder nie otwiera sieci ani plików — próba z JavaScriptem w PDF nic nie uruchamia).
-  Dokumenty: ADR 0084, `dekoder-pdf.md` (w katalogu komponentów) (nowy), ZALEZNOSCI (silnik i jego biblioteki, licencje), README
+  Dokumenty: ADR 0085, `dekoder-pdf.md` (w katalogu komponentów) (nowy), ZALEZNOSCI (silnik i jego biblioteki, licencje), README
   (licencja programu dekodera PDF, jeśli D4 = A), RYZYKA (złośliwy PDF — wysoka powierzchnia ataku, duży obcy kod),
   SLOWNIK (dekoder PDF, strona).
 

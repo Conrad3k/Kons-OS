@@ -177,7 +177,7 @@ KROK 1: Instalator widzi dyski i partycje; wpis startowy UEFI           L · D2,
   Dokumenty: ADR 0072 (korekta ADR 0018), instalator.md, nadzorca.md (efi, dyski), aplikacje.md (Instalator), WYGLAD,
   SLOWNIK (mapa dysku, wolne miejsce, wpis startowy), TESTY (test-obok), RYZYKA (zapis zmiennych UEFI, obcy tekst z dysku).
 
-KROK 2: Instalacja obok innego systemu                                  L · D1, D3, D4, T3–T5 · ADR 0073
+KROK 2: Instalacja obok innego systemu                                  L · D1, D3, D4, T3–T5 · ADR 0074
   a. Wybór wolnego miejsca: w mapie z kroku 1 „wolne miejsce” jest do kliknięcia, gdy ma co najmniej minimum (D3;
      Z KODU: K1-EFI na dysku 3 GiB — `K1_GPT_EFI_MIB` — plus K1-DANE, dziś najmniej 256 MiB); mniejsze — szare, z podpowiedzią
      „Za mało miejsca: zrób więcej w Windowsie (Zarządzanie dyskami → Zmniejsz wolumin)”. Cudzych partycji K1 nie
@@ -214,11 +214,11 @@ KROK 2: Instalacja obok innego systemu                                  L · D1,
      identyczne); NEGATYWNE: wolne miejsce za małe, przerwanie w trakcie zapisu tablicy (spowolniony dysk, jak `test-m5f`)
      → Windows nietknięty i tablica poprawna, zapis poza oknem (test w systemie), dwa dyski z K1 — każdy startuje swój;
      host: dopisywanie wpisów (`test_gpt`: CRC, kopie, wyrównanie, inne wpisy bez zmian; fuzzing); `test-m5f`, `test-m6`.
-  Dokumenty: ADR 0073, instalator.md, nadzorca.md, skarbiec.md (szukanie K1-DANE), README (instalacja obok Windowsa:
+  Dokumenty: ADR 0074, instalator.md, nadzorca.md, skarbiec.md (szukanie K1-DANE), README (instalacja obok Windowsa:
   zrób miejsce, zapisz klucz BitLockera, menu startowe), SLOWNIK (okno zapisu), RYZYKA (dysk z innym systemem: pomyłka
   = utrata cudzych danych — dwie warstwy ochrony, testy z sumami).
 
-KROK 3: Procesory i karty graficzne AMD                                 L · D5, D6, T6–T9 · ADR 0074
+KROK 3: Procesory i karty graficzne AMD                                 L · D5, D6, T6–T9 · ADR 0075
   a. Procesor AMD: Z KODU — `jadro/k1.config` ma tylko część Intela wprost (`X86_INTEL_PSTATE`), `CPU_SUP_AMD` nie jest
      wymieniony (przy `EXPERT=y` — NIEPEWNE, czy włączony: sprawdzić w `.config` wynikowym; wpisać wprost). Dochodzi:
      częstotliwość (`X86_AMD_PSTATE`), temperatura (`SENSORS_K10TEMP`, jeśli Zasoby ją pokazują), poprawki procesora AMD
@@ -250,10 +250,10 @@ KROK 3: Procesory i karty graficzne AMD                                 L · D5,
      `sprawdz-kspp.sh`, sumy plików kart; strefy z KVM w CI (runner bywa AMD — NIEPEWNE, zapisać w ustaleniach, na czym
      biegł). Zephyrus — właściciel (lista w DO_ZROBIENIA, punkt 4: pulpit kartą AMD, Zasoby, bateria w spoczynku, dźwięk,
      przeglądarka).
-  Dokumenty: ADR 0074, jadro.md (tabela generacji AMD, procesor AMD, PM), ekran.md (dwie karty), dzwiek.md, nadzorca.md,
+  Dokumenty: ADR 0075, jadro.md (tabela generacji AMD, procesor AMD, PM), ekran.md (dwie karty), dzwiek.md, nadzorca.md,
   README (BIOS: SVM Mode; „Co już jest”: AMD), RYZYKA (amdgpu — duży sterownik i pliki od producenta; PM).
 
-KROK 4: Gładziki I2C i karty Wi-Fi                                      L · D6, T10, T11 · ADR 0075
+KROK 4: Gładziki I2C i karty Wi-Fi                                      L · D6, T10, T11 · ADR 0076
   a. Gładziki I2C (T10): Z KODU — K1 zna gładziki PS/2 (Synaptics, Elantech, ALPS) i Apple na USB (bcm5974, Magic
      Trackpad); nie ma I2C-HID (DO_ZROBIENIA, „Laptop”). Dochodzi: `I2C_HID_ACPI`, `HID_MULTITOUCH` (gładziki „precision”
      Windowsa), kontrolery I2C — Intel LPSS (Skylake i nowsze; z ich sterownikami GPIO `PINCTRL_*` generacji Intela — tabela
@@ -275,10 +275,10 @@ KROK 4: Gładziki I2C i karty Wi-Fi                                      L · D6
      daje hid-multitouch: ABS_MT_*, BTN_TOOL_*, INPUT_PROP_BUTTONPAD), `test_urz_wejscia` (gładzik I2C = wbudowany),
      sumy plików kart; `test-wifi` (hwsim) i `test-m5` bez zmian. Zephyrus i inne laptopy — właściciel (gładzik, klawisze,
      Wi-Fi: połączenie, prędkość, po restarcie samo).
-  Dokumenty: ADR 0075 (albo dopisek do ADR 0041 i ADR kroku 3, jeśli nic nie zmienia architektury), wejscie.md, jadro.md
+  Dokumenty: ADR 0076 (albo dopisek do ADR 0041 i ADR kroku 3, jeśli nic nie zmienia architektury), wejscie.md, jadro.md
   (kontrolery I2C, rodziny Wi-Fi), siec.md, README (lista kart), RYZYKA (pliki od producentów — więcej kodu w kartach).
 
-KROK 5: Szybka grafika na kartach AMD; porządki; wydanie 0.14.5         L · T12, T13 · ADR 0076
+KROK 5: Szybka grafika na kartach AMD; porządki; wydanie 0.14.5         L · T12, T13 · ADR 0077
   a. Pośrednik grafiki dla amdgpu (T12): Z KODU — nadzorca daje węzeł render tylko karty i915 (`src/nadzorca/karta.c`),
      pośrednik zna polecenia i915 (`K1_POSR_IOCTLE`, `K1_POSR_PROSBY`, warunki izolacji w `src/posrednik/karta.c`: pełne
      PPGTT, softpin, płoty). Dochodzi: tabela sterowników (i915, amdgpu — zasada 5) z ich listą poleceń i warunkami izolacji

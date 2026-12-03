@@ -49,7 +49,7 @@ struct k1_sklep {
     uint32_t wersja;    /* the release that holds the images */
     uint64_t podpisano; /* s */
     uint8_t klucz_id[8];
-    uint8_t baza[32];   /* the base image's root hash */
+    uint8_t baza[32];   /* the base image's compatibility (ADR 0073: scripts/zgodnosc-bazy.py; root hash before) */
     uint32_t n, dl;
     struct k1_sklep_wpis w[K1_SKLEP_MAKS];
 };
