@@ -175,7 +175,7 @@ static int dysk_testu(char out[32])
     DIR *d = opendir(SYS "/block");
     int jest = 0;
     while (d != NULL && !jest && (de = readdir(d)) != NULL) {
-        snprintf(p, sizeof p, SYS "/block/%.40s/serial", de->d_name);
+        snprintf(p, sizeof p, SYS "/block/%.40s/device/serial", de->d_name); /* NVMe: the controller's */
         if ((jest = de->d_name[0] != '.' && strlen(de->d_name) < 32 && k1_czytaj_plik(AT_FDCWD, p, b, sizeof b) > 0 &&
                     strncmp(b, "k1test", 6) == 0))
             snprintf(out, 32, "%s", de->d_name);
