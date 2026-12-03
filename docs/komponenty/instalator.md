@@ -111,8 +111,16 @@ Microsoft” to Windows, gdy na jej początku jest NTFS albo znak BitLockera (`-
 ani do logu (log: rodzaj:MiB). Odpowiedź program pisze do tego samego memfd; nadzorca (`inst_mapa.c`) sprawdza ją pole po
 polu (`k1_mapa_sprawdz`: kolejność, zakresy, numery wpisów, wyrównanie, zera w nieużywanych polach) — zła = brak mapy.
 
+## Wpis startowy UEFI (0.14.5 krok 1, ADR 0072)
+Po udanej instalacji nadzorca (`efi_wpis.c`, nie program zapisujący — ten nie ma efivarfs) zapisuje `Boot####` „Kons K1”
+→ partycja K1-EFI nowego dysku po jej GUID-zie i `\EFI\BOOT\BOOTX64.EFI` (shim) i stawia go pierwszy w `BootOrder`;
+okno mówi wtedy „Komputer uruchomi Kons K1 sam: K1 jest pierwszy na jego liście startu.” Firmware, które wpisu nie
+przyjmie: „Wybierz K1 z menu startowego komputera (F12, Esc albo F8 przy starcie).” — ścieżka domyślna dalej działa na
+dysku tylko z K1. Przy starcie z dysku zgubiony wpis wraca na koniec kolejności. Szczegóły: `docs/komponenty/nadzorca.md`.
+
 ## Raport trybu ratunkowego (0.13.0 krok 3, ADR 0058)
-Tryb `K1_INST_RAPORT` (`INST_ZADANIE` a = 7, c = bajty raportu 1…64 KiB; prosi tylko nadzorca w trybie ratunkowym): fd 4 —
+Tryb `K1_INST_RAPORT` (`INST_ZADANIE` a = 7, c = bajty raportu 1…64 KiB; prosi tylko nadzorca — tryb ratunkowy i od 0.13.0
+krok 4 Ustawienia → Informacje; od 0.14.5 krok 1 zaraz po trybie mapy, której wynik idzie do działu „Sprzęt” raportu): fd 4 —
 memfd z raportem, fd 5 — cały pierwszy pendrive bez K1 (`O_EXCL`). `raport.c`: wolumin FAT16/FAT32 znajduje czytnik FAT
 czytnika (`src/czytnik/fat.c`), jeden nowy plik `K1RAPORT.TXT` (zajęte — `K1RAPOR1.TXT` … `K1RAPOR9.TXT`) w katalogu
 głównym, data i czas zapisu (UTC) z zegara; kolejność: dane → łańcuch w każdej kopii FAT → wpis katalogu → FSInfo
