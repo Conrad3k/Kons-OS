@@ -520,8 +520,12 @@ void ratunek_okresowe(void);
 int inst_raport(int fd_raport, uint32_t dl, int okno);
 int ratunek_nosnik(int i, struct k1_efi *e, const char **nazwa); /* the media K1 started from (the report) */
 /* raport.c (0.13.0 step 4, ADR 0059): the report (the rescue mode: okno < 0; Ustawienia → Informacje: OKNO_USTAWIENIA)
- * — 0: the writing program writes it, or K1_INST_BLAD_* */
+ * — 0: the writing program writes it (0.14.5 step 1d: first it reads the map of the disks), or K1_INST_BLAD_* */
 int raport_zapisz(int okno);
+int raport_mapa(void);      /* 1: the map the writing program read is the report's (no list for the Instalator window) */
+void raport_po_mapie(void); /* the writing program ended: the report waiting for the map goes to the stick now */
+size_t raport_dopisz(char *b, size_t n, size_t p, const char *fmt, ...) __attribute__((format(printf, 4, 5)));
+size_t raport_sprzet(char *b, size_t n, size_t p); /* raport_sprzet.c (0.14.5 step 1d): the hardware, the disk map */
 /* obraz_strefy.c (0.10.9 step 4, ADR 0050): a zone image for the VMM (fd, read only), from the core or from the slot of
  * this build under dm-verity; -1 when there is none that verifies */
 int obraz_strefy_otworz(const char *nazwa);

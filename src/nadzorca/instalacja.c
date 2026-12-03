@@ -337,8 +337,10 @@ void obsluz_zapis(void)
         }
         if (zadanie == ZADANIE_MAPA) { /* 0.14.5 step 1: the list with the map (inst_mapa.c) */
             if (k.typ == K1_KOM_INST_GOTOWE) {
+                const struct k1_mapa *m = inst_mapa_wynik(k.a);
                 inst_wynik_wyslany = 1;
-                wyslij_liste(OKNO_INSTALATOR, inst_mapa_wynik(k.a));
+                if (!raport_mapa()) /* step 1d: else the report's (raport.c) */
+                    wyslij_liste(OKNO_INSTALATOR, m);
             }
         } else if (zadanie == ZADANIE_SKLEP) { /* 0.14.0 step 2a: sklep_katalog.c (its progress is nobody's) */
             if (k.typ == K1_KOM_INST_GOTOWE) {
@@ -385,7 +387,9 @@ void inst_koniec(void)
         struct k1_komunikat k = k1_komunikat_nowy(K1_KOM_INST_GOTOWE, 0, K1_INST_BLAD_PRZERWANE, 0, 0, 0, 0);
         akt_od_zapisu(&k);
     } else if (!inst_wynik_wyslany && zadanie == ZADANIE_MAPA) {
-        wyslij_liste(OKNO_INSTALATOR, inst_mapa_wynik(K1_INST_BLAD_PRZERWANE));
+        const struct k1_mapa *m = inst_mapa_wynik(K1_INST_BLAD_PRZERWANE);
+        if (!raport_mapa())
+            wyslij_liste(OKNO_INSTALATOR, m);
     } else if (!inst_wynik_wyslany && zadanie == ZADANIE_SKLEP) {
         sklep_katalog_wynik(K1_INST_BLAD_PRZERWANE);
     } else if (!inst_wynik_wyslany && zadanie == ZADANIE_RAPORT) {
@@ -394,4 +398,5 @@ void inst_koniec(void)
         wyslij(zadanie, k1_komunikat_nowy(K1_KOM_INST_WYNIK, 0, K1_INST_BLAD_PRZERWANE, inst_tryb, 0, 0, 0));
     }
     inst_wynik_wyslany = 1;
+    raport_po_mapie(); /* step 1d: the report waited for the map — the writing program may start again now */
 }

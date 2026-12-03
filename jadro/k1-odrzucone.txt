@@ -39,8 +39,6 @@ CONFIG_CROSS_MEMORY_ATTACH  pierwsze wypełnienie: allnoconfig — K1 tego nie u
 CONFIG_CRYPTO_HW  pierwsze wypełnienie: allnoconfig — K1 tego nie używa (ADR 0003)
 CONFIG_DEBUG_BUGVERBOSE  pierwsze wypełnienie: allnoconfig — K1 tego nie używa (ADR 0003)
 CONFIG_DEBUG_MISC  pierwsze wypełnienie: allnoconfig — K1 tego nie używa (ADR 0003)
-CONFIG_DMI  pierwsze wypełnienie: allnoconfig — K1 tego nie używa (ADR 0003)
-CONFIG_DMIID  pierwsze wypełnienie: allnoconfig — K1 tego nie używa (ADR 0003)
 CONFIG_DNOTIFY  pierwsze wypełnienie: allnoconfig — K1 tego nie używa (ADR 0003)
 CONFIG_E1000E_HWTS  pierwsze wypełnienie: allnoconfig — K1 tego nie używa (ADR 0003)
 CONFIG_EARLY_PRINTK  pierwsze wypełnienie: allnoconfig — K1 tego nie używa (ADR 0003)
