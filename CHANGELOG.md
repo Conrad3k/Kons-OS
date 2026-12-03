@@ -3,7 +3,35 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
-## [0.14.0] — 2026-12-02
+## [0.14.2] — 2026-12-03
+
+**Porządki przed dużymi planami** (Twoja prośba z 2026-12-03: audyt długu technicznego przed 0.14.5 i dalej). Wydanie
+niesie też cały temat „Aplikacje” (wpis 0.14.0 niżej) — 0.14.0 nie miała osobnego wydania, a numer 0.14.1 pominęliśmy.
+Dla Ciebie nic się nie zmienia w wyglądzie: system ma mniej martwego kodu, a dokumenty mówią, jaki K1 jest dziś.
+
+Opis w K1: Porządki w środku systemu: mniej starego kodu, pewniejsza budowa i testy — bez zmian w wyglądzie. Razem
+z nimi przychodzi Sklep z Discordem (opis niżej).
+
+### Naprawione
+- Budowa: źródła Mesy 26.2.6 z archiwum Ubuntu — ten sam plik (ta sama suma SHA-256), którego Debian już nie trzyma; CI
+  działało dotąd tylko dzięki pamięci podręcznej (#285).
+- Test w systemie: przy błędzie „tylko przekazane deskryptory” opis mówi, co jest źle — liczony przed sprawdzeniem (#182).
+- Obraz bez nadzorcy nie czeka już w nieskończoność (tryb z pierwszych etapów): to uszkodzony obraz, więc ekran awarii
+  i ponowne uruchomienie, jak przy każdym innym braku w obrazie (zasada „zamknięte przy błędzie”).
+
+### Porządki
+- Martwy kod: dziewięć funkcji, których nikt nie wołał (karta dźwiękowa, nagrywanie, bufory okien stref, łącznik, odbiór
+  plików w strefie, kompozytor strefy, odczyt nl80211), i nieużywane stałe — usunięte.
+- Komentarze w kodzie, skryptach i testach bez historii („do 0.x”, „M3:”, „etap M4”): mówią, dlaczego jest tak, jak jest;
+  nazwy sprawdzeń testów w systemie bez przedrostków etapów.
+- Słownik (docs/SLOWNIK.md) i skill bez historii wersji (ADR 0067 obejmuje teraz też je); poprawione definicje, które
+  zostały w tyle (format skarbca, przeciąganie, formaty dekodera, „Zablokuj”), scalone powtórzenie „pamięć na start”,
+  usunięte „przejście na format 2”.
+- docs/DO_ZROBIENIA.txt: zamknięte zgłoszenia i zrobione punkty „Później” usunięte, sprzeczne zapisy kolejności wersji
+  scalone w jeden; opis init (docs/komponenty/init.md) bez historii.
+- Przegląd rozwiązań tymczasowych: w kodzie nie ma żadnego.
+
+## [0.14.0] — 2026-12-02 (bez osobnego wydania — wyszła w 0.14.2)
 
 **Aplikacje** (wersja 0.14, ADR 0064; plan `docs/archiwum/PLAN-0.14.0.txt`). W menu Start jest **Sklep** — jedyna droga,
 którą do K1 trafia obca aplikacja (bez pendrive'a, bez plików). Każda aplikacja ze Sklepu działa we własnej strefie
