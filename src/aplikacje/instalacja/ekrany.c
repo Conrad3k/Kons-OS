@@ -9,16 +9,11 @@
 #include "k1_opis_klient.h"
 #include "instalacja.h"
 
-static int32_t pole_y(void)
-{
-    return GORA + 152;
-}
-
 static void opis_dysku(int i, char *buf, size_t n)
 {
     static const char *const rodzaje[] = { "", "Dysk SATA", "Dysk NVMe", "Dysk wirtualny", "Dysk" };
     int32_t mib = dyski[i].mib;
-    if (mib >= 1024 * 1000)
+    if ((double)mib * 1048576.0 >= 999.5e9) /* 0.14.5 step 1: a "1 TB" disk has 953 869 MiB — not "1000 GB" */
         snprintf(buf, n, "%s · %.1f TB", rodzaje[dyski[i].rodzaj], (double)mib * 1048576.0 / 1e12);
     else
         snprintf(buf, n, "%s · %d GB", rodzaje[dyski[i].rodzaj], (int)((double)mib * 1048576.0 / 1e9 + 0.5));
@@ -32,9 +27,11 @@ static void rysuj_naglowek_listy(struct k1_obraz *o, const struct k1_motyw *m)
                  k1_kolor(m->tekst2, 255), 0);
     } else {
         k1_tekst(o, K1_CZ_TYTUL, LEWO, GORA + 26, "Zainstaluj Kons K1", k1_kolor(m->tekst, 255), 0);
-        k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 50, "System i Twoje zaszyfrowane dane zamieszkają na dysku tego komputera.",
-                 k1_kolor(m->tekst2, 255), 0);
-        k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 68, "Pendrive nie będzie już potrzebny.", k1_kolor(m->tekst2, 255), 0);
+        /* 0.14.5 step 1 (D2 sketch B): the whole disk — next to another system comes in step 2 */
+        k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 50, "Wybierz dysk. K1 zajmie cały dysk: to, co na nim jest, zostanie usunięte.",
+                 k1_kolor(m->tekst2, 255), apl.szer - 2 * LEWO);
+        k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 68, "Instalacja obok Windowsa przyjdzie w następnej wersji.",
+                 k1_kolor(m->tekst3, 255), 0);
     }
 }
 
@@ -66,39 +63,61 @@ static void rysuj_bez_zrodla(struct k1_obraz *o, const struct k1_motyw *m)
                  k1_kolor(i == 0 ? m->tekst : m->tekst2, 255), apl.szer - 2 * LEWO);
 }
 
+/* The second line of a card: K1 on it, or — without a bar — what kind of disk it is (0.14.5 step 1). */
+static const char *druga_linia(int i, char *buf, size_t n)
+{
+    if (dyski[i].k1) {
+        char w[16] = "", z[40] = "";
+        if (wersja_dysku(i) > 0)
+            k1_wersja_tekst((uint32_t)wersja_dysku(i), w, sizeof w);
+        if (dyski[i].ab_slot && dyski[i].ab_zapas > 0) {
+            char t[16];
+            k1_wersja_tekst((uint32_t)dyski[i].ab_zapas, t, sizeof t);
+            snprintf(z, sizeof z, " (zapasowa: %s)", t);
+        }
+        snprintf(buf, n, "Jest na nim Kons K1%s%s%s%s", w[0] ? " " : "", w, z,
+                 dyski[i].zajety ? " z Twoimi danymi (używany teraz)" : "");
+        return buf;
+    }
+    if (mapa_legenda(i, NULL) > 0)
+        return NULL; /* the bar and the legend say it */
+    switch (dyski[i].mapa) {
+    case K1_MAPA_PUSTY:
+        return "Pusty dysk";
+    case K1_MAPA_MBR:
+        return "Tablica partycji w starym formacie (MBR). Wszystko na nim zostanie usunięte";
+    case K1_MAPA_USZKODZONA:
+        return "Tablica partycji jest uszkodzona. Wszystko na nim zostanie usunięte";
+    default:
+        return "Wszystko, co jest na tym dysku, zostanie usunięte";
+    }
+}
+
 static void rysuj_dyski(struct k1_obraz *o, const struct k1_motyw *m)
 {
     char buf[200];
-    int32_t y;
+    const char *t;
+    int32_t y, h;
     int i;
     if (n_dyskow == 0)
         k1_tekst(o, K1_CZ_TEKST, LEWO, DYSKI_Y + 20, "Nie znaleziono dysku wewnętrznego.", k1_kolor(m->tekst, 255), 0);
     for (i = 0; i < n_dyskow; i++) {
-        y = DYSKI_Y + i * (DYSK_H + 8);
+        y = dysk_y(i);
+        h = dysk_h(i);
         if (i == wybrany)
-            k1_zaokraglony(o, LEWO, (float)y, (float)(apl.szer - 2 * LEWO), DYSK_H, 10, k1_kolor(m->zaznaczenie, 255));
+            k1_zaokraglony(o, LEWO, (float)y, (float)(apl.szer - 2 * LEWO), (float)h, 10, k1_kolor(m->zaznaczenie, 255));
         else if (i == hover)
-            k1_zaokraglony(o, LEWO, (float)y, (float)(apl.szer - 2 * LEWO), DYSK_H, 10, k1_kolor(m->najechanie, 255));
-        k1_obrys(o, LEWO, (float)y, (float)(apl.szer - 2 * LEWO), DYSK_H, 10, i == wybrany ? 1.5f : 1.0f,
+            k1_zaokraglony(o, LEWO, (float)y, (float)(apl.szer - 2 * LEWO), (float)h, 10, k1_kolor(m->najechanie, 255));
+        k1_obrys(o, LEWO, (float)y, (float)(apl.szer - 2 * LEWO), (float)h, 10, i == wybrany ? 1.5f : 1.0f,
                  k1_kolor(i == wybrany ? m->akcent : m->tekst, i == wybrany ? 255 : 36));
+        snprintf(buf, sizeof buf, "dysk %d", i + 1);
+        k1_el(K1_EL_WIERSZ, buf, LEWO, y, apl.szer - 2 * LEWO, h, i == wybrany);
         k1_ikona(o, K1_IK_DYSK, LEWO + 16, (float)y + 18, 24, k1_kolor(m->tekst, 255));
         opis_dysku(i, buf, sizeof buf);
         k1_tekst(o, K1_CZ_TEKST_MOCNA, LEWO + 56, y + 26, buf, k1_kolor(m->tekst, 255), 0);
-        if (dyski[i].k1) {
-            char w[16] = "", z[40] = "";
-            if (wersja_dysku(i) > 0)
-                k1_wersja_tekst((uint32_t)wersja_dysku(i), w, sizeof w);
-            if (dyski[i].ab_slot && dyski[i].ab_zapas > 0) {
-                char t[16];
-                k1_wersja_tekst((uint32_t)dyski[i].ab_zapas, t, sizeof t);
-                snprintf(z, sizeof z, " (zapasowa: %s)", t);
-            }
-            snprintf(buf, sizeof buf, "Jest na nim Kons K1%s%s%s%s", w[0] ? " " : "", w, z,
-                     dyski[i].zajety ? " z Twoimi danymi (używany teraz)" : "");
-        } else {
-            snprintf(buf, sizeof buf, "Wszystko, co jest na tym dysku, zostanie usunięte");
-        }
-        k1_tekst(o, K1_CZ_MALA, LEWO + 56, y + 45, buf, k1_kolor(m->tekst2, 255), apl.szer - 2 * LEWO - 72);
+        if ((t = druga_linia(i, buf, sizeof buf)) != NULL)
+            k1_tekst(o, K1_CZ_MALA, LEWO + 56, y + 45, t, k1_kolor(m->tekst2, 255), apl.szer - 2 * LEWO - 72);
+        mapa_rysuj(o, m, i, y);
     }
 }
 
@@ -132,27 +151,40 @@ static void rysuj_liste(struct k1_obraz *o, const struct k1_motyw *m)
                  0);
 }
 
+/* 0.14.5 step 1 (D2): what disappears — the map's groups (Windows with BitLocker…), else the words as before. */
 static void rysuj_potwierdz(struct k1_obraz *o, const struct k1_motyw *m)
 {
-    char buf[200];
-    opis_dysku(wybrany, buf, sizeof buf);
+    char buf[200], d[120];
+    int32_t y;
+    opis_dysku(wybrany, d, sizeof d);
     k1_tekst(o, K1_CZ_TYTUL, LEWO, GORA + 26, "Na pewno?", k1_kolor(m->tekst, 255), 0);
-    k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 58, buf, k1_kolor(m->tekst, 255), 0);
-    /* 0.10.10 step 1: K1 with the data in use on it — they go too */
-    k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 84,
-             dyski[wybrany].zajety ? "Wszystko na tym dysku zostanie usunięte: Kons K1, Twoje pliki,"
-                                   : "Wszystko na tym dysku zostanie usunięte: pliki, inne systemy,",
-             k1_kolor(m->akcent_tekst, 255), 0);
-    k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 104,
-             dyski[wybrany].zajety ? "hasło i sesje przeglądarki. Tego nie da się cofnąć." : "partycje. Tego nie da się cofnąć.",
-             k1_kolor(m->akcent_tekst, 255), 0);
-    k1_tekst(o, K1_CZ_MALA, LEWO, pole_y() - 8, "Wpisz USUŃ, aby potwierdzić", k1_kolor(m->tekst2, 255), 0);
-    k1_zaokraglony(o, LEWO, (float)pole_y(), POLE_W, POLE_H, 8, k1_kolor(m->pole, 255));
-    k1_obrys(o, LEWO, (float)pole_y(), POLE_W, POLE_H, 8, 1.5f, k1_kolor(m->akcent, 255));
+    if (mapa_legenda(wybrany, NULL) > 0 && !dyski[wybrany].zajety) {
+        snprintf(buf, sizeof buf, "%s. Zniknie wszystko, co na nim jest:", d);
+        k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 58, buf, k1_kolor(m->tekst, 255), apl.szer - 2 * LEWO);
+        y = mapa_co_zniknie(o, m, wybrany, GORA + 78) + 8;
+        k1_tekst(o, K1_CZ_TEKST, LEWO, y, "Tego nie da się cofnąć. Ważne pliki skopiuj najpierw na inny nośnik.",
+                 k1_kolor(m->akcent_tekst, 255), apl.szer - 2 * LEWO);
+        y += 36;
+    } else { /* 0.10.10 step 1: K1 with the data in use on it — they go too */
+        k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 58, d, k1_kolor(m->tekst, 255), 0);
+        k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 84,
+                 dyski[wybrany].zajety ? "Wszystko na tym dysku zostanie usunięte: Kons K1, Twoje pliki,"
+                                       : "Wszystko na tym dysku zostanie usunięte: pliki, inne systemy,",
+                 k1_kolor(m->akcent_tekst, 255), 0);
+        k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 104,
+                 dyski[wybrany].zajety ? "hasło i sesje przeglądarki. Tego nie da się cofnąć." : "partycje. Tego nie da się cofnąć.",
+                 k1_kolor(m->akcent_tekst, 255), 0);
+        y = GORA + 144;
+    }
+    k1_tekst(o, K1_CZ_MALA, LEWO, y, "Wpisz USUŃ, aby potwierdzić", k1_kolor(m->tekst2, 255), 0);
+    y += 8;
+    k1_zaokraglony(o, LEWO, (float)y, POLE_W, POLE_H, 8, k1_kolor(m->pole, 255));
+    k1_obrys(o, LEWO, (float)y, POLE_W, POLE_H, 8, 1.5f, k1_kolor(m->akcent, 255));
+    k1_el(K1_EL_POLE, "Wpisz USUŃ", LEWO, y, POLE_W, POLE_H, 0);
     memcpy(buf, pole, pole_dl);
     buf[pole_dl] = '\0';
-    k1_tekst(o, K1_CZ_TEKST, LEWO + 14, pole_y() + 25, buf, k1_kolor(m->tekst, 255), POLE_W - 28);
-    k1_prostokat(o, LEWO + 14 + k1_tekst_szer(K1_CZ_TEKST, buf), pole_y() + 10, 2, 19, k1_kolor(m->akcent, 255));
+    k1_tekst(o, K1_CZ_TEKST, LEWO + 14, y + 25, buf, k1_kolor(m->tekst, 255), POLE_W - 28);
+    k1_prostokat(o, LEWO + 14 + k1_tekst_szer(K1_CZ_TEKST, buf), y + 10, 2, 19, k1_kolor(m->akcent, 255));
 }
 
 static void rysuj_postep(struct k1_obraz *o, const struct k1_motyw *m)
@@ -276,8 +308,7 @@ void rysuj(struct k1_obraz *o, const struct k1_motyw *m)
     }
     przyciski(p);
     if (p[0].etykieta != NULL)
-        k1_przycisk(o, m, &p[0], K1_CZ_TEKST_MOCNA, hover == 10,
-                    !(stan == S_LISTA && wybrany < 0) && !(stan == S_POTWIERDZ && !potwierdzone()));
-    if (p[1].etykieta != NULL)
-        k1_przycisk(o, m, &p[1], K1_CZ_TEKST_MOCNA, hover == 11, 1);
+        k1_przycisk(o, m, &p[0], K1_CZ_TEKST_MOCNA, hover == 10, !(stan == S_LISTA && wybrany < 0));
+    if (p[1].etykieta != NULL) /* 0.14.5 step 1: the wiping button is the second one, active after "USUŃ" */
+        k1_przycisk(o, m, &p[1], K1_CZ_TEKST_MOCNA, hover == 11, !(stan == S_POTWIERDZ && !potwierdzone()));
 }

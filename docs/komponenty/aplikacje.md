@@ -217,7 +217,12 @@ z `jadro/wersja.env` (`K1_JADRO`, Makefile); Hasło — karta ze stanem i wyjaś
 instalacja po wpisaniu „USUŃ”, postęp, „Wyłącz komputer”, Secure Boot. Od 0.10.5 (krok 1, D3) bez aktualizacji: przy
 dysku z K1 karta „Aktualizacja jest teraz w Ustawieniach.” z linkiem „Otwórz Ustawienia → Aktualizacje”
 (`OTWORZ_AKTUALIZACJE`; log „aktualizacja jest w Ustawieniach; link x,y”); opis w menu Start „Instalacja na dysku, Secure
-Boot”. Bez dostępu do dysków — szczegóły: `komponenty/instalator.md`.
+Boot”. Bez dostępu do dysków — szczegóły: `komponenty/instalator.md`. Od 0.14.5 (krok 1, ADR 0072, D2 „B”) przy każdym
+dysku **mapa**: cienki pasek partycji i legenda (Windows, Odzyskiwanie Windows, Linux, Kons K1, wolne miejsce… z rozmiarem
+i BitLockerem — tylko rodzaje i rozmiary od nadzorcy, nigdy nazwa z dysku), a „Na pewno?” wylicza, co zniknie; „Anuluj”
+jest głównym przyciskiem, „Usuń wszystko i zainstaluj” zwykłym (Enter go nie naciska). Moduły: `main.c` (kanał, klawisze,
+mysz), `uklad.c` (stan, karty, przyciski), `ekrany.c`, `mapa_dysku.c` (grupy rodzajów — jedna tabela). Logi dla testów:
+„mapa dysku N: stan …, części … [rodzaj:MiB…]; środek x,y”, „potwierdzenie: dysk N; usuń i zainstaluj x,y, anuluj x,y”.
 
 ### Kalkulator
 (0.7.1, `src/aplikacje/kalkulator/`, UID 205) — cztery działania liczone od lewej do

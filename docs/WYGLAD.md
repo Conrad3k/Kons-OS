@@ -599,3 +599,22 @@ wypełnienie w kolorze akcentu. Od 0.10.5 krok 4 nad chwytami ramki okna strefy 
 Od 0.10.11 krok 2 (ADR 0051, decyzja D4 właściciela: A): gdy okno strefy jest na warstwie karty, kursor rysuje płaszczyzna
 kursora karty — ten sam obraz kursora (strzałka, wciśnięta, podwójne strzałki), w tym samym miejscu; nie ma być widać
 różnicy poza płynnością. Okno częściowo zasłonięte — K1 sam wraca do składania obrazu.
+
+## Instalator z mapą dysku (0.14.5 krok 1, decyzja właściciela D2 „B” z 2026-12-03)
+- Okno **640 × 520** (wcześniej 460 wysokości). Nagłówek: „Zainstaluj Kons K1”, pod nim „Wybierz dysk. K1 zajmie cały
+  dysk: to, co na nim jest, zostanie usunięte.” (Sans 13, tekst drugi) i „Instalacja obok Windowsa przyjdzie w następnej
+  wersji.” (tekst trzeci).
+- **Karta dysku** (szkic B, jak Ustawienia → Miejsce): ikona dysku, „Dysk NVMe · 512 GB” (Medium 15; od 999,5 GB — TB);
+  pod nim **cienki pasek 10 px** na szerokość karty bez ikony: każda partycja tam, gdzie leży na dysku (najmniej 3 px),
+  2 px przerwy, zaokrąglone końce; wolne miejsce — tor z kreskowaną górą i dołem (`tekst2`, krycie 120). Pod paskiem
+  **legenda w dwóch kolumnach** (co 250 px, wiersz 22 px): kwadrat 10 px (zaokrąglenie 3) w kolorze grupy, „Windows 472 GB
+  · BitLocker” (Sans 13, `tekst2`). Grupy i kolory — jedna tabela (`mapa_dysku.c`): Windows `#6F8FB3`, Odzyskiwanie
+  Windows `#A9B8C8`, partycja z danymi `#C9A27E`, Linux `#8A9A7B`, macOS `#A67F8E`, nieznana `#9C9790`, Kons K1 — akcent,
+  partycje startowe (EFI, zastrzeżona Microsoft) — `tekst3`, wolne miejsce — sam obrys. Rozmiary dziesiętne jak opis dysku
+  („786 MB”, „3,4 GB”, „472 GB”). Dysk z K1 — linia „Jest na nim Kons K1 …” nad paskiem; dysk bez paska (pusty, MBR,
+  tablica uszkodzona, brak mapy) — jedna linia, karta 60 px jak dawniej.
+- **„Na pewno?”** (co zniknie): „Dysk NVMe · 512 GB. Zniknie wszystko, co na nim jest:”, pasek na całą szerokość, lista grup
+  bez wolnego miejsca: kwadrat 12 px, „Windows (472 GB, zaszyfrowany BitLockerem)” (Medium 15), pod nim mała linia, co
+  w niej jest; ostrzeżenie w `akcent_tekst`; pole „Wpisz USUŃ”. **„Anuluj” jest głównym przyciskiem**, „Usuń wszystko
+  i zainstaluj” — zwykłym, z lewej, aktywny po wpisaniu „USUŃ”; Enter go nie naciska. Zrzuty wzorcowe: `instalator-lista-*`,
+  `instalator-potwierdz-*` (rysowane na hoście, `podglad_instalatora`).
