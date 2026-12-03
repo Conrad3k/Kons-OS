@@ -120,9 +120,8 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
 2. STAN KROKÓW (aktualizuje każdy czat: „[w toku: …]” w pierwszym commicie, „[x] PR #n” po scaleniu)
 --------------------------------------------------------------------------------------------------
      Krok                                                      Luki (punkt 5)   Zależy od   Decyzje            Rozmiar  ADR
-[ ]  1  Instalator widzi dyski i partycje; wpis startowy        L1–L6            0.14.0      D2, T1, T2         L        0072
-        UEFI „Kons K1”; spis sprzętu w raporcie
-        [w toku: Claude, gałąź claude/great-cerf-2igwr1]
+[x]  1  Instalator widzi dyski i partycje; wpis startowy        L1–L6            0.14.0      D2, T1, T2         L        0072
+        UEFI „Kons K1”; spis sprzętu w raporcie — PR #292
 [ ]  2  Instalacja obok innego systemu: wolne miejsce, okno     L7–L11           1           D1, D3, D4, T3–T5  L        0073
         zapisu pilnowane przez jądro, usuwanie K1
 [ ]  3  Procesory i karty graficzne AMD: obraz, dwie karty,     L12–L16          0.14.0      D5, D6, T6–T9      L        0074
@@ -424,4 +423,26 @@ Krok 5:
 
 USTALENIA Z WYKONANIA (dopisuje czat po każdym kroku)
 -----------------------------------------------------
-(brak — plan napisany 2026-11-29, przed krokiem 1)
+Krok 1 (2026-12-03, PR #292, ADR 0072 — korekta ADR 0018; decyzja właściciela D2: szkic B — cienki pasek i legenda):
+  - Podział przed krokiem (L6): `src/instalator/zrodlo.c`, `src/nadzorca/inst_zadania.c`; okno Instalatora — `uklad.c`,
+    `mapa_dysku.c`.
+  - T1: mapę czyta program zapisujący (`K1_INST_MAPA`, dyski `O_RDONLY`, memfd `k1_mapa.h`), nadzorca sprawdza
+    (`k1_mapa_sprawdz`). Mapa w ogóle nie niesie nazw partycji (plan dopuszczał „nazwę z dysku” w oknie — prościej bez).
+    Okno: `INST_MAPA` (259), `INST_CZESC` (260); lista czeka na program zapisujący, bez niego idzie bez mapy.
+  - T2: wpis → shim w `EFI/BOOT` (bez kopii w `EFI/K1`): shim bez `fbx64.efi` ładuje GRUB-a od razu — POTWIERDZONE w OVMF
+    (`test-obok`, start z samego wpisu). efivarfs: `Boot####` i `BootOrder` są na liście jądra (`variable_validate`) — bez
+    atrybutu „niezmienny” (NIEPEWNE z planu rozstrzygnięte). `BLKRRPART` działa dopiero, gdy program zapisujący zamknie dysk
+    (`O_EXCL`) — wpis i wynik do okna w `inst_koniec`. Odtwarzanie przy starcie — gdy nadzorca potwierdza start (15 s po
+    pierwszym obrazie), także na już potwierdzonej wersji.
+  - Raport: `raport_sprzet.c`; raport najpierw prosi o mapę dysków (`raport_po_mapie`). Jądro: `CONFIG_DMI`, `CONFIG_DMIID`
+    zdjęte z `jadro/k1-odrzucone.txt` (było wypełnienie z `allnoconfig`). `/proc/cpuinfo` nadzorca nie widzi (`subset=pid`)
+    — procesor z CPUID.
+  - Rozmiary w oknie dziesiętnie jak w Windowsie (`mapa_rozmiar`: „786 MB”, „3,4 GB”, „1 TB” od 999,5 GB) — poprawka po
+    pierwszych wzorcach, przyjęta przez właściciela.
+  - Testy: `test-obok.sh` (nowy; `uruchom-qemu.sh --kolejnosc-uefi` — bez bootindex QEMU, inaczej OVMF ustawia dysk QEMU
+    pierwszy; zmienne sprawdza `virt-fw-vars --print -v`), `test-m5f` (klik po pozycji przycisku z logu, Enter nic nie robi),
+    `test-ratunek` (działy raportu), `test-wzorce` (podgląd okna na hoście). Lokalnie test-m1, test-obok, test-m5f,
+    test-ratunek; CI na PR-ze — cały komplet zielony (z test-m6 i test-aktualizacja-siec). Pułapka: K1 sprawdza wpis 15 s po
+    obrazie — test, który kończy maszynę wcześniej, nie zobaczy logu.
+  - Krok 2 dostaje: mapę z wolnym miejscem (rodzaj `K1_CZ_WOLNE`, MiB), wpis startowy (`efi_wpis_po_instalacji` — miejsce
+    w `BootOrder` według D1: dziś `na_poczatek` = 1), `test-obok` jako bazę testu instalacji obok.
