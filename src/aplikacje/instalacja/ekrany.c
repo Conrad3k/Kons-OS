@@ -10,7 +10,7 @@
 #include "instalacja.h"
 
 /* "Dysk NVMe · 512 GB" (0.14.8 step 1: the sizes of the map's legend — "1 TB", not "1000 GB"). */
-static void opis_dysku(int i, char *buf, size_t n)
+void opis_dysku(int i, char *buf, size_t n)
 {
     static const char *const rodzaje[] = { "", "Dysk SATA", "Dysk NVMe", "Dysk wirtualny", "Dysk" };
     char r[24];
@@ -26,10 +26,10 @@ static void rysuj_naglowek_listy(struct k1_obraz *o, const struct k1_motyw *m)
                  k1_kolor(m->tekst2, 255), 0);
     } else {
         k1_tekst(o, K1_CZ_TYTUL, LEWO, GORA + 26, "Zainstaluj Kons K1", k1_kolor(m->tekst, 255), 0);
-        /* 0.14.8 step 1 (D2 sketch B): the whole disk — next to another system comes in step 2 */
-        k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 50, "Wybierz dysk. K1 zajmie cały dysk: to, co na nim jest, zostanie usunięte.",
+        /* 0.14.8 step 2 (ADR 0076): beside another system — in its free space */
+        k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 50, "Wybierz dysk. Na dysku z innym systemem K1 może zająć samo wolne miejsce,",
                  k1_kolor(m->tekst2, 255), apl.szer - 2 * LEWO);
-        k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 68, "Instalacja obok Windowsa przyjdzie w następnej wersji.",
+        k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 68, "a tamten system zostanie nietknięty (najmniej 16 GB wolnego miejsca).",
                  k1_kolor(m->tekst3, 255), 0);
     }
 }
@@ -150,14 +150,37 @@ static void rysuj_liste(struct k1_obraz *o, const struct k1_motyw *m)
                  0);
 }
 
+/* K1 anew in its own place, or K1 away (0.14.8 step 2): only K1 goes — the others stay. The y below it. */
+static int32_t potwierdz_k1(struct k1_obraz *o, const struct k1_motyw *m, const char *d)
+{
+    char buf[300], s[24];
+    int32_t od = 0, mib = 0, w = apl.szer - 2 * LEWO;
+    miejsce_dysku(wybrany, &od, &mib);
+    mapa_rozmiar(mib, s, sizeof s);
+    k1_tekst(o, K1_CZ_TYTUL, LEWO, GORA + 26, cel == CEL_USUN ? "Usunąć K1 z tego dysku?" : "Na pewno?", k1_kolor(m->tekst, 255), 0);
+    if (cel == CEL_USUN)
+        snprintf(buf, sizeof buf, "Partycje K1 znikną, a ich miejsce (%s) wróci jako wolne.", s);
+    else
+        snprintf(buf, sizeof buf, "K1 zostanie zainstalowany od nowa w swoim miejscu (%s).", s);
+    k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 58, d, k1_kolor(m->tekst, 255), w);
+    k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 84, buf, k1_kolor(m->tekst, 255), w);
+    k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 108, "Windows i inne partycje zostają nietknięte.", k1_kolor(m->tekst, 255), w);
+    k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 140, "Twoje pliki w K1, hasło i sesje przeglądarki znikną.",
+             k1_kolor(m->akcent_tekst, 255), w);
+    k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 164, "Tego nie da się cofnąć.", k1_kolor(m->akcent_tekst, 255), w);
+    return GORA + 204;
+}
+
 /* 0.14.8 step 1 (D2): what disappears — the map's groups (Windows with BitLocker…), else the words as before. */
 static void rysuj_potwierdz(struct k1_obraz *o, const struct k1_motyw *m)
 {
     char buf[200], d[120];
     int32_t y;
     opis_dysku(wybrany, d, sizeof d);
-    k1_tekst(o, K1_CZ_TYTUL, LEWO, GORA + 26, "Na pewno?", k1_kolor(m->tekst, 255), 0);
-    if (mapa_legenda(wybrany, NULL) > 0 && !dyski[wybrany].zajety) {
+    if (cel == CEL_USUN || cel == CEL_W_MIEJSCU_K1) {
+        y = potwierdz_k1(o, m, d);
+    } else if (mapa_legenda(wybrany, NULL) > 0 && (!dyski[wybrany].zajety || inne_systemy(wybrany))) {
+        k1_tekst(o, K1_CZ_TYTUL, LEWO, GORA + 26, "Na pewno?", k1_kolor(m->tekst, 255), 0);
         snprintf(buf, sizeof buf, "%s. Zniknie wszystko, co na nim jest:", d);
         k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 58, buf, k1_kolor(m->tekst, 255), apl.szer - 2 * LEWO);
         y = mapa_co_zniknie(o, m, wybrany, GORA + 78) + 8;
@@ -165,6 +188,7 @@ static void rysuj_potwierdz(struct k1_obraz *o, const struct k1_motyw *m)
                  k1_kolor(m->akcent_tekst, 255), apl.szer - 2 * LEWO);
         y += 36;
     } else { /* 0.10.10 step 1: K1 with the data in use on it — they go too */
+        k1_tekst(o, K1_CZ_TYTUL, LEWO, GORA + 26, "Na pewno?", k1_kolor(m->tekst, 255), 0);
         k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 58, d, k1_kolor(m->tekst, 255), 0);
         k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 84,
                  dyski[wybrany].zajety ? "Wszystko na tym dysku zostanie usunięte: Kons K1, Twoje pliki,"
@@ -190,7 +214,7 @@ static void rysuj_postep(struct k1_obraz *o, const struct k1_motyw *m)
 {
     char buf[32];
     int32_t w = apl.szer - 2 * LEWO;
-    k1_tekst(o, K1_CZ_TYTUL, LEWO, GORA + 26, "Instaluję", k1_kolor(m->tekst, 255), 0);
+    k1_tekst(o, K1_CZ_TYTUL, LEWO, GORA + 26, cel == CEL_USUN ? "Usuwam K1" : "Instaluję", k1_kolor(m->tekst, 255), 0);
     k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 90, k1_inst_etap_tekst(etap), k1_kolor(m->tekst2, 255), 0);
     snprintf(buf, sizeof buf, "%d%%", procent);
     k1_tekst(o, K1_CZ_TEKST_MOCNA, apl.szer - LEWO - k1_tekst_szer(K1_CZ_TEKST_MOCNA, buf), GORA + 90, buf,
@@ -205,14 +229,28 @@ static void rysuj_postep(struct k1_obraz *o, const struct k1_motyw *m)
 
 static void rysuj_gotowe(struct k1_obraz *o, const struct k1_motyw *m)
 {
+    const char *start;
     k1_tekst(o, K1_CZ_TYTUL, LEWO, GORA + 26, "Gotowe", k1_kolor(m->tekst, 255), 0);
+    if (cel == CEL_USUN) { /* 0.14.8 step 2: K1 away — the room is free again */
+        k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 64, "Kons K1 został usunięty z dysku. Jego miejsce jest wolne.",
+                 k1_kolor(m->tekst, 255), apl.szer - 2 * LEWO);
+        k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 96,
+                 "W Windowsie dołączysz je do partycji: Zarządzanie dyskami → Rozszerz wolumin.",
+                 k1_kolor(m->tekst3, 255), apl.szer - 2 * LEWO);
+        return;
+    }
     k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 64, "Kons K1 jest na dysku tego komputera.", k1_kolor(m->tekst, 255), 0);
     k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 88, "Wyłącz komputer, wyjmij pendrive i włącz go ponownie.", k1_kolor(m->tekst, 255), 0);
-    /* 0.14.8 step 1 (ADR 0072): the boot entry "Kons K1" — or, when the firmware took none, its boot menu */
-    k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 120,
-             wpis == K1_WPIS_ZAPISANY ? "Komputer uruchomi Kons K1 sam: K1 jest pierwszy na jego liście startu."
-                                      : "Wybierz K1 z menu startowego komputera (F12, Esc albo F8 przy starcie).",
-             k1_kolor(wpis == K1_WPIS_ZAPISANY ? m->tekst3 : m->akcent_tekst, 255), apl.szer - 2 * LEWO);
+    /* 0.14.8 step 1 (ADR 0072): the boot entry "Kons K1" — or, when the firmware took none, its boot menu; step 2: beside
+     * another system first only with the switch D1 */
+    if (wpis != K1_WPIS_ZAPISANY)
+        start = "Wybierz K1 z menu startowego komputera (F12, Esc albo F8 przy starcie).";
+    else if (cel == CEL_CALY || (cel == CEL_OBOK && domyslnie))
+        start = "Komputer uruchomi Kons K1 sam: K1 jest pierwszy na jego liście startu.";
+    else
+        start = "Komputer uruchomi się jak dotąd. K1 wybierzesz z menu startowego (F12, Esc albo F8).";
+    k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 120, start, k1_kolor(wpis == K1_WPIS_ZAPISANY ? m->tekst3 : m->akcent_tekst, 255),
+             apl.szer - 2 * LEWO);
 }
 
 static void rysuj_sb(struct k1_obraz *o, const struct k1_motyw *m)
@@ -302,6 +340,12 @@ void rysuj(struct k1_obraz *o, const struct k1_motyw *m)
     case S_SB:
         rysuj_sb(o, m);
         break;
+    case S_GDZIE: /* 0.14.8 step 2 */
+        rysuj_gdzie(o, m);
+        break;
+    case S_OBOK:
+        rysuj_obok(o, m);
+        break;
     case S_BLAD:
         rysuj_blad(o, m);
         break;
@@ -310,7 +354,7 @@ void rysuj(struct k1_obraz *o, const struct k1_motyw *m)
     }
     przyciski(p);
     if (p[0].etykieta != NULL)
-        k1_przycisk(o, m, &p[0], K1_CZ_TEKST_MOCNA, hover == 10, !(stan == S_LISTA && wybrany < 0));
+        k1_przycisk(o, m, &p[0], K1_CZ_TEKST_MOCNA, hover == 10, !(stan == S_LISTA && wybrany < 0) && !(stan == S_GDZIE && opcja < 0));
     if (p[1].etykieta != NULL) /* 0.14.8 step 1: the wiping button is the second one, active after "USUŃ" */
         k1_przycisk(o, m, &p[1], K1_CZ_TEKST_MOCNA, hover == 11, !(stan == S_POTWIERDZ && !potwierdzone()));
 }

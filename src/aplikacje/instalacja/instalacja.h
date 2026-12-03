@@ -20,7 +20,7 @@
 #define POLE_W 260
 #define POLE_H 38
 
-enum { S_SZUKAM, S_LISTA, S_POTWIERDZ, S_POSTEP, S_GOTOWE, S_BLAD, S_SB };
+enum { S_SZUKAM, S_LISTA, S_POTWIERDZ, S_POSTEP, S_GOTOWE, S_BLAD, S_SB, S_GDZIE, S_OBOK };
 
 extern struct k1_apl apl;
 extern int stan;
@@ -38,7 +38,8 @@ extern int32_t sb, sbk, sb_prawdziwy, sb_wynik; /* Secure Boot (SB_STAN); sb = -
 extern int n_dyskow, zrodlo, wybrany, procent, etap, wynik, wpis; /* wpis: K1_WPIS_* (0.14.8 step 1) */
 extern char pole[64];                           /* the "USUŃ" field */
 extern size_t pole_dl;
-extern int hover; /* 0..7 disk, 10 primary button, 11 secondary button, 12 the Secure Boot link, 13 the Ustawienia link */
+extern int hover; /* 0..7 disk, 10 primary button, 11 secondary button, 12 the Secure Boot link, 13 the Ustawienia link,
+                   * 14 the switch D1, 20.. the places of "Gdzie zainstalować K1?" (0.14.8 step 2) */
 #define SB_LINK "Secure Boot…"
 #define AKT_LINK "Otwórz Ustawienia → Aktualizacje"
 #define KARTA_H 92
@@ -72,7 +73,34 @@ void mapa_rysuj(struct k1_obraz *o, const struct k1_motyw *m, int i, int32_t y);
 int32_t mapa_co_zniknie(struct k1_obraz *o, const struct k1_motyw *m, int i, int32_t y); /* returns the y below it */
 void mapa_rozmiar(int64_t mib, char *b, size_t n); /* "786 MB", "3,4 GB", "472 GB" — as the disk's description */
 
+int32_t mapa_rysuj_pasek(struct k1_obraz *o, const struct k1_motyw *m, int i, int32_t x, int32_t y, int32_t w); /* y below */
+
+/* obok.c (0.14.8 step 2, ADR 0076): K1 beside another system */
+enum { CEL_CALY, CEL_OBOK, CEL_W_MIEJSCU_K1, CEL_USUN }; /* what the confirmation is about */
+enum { MIEJSCE_CALY, MIEJSCE_WOLNE, MIEJSCE_K1 };          /* what a disk offers */
+#define OPCJE 3
+#define OPCJA_H 76
+#define PRZELACZNIK "Uruchamiaj K1 domyślnie"
+struct opcja {
+    int cel;
+    const char *tytul;
+    char opis[160];
+    int dostepna;
+};
+extern int cel, opcja, domyslnie; /* the place chosen; the highlighted place of S_GDZIE; the switch D1 (off) */
+/* Disk i: MIEJSCE_CALY (only the whole disk), MIEJSCE_WOLNE (another system, no K1: its largest free space → *od, *mib
+ * in MiB), MIEJSCE_K1 (K1 beside another system: K1's place with the free space next to it). */
+int miejsce_dysku(int i, int32_t *od, int32_t *mib);
+int inne_systemy(int i);                    /* disk i has a partition neither K1's nor free (its map) */
+int bitlocker(int i);                       /* a partition of disk i is encrypted with BitLocker */
+int opcje(int i, struct opcja *o);          /* the places "Gdzie zainstalować K1?" offers for disk i (OPCJE at most) */
+int32_t opcja_y(int j);
+int32_t przelacznik_y(void); /* the switch D1 on S_OBOK: its top, -1 not shown */
+void rysuj_gdzie(struct k1_obraz *o, const struct k1_motyw *m);
+void rysuj_obok(struct k1_obraz *o, const struct k1_motyw *m);
+
 /* ekrany.c */
 void rysuj(struct k1_obraz *o, const struct k1_motyw *m);
+void opis_dysku(int i, char *buf, size_t n); /* "Dysk NVMe · 512 GB" */
 
 #endif

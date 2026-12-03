@@ -143,8 +143,8 @@ static void komunikat(const struct k1_komunikat *k)
         wynik = k->a;
         wpis = k->d;
         stan = k->a == 0 ? S_GOTOWE : S_BLAD;
-        k1_log(TAG, "%s", k->a == 0 ? "zainstalowano" : "błąd instalacji");
-        if (k->a == 0) /* 0.14.8 step 1 */
+        k1_log(TAG, "%s", k->a != 0 ? "błąd instalacji" : k->b == K1_INST_USUN ? "usunięto K1 z dysku" : "zainstalowano");
+        if (k->a == 0 && k->b != K1_INST_USUN) /* 0.14.8 step 1 */
             k1_log(TAG, "wpis startowy „Kons K1”: %s", wpis == K1_WPIS_ZAPISANY ? "zapisany" : "brak — menu startowe");
         if (k->a != 0)
             k1_log(TAG, "kod %d", (int)k->a);
@@ -183,34 +183,96 @@ static void szukaj(void)
 
 /* ---- input ---- */
 
-/* "Usuń wszystko i zainstaluj" (0.14.8 step 1, D2: the second button, never the default — Enter does not press it). */
+/* "Usuń wszystko i zainstaluj" (0.14.8 step 1, D2: the second button, never the default — Enter does not press it);
+ * step 2: also K1 anew in its place and "Usuń K1" (typed USUŃ), and K1 beside another system (S_OBOK, no typing). */
 static void instaluj(void)
 {
-    if (stan != S_POTWIERDZ || !potwierdzone())
+    static const int tryby[] = { [CEL_CALY] = K1_INST_INSTALUJ, [CEL_OBOK] = K1_INST_OBOK,
+                                 [CEL_W_MIEJSCU_K1] = K1_INST_OBOK, [CEL_USUN] = K1_INST_USUN };
+    int32_t od = 0, mib = 0;
+    if (!(stan == S_POTWIERDZ && potwierdzone()) && !(stan == S_OBOK && cel == CEL_OBOK))
         return;
-    k1_log(TAG, "potwierdzono: instalacja na dysku %d", wybrany + 1);
+    if (cel != CEL_CALY)
+        miejsce_dysku(wybrany, &od, &mib);
+    k1_log(TAG, "potwierdzono: %s na dysku %d (od %d MiB%s)", cel == CEL_USUN ? "usuwanie K1" : "instalacja", wybrany + 1,
+           (int)od, cel == CEL_OBOK && domyslnie ? ", K1 domyślnie" : "");
     procent = 0;
     etap = 0;
     stan = S_POSTEP;
-    wyslij(k1_komunikat_nowy(K1_KOM_INST_START, (uint32_t)wybrany + 1, K1_INST_INSTALUJ, 0, 0, 0, 0));
+    wyslij(k1_komunikat_nowy(K1_KOM_INST_START, (uint32_t)wybrany + 1, tryby[cel], cel == CEL_USUN ? 0 : od,
+                             cel == CEL_OBOK ? domyslnie : 0, 0, 0));
+}
+
+/* The confirmation with the typed USUŃ (the whole disk, K1 anew in its place, K1 away). */
+static void do_potwierdzenia(void)
+{
+    struct k1_przycisk b[2];
+    pole_dl = 0;
+    stan = S_POTWIERDZ;
+    przyciski(b); /* the tests click by this line */
+    k1_log(TAG, "potwierdzenie: dysk %d, cel %d; usuń i zainstaluj %d,%d, anuluj %d,%d", wybrany + 1, cel, b[1].x + b[1].w / 2,
+           b[1].y + PRZ_H / 2, b[0].x + b[0].w / 2, b[0].y + PRZ_H / 2);
+}
+
+/* "Gdzie zainstalować K1?" (0.14.8 step 2): the places for the chosen disk; the first one that may be taken highlighted. */
+static void do_gdzie(void)
+{
+    struct opcja p[OPCJE];
+    struct k1_przycisk b[2];
+    int32_t od = 0, mib = 0;
+    int n = opcje(wybrany, p), r = miejsce_dysku(wybrany, &od, &mib);
+    stan = S_GDZIE;
+    for (opcja = 0; opcja < n && !p[opcja].dostepna; opcja++)
+        ;
+    przyciski(b); /* the tests click by this line */
+    k1_log(TAG, "gdzie: dysk %d, miejsce %d (od %d MiB, %d MiB, BitLocker %d), opcji %d; opcja 1 %d,%d co %d; dalej %d,%d, wróć %d,%d",
+           wybrany + 1, r, (int)od, (int)mib, bitlocker(wybrany), n, apl.szer / 2, opcja_y(0) + OPCJA_H / 2, OPCJA_H + 8,
+           b[0].x + b[0].w / 2, b[0].y + PRZ_H / 2, b[1].x + b[1].w / 2, b[1].y + PRZ_H / 2);
+}
+
+/* "Dalej" on S_GDZIE: beside another system — its screen with the switch; the rest — the typed confirmation. */
+static void dalej(void)
+{
+    struct opcja p[OPCJE];
+    struct k1_przycisk b[2];
+    int n = opcje(wybrany, p);
+    if (opcja < 0 || opcja >= n || !p[opcja].dostepna)
+        return;
+    cel = p[opcja].cel;
+    if (cel != CEL_OBOK) {
+        do_potwierdzenia();
+        return;
+    }
+    stan = S_OBOK;
+    domyslnie = 0; /* the owner's D1: off unless turned on */
+    przyciski(b);
+    k1_log(TAG, "obok: dysk %d; przełącznik %d,%d; zainstaluj %d,%d, wróć %d,%d", wybrany + 1, LEWO + 18, przelacznik_y() + 14,
+           b[0].x + b[0].w / 2, b[0].y + PRZ_H / 2, b[1].x + b[1].w / 2, b[1].y + PRZ_H / 2);
 }
 
 static void glowny(void)
 {
-    struct k1_przycisk b[2];
     switch (stan) {
-    case S_LISTA:
+    case S_LISTA: {
+        int32_t od, mib;
         if (wybrany < 0 || zrodlo != 1)
             return; /* a disk with K1 only "od nowa" — its update is in Ustawienia */
-        pole_dl = 0;
-        stan = S_POTWIERDZ;
-        przyciski(b); /* the tests click by this line */
-        k1_log(TAG, "potwierdzenie: dysk %d; usuń i zainstaluj %d,%d, anuluj %d,%d", wybrany + 1, b[1].x + b[1].w / 2,
-               b[1].y + PRZ_H / 2, b[0].x + b[0].w / 2, b[0].y + PRZ_H / 2);
+        cel = CEL_CALY;
+        if (miejsce_dysku(wybrany, &od, &mib) != MIEJSCE_CALY) /* 0.14.8 step 2: another system on it */
+            do_gdzie();
+        else
+            do_potwierdzenia();
         break;
+    }
     case S_POTWIERDZ: /* Anuluj */
         k1_log(TAG, "anulowano: dysk %d", wybrany + 1);
         stan = S_LISTA;
+        break;
+    case S_GDZIE:
+        dalej();
+        break;
+    case S_OBOK:
+        instaluj();
         break;
     case S_GOTOWE:
         k1_log(TAG, "wyłączanie");
@@ -238,8 +300,10 @@ static void drugi(void)
 {
     if (stan == S_POTWIERDZ)
         instaluj();
-    else if (stan == S_SB)
+    else if (stan == S_SB || stan == S_GDZIE)
         stan = S_LISTA;
+    else if (stan == S_OBOK)
+        do_gdzie();
     k1_apl_odswiez(&apl);
 }
 
@@ -253,6 +317,16 @@ static int pod(int32_t x, int32_t y)
         return 10 + b;
     if (stan == S_LISTA && sb >= 0 && x >= LEWO && x < LEWO + k1_tekst_szer(K1_CZ_TEKST, SB_LINK) && y >= py && y < py + PRZ_H)
         return 12;
+    if (stan == S_GDZIE && x >= LEWO && x < apl.szer - LEWO) { /* 0.14.8 step 2 */
+        struct opcja o[OPCJE];
+        int n = opcje(wybrany, o);
+        for (int j = 0; j < n; j++)
+            if (y >= opcja_y(j) && y < opcja_y(j) + OPCJA_H)
+                return 20 + j;
+    }
+    if (przelacznik_y() >= 0 && x >= LEWO && x < LEWO + 50 + k1_tekst_szer(K1_CZ_TEKST_MOCNA, PRZELACZNIK) &&
+        y >= przelacznik_y() && y < przelacznik_y() + 28)
+        return 14;
     if (karta_y() >= 0 && x >= LEWO + 48 && x < LEWO + 48 + k1_tekst_szer(K1_CZ_MALA_MOCNA, AKT_LINK) &&
         y >= karta_y() + 56 && y < karta_y() + 84)
         return 13;
@@ -287,6 +361,18 @@ static void wskaznik(int rodzaj, int32_t x, int32_t y, int przycisk_nr)
                b[1].x + b[1].w / 2, b[1].y + PRZ_H / 2);
         k1_apl_odswiez(&apl);
     }
+    else if (p == 14) {
+        domyslnie = !domyslnie;
+        k1_log(TAG, "przełącznik „%s”: %s", PRZELACZNIK, domyslnie ? "włączony" : "wyłączony");
+        k1_apl_odswiez(&apl);
+    } else if (p >= 20 && stan == S_GDZIE) {
+        struct opcja o[OPCJE];
+        if (p - 20 < opcje(wybrany, o) && o[p - 20].dostepna) {
+            opcja = p - 20;
+            k1_log(TAG, "gdzie: wybrano %d (cel %d)", opcja + 1, o[opcja].cel);
+            k1_apl_odswiez(&apl);
+        }
+    }
     else if (p >= 0 && p < n_dyskow && stan == S_LISTA) {
         wybrany = p;
         k1_apl_odswiez(&apl);
@@ -298,7 +384,7 @@ static void klawisz(unsigned kod, int wartosc, unsigned mody)
 {
     if (wartosc == 0)
         return;
-    if (kod == KEY_ESC && (stan == S_POTWIERDZ || stan == S_SB)) {
+    if (kod == KEY_ESC && (stan == S_POTWIERDZ || stan == S_SB || stan == S_GDZIE || stan == S_OBOK)) {
         stan = S_LISTA;
     } else if (kod == KEY_ENTER) {
         if (stan != S_POTWIERDZ) /* 0.14.8 step 1: Enter never wipes a disk */

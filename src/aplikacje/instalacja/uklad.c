@@ -88,7 +88,15 @@ void przyciski(struct k1_przycisk p[2])
         break;
     case S_POTWIERDZ: /* 0.14.8 step 1 (D2): "Anuluj" is the main one — the wiping one is never the default */
         e1 = "Anuluj";
-        e2 = USUN_PRZYCISK;
+        e2 = cel == CEL_USUN ? "Usuń K1" : cel == CEL_W_MIEJSCU_K1 ? "Zainstaluj od nowa" : USUN_PRZYCISK;
+        break;
+    case S_GDZIE: /* 0.14.8 step 2 */
+        e1 = "Dalej";
+        e2 = "Wróć";
+        break;
+    case S_OBOK: /* nothing of the others goes: no typing, "Zainstaluj" is the main one */
+        e1 = "Zainstaluj";
+        e2 = "Wróć";
         break;
     case S_GOTOWE:
         e1 = "Wyłącz komputer";
