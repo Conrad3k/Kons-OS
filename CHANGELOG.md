@@ -3,6 +3,36 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.14.5] — 2026-12-03
+
+**Poprawka Discorda — część 1** (Twoje zgłoszenia z 2026-12-03: „wciąż nie ma swej prawdziwej ikony”, „otwiera się tak jak
+przeglądarka, osobno”, „Program w strefie uległ awarii”). Discord ma prawdziwe logo i zachowuje się na pasku jak aplikacja
+K1. Awarii jeszcze nie naprawia: z Twoich raportów wiadomo, że pada mały program startowy Discorda, zanim w ogóle uruchomi
+właściwego Discorda (kod 139 — błąd dostępu do pamięci, po kilkunastu sekundach, z siecią i bez). Na stanowisku (bez
+maszyny wirtualnej) ten sam program nie pada — także przy zmianie rozmiaru okna w trakcie startu. Od tej wersji raport mówi,
+**który** program w strefie padł i jakim sygnałem.
+
+Opis w K1: Discord ma swoje logo i jedną ikonę na pasku. Raport mówi, który program w strefie padł.
+
+Numer 0.14.5 zajęła ta poprawka; wydanie planu „Uniwersalizm” (docs/PLAN-0.14.5.txt) weźmie następny wolny numer.
+
+### Zmienione
+- Pasek: aplikacja ze Sklepu (Discord) ma **jedną ikonę** — jej okno to kropka albo kreska akcentu pod ikoną, jak przy
+  aplikacjach K1 (nikt nie otwiera dwóch Discordów naraz). Bez osobnej ikony okna po kresce i bez kropki koloru sesji, też
+  w Alt+Tab. Kliknięcie otwiera, pokazuje albo minimalizuje okno; „Zamknij okno” w menu paska (`jedno_okno` w gui).
+- Ikony aplikacji ze Sklepu są **kolorowe wszędzie** (szkic A, Twój wybór): biały znak na kole w kolorze aplikacji — w Sklepie
+  (zamiast kwadratu), menu Start, na pasku, pulpicie, w Alt+Tab i w Ustawieniach → Aplikacje (`k1_ikona_w_kole`,
+  `ikona_pozycji`).
+- Znak Discorda 1:1 z oficjalnego logo (trzy wielokąty: obrys i oczy).
+
+### Dodane
+- Strefy: jądro gościa z `print-fatal-signals=1`; VMM zapisuje nazwę pliku programu, który zakończył się sygnałem (np.
+  SIGSEGV), i numer sygnału — `K1-STREFA: gość: jądro gościa zgłasza: program <plik> zakończony sygnałem <N>` (czyste
+  `src/strefa/sygnal.c`, tylko litery, cyfry i `._+-`, najwyżej 4 razy na maszynę; test `test_sygnal`). Niezmiennik 8:
+  słowa gościa dalej nie trafiają do logu.
+- Stanowisko: `K1_EKRAN_POTEM=SZERxWYS@S` — zmiana rozmiaru ekranu sesji w trakcie (jak maksymalizacja okna zaraz po starcie).
+- `test-sklep.sh`: pasek ma jeden element aplikacji, wybrany, gdy jej okno jest otwarte.
+
 ## [0.14.4] — 2026-12-03
 
 **Poprawka Sklepu** (Twoje zgłoszenie z 2026-12-03: „nie ma przycisku zainstaluj… ucięty napis… nieintuicyjne”). Aplikacje

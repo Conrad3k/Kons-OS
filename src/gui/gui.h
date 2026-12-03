@@ -178,11 +178,12 @@ void bateria_okienko_wskaznik(const struct k1_komunikat *m); /* coordinates of t
 #define DOK_PAD 8
 #define DOK_WYS (EL + 2 * DOK_PAD)
 /* the widest bar: every application, pinned or running (the surface; the bar itself is centred in it) — zones with a
- * window only (the download zone of 0.10.5 never has one on the bar); an application from the Sklep once — its line,
- * pinned or running, with its window under it (2026-12-03; one more than fits is still left off the bar — zbierz) */
+ * window only (the download zone of 0.10.5 never has one on the bar); an application from the Sklep is one item since
+ * 2026-12-03 (its line, pinned or running, with its window under it) but keeps the room of two (0.14.0 step 2a) — the
+ * surface's size is in the reference screenshots (testy/wzorce/pasek-dolny-*); one more than fits is left off — zbierz */
 #define X_DOK_STREFA(n_, nr_, profil_, uid_, obraz_, tytul_, sesja_, pamiec_, procesory_, kolor_, trwalosc_, ikona_, log_, \
-                     menu_, okno_, ...)                                                                                \
-    +((okno_) ? 1 : 0)
+                     menu_, okno_, grafika_, poch_, baza_, zgody_, zrodlo_, ...)                                       \
+    +((okno_) ? (K1_OBRAZ_##zrodlo_ == K1_OBRAZ_SKLEP ? 2 : 1) : 0)
 enum { DOK_ELEMENTY = K1_APL_MAKS + 0 K1_STREFY(X_DOK_STREFA) }; /* items after Start the surface has room for */
 #define DOK_SZER (DOK_PAD + EL + 13 + DOK_ELEMENTY * (EL + ODST) + 9 + DOK_PAD)
 void rysuj_dok(void);

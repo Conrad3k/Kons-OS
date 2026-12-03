@@ -2,6 +2,7 @@
  * drm.c. With $K1_ZRZUT set, the next drawing after a file "$K1_ZRZUT.prosba" appears writes "$K1_ZRZUT.ppm". */
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/timerfd.h>
 #include <unistd.h>
 
 #include "kompozytor.h"
@@ -52,15 +53,39 @@ void ekran_pokaz(int32_t x, int32_t y, int32_t w, int32_t h)
     zrzut();
 }
 
-/* 0.10.5 step 4: K1 resizes the zone's window — never on the host (a fixed display) */
+/* 0.10.5 step 4: K1 resizes the zone's window. On the host only with K1_EKRAN_POTEM="WxH@S" (2026-12-03): S seconds
+ * after the start the display becomes WxH once — as K1 maximising a session's window right when its program starts. */
+static int zmiana_fd = -2, nowa_w, nowa_h;
+
 int ekran_zmiany_fd(void)
 {
-    return -1;
+    const char *e = getenv("K1_EKRAN_POTEM");
+    int s;
+    if (zmiana_fd != -2)
+        return zmiana_fd;
+    zmiana_fd = -1;
+    if (e != NULL && sscanf(e, "%dx%d@%d", &nowa_w, &nowa_h, &s) == 3 && nowa_w >= 320 && nowa_h >= 240 &&
+        nowa_w <= 4096 && nowa_h <= 4096 && s >= 0 && (zmiana_fd = timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC)) >= 0) {
+        struct itimerspec t = { { 0, 0 }, { s, 1 } };
+        timerfd_settime(zmiana_fd, 0, &t, NULL);
+    }
+    return zmiana_fd;
 }
 
 int ekran_zmiana(void)
 {
-    return 0;
+    uint64_t n;
+    uint32_t *px;
+    if (zmiana_fd < 0 || read(zmiana_fd, &n, sizeof n) != (ssize_t)sizeof n ||
+        (px = calloc((size_t)nowa_w * (size_t)nowa_h, 4)) == NULL)
+        return 0;
+    close(zmiana_fd);
+    zmiana_fd = -1;
+    free(ekran.px);
+    ekran = (struct wyswietlacz){ px, nowa_w, nowa_h, nowa_w };
+    scena_zmiana(0, 0, ekran.szer, ekran.wys);
+    fprintf(stderr, "stanowisko: ekran %dx%d\n", nowa_w, nowa_h);
+    return 1;
 }
 
 /* 0.10.11 step 2: no buffers of the card on the host (Firefox draws with the processor there) */

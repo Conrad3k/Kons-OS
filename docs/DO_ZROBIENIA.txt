@@ -4,11 +4,13 @@ K1 — PLAN I CO DO ZROBIENIA
 Jedno miejsce na plan (ADR 0035): tu jest mapa drogi, co teraz, co w kolejnych wersjach, Twoje otwarte decyzje,
 testy na laptopach, rozwiązania tymczasowe i otwarte decyzje techniczne. Kroki bieżącej wersji — w jej planie (punkt 1).
 Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamknięte plany — docs/archiwum/.
-Stan: 0.14.4 (poprawka Sklepu: aplikacje niezależne od wydań K1 — ADR 0073, nowe okno Sklepu; z nią krok 1 planu 0.14.5);
-przed nią 0.14.3 (poprawka szybkiej grafiki) i 0.14.2 — temat „Aplikacje” (Sklep w K1, aplikacje ze Sklepu we własnych
+Stan: 0.14.5 (poprawka Discorda, część 1: logo, jedna ikona na pasku, raport mówi, który program w strefie padł; awaria
+Discorda — w punkcie 4, „Najpierw — Discord i Sklep”); przed nią 0.14.4 (poprawka Sklepu: aplikacje niezależne od wydań
+K1 — ADR 0073, nowe okno Sklepu; z nią krok 1 planu 0.14.5), 0.14.3 (poprawka szybkiej grafiki) i 0.14.2 — temat „Aplikacje” (Sklep w K1, aplikacje ze Sklepu we własnych
 strefach z dostępem zapisanym w K1, aktualizacje aplikacji w tle; pierwsza aplikacja — Discord z rozmowami głosowymi)
 i porządki przed dużymi planami.
-Następna — 0.14.5 „Uniwersalizm” (docs/PLAN-0.14.5.txt, krok 2).
+Najpierw — awaria Discorda (punkt 4); potem plan 0.14.5 „Uniwersalizm” (docs/PLAN-0.14.5.txt, krok 2; jego wydanie bierze
+następny wolny numer — 0.14.5 zajęła poprawka).
 Data: 2026-12-03.
 
 Oznaczenia:  [!] Twoja decyzja albo działanie   [ ] do zrobienia   [~] częściowo   [x] zrobione
@@ -162,6 +164,12 @@ aktualizacja: Ustawienia → Aktualizacje → „Sprawdź teraz”). Potwierdzon
 IdeaPadzie (0.13.2: YouTube 1080p płynnie, laptop bierze 12,7 W — 2026-11-28).
 [!] Raz na każdym laptopie: wirtualizacja w BIOS-ie (README, punkt 8) — bez niej przeglądarka nie ruszy.
 Najpierw — Discord i Sklep (0.14.2; X230 i IdeaPad):
+    [!] AWARIA (2026-12-03, IdeaPad, 0.14.3): Discord pada po kilkunastu sekundach („Program w strefie uległ awarii”, kod
+        139), z siecią i bez; pada mały program startowy Discorda, zanim uruchomi właściwego Discorda (z dysku czyta ok.
+        1,3 MB). Pierwszy start trwał kilka minut i też padł. Po aktualizacji do 0.14.5: Ustawienia → Aplikacje → Discord →
+        „Usuń…” z „Usuń też dane aplikacji”, zainstaluj go od nowa w Sklepie, otwórz; jeśli znów padnie — raport
+        (Ustawienia → Informacje → „Zapisz raport na pendrive”): wiersz „program … zakończony sygnałem …” powie, który
+        program Discorda pada.
     [ ] Sklep (menu Start): kafelek „Discord” z logo; „Ma dostęp do: internetu, głośników, mikrofonu, rozmów głosowych”; „Zainstaluj” (najwcześniej
         20 minut po tym, jak K1 pierwszy raz zobaczył obraz — zwłoka) → postęp → Discord na dolnym pasku
     [ ] pierwsze otwarcie: ekran startu „Pobieram: Discord… N %”, potem okno instalatora Discorda (ok. 100 MB — kilka

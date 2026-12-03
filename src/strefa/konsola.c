@@ -9,6 +9,7 @@
 #include "k1_log.h"
 #include "k1_rysuj.h"
 #include "strefa.h"
+#include "sygnal.h"
 
 #define LINIA_MAKS 160
 #define LINIE_MAKS 3000 /* lines of one machine in the log, then only the count */
@@ -51,9 +52,19 @@ static const struct {
 };
 static unsigned zgloszone; /* bit i: BLEDY[i] already in the log */
 
+#define SYGNALY_MAKS 4 /* lines of sygnal.c per machine, then none */
+static unsigned sygnaly;
+
 static void blad_jadra(const char *t)
 {
     unsigned i;
+    char nazwa[SYGNAL_NAZWA_MAKS + 1];
+    int nr;
+    if (sygnal_goscia(t, nazwa, &nr)) { /* 2026-12-03: which program ended by which signal (sygnal.c) */
+        if (sygnaly++ < SYGNALY_MAKS)
+            k1_log(TAG, "gość: jądro gościa zgłasza: program %s zakończony sygnałem %d", nazwa, nr);
+        return;
+    }
     for (i = 0; i < sizeof BLEDY / sizeof BLEDY[0]; i++)
         if (!(zgloszone & (1u << i)) && strstr(t, BLEDY[i].wzor) != NULL) {
             zgloszone |= 1u << i;
