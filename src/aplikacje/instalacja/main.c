@@ -209,6 +209,7 @@ static void glowny(void)
                b[1].y + PRZ_H / 2, b[0].x + b[0].w / 2, b[0].y + PRZ_H / 2);
         break;
     case S_POTWIERDZ: /* Anuluj */
+        k1_log(TAG, "anulowano: dysk %d", wybrany + 1);
         stan = S_LISTA;
         break;
     case S_GOTOWE:

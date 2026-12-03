@@ -16,6 +16,8 @@
 #   scripts/uruchom-qemu.sh --dysk-uefi PLIK ...  (dysk SATA, start z niego przez UEFI — zainstalowany K1)
 #   ... --zmienne-uefi PLIK                      (z --pendrive/--dysk-uefi: OVMF z obsługą Secure Boot i trwałymi
 #                                                 zmiennymi UEFI w PLIKU — klucze, MOK, stan SB; M6d, 0.7.0)
+#   ... --dysk-uefi PLIK --kolejnosc-uefi        (0.14.5 krok 1: bez bootindex QEMU — firmware startuje według BootOrder
+#                                                 ze zmiennych UEFI, np. wpisu „Kons K1”; test-obok)
 #
 # Domyślnie: build/wynik/rdzen.squashfs, linia poleceń z jadro/cmdline, log build/qemu/serial.log.
 # Z --obraz (rdzeń na /dev/vda) obrazy stref nie leżą w miejscu A/B (0.10.9 krok 4, ADR 0050): dostaje je po jednym
@@ -31,7 +33,7 @@ CMDLINE=$(cat "$K1_REPO/jadro/cmdline")
 LOG=$K1_BUDOWA/qemu/serial.log
 MONITOR=$K1_BUDOWA/qemu/monitor.sock
 CZAS=0
-ISO= UEFI= VGA= MASZYNA= DODATKI= PENDRIVE= DYSK_UEFI= ZMIENNE= PAMIEC= EMULACJA= BEZ_WIRT=
+ISO= UEFI= VGA= MASZYNA= DODATKI= PENDRIVE= DYSK_UEFI= ZMIENNE= PAMIEC= EMULACJA= BEZ_WIRT= BOOTINDEX=,bootindex=1
 while [ $# -gt 0 ]; do
     case $1 in
         --obraz) OBRAZ=$2; shift 2 ;;
@@ -46,6 +48,7 @@ while [ $# -gt 0 ]; do
         --dysk-uefi) DYSK_UEFI=$2; shift 2 ;;
         --uefi) UEFI=1; shift ;;
         --zmienne-uefi) ZMIENNE=$2; shift 2 ;;
+        --kolejnosc-uefi) BOOTINDEX=; shift ;;
         --vga) VGA=$2; shift 2 ;;
         --maszyna) MASZYNA=$2; shift 2 ;;
         --qemu) DODATKI=$2; shift 2 ;;
@@ -94,7 +97,7 @@ if [ -n "$DYSK_UEFI" ]; then
     # An installed K1: UEFI firmware boots the SATA disk (AHCI of q35, like the X230's disk).
     set -- -machine "q35$MASZYNA" $AKCEL -m $P512 -smp 2 -nodefaults -no-reboot $FW \
         -vga "${VGA:-virtio}" -display none -nic none -serial "file:$LOG" -monitor "unix:$MONITOR,server,nowait" \
-        -drive if=none,id=dysk,file="$DYSK_UEFI",format=raw -device ide-hd,bus=ide.0,drive=dysk,bootindex=1
+        -drive if=none,id=dysk,file="$DYSK_UEFI",format=raw -device ide-hd,bus=ide.0,drive=dysk$BOOTINDEX
 elif [ -n "$PENDRIVE" ]; then
     # Like the ThinkPad: UEFI firmware boots the stick (usb-storage on xHCI); picture from GOP → simpledrm.
     set -- -machine "q35$MASZYNA" $AKCEL -m $P512 -smp 2 -nodefaults -no-reboot $FW \
