@@ -255,7 +255,7 @@ static void szczegoly(struct k1_obraz *o, const struct k1_motyw *m)
 /* No application chosen — the Sklep has none to show yet (no catalog: no network, or the first check still to come) */
 static void pusto(struct k1_obraz *o, const struct k1_motyw *m)
 {
-    int32_t w = PRAWA_W;
+    int32_t w = apl.szer - PRAWA_X - 24; /* as the reference screenshots (testy/wzorce/sklep-*) */
     k1_tekst(o, K1_CZ_TYTUL, PRAWA_X, 90, "Aplikacje w osobnych maszynach", k1_kolor(m->tekst, 255), w);
     k1_tekst(o, K1_CZ_MALA, PRAWA_X, 124, "Aplikacje pojawią się tutaj, gdy K1 sprawdzi Sklep", k1_kolor(m->tekst2, 255), w);
     k1_tekst(o, K1_CZ_MALA, PRAWA_X, 144, "(potrzebny internet).", k1_kolor(m->tekst2, 255), w);
