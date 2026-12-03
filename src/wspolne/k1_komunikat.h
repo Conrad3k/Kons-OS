@@ -750,8 +750,12 @@ enum k1_komunikat_typ {
                                     * 0..K1_MAPA_CZESCI (only K1_MAPA_GPT has any), c=K1_MAPA_FL_*, d..e=0 */
     K1_KOM_INST_CZESC = 260,       /* obiekt=disk, a=K1_CZ_* kind, b=its start in MiB (rounded down), c=its size in MiB
                                     * (rounded down; 0: under 1 MiB), d=K1_CZ_FL_*, e=the GPT entry 1..255 (0: free space) */
+    /* 0.14.8 step 2 (ADR 0076): the test program → nadzorca (test image only) */
+    K1_KOM_TEST_OKNO = 261,        /* obiekt=0, all 0 → TEST_GNIAZDO + 1 fd: a write window over the NVMe disk of the
+                                    * in-system test (serial "k1test"): LBA 1..2047 and 8192..12287 linear, the rest error
+                                    * (nadzorca inst_okno.c; the device goes when the fd closes) */
 };
-#define K1_KOM_TYP_MAKS K1_KOM_INST_CZESC /* the highest type in use (the checks: test_komunikat) */
+#define K1_KOM_TYP_MAKS K1_KOM_TEST_OKNO /* the highest type in use (the checks: test_komunikat) */
 
 /* What happened to the connection (SIEC_WIFI_ZDARZENIE a). */
 enum k1_wifi_zdarzenie {

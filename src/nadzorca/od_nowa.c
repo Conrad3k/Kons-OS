@@ -8,7 +8,9 @@
  *      the desktop and the Instalator's window go on; from now on no K1-DANE is given to skarbiec again;
  *   4. the install of inst_zapis, tried again every half second until the whole disk opens exclusively (at most 30 s).
  * The running system is in memory (the core, the kernel), so this works also when K1 started from that very disk; the
- * Instalator says then "Wyłącz komputer" and the next start is the new K1. Part of nadzorca (see main.c). */
+ * Instalator says then "Wyłącz komputer" and the next start is the new K1. 0.14.8 step 2 (ADR 0076): the same for K1
+ * anew in its place beside another system and for "Usuń K1 z tego dysku" (inst_okno.c) — the job's mode is kept.
+ * Part of nadzorca (see main.c). */
 #include "nadzorca.h"
 
 #define CZEKAJ_S 30.0
@@ -18,6 +20,7 @@ static struct {
     int czeka;      /* a job waits for the disk */
     int zwolnione;  /* skarbiec closed the partition */
     int okno, nr;   /* the window and the disk of INST_START */
+    int tryb, mib, domyslnie; /* its mode (INSTALUJ, OBOK, USUN) and, beside another system, its b and c */
     double do_kiedy, nastepny;
 } on;
 static int bez_danych; /* from step 3 on: no K1-DANE for skarbiec (otworz_partycje_danych) */
@@ -38,12 +41,13 @@ static void strefy_koniec_wszystkie(void)
     }
 }
 
-int od_nowa_start(int okno, int nr)
+int od_nowa_start(int okno, int nr, int tryb, int mib, int domyslnie)
 {
     struct k1_komunikat k = k1_komunikat_nowy(K1_KOM_SKARB_ZWOLNIJ, 0, 0, 0, 0, 0, 0);
     if (on.czeka)
         return K1_INST_BLAD_TRWA;
     on.czeka = 1, on.zwolnione = 0, on.okno = okno, on.nr = nr;
+    on.tryb = tryb, on.mib = mib, on.domyslnie = domyslnie;
     on.do_kiedy = k1_teraz() + CZEKAJ_S, on.nastepny = 0;
     bez_danych = 1;
     k1_log(TAG, "instalator: instalacja od nowa na dysku z danymi (%s) — zamykam sesje i dane", skarb_dane);
@@ -69,14 +73,15 @@ void od_nowa_krok(double t)
     int r;
     if (!on.czeka || !on.zwolnione || t < on.nastepny)
         return;
-    r = inst_zapis(on.okno, on.nr, K1_INST_INSTALUJ);
+    r = on.tryb == K1_INST_INSTALUJ ? inst_zapis(on.okno, on.nr, K1_INST_INSTALUJ)
+                                    : inst_okno(on.okno, on.nr, on.tryb, on.mib, on.domyslnie);
     if (r == K1_INST_BLAD_ZAJETY && t < on.do_kiedy) {
         on.nastepny = t + CO_S; /* a VMM or a dm-verity device still lets go of it */
         return;
     }
     on.czeka = 0;
     if (r != 0) {
-        inst_odmowa(on.okno, K1_INST_INSTALUJ, r);
+        inst_odmowa(on.okno, on.tryb, r);
         k1_log(TAG, "instalator: instalacja od nowa nieudana (%d)", r);
     }
 }

@@ -117,12 +117,12 @@ int inst_okno(int okno, int nr, int tryb, int mib, int domyslnie)
     t = &teraz.d[i];
     if (tryb == K1_INST_OBOK && !teraz.zrodlo[0])
         return K1_INST_BLAD_ZRODLO;
-    if (t->dane[0] && skarb_dane[0] && strcmp(t->dane, skarb_dane) == 0)
-        return K1_INST_BLAD_ZAJETY; /* K1 runs from this disk: its data are open */
     if (mapa == NULL || nr > mapa->n)
         return K1_INST_BLAD_TABLICA;
     if ((r = okno_zadania(t, &mapa->d[nr - 1], tryb, mib, &o)) != 0)
         return r;
+    if (t->dane[0] && skarb_dane[0] && strcmp(t->dane, skarb_dane) == 0) /* skarbiec has its K1-DANE: closed first */
+        return od_nowa_start(okno, nr, tryb, mib, domyslnie);
     memset(&okno_zap, 0, sizeof okno_zap);
     okno_zap.guid_jest = tryb == K1_INST_USUN && t->efi[0] && efi_wpis_guid(t->efi, okno_zap.guid) == 0;
     if (utworz(t->nazwa, t->bajty / 512, &o, wezel, sizeof wezel) != 0) {
@@ -165,4 +165,42 @@ int inst_okno_koniec(int udane)
     else if (udane && okno_zap.tryb == K1_INST_USUN)
         efi_wpis_usun(okno_zap.dysk, okno_zap.guid_jest ? okno_zap.guid : NULL);
     return wpis;
+}
+
+/* The disk whose serial is "k1test" (the in-system test's NVMe, test-m1.sh): its name into `out`. 0 or -1. */
+static int dysk_testu(char out[32])
+{
+    char p[96], b[32];
+    struct dirent *de;
+    DIR *d = opendir(SYS "/block");
+    int jest = 0;
+    while (d != NULL && !jest && (de = readdir(d)) != NULL) {
+        snprintf(p, sizeof p, SYS "/block/%.40s/serial", de->d_name);
+        if ((jest = de->d_name[0] != '.' && strlen(de->d_name) < 32 && k1_czytaj_plik(AT_FDCWD, p, b, sizeof b) > 0 &&
+                    strncmp(b, "k1test", 6) == 0))
+            snprintf(out, 32, "%s", de->d_name);
+    }
+    if (d != NULL)
+        closedir(d);
+    return jest ? 0 : -1;
+}
+
+int inst_okno_test(void)
+{
+    struct k1_okno o = { 512, 0, 2, { { 1, 2047 }, { 8192, 4096 }, { 0, 0 } } };
+    char dysk[32], sciezka[96], wezel[64];
+    int fd = -1, d;
+    if (okno_zap.jest || instalator()->pid > 0 || dysk_testu(dysk) != 0)
+        return -1;
+    snprintf(sciezka, sizeof sciezka, DEV "/%s", dysk);
+    if ((d = open(sciezka, O_RDONLY | O_CLOEXEC | O_NOFOLLOW)) < 0)
+        return -1;
+    o.sektory = (uint64_t)lseek(d, 0, SEEK_END) / 512;
+    close(d);
+    if (o.sektory < 12288 || utworz(dysk, o.sektory, &o, wezel, sizeof wezel) != 0)
+        return -1;
+    fd = open(wezel, O_RDWR | O_CLOEXEC | O_NOFOLLOW);
+    k1_dm_usun(DEV, NAZWA_OKNA, 1); /* away once the test closes it */
+    k1_log(TAG, "test: okno zapisu nad %s (części 2)%s", dysk, fd < 0 ? " — nie otwarte" : "");
+    return fd;
 }

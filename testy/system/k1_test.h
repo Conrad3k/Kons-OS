@@ -150,6 +150,7 @@ int znak_dysku(const char *serial); /* a disk with this serial number: a test's 
 int tryb_opisu(void);           /* test-m4: the description for the script (t_opis_scenariusz) */
 int t_opis_scenariusz(void);
 void t_tpm(void);              /* 0.13.0 step 2 (ADR 0057): the TPM (t_tpm.c) */
+void t_okno(void);             /* 0.14.8 step 2 (ADR 0076): the write window refuses writes outside it (t_okno.c) */
 int t_tpm_scenariusz(int generacja);     /* …the scenario of scripts/test-tpm.sh */
 
 #endif

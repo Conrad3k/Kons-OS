@@ -60,6 +60,7 @@ int main(int argc, char **argv)
     t_inventory();
     t_screen_input();
     t_sprzet();
+    t_okno();
     t_bateria();
     t_kvm();
     t_klatki();

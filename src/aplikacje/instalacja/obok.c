@@ -71,8 +71,8 @@ int miejsce_dysku(int i, int32_t *od, int32_t *mib)
 {
     const struct dysk *d = &dyski[i];
     int j, a, b, k1 = 0, w = -1;
-    if (i < 0 || i >= n_dyskow || !mapa_czysta(i) || d->zajety)
-        return MIEJSCE_CALY; /* K1 running from it: only anew, the whole disk (nadzorca: od_nowa.c) */
+    if (i < 0 || i >= n_dyskow || !mapa_czysta(i))
+        return MIEJSCE_CALY;
     for (j = 0; j < d->n_czesci; j++) {
         const struct czesc *c = &d->czesci[j];
         k1 += k1_czesc(c);

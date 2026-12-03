@@ -210,8 +210,8 @@ static void do_potwierdzenia(void)
     pole_dl = 0;
     stan = S_POTWIERDZ;
     przyciski(b); /* the tests click by this line */
-    k1_log(TAG, "potwierdzenie: dysk %d, cel %d; usuń i zainstaluj %d,%d, anuluj %d,%d", wybrany + 1, cel, b[1].x + b[1].w / 2,
-           b[1].y + PRZ_H / 2, b[0].x + b[0].w / 2, b[0].y + PRZ_H / 2);
+    k1_log(TAG, "potwierdzenie: dysk %d; usuń i zainstaluj %d,%d, anuluj %d,%d (cel %d)", wybrany + 1, b[1].x + b[1].w / 2,
+           b[1].y + PRZ_H / 2, b[0].x + b[0].w / 2, b[0].y + PRZ_H / 2, cel);
 }
 
 /* "Gdzie zainstalować K1?" (0.14.8 step 2): the places for the chosen disk; the first one that may be taken highlighted. */

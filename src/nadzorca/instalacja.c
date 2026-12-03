@@ -165,7 +165,7 @@ int inst_zapis(int okno, int nr, int tryb)
     if (tryb == K1_INST_AKTUALIZUJ && !(teraz_l.d[i].efi[0] && teraz_l.d[i].dane[0]))
         return K1_INST_BLAD_ARG;
     if (tryb == K1_INST_INSTALUJ && teraz_l.d[i].dane[0] && skarb_dane[0] && strcmp(teraz_l.d[i].dane, skarb_dane) == 0)
-        return od_nowa_start(okno, nr); /* 0.10.10 step 1: its data first closed (od_nowa.c) */
+        return od_nowa_start(okno, nr, K1_INST_INSTALUJ, 0, 0); /* 0.10.10 step 1: its data first closed (od_nowa.c) */
     snprintf(cel, sizeof cel, "%s", tryb == K1_INST_INSTALUJ ? d->nazwa : teraz_l.d[i].efi);
     snprintf(inst_cel, sizeof inst_cel, "%s", cel);
     fds[1] = otworz_urzadzenie(teraz_l.zrodlo, O_RDONLY);

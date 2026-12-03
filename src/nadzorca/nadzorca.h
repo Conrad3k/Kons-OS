@@ -191,6 +191,7 @@ int inst_dysk_teraz(int okno, int nr, struct k1_dyski *teraz); /* disk nr of its
 /* inst_okno.c (0.14.8 step 2, ADR 0076): K1 beside another system / away from its disk through the write window */
 int inst_okno(int okno, int nr, int tryb, int mib, int domyslnie); /* 0, or K1_INST_BLAD_* */
 int inst_okno_koniec(int udane); /* the job ended: the window away, the boot entry — K1_WPIS_* for INST_WYNIK d */
+int inst_okno_test(void);        /* test image only: a window over the in-system test's NVMe disk — its fd, or -1 */
 int inst_uruchom(const int *fds, int n, int tryb, int zad, int sektor, int c); /* the writing program for one job */
 /* The jobs of the writing program that no window's disk list starts (inst_uruchom `zad`; a window's job: its number) */
 #define ZADANIE_SIEC (-2)   /* 0.10.5 step 2b: an update through the network (aktualizacja.c) */
@@ -205,7 +206,7 @@ const struct k1_mapa *inst_mapa_ostatnia(void);        /* the last map checked (
 int inst_mapa_komunikaty(const struct k1_mapa *m, int i, struct k1_komunikat *k, int maks); /* INST_MAPA, INST_CZESC */
 void inst_odmowa(int okno, int tryb, int r);        /* a refused job: its result to the window */
 /* od_nowa.c (0.10.10 step 1): the Instalator installs anew on the disk of the data in use */
-int od_nowa_start(int okno, int nr);
+int od_nowa_start(int okno, int nr, int tryb, int mib, int domyslnie);
 void od_nowa_zwolnione(void); /* skarbiec's SKARB_ZWOLNIONO */
 void od_nowa_krok(double t);  /* from the main loop */
 int od_nowa_bez_danych(void); /* 1: no K1-DANE for skarbiec any more */
