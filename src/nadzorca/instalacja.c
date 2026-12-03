@@ -133,6 +133,19 @@ int otworz_urzadzenie(const char *nazwa, int flagi)
 static char inst_cel[32]; /* the disk of the last install: its boot entry once the writing program ends (0.14.8) */
 static int wpis_czeka;
 
+int inst_dysk_teraz(int okno, int nr, struct k1_dyski *teraz)
+{
+    const struct k1_dysk *d;
+    int i;
+    if (nr < 1 || nr > listy[okno].n || k1_dyski_skanuj(SYS, teraz) != 0)
+        return K1_INST_BLAD_ARG;
+    d = &listy[okno].d[nr - 1];
+    for (i = 0; i < teraz->n; i++)
+        if (strcmp(teraz->d[i].nazwa, d->nazwa) == 0 && teraz->d[i].bajty == d->bajty)
+            return i;
+    return K1_INST_BLAD_ARG;
+}
+
 /* Starts the writing program for disk `nr` (1-based, from the list window `okno` saw). The disk must
  * still be there with the same size; install opens the whole disk exclusively (fails while anything
  * on it is open — the data partition of the running system too), update only its K1-EFI. */
@@ -144,16 +157,9 @@ int inst_zapis(int okno, int nr, int tryb)
     int fds[3], i, r;
     if (instalator()->pid > 0)
         return K1_INST_BLAD_TRWA; /* the other window's job (or this one's) still runs */
-    if (nr < 1 || nr > listy[okno].n)
-        return K1_INST_BLAD_ARG;
+    if ((i = inst_dysk_teraz(okno, nr, &teraz_l)) < 0)
+        return i;
     d = &listy[okno].d[nr - 1];
-    if (k1_dyski_skanuj(SYS, &teraz_l) != 0)
-        return K1_INST_BLAD_ARG;
-    for (i = 0; i < teraz_l.n; i++)
-        if (strcmp(teraz_l.d[i].nazwa, d->nazwa) == 0 && teraz_l.d[i].bajty == d->bajty)
-            break;
-    if (i == teraz_l.n)
-        return K1_INST_BLAD_ARG;
     if (!teraz_l.zrodlo[0])
         return K1_INST_BLAD_ZRODLO;
     if (tryb == K1_INST_AKTUALIZUJ && !(teraz_l.d[i].efi[0] && teraz_l.d[i].dane[0]))
@@ -286,6 +292,10 @@ static void obsluz_okno(int okno)
             int r = raport_zapisz(okno);
             if (r != 0)
                 inst_odmowa(okno, k.a, r);
+        } else if (k.typ == K1_KOM_INST_START && (k.a == K1_INST_OBOK || k.a == K1_INST_USUN)) { /* 0.14.8 step 2 */
+            int r = inst_okno(okno, (int)k.obiekt, k.a, k.b, k.c);
+            if (r != 0)
+                inst_odmowa(okno, k.a, r);
         } else if (k.typ == K1_KOM_INST_START) {
             int r = inst_zapis(okno, (int)k.obiekt, k.a);
             if (r != 0)
@@ -361,8 +371,8 @@ void obsluz_zapis(void)
             inst_wynik_wyslany = 1;
             if (zadanie >= 0) /* a report written is no job that may ask for a restart */
                 sukces[zadanie] = k.a == 0 && inst_tryb != K1_INST_RAPORT;
-            if (k.a == 0 && inst_tryb == K1_INST_INSTALUJ) /* 0.14.8 step 1: the result after the boot entry */
-                wpis_czeka = 1;
+            if (k.a == 0 && (inst_tryb == K1_INST_INSTALUJ || inst_tryb == K1_INST_OBOK || inst_tryb == K1_INST_USUN))
+                wpis_czeka = 1; /* 0.14.8 step 1: the result after the boot entry (step 2: beside another system, away) */
             else
                 wyslij(zadanie, k1_komunikat_nowy(K1_KOM_INST_WYNIK, 0, k.a, inst_tryb, k.b, 0, 0));
             k1_log(TAG, "instalator: %s", k.a != 0                   ? "błąd"
@@ -379,9 +389,14 @@ void inst_koniec(void)
     if (inst_ster >= 0)
         close(inst_ster);
     inst_ster = -1;
-    if (wpis_czeka) { /* 0.14.8 step 1: the disk is free now — the kernel reads its table, then the boot entry */
+    if (inst_tryb == K1_INST_OBOK || inst_tryb == K1_INST_USUN) { /* 0.14.8 step 2: the write window away first */
+        int wpis = inst_okno_koniec(wpis_czeka);
+        if (wpis_czeka)
+            wyslij(zadanie, k1_komunikat_nowy(K1_KOM_INST_WYNIK, 0, 0, inst_tryb, 0, wpis, 0));
         wpis_czeka = 0;
-        wyslij(zadanie, k1_komunikat_nowy(K1_KOM_INST_WYNIK, 0, 0, K1_INST_INSTALUJ, 0, efi_wpis_po_instalacji(inst_cel), 0));
+    } else if (wpis_czeka) { /* 0.14.8 step 1: the disk is free now — the kernel reads its table, then the boot entry */
+        wpis_czeka = 0;
+        wyslij(zadanie, k1_komunikat_nowy(K1_KOM_INST_WYNIK, 0, 0, K1_INST_INSTALUJ, 0, efi_wpis_po_instalacji(inst_cel, 1), 0));
     }
     if (!inst_wynik_wyslany && zadanie == ZADANIE_SIEC) {
         struct k1_komunikat k = k1_komunikat_nowy(K1_KOM_INST_GOTOWE, 0, K1_INST_BLAD_PRZERWANE, 0, 0, 0, 0);

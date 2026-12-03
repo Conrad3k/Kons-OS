@@ -155,6 +155,13 @@ static void kolejnosc(const char *katalog)
     EXPECT(k1_efi_kolejnosc(pelna, 3, 3, 8, 1) == 3 && rowne(pelna, 3, (const uint16_t[]){ 8, 7, 9 }, 3));
     EXPECT(k1_efi_kolejnosc(pelna, 3, 3, 9, 0) == 3);
     EXPECT(k1_efi_kolejnosc(k, 9, 8, 1, 1) == -1 && k1_efi_kolejnosc(k, -1, 8, 1, 0) == -1);
+    /* 0.14.8 step 2: K1 taken away — every copy of its entry out, the rest in its order */
+    {
+        uint16_t z[6] = { 3, 1, 0, 3, 2, 5 };
+        n = k1_efi_kolejnosc_bez(z, 6, 3);
+        EXPECT(rowne(z, n, (const uint16_t[]){ 1, 0, 2, 5 }, 4));
+    }
+    EXPECT(k1_efi_kolejnosc_bez(k, n, 7) == 4 && k1_efi_kolejnosc_bez(k, 0, 1) == 0 && k1_efi_kolejnosc_bez(k, -1, 1) == -1);
     /* the order efibootmgr shows: K1 first, then the stranger */
     k1_z16(b, 3), k1_z16(b + 2, 0);
     zapisz(katalog, "BootOrder", b, 4);

@@ -187,6 +187,10 @@ void inst_koniec(void); /* the writing program ended */
 void otworz_aktualizacje(void); /* Ustawienia on Aktualizacje (Instalator's link, gui's window) */
 int inst_efi_k1(char *efi, size_t n, int *pendrive); /* the K1-EFI K1 runs from (0.10.5 step 2b) */
 int inst_zapis(int okno, int nr, int tryb);         /* the writing program for disk nr of the window's list */
+int inst_dysk_teraz(int okno, int nr, struct k1_dyski *teraz); /* disk nr of its list still there: its index, or < 0 */
+/* inst_okno.c (0.14.8 step 2, ADR 0076): K1 beside another system / away from its disk through the write window */
+int inst_okno(int okno, int nr, int tryb, int mib, int domyslnie); /* 0, or K1_INST_BLAD_* */
+int inst_okno_koniec(int udane); /* the job ended: the window away, the boot entry — K1_WPIS_* for INST_WYNIK d */
 int inst_uruchom(const int *fds, int n, int tryb, int zad, int sektor, int c); /* the writing program for one job */
 /* The jobs of the writing program that no window's disk list starts (inst_uruchom `zad`; a window's job: its number) */
 #define ZADANIE_SIEC (-2)   /* 0.10.5 step 2b: an update through the network (aktualizacja.c) */
@@ -545,7 +549,10 @@ void efi_odmontuj(void);
 ssize_t efi_czytaj(const char *nazwa, uint8_t *buf, size_t maks);
 int efi_zapisz(const char *nazwa, const uint8_t *dane, size_t n);
 /* efi_wpis.c — the UEFI boot entry "Kons K1" (0.14.8 step 1, ADR 0072) */
-int efi_wpis_po_instalacji(const char *dysk); /* K1_WPIS_ZAPISANY or K1_WPIS_BRAK */
+int efi_wpis_po_instalacji(const char *dysk, int na_poczatek); /* K1_WPIS_ZAPISANY or K1_WPIS_BRAK; first or at the end */
+int efi_wpis_guid(const char *efi, uint8_t guid[16]);         /* the GUID of K1-EFI partition `efi` (sysfs): 0 or -1 */
+int efi_wpis_usun(const char *dysk, const uint8_t guid[16]); /* 0.14.8 step 2: K1 away — its entries away; how many */
+int efi_dysk_startu(char dysk[32]); /* the disk of the partition this start came from (BootCurrent → its HD node): 0, -1 */
 void efi_wpis_przy_starcie(void);
 
 /* zasoby.c */

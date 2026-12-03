@@ -52,14 +52,19 @@ static int inst_c(const struct k1_komunikat *k)
 {
     return k->a == K1_INST_RAPORT ? w(k->c, 1, K1_RAPORT_BAJTY)
            : k->a == K1_INST_MAPA ? w(k->c, 1, K1_INST_DYSKI_MAKS)
+           : k->a == K1_INST_OBOK ? k->c >= 1 /* 0.14.8 step 2: where the free space begins, MiB (never at 0) */
                                   : k->a == K1_INST_SIEC_ZAINSTALUJ ? w(k->c, 0, K1_INST_SIEC_TEST | K1_INST_SIEC_TERAZ)
                                                                     : w(k->c, 0, k->a >= K1_INST_SIEC_STAN);
 }
 
-/* INST_START: a disk from the list; 0.13.0 step 4: the report — no disk. */
+/* INST_START: a disk from the list; 0.13.0 step 4: the report — no disk; 0.14.8 step 2: OBOK — where (MiB) and the
+ * switch of D1, USUN. */
 static int inst_start(const struct k1_komunikat *k)
 {
-    return zera(k, 1) && ((k->obiekt >= 1 && k->obiekt <= K1_INST_DYSKI_MAKS && w(k->a, K1_INST_INSTALUJ, K1_INST_AKTUALIZUJ)) ||
+    int dysk = k->obiekt >= 1 && k->obiekt <= K1_INST_DYSKI_MAKS;
+    if (dysk && k->a == K1_INST_OBOK)
+        return k->b >= 1 && w(k->c, 0, 1) && k->d == 0 && k->e == 0;
+    return zera(k, 1) && ((dysk && (w(k->a, K1_INST_INSTALUJ, K1_INST_AKTUALIZUJ) || k->a == K1_INST_USUN)) ||
                           (k->obiekt == 0 && k->a == K1_INST_RAPORT));
 }
 
@@ -67,9 +72,10 @@ static int inst_start(const struct k1_komunikat *k)
 static int inst_wynik(const struct k1_komunikat *k)
 {
     return k->obiekt == 0 && w(k->a, K1_INST_BLAD_MIN, 0) &&
-           (w(k->b, K1_INST_INSTALUJ, K1_INST_AKTUALIZUJ) || k->b == K1_INST_RAPORT) &&
+           (w(k->b, K1_INST_INSTALUJ, K1_INST_AKTUALIZUJ) || k->b == K1_INST_RAPORT || w(k->b, K1_INST_OBOK, K1_INST_USUN)) &&
            w(k->c, 0, k->b == K1_INST_RAPORT ? 9 : 1) && (k->a == 0 || k->c == 0) &&
-           (k->a == 0 && k->b == K1_INST_INSTALUJ ? w(k->d, K1_WPIS_NIC, K1_WPIS_BRAK) : k->d == 0) && k->e == 0;
+           (k->a == 0 && (k->b == K1_INST_INSTALUJ || k->b == K1_INST_OBOK) ? w(k->d, K1_WPIS_NIC, K1_WPIS_BRAK) : k->d == 0) &&
+           k->e == 0;
 }
 
 /* What the window learns about one disk of its list: INST_DYSK, INST_AB (0.7.0) and the map — INST_MAPA, INST_CZESC

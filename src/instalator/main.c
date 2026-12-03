@@ -18,6 +18,8 @@
  * 0.10.5 step 2 (ADR 0046): the modes for updates through the network (the announcement and the package from the
  * download zone, the waiting room, "Zainstaluj", "Wróć do poprzedniej wersji") — siec.c, siec_instaluj.c.
  * 0.14.8 step 1 (ADR 0072): the mode MAPA — the partition tables of the disks, which nadzorca opens read only (mapa.c).
+ * 0.14.8 step 2 (ADR 0076): the modes OBOK (K1 into the free space beside another system, or anew into K1's own place on
+ * such a disk) and USUN (K1 taken away from it) — fd 5 is then the write window, not the disk (obok.c).
  * Sandbox: UID 105, seccomp = base + pread64, pwrite64, fdatasync, getrandom; Landlock without paths;
  * the only devices it has are the two above. */
 #include <errno.h>
@@ -42,6 +44,7 @@
 #include "k1_uklad.h"
 #include "k1_uslugi.h"
 #include "mapa.h"
+#include "obok.h"
 #include "monocypher.h"
 #include "siec.h"
 #include "start.h"
@@ -52,6 +55,19 @@
 
 static uint8_t bufor[KAWALEK], bufor2[KAWALEK];
 static int ostatni_procent = -1;
+const struct k1_okno *okno_zapisu; /* 0.14.8 step 2 (ADR 0076): beside another system — every write checked (obok.c) */
+
+/* Every write of the target goes through here: with a write window (OBOK, USUN), only inside it — the second layer
+ * under the kernel's (nadzorca gives a device-mapper device that errors outside the window). */
+int pisz_cel(const void *b, size_t n, uint64_t off)
+{
+    if (okno_zapisu != NULL && !k1_okno_pozwala(okno_zapisu, off, n)) {
+        k1_log(TAG, "odmowa: zapis poza oknem zapisu (%llu MiB, %zu B)", (unsigned long long)(off >> 20), n);
+        errno = EPERM;
+        return -1;
+    }
+    return k1_pisz_calosc(FD_CEL, b, n, off);
+}
 
 void etap(int procent, int nr)
 {
@@ -103,7 +119,7 @@ static int kopiuj(uint64_t zr_off, uint64_t n, uint64_t cel_off, int od, int sro
                    strerror(errno));
             return K1_INST_BLAD_ZAPIS;
         }
-        if (k1_pisz_calosc(FD_CEL, bufor, ile, cel_off + off) != 0) {
+        if (pisz_cel(bufor, ile, cel_off + off) != 0) {
             k1_log(TAG, "zapis na dysk nieudany (%llu MiB): %s", (unsigned long long)(off >> 20), strerror(errno));
             return K1_INST_BLAD_ZAPIS;
         }
@@ -124,12 +140,12 @@ static int kopiuj(uint64_t zr_off, uint64_t n, uint64_t cel_off, int od, int sro
     return 0;
 }
 
-static int zeruj(uint64_t off, uint64_t n)
+int zeruj(uint64_t off, uint64_t n)
 {
     uint64_t i;
     memset(bufor, 0, sizeof bufor);
     for (i = 0; i < n; i += KAWALEK)
-        if (k1_pisz_calosc(FD_CEL, bufor, n - i < KAWALEK ? (size_t)(n - i) : KAWALEK, off + i) != 0)
+        if (pisz_cel(bufor, n - i < KAWALEK ? (size_t)(n - i) : KAWALEK, off + i) != 0)
             return -1;
     return 0;
 }
@@ -137,7 +153,7 @@ static int zeruj(uint64_t off, uint64_t n)
 /* The stick's K1-EFI to byte `cel_off` of the target: everything but slot B (an empty place there; not checked by
  * any manifest), read back and compared; grubenv new (slot A); slot B's manifests zeroed (no old system is named
  * there); the boot files on the target checked against their manifest. Progress od..do_ %. */
-static int zapisz_efi(const struct k1_uklad *zr, uint64_t cel_off, int od, int do_)
+int zapisz_efi(const struct k1_uklad *zr, uint64_t cel_off, int od, int do_)
 {
     static uint8_t env[K1_GRUBENV_BAJTY], zera[2 * K1_MANIFEST_BAJTY];
     struct k1_grubenv g = { .slot = 'a' };
@@ -149,8 +165,8 @@ static int zapisz_efi(const struct k1_uklad *zr, uint64_t cel_off, int od, int d
     if (r != 0)
         return r;
     k1_grubenv_zbuduj(&g, env);
-    if (k1_pisz_calosc(FD_CEL, env, sizeof env, cel_off + zr->grubenv_off) != 0 ||
-        k1_pisz_calosc(FD_CEL, zera, sizeof zera, cel_off + b + k1_slot_man_off(zr->slot_bajty)) != 0 || fdatasync(FD_CEL) != 0) {
+    if (pisz_cel(env, sizeof env, cel_off + zr->grubenv_off) != 0 ||
+        pisz_cel(zera, sizeof zera, cel_off + b + k1_slot_man_off(zr->slot_bajty)) != 0 || fdatasync(FD_CEL) != 0) {
         k1_log(TAG, "zapis grubenv nieudany: %s", strerror(errno));
         return K1_INST_BLAD_ZAPIS;
     }
@@ -199,10 +215,10 @@ static int instaluj(int sektor, const struct k1_uklad *zr)
     /* 4. the partition table, last */
     etap(96, K1_INST_ETAP_PARTYCJE);
     k1_gpt_zbuduj(&u, losowe, mbr, glowny, zapasowy, wpisy);
-    if (k1_pisz_calosc(FD_CEL, wpisy, sizeof wpisy, (u.sektory - 1 - u.wpisy_sektory) * u.sektor) != 0 ||
-        k1_pisz_calosc(FD_CEL, zapasowy, u.sektor, (u.sektory - 1) * u.sektor) != 0 ||
-        k1_pisz_calosc(FD_CEL, wpisy, sizeof wpisy, 2ull * u.sektor) != 0 || k1_pisz_calosc(FD_CEL, glowny, u.sektor, u.sektor) != 0 ||
-        k1_pisz_calosc(FD_CEL, mbr, u.sektor, 0) != 0 || fdatasync(FD_CEL) != 0) {
+    if (pisz_cel(wpisy, sizeof wpisy, (u.sektory - 1 - u.wpisy_sektory) * u.sektor) != 0 ||
+        pisz_cel(zapasowy, u.sektor, (u.sektory - 1) * u.sektor) != 0 ||
+        pisz_cel(wpisy, sizeof wpisy, 2ull * u.sektor) != 0 || pisz_cel(glowny, u.sektor, u.sektor) != 0 ||
+        pisz_cel(mbr, u.sektor, 0) != 0 || fdatasync(FD_CEL) != 0) {
         k1_log(TAG, "zapis tablicy partycji nieudany: %s", strerror(errno));
         return K1_INST_BLAD_ZAPIS;
     }
@@ -292,7 +308,7 @@ static int aktualizuj_slot(const struct k1_uklad *zr, const struct k1_manifest *
     if (nowe.slot != 'b')
         nowe.slot = 'a';
     k1_grubenv_zbuduj(&nowe, env);
-    if (k1_pisz_calosc(FD_CEL, env, sizeof env, dysk->grubenv_off) != 0 || fdatasync(FD_CEL) != 0 ||
+    if (pisz_cel(env, sizeof env, dysk->grubenv_off) != 0 || fdatasync(FD_CEL) != 0 ||
         k1_czytaj_calosc(FD_CEL, env2, sizeof env2, dysk->grubenv_off) != 0 || memcmp(env, env2, sizeof env) != 0) {
         k1_log(TAG, "zapis grubenv nieudany: %s", strerror(errno));
         return K1_INST_BLAD_ZAPIS;
@@ -325,6 +341,8 @@ int main(void)
     }
     if (tryb == K1_INST_MAPA) /* 0.14.8 step 1 (ADR 0072): the map of the disks, read only — mapa.c */
         koniec(mapa_zadanie(test));
+    if (tryb == K1_INST_USUN) /* 0.14.8 step 2 (ADR 0076): K1 away from a disk shared with another system — obok.c */
+        koniec(obok_usun(sektor));
     if (tryb >= K1_INST_SIEC_STAN) { /* 0.10.5 step 2 (ADR 0046): updates through the network — siec.c */
         r = siec_zadanie(tryb, test, &nowy_slot);
         koniec(r);
@@ -343,6 +361,8 @@ int main(void)
                                                              : "bez podpisu (wersja deweloperska)"));
     if (tryb == K1_INST_INSTALUJ)
         koniec(instaluj(sektor, &zr.uklad));
+    if (tryb == K1_INST_OBOK) /* 0.14.8 step 2: beside another system, `test` = where its free space begins (MiB) */
+        koniec(obok_instaluj(sektor, (uint64_t)test, &zr.uklad));
     if (k1_efi_czytaj(FD_CEL, rozmiar(FD_CEL), &dysk) != 0)
         memset(&dysk, 0, sizeof dysk);
     stara = k1_efi_dziala(&dysk);

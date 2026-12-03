@@ -6,20 +6,14 @@
 #include "gpt.h"
 #include "k1_bajty.h"
 
-#define WPISY_MAKS_BAJTY (256u * 1024u) /* one copy of the entries: 2048 of 128 B at most */
 #define CZESCI_MAKS 255                 /* used entries K1 can number (k1_mapa_czesc.nr) */
-
-struct naglowek {
-    uint64_t moj, drugi, pierwszy, ostatni, wpisy_lba;
-    uint32_t n, rozmiar, crc_wpisow;
-};
 
 struct czesc {
     uint64_t od, do_;
     uint8_t nr, rodzaj, flagi;
 };
 
-static uint8_t sektor_buf[4096], wpisy[WPISY_MAKS_BAJTY];
+static uint8_t sektor_buf[4096], wpisy[K1_GPT_WPISY_MAKS_BAJTY];
 static struct czesc czesci[CZESCI_MAKS];
 
 static int czytaj(const struct k1_gpt_we *we, uint64_t bajt, void *buf, uint32_t n)
@@ -27,46 +21,55 @@ static int czytaj(const struct k1_gpt_we *we, uint64_t bajt, void *buf, uint32_t
     return we->czytaj(we->ctx, bajt, buf, n);
 }
 
-/* The header at LBA `lba`: 1 a good one (*h), 0 none or bad, -1 an I/O error. *podpis: the signature is there. */
-static int naglowek(const struct k1_gpt_we *we, const struct k1_mapa_dysk *d, uint64_t lba, struct naglowek *h, int *podpis)
+int k1_gpt_nagl_sprawdz(uint8_t *b, uint32_t sektor, uint64_t sektory, uint64_t lba, struct k1_gpt_nagl *h)
 {
     uint32_t hs, crc;
     uint64_t wpisy_sektory;
-    *podpis = 0;
-    if (lba >= d->sektory || czytaj(we, lba * d->sektor, sektor_buf, d->sektor) != 0)
-        return lba >= d->sektory ? 0 : -1;
-    if (memcmp(sektor_buf, "EFI PART", 8) != 0)
+    if (memcmp(b, "EFI PART", 8) != 0)
         return 0;
-    *podpis = 1;
-    hs = k1_c32(sektor_buf + 12);
-    if (k1_c32(sektor_buf + 8) != 0x00010000u || hs < 92 || hs > d->sektor)
+    hs = k1_c32(b + 12);
+    if (k1_c32(b + 8) != 0x00010000u || hs < 92 || hs > sektor)
         return 0;
-    crc = k1_c32(sektor_buf + 16);
-    memset(sektor_buf + 16, 0, 4);
-    if (k1_crc32(sektor_buf, hs) != crc)
+    crc = k1_c32(b + 16);
+    memset(b + 16, 0, 4);
+    if (k1_crc32(b, hs) != crc) {
+        k1_z32(b + 16, crc);
         return 0;
-    h->moj = k1_c64(sektor_buf + 24);
-    h->drugi = k1_c64(sektor_buf + 32);
-    h->pierwszy = k1_c64(sektor_buf + 40);
-    h->ostatni = k1_c64(sektor_buf + 48);
-    h->wpisy_lba = k1_c64(sektor_buf + 72);
-    h->n = k1_c32(sektor_buf + 80);
-    h->rozmiar = k1_c32(sektor_buf + 84);
-    h->crc_wpisow = k1_c32(sektor_buf + 88);
-    if (h->moj != lba || h->pierwszy < 2 || h->pierwszy > h->ostatni || h->ostatni >= d->sektory || h->n == 0 ||
-        h->rozmiar < 128 || h->rozmiar % 8 != 0 || h->rozmiar > 1024 || (uint64_t)h->n * h->rozmiar > WPISY_MAKS_BAJTY)
+    }
+    k1_z32(b + 16, crc);
+    h->rozmiar_nagl = hs;
+    h->moj = k1_c64(b + 24);
+    h->drugi = k1_c64(b + 32);
+    h->pierwszy = k1_c64(b + 40);
+    h->ostatni = k1_c64(b + 48);
+    h->wpisy_lba = k1_c64(b + 72);
+    h->n = k1_c32(b + 80);
+    h->rozmiar = k1_c32(b + 84);
+    h->crc_wpisow = k1_c32(b + 88);
+    if (h->moj != lba || h->pierwszy < 2 || h->pierwszy > h->ostatni || h->ostatni >= sektory || h->n == 0 ||
+        h->rozmiar < 128 || h->rozmiar % 8 != 0 || h->rozmiar > 1024 || (uint64_t)h->n * h->rozmiar > K1_GPT_WPISY_MAKS_BAJTY)
         return 0;
-    wpisy_sektory = ((uint64_t)h->n * h->rozmiar + d->sektor - 1) / d->sektor;
+    wpisy_sektory = ((uint64_t)h->n * h->rozmiar + sektor - 1) / sektor;
     /* the entries inside the disk, never over the usable range nor over the header itself */
-    if (h->wpisy_lba < 1 || h->wpisy_lba >= d->sektory || wpisy_sektory > d->sektory - h->wpisy_lba ||
+    if (h->wpisy_lba < 1 || h->wpisy_lba >= sektory || wpisy_sektory > sektory - h->wpisy_lba ||
         !(h->wpisy_lba + wpisy_sektory <= h->pierwszy || h->wpisy_lba > h->ostatni) ||
         (lba >= h->wpisy_lba && lba < h->wpisy_lba + wpisy_sektory))
         return 0;
     return 1;
 }
 
+/* The header at LBA `lba`: 1 a good one (*h), 0 none or bad, -1 an I/O error. *podpis: the signature is there. */
+static int naglowek(const struct k1_gpt_we *we, const struct k1_mapa_dysk *d, uint64_t lba, struct k1_gpt_nagl *h, int *podpis)
+{
+    *podpis = 0;
+    if (lba >= d->sektory || czytaj(we, lba * d->sektor, sektor_buf, d->sektor) != 0)
+        return lba >= d->sektory ? 0 : -1;
+    *podpis = memcmp(sektor_buf, "EFI PART", 8) == 0;
+    return k1_gpt_nagl_sprawdz(sektor_buf, d->sektor, d->sektory, lba, h);
+}
+
 /* The entries of header `h` into `wpisy`: 1 their CRC is right, 0 not, -1 an I/O error. */
-static int wpisy_naglowka(const struct k1_gpt_we *we, const struct k1_mapa_dysk *d, const struct naglowek *h)
+static int wpisy_naglowka(const struct k1_gpt_we *we, const struct k1_mapa_dysk *d, const struct k1_gpt_nagl *h)
 {
     uint32_t dl = h->n * h->rozmiar;
     if (czytaj(we, h->wpisy_lba * d->sektor, wpisy, dl) != 0)
@@ -96,7 +99,7 @@ static void windows_czy_dane(const struct k1_gpt_we *we, const struct k1_mapa_dy
 }
 
 /* The used entries into `czesci`, sorted by their start: their number, or -1 the table is not usable. */
-static int zbierz(const struct k1_gpt_we *we, const struct k1_mapa_dysk *d, const struct naglowek *h)
+static int zbierz(const struct k1_gpt_we *we, const struct k1_mapa_dysk *d, const struct k1_gpt_nagl *h)
 {
     static const uint8_t zero[16];
     int n = 0, i, j;
@@ -159,7 +162,7 @@ static void wolne(struct k1_mapa_dysk *d, uint64_t od, uint64_t do_)
         dodaj(d, s, e - s, K1_CZ_WOLNE, 0, 0);
 }
 
-static void segmenty(struct k1_mapa_dysk *d, const struct naglowek *h, int n)
+static void segmenty(struct k1_mapa_dysk *d, const struct k1_gpt_nagl *h, int n)
 {
     uint64_t pos = h->pierwszy;
     int i;
@@ -189,7 +192,7 @@ static int bez_gpt(const struct k1_gpt_we *we, struct k1_mapa_dysk *d, int podpi
 
 int k1_gpt_czytaj(const struct k1_gpt_we *we, struct k1_mapa_dysk *d)
 {
-    struct naglowek g, z, *h;
+    struct k1_gpt_nagl g, z, *h;
     int ok_g, ok_z, pod_g, pod_z, n;
     d->stan = K1_MAPA_NIEZNANA;
     d->flagi = 0;

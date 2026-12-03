@@ -16,6 +16,18 @@ struct k1_gpt_we {
     void *ctx;
 };
 
+/* A GPT header (0.14.8 step 2: also the table K1 changes, gpt_obok.c). */
+#define K1_GPT_WPISY_MAKS_BAJTY (256u * 1024u) /* one copy of the entries: 2048 of 128 B at most */
+struct k1_gpt_nagl {
+    uint64_t moj, drugi, pierwszy, ostatni, wpisy_lba;
+    uint32_t n, rozmiar, crc_wpisow, rozmiar_nagl;
+};
+
+/* The header sector `b` (`sektor` bytes, read from LBA `lba` of a disk of `sektory`) checked: signature, revision, size,
+ * CRC, its own place, the usable range inside the disk, its entries inside the disk and outside the usable range.
+ * 1 good (*h), 0 not. `b` is the same afterwards. */
+int k1_gpt_nagl_sprawdz(uint8_t *b, uint32_t sektor, uint64_t sektory, uint64_t lba, struct k1_gpt_nagl *h);
+
 /* The map of the disk `d` (its sektor and sektory already set): stan, flagi, segments. 0, or -1 when the disk could not
  * be read (d->stan stays K1_MAPA_NIEZNANA). */
 int k1_gpt_czytaj(const struct k1_gpt_we *we, struct k1_mapa_dysk *d);

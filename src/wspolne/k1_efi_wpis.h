@@ -47,5 +47,7 @@ int k1_efi_numer(const char *plik);
  * 0 — left where it is, or added at the end when missing (restored at a start: the owner's order stays). Returns the new
  * count, or -1 when there is no room. */
 int k1_efi_kolejnosc(uint16_t *k, int n, int maks, uint16_t nr, int na_poczatek);
+/* BootOrder `k` (n entries) without entry `nr` (0.14.8 step 2: K1 taken away from a disk). Returns the new count. */
+int k1_efi_kolejnosc_bez(uint16_t *k, int n, uint16_t nr);
 
 #endif

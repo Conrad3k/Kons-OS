@@ -28,6 +28,20 @@ int k1_loop_podlacz(const char *dev, int plik, uint64_t od, uint64_t bajty, int 
 int k1_verity_utworz(const char *dev, const char *nazwa, const char *urz, uint64_t bloki, const char *skrot, char *out,
                      size_t n);
 
+/* 0.14.8 step 2 (ADR 0076): any device-mapper device — the write window of the Instalator (nadzorca inst_okno.c): its
+ * targets in order, each [od, od + dl) in 512-byte sectors of the device, of type `typ` ("linear", "error", "verity")
+ * with `parametry`. Active at once; `tylko_odczyt` 1: read only. Its path into `out`. 0, or -K1_VERITY_* (errno set). */
+struct k1_dm_cel {
+    uint64_t od, dl;
+    const char *typ;
+    char parametry[320];
+};
+int k1_dm_utworz(const char *dev, const char *nazwa, const struct k1_dm_cel *c, int n, int tylko_odczyt, char *out, size_t m);
+
+/* Device `nazwa` away: `odroczone` 1 — when its last user closes it (as k1_verity_usun), 0 — now (EBUSY while it is
+ * open). 0 (also when there was none) or -1. */
+int k1_dm_usun(const char *dev, const char *nazwa, int odroczone);
+
 /* Device `nazwa` goes away when its last user closes it (DM_DEFERRED_REMOVE): at once when nobody holds it. 0 or -1. */
 int k1_verity_usun(const char *dev, const char *nazwa);
 

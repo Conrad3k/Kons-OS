@@ -88,6 +88,27 @@ static void naglowek(uint8_t *n, const struct k1_gpt_uklad *u, const uint8_t *dy
     k1_z32(n + 16, k1_crc32(n, 92));
 }
 
+void k1_gpt_wpis(uint8_t *w, int dane, const uint8_t losowe[16], uint64_t od, uint64_t do_)
+{
+    wpis(w, dane ? TYP_LINUX : TYP_EFI, losowe, od, do_, dane ? "K1-DANE" : "K1-EFI");
+}
+
+int k1_gpt_wpis_k1(const uint8_t *w)
+{
+    static const char *const nazwy[2] = { "K1-EFI", "K1-DANE" };
+    for (int r = 0; r < 2; r++) {
+        size_t k, l = strlen(nazwy[r]);
+        if (memcmp(w, r ? TYP_LINUX : TYP_EFI, 16) != 0)
+            continue;
+        for (k = 0; k <= l; k++) /* with the 0 after the name */
+            if (k1_c16(w + 56 + 2 * k) != (uint16_t)(k < l ? (unsigned char)nazwy[r][k] : 0))
+                break;
+        if (k > l)
+            return r + 1;
+    }
+    return 0;
+}
+
 void k1_gpt_zbuduj(const struct k1_gpt_uklad *u, const uint8_t losowe[48], uint8_t *mbr, uint8_t *glowny,
                    uint8_t *zapasowy, uint8_t *wpisy)
 {

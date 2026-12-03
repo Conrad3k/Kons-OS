@@ -34,6 +34,8 @@ static inline const char *k1_inst_blad_tekst(int blad)
         { K1_INST_BLAD_MIEJSCE, "Na tym dysku nie ma miejsca na pobraną wersję. Zaktualizuj K1 z pendrive'a." },
         { K1_INST_BLAD_UKLAD, "Na dysku jest starszy układ K1 (mniej miejsca na system). Zainstaluj K1 od nowa z pendrive'a "
                               "(Instalator). Dane z tego dysku przepadną." },
+        { K1_INST_BLAD_TABLICA, "Tablica partycji tego dysku zmieniła się albo jest uszkodzona. Nic nie zapisano. "
+                                "Uruchom ponownie komputer z pendrive'a i spróbuj jeszcze raz." },
     };
     unsigned i;
     for (i = 0; i < sizeof bledy / sizeof bledy[0]; i++)
