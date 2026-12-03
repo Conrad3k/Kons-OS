@@ -69,12 +69,17 @@ struct aplikacja_opis {
 extern const struct aplikacja_opis aplikacje[POZYCJE_MAKS + 1];
 int strefa_pozycji(int apl);       /* the zone of a session's window or of a Start-menu line, else 0 */
 int menu_strefy(int apl);          /* 1: `apl` is a zone's Start-menu line (Przeglądarka) */
+int jedno_okno(int apl); /* 1: such a line of a zone without sessions (an application from the Sklep, 2026-12-03): it
+                          * stands for the zone's one window — on the bar, when clicked and closed like an application */
 uint32_t klucz_pozycji(int apl);   /* its key in rozmieszczenie.h (an application, ROZM_STREFA + n), else 0 */
 int pozycja_klucza(uint32_t klucz); /* back: the item of an application's or a Start-menu line's key, else 0 */
 
 const struct k1_motyw *motyw(void);
 /* Background of a floating panel: shadow, rounded body, hairline border (w×h inside the MARG margin). */
 void tlo_panelu(struct k1_obraz *o, float w, float h);
+/* The icon of item `apl` where a sign of K1 of `rozmiar` would be (in `kolor`); an application from the Sklep in colour —
+ * its sign in white on a circle in its zone's colour (k1_ikona_w_kole; the owner, 2026-12-03). */
+void ikona_pozycji(struct k1_obraz *o, int apl, float x, float y, float rozmiar, uint32_t kolor);
 /* The arrangement changed (pin, move, add, remove): save it and redraw the bar and the desktop. */
 void rozm_zmienione(const char *co);
 
@@ -173,12 +178,11 @@ void bateria_okienko_wskaznik(const struct k1_komunikat *m); /* coordinates of t
 #define DOK_PAD 8
 #define DOK_WYS (EL + 2 * DOK_PAD)
 /* the widest bar: every application, pinned or running (the surface; the bar itself is centred in it) — zones with a
- * window only (the download zone of 0.10.5 never has one on the bar); 0.14.0 step 2a (the owner's D2: B): an application
- * from the Sklep twice — its pinned line and its running window (the temporary of step 1b, release zones only, is gone;
- * one more than fits is still left off the bar — zbierz) */
+ * window only (the download zone of 0.10.5 never has one on the bar); an application from the Sklep once — its line,
+ * pinned or running, with its window under it (2026-12-03; one more than fits is still left off the bar — zbierz) */
 #define X_DOK_STREFA(n_, nr_, profil_, uid_, obraz_, tytul_, sesja_, pamiec_, procesory_, kolor_, trwalosc_, ikona_, log_, \
-                     menu_, okno_, grafika_, poch_, baza_, zgody_, zrodlo_, ...)                                       \
-    +((okno_) ? (K1_OBRAZ_##zrodlo_ == K1_OBRAZ_SKLEP ? 2 : 1) : 0)
+                     menu_, okno_, ...)                                                                                \
+    +((okno_) ? 1 : 0)
 enum { DOK_ELEMENTY = K1_APL_MAKS + 0 K1_STREFY(X_DOK_STREFA) }; /* items after Start the surface has room for */
 #define DOK_SZER (DOK_PAD + EL + 13 + DOK_ELEMENTY * (EL + ODST) + 9 + DOK_PAD)
 void rysuj_dok(void);

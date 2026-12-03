@@ -255,6 +255,10 @@ def ostatnie_okno():  # the newest window of a zone ekran logged (the log may be
     return m[-1] if m else None
 
 
+def na_pasku():  # the states of the bar's items of the application (2026-12-03: its window under its own icon)
+    return [e["stan"] for p in q.ekran() if p["nazwa"] == "Pasek" for e in p["elementy"] if e["nazwa"] == "Aplikacja próbna"]
+
+
 def zamknij(o):  # the pointer into its picture, then onto its bar (ekran logs its buttons): "zamknij"; its VMM ends
     if o is None:
         return False
@@ -298,6 +302,8 @@ sprawdz("pierwszy start nowego obrazu: VMM czyta drugie miejsce, pierwszy obraz 
                czas=600) and
         czekaj(r"K1-NADZORCA: sklep: Aplikacja próbna — nowy obraz został, poprzedni usunięty", czas=300) and zamknij(o))
 o = otworz()
+sprawdz("pasek: okno aplikacji pod jej ikoną, jak aplikacje K1 — jeden element, wybrany, bez osobnej ikony okna",
+        q.czekaj_na(lambda: na_pasku() == [1], 60), str(na_pasku()))
 sprawdz("następny start już bez próby — nowy obraz z miejsca 1",
         czekaj(MIEJSCE.format(bloki2, 1), od=m1 + 1, czas=600) and q.ile(PROBA) == 3 and zamknij(o))
 # 0.14.0 step 2b: Ustawienia → Aplikacje → "Ze Sklepu" (by names)

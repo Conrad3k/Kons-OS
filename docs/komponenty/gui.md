@@ -240,7 +240,11 @@ ekran do 4096×2160 w dwóch połowach, 0.7.5).
   gdy któraś sesja ma okno (`okno_pozycji`); okna sesji zostają po kresce, każde z kropką w kolorze sesji. Przy pierwszym
   starcie Przeglądarka jest na końcu paska i na pulpicie za aplikacjami (`rozm_domyslne`); stary zapis rozmieszczenia
   (`K1R2`) zostaje bez niej. Przeciąganie na pasku i „Ułóż ikony” (za aplikacjami, przed plikami) — jak aplikacja. Opis
-  ekranu: przypięta ikona „Przeglądarka”, okno sesji na pasku „Przeglądarka · sesja N”.
+  ekranu: przypięta ikona „Przeglądarka”, okno sesji na pasku „Przeglądarka · sesja N”. **Aplikacja ze Sklepu** (strefa
+  bez nazwy sesji — `jedno_okno`, 2026-12-03): jej wiersz menu Start zastępuje jej jedyne okno — na pasku jeden element
+  (przypięty albo po kresce, gdy działa), kropka / kreska pod nim jak u aplikacji K1, kliknięcie otwiera, pokazuje albo
+  minimalizuje okno, „Zamknij okno” w menu paska; bez okienka sesji i bez kropki koloru (też w Alt+Tab). Ikony aplikacji
+  ze Sklepu — kolorowe koło (`ikona_pozycji`, `k1_ikona_w_kole`).
   Od 0.10.5 krok 6 (D11 właściciela: szkic A „kafelki”; T16; `przelacznik.c`): **przełącznik okien (Alt+Tab)** — ekran
   oddaje powłoce Tab przy wciśniętym Alt (z Shift — wstecz), Esc i puszczenie Alt; pierwsze Tab pokazuje na środku
   ekranu kafelek każdego okna (także zminimalizowanego i okna sesji — kropka w jej kolorze, nazwa sesji pod tytułem),

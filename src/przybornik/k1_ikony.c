@@ -136,31 +136,52 @@ static const struct prym ik_w_gore[] = { { P_KRESKA, 12, 19, 12, 5.5f, 0 }, { P_
 static const struct prym ik_mikrofon[] = { MIKROFON };
 static const struct prym ik_mikrofon_wyciszony[] = { MIKROFON, { P_KRESKA, 4.5f, 3.5f, 19.5f, 20.5f, 0 } };
 
-/* 0.14.0 step 3 (D4 — the owner 2026-12-02: "we deliver their application, so their logo"): Discord's face, filled, its
- * eyes cut out (sketch D) — the only filled icon: a polygon with rounded corners (its outline at 0.9) minus two ovals */
-static const float discord_obrys[][2] = { { 6.6f, 5.0f },   { 9.6f, 6.4f },   { 14.4f, 6.4f }, { 17.4f, 5.0f },
-                                          { 19.6f, 8.6f },  { 21.4f, 15.8f }, { 17.7f, 18.9f }, { 16.2f, 17.0f },
-                                          { 7.8f, 17.0f },  { 6.3f, 18.9f },  { 2.6f, 15.8f },  { 4.4f, 8.6f } };
+/* 0.14.4 (the owner 2026-12-03: "its real icon, 1:1"): Discord's own mark — the outline and its eyes, flattened from the
+ * published path (simple-icons, Discord's brand mark) into 20 units across, centred on (12, 12); filled by the even-odd
+ * rule (the eyes are holes). Points per polygon in discord_wielokaty. */
+static const float discord_punkty[][2] = {
+    { 18.93f, 5.64f }, { 17.88f, 5.20f }, { 17.07f, 4.92f }, { 15.98f, 4.61f }, { 14.86f, 4.38f }, { 14.79f, 4.41f },
+    { 14.29f, 5.45f }, { 13.14f, 5.32f }, { 12.28f, 5.28f }, { 11.13f, 5.30f }, { 9.72f, 5.45f }, { 9.34f, 4.66f },
+    { 9.20f, 4.41f }, { 9.13f, 4.38f }, { 8.02f, 4.61f }, { 6.92f, 4.92f }, { 6.12f, 5.20f }, { 5.06f, 5.64f },
+    { 4.36f, 6.74f }, { 3.52f, 8.35f }, { 2.88f, 9.95f }, { 2.49f, 11.28f }, { 2.26f, 12.33f }, { 2.14f, 13.12f },
+    { 2.02f, 14.44f }, { 2.01f, 16.01f }, { 2.08f, 17.05f }, { 2.11f, 17.10f }, { 3.38f, 17.95f }, { 4.64f, 18.64f },
+    { 5.88f, 19.19f }, { 7.10f, 19.62f }, { 7.17f, 19.60f }, { 7.64f, 18.91f }, { 8.19f, 17.94f }, { 8.16f, 17.85f },
+    { 7.36f, 17.51f }, { 6.60f, 17.10f }, { 6.59f, 17.00f }, { 6.90f, 16.75f }, { 8.04f, 17.18f }, { 9.12f, 17.51f },
+    { 10.49f, 17.77f }, { 11.87f, 17.87f }, { 12.97f, 17.83f }, { 14.34f, 17.63f }, { 15.69f, 17.27f },
+    { 17.08f, 16.75f }, { 17.40f, 17.00f }, { 17.39f, 17.10f }, { 16.62f, 17.51f }, { 15.83f, 17.85f },
+    { 15.79f, 17.94f }, { 16.50f, 19.14f }, { 16.82f, 19.60f }, { 16.89f, 19.62f }, { 18.12f, 19.19f },
+    { 19.36f, 18.64f }, { 20.36f, 18.10f }, { 21.38f, 17.46f }, { 21.89f, 17.10f }, { 21.98f, 16.16f },
+    { 22.00f, 14.99f }, { 21.94f, 13.85f }, { 21.85f, 13.01f }, { 21.66f, 11.92f }, { 21.33f, 10.59f },
+    { 20.79f, 9.05f }, { 19.97f, 7.32f }, { 19.56f, 6.60f }, { 8.68f, 14.78f }, { 8.44f, 14.76f }, { 7.99f, 14.62f },
+    { 7.59f, 14.36f }, { 7.41f, 14.19f }, { 7.13f, 13.78f }, { 7.03f, 13.54f }, { 6.90f, 13.03f }, { 6.89f, 12.76f },
+    { 6.90f, 12.49f }, { 7.03f, 11.98f }, { 7.13f, 11.74f }, { 7.41f, 11.34f }, { 7.77f, 11.02f }, { 7.98f, 10.90f },
+    { 8.44f, 10.76f }, { 8.68f, 10.75f }, { 8.93f, 10.76f }, { 9.39f, 10.91f }, { 9.60f, 11.02f }, { 9.97f, 11.34f },
+    { 10.12f, 11.53f }, { 10.35f, 11.98f }, { 10.47f, 12.49f }, { 10.48f, 12.76f }, { 10.42f, 13.30f },
+    { 10.34f, 13.54f }, { 10.24f, 13.78f }, { 9.96f, 14.19f }, { 9.79f, 14.36f }, { 9.39f, 14.62f },
+    { 8.93f, 14.76f }, { 15.33f, 14.78f }, { 15.09f, 14.76f }, { 14.63f, 14.62f }, { 14.23f, 14.36f },
+    { 14.06f, 14.19f }, { 13.78f, 13.78f }, { 13.67f, 13.54f }, { 13.55f, 13.03f }, { 13.53f, 12.76f },
+    { 13.55f, 12.49f }, { 13.67f, 11.98f }, { 13.77f, 11.74f }, { 14.05f, 11.34f }, { 14.42f, 11.02f },
+    { 14.63f, 10.90f }, { 15.08f, 10.76f }, { 15.33f, 10.75f }, { 15.58f, 10.76f }, { 16.04f, 10.91f },
+    { 16.25f, 11.02f }, { 16.61f, 11.34f }, { 16.76f, 11.53f }, { 16.99f, 11.98f }, { 17.07f, 12.23f },
+    { 17.13f, 12.76f }, { 17.11f, 13.03f }, { 16.99f, 13.54f }, { 16.76f, 13.99f }, { 16.61f, 14.19f },
+    { 16.43f, 14.36f }, { 16.04f, 14.62f }, { 15.58f, 14.76f },
+};
+static const int discord_wielokaty[] = { 70, 32, 32 };
 static const struct prym ik_discord[] = { { P_DISCORD, 0, 0, 0, 0, 0 } };
 
-static float sd_oko(float x, float y, float cx)
-{
-    float dx = (x - cx) / 1.55f, dy = (y - 12.3f) / 1.8f;
-    return (sqrtf(dx * dx + dy * dy) - 1) * 1.55f;
-}
-
+/* The signed distance to Discord's mark: negative inside (an odd number of its edges to the left). */
 static float sd_discord(float x, float y)
 {
-    const int n = (int)(sizeof discord_obrys / sizeof discord_obrys[0]);
     float d = 1e9f;
-    int w = 0;
-    for (int i = 0, j = n - 1; i < n; j = i++) {
-        const float *a = discord_obrys[j], *b = discord_obrys[i];
-        d = fminf(d, k1_rw_sd_kreska(x, y, a[0], a[1], b[0], b[1]));
-        if ((b[1] > y) != (a[1] > y) && x < (a[0] - b[0]) * (y - b[1]) / (a[1] - b[1]) + b[0])
-            w = !w;
-    }
-    return fmaxf((w ? -d : d) - 0.9f, -fminf(sd_oko(x, y, 9.1f), sd_oko(x, y, 14.9f)));
+    int w = 0, od = 0;
+    for (size_t k = 0; k < sizeof discord_wielokaty / sizeof discord_wielokaty[0]; od += discord_wielokaty[k++])
+        for (int i = 0, j = discord_wielokaty[k] - 1; i < discord_wielokaty[k]; j = i++) {
+            const float *a = discord_punkty[od + j], *b = discord_punkty[od + i];
+            d = fminf(d, k1_rw_sd_kreska(x, y, a[0], a[1], b[0], b[1]));
+            if ((b[1] > y) != (a[1] > y) && x < (a[0] - b[0]) * (y - b[1]) / (a[1] - b[1]) + b[0])
+                w = !w;
+        }
+    return w ? -d : d;
 }
 
 static float sd_prym(const struct prym *p, float x, float y, float g)
@@ -245,4 +266,11 @@ void k1_ikona(struct k1_obraz *o, enum k1_ikona ik, float x, float y, float rozm
                 row[i] = mieszaj(row[i], kolor, c);
         }
     }
+}
+
+void k1_ikona_w_kole(struct k1_obraz *o, enum k1_ikona ik, float x, float y, float srednica, uint32_t kolo)
+{
+    k1_kolo(o, x + srednica / 2, y + srednica / 2, srednica / 2, kolo);
+    /* the sign at 3/4 of the circle, a little above its centre (the eye sees it centred) */
+    k1_ikona(o, ik, x + srednica * 0.125f, y + srednica * 0.115f, srednica * 0.75f, k1_kolor(0xffffff, 255));
 }
