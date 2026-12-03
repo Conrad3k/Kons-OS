@@ -46,7 +46,7 @@ static int sklep_stan(const struct k1_komunikat *k)
            w(k->d, 0, k->b == K1_SKLEP_POBIERA ? 100 : k->b == K1_SKLEP_CZEKA ? 20 : 0) && w(k->e, 0, K1_SKLEP_BL_MAKS);
 }
 
-/* INST_ZADANIE c: 0.10.5 a test of a network update (0/1); 0.13.0 step 3 the report's bytes; 0.14.5 step 1 the disks of
+/* INST_ZADANIE c: 0.10.5 a test of a network update (0/1); 0.13.0 step 3 the report's bytes; 0.14.8 step 1 the disks of
  * the map. */
 static int inst_c(const struct k1_komunikat *k)
 {
@@ -72,7 +72,7 @@ static int inst_wynik(const struct k1_komunikat *k)
 }
 
 /* What the window learns about one disk of its list: INST_DYSK, INST_AB (0.7.0) and the map — INST_MAPA, INST_CZESC
- * (0.14.5 step 1): a disk's table and its segments (k1_mapa.h). */
+ * (0.14.8 step 1): a disk's table and its segments (k1_mapa.h). */
 static int inst_dysk(const struct k1_komunikat *k)
 {
     if (k->obiekt < 1 || k->obiekt > K1_INST_DYSKI_MAKS)

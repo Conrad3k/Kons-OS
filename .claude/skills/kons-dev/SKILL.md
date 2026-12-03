@@ -120,7 +120,7 @@ panic=-1`) i z niej obrazy `k1-<wersja>-test.iso`, `-test-usb.img` (`zbuduj-iso.
 testy QEMU z ISO/USB (`test-m4`, `-m5`, `-m5f`, `-m6`, `test-ratunek`) biorą je, wydanie i artefakt PR-a nie. Obraz
 wydania sprawdza `test-wydanie.sh` (zrzuty, port pusty). `mac80211_hwsim` tylko w `bzImage` (`k1-zamkniete.config`).
 „Zapisz raport na pendrive”: tryb ratunkowy i Ustawienia → Informacje (`src/nadzorca/raport.c`, `INST_START` a =
-`K1_INST_RAPORT`; od 0.14.5 dział „Sprzęt” — `raport_sprzet.c`: DMI, CPUID, PCI, USB, ACPI, I2C, wejście, dźwięk, mapa dysków;
+`K1_INST_RAPORT`; od 0.14.4 dział „Sprzęt” — `raport_sprzet.c`: DMI, CPUID, PCI, USB, ACPI, I2C, wejście, dźwięk, mapa dysków;
 raport najpierw prosi o mapę dysków). **Mapa dysku i wpis startowy (ADR 0072, korekta ADR 0018):** obce tablice partycji czyta
 program zapisujący w trybie `K1_INST_MAPA` (dyski `O_RDONLY`, memfd `k1_mapa.h`, czytnik `src/instalator/gpt_czytaj.c`,
 rodzaje — tabela `K1_RODZAJE_CZESCI`), nadzorca `inst_mapa.c` sprawdza (`k1_mapa_sprawdz`) i wysyła oknu `INST_MAPA`/`INST_CZESC`
@@ -481,7 +481,7 @@ więc nowy krok dodany do planu bierze numer kroku wydania, a wydanie przesuwa s
 zamknięty plan → `docs/archiwum/`). Nie powtarzaj stanu w innych plikach.
 Etapy to wersje MINOR z tematem: **0.8 Pliki** → **0.9 Sieć** → **0.10 Strefy** (mikro-maszyny, ramka, przeglądarka,
 aktualizacje przez sieć; ADR 0020, 0024, 0025) → **0.11 Pliki ze stref** (ADR 0027) → **0.12 Dźwięk** (ADR 0053) →
-**0.13 Bezpieczny start** (recovery, TPM) → **0.14 Aplikacje** (Sklep, Discord; ADR 0064; potem 0.14.5 Uniwersalizm — instalacja obok innych systemów, AMD, gładziki I2C, Wi-Fi) → **0.15 Nowe repozytorium** (ADR 0069) → **0.16 Audyt** (pierwszy z serii; ADR 0068) → **0.17 Rozdzielczość** → **0.18 Muzyka i PDF** → kolejne audyty → 1.0. Co gotowe, co teraz i który plan jest bieżący — tylko
+**0.13 Bezpieczny start** (recovery, TPM) → **0.14 Aplikacje** (Sklep, Discord; ADR 0064; potem 0.14.8 Uniwersalizm — instalacja obok innych systemów, AMD, gładziki I2C, Wi-Fi) → **0.15 Nowe repozytorium** (ADR 0069) → **0.16 Audyt** (pierwszy z serii; ADR 0068) → **0.17 Rozdzielczość** → **0.18 Muzyka i PDF** → kolejne audyty → 1.0. Co gotowe, co teraz i który plan jest bieżący — tylko
 w `docs/DO_ZROBIENIA.txt` (tu tego nie powtarzamy). ADR-y i zamknięte plany mówią M0…M12 (żywe dokumenty — tylko numery wersji, ADR 0067) — tłumaczenie: tabela w ADR 0035 (M7 = 0.9,
 M8 = 0.10, M9 = 0.11, M5.3 Laptop = PATCH w dowolnej wersji) z poprawką ADR 0053 (M10 = 0.13, M12 = 0.14 — od ADR 0064: 0.15, od ADR 0069: 0.16; „0.12” i „0.13”
 w dokumentach sprzed 2026-11-22 to Bezpieczny start i Audyt, „0.14” sprzed 2026-11-27 — Audyt).

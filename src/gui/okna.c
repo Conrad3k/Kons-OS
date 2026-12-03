@@ -29,6 +29,11 @@ int menu_strefy(int apl)
            sklep_w_menu(strefa_pozycji(apl)); /* 0.14.0 step 2a: an application from the Sklep — while installed */
 }
 
+int jedno_okno(int apl)
+{
+    return menu_strefy(apl) && !nazwa_sesji(strefa_pozycji(apl))[0];
+}
+
 uint32_t klucz_pozycji(int apl)
 {
     return apl >= 1 && apl <= K1_APL_MAKS ? (uint32_t)apl : menu_strefy(apl) ? ROZM_STREFA + (uint32_t)strefa_pozycji(apl) : 0;
@@ -51,6 +56,8 @@ struct okno *okno_aplikacji(int apl)
 const struct okno *okno_pozycji(int apl)
 {
     const struct okno *w = NULL;
+    if (jedno_okno(apl)) /* an application from the Sklep: its line stands for its one window */
+        return okno_aplikacji(POZYCJA_STREFY(strefa_pozycji(apl)));
     if (!menu_strefy(apl))
         return okno_aplikacji(apl);
     for (size_t i = 0; i < N_OKIEN; i++) { /* a session with the image of this line: the active one wins */
@@ -136,7 +143,9 @@ static int uruchom(int apl)
 
 void aplikacja(int apl)
 {
-    struct okno *w = okno_aplikacji(apl);
+    struct okno *w;
+    apl = jedno_okno(apl) ? POZYCJA_STREFY(strefa_pozycji(apl)) : apl; /* clicked like an application of K1 */
+    w = okno_aplikacji(apl);
     pokaz_menu(0);
     if (menu_strefy(apl)) /* Przeglądarka pinned: which session (0.10.5 step 6, D12) */
         sesje_wybierz(apl);
@@ -150,7 +159,9 @@ void aplikacja(int apl)
 
 void otworz_aplikacje(int apl)
 {
-    struct okno *w = okno_aplikacji(apl);
+    struct okno *w;
+    apl = jedno_okno(apl) ? POZYCJA_STREFY(strefa_pozycji(apl)) : apl;
+    w = okno_aplikacji(apl);
     pokaz_menu(0);
     if (menu_strefy(apl)) /* Przeglądarka from the desktop or a menu: which session */
         sesje_wybierz(apl);
@@ -180,7 +191,9 @@ void pokaz_aplikacje(int apl)
 
 void zamknij_aplikacje(int apl)
 {
-    struct okno *w = okno_aplikacji(apl);
+    struct okno *w;
+    apl = jedno_okno(apl) ? POZYCJA_STREFY(strefa_pozycji(apl)) : apl;
+    w = okno_aplikacji(apl);
     if (w == NULL)
         return;
     k1_log(TAG, "zamykam okno: %s", aplikacje[apl].nazwa);

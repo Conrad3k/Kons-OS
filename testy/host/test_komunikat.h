@@ -31,7 +31,7 @@ void otwieranie(void);
 void pendrive(void);
 void dekoder(void);
 void raport(void); /* 0.13.0 step 4 */
-void mapa(void);   /* 0.14.5 step 1 */
+void mapa(void);   /* 0.14.8 step 1 */
 /* test_komunikat_strefy.c (0.10.0 step 5) */
 void strefy(void);
 void pobrane(void); /* 0.11.0 step 2 (ADR 0052) */

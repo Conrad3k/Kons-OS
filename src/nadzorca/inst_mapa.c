@@ -1,4 +1,4 @@
-/* K1 nadzorca — the map of the disks for the Instalator window (0.14.5 step 1, ADR 0072). Part of nadzorca (main.c).
+/* K1 nadzorca — the map of the disks for the Instalator window (0.14.8 step 1, ADR 0072). Part of nadzorca (main.c).
  * The tables of the disks are someone else's data (#234): nadzorca does not read them. It asks the writing program in
  * the mode K1_INST_MAPA — a memfd with the question (the disks of the window's list, their sector size and sectors) and
  * the disks opened read only — and checks its answer field by field (k1_mapa_sprawdz) before any of it goes to the

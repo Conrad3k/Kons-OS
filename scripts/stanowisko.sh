@@ -5,7 +5,8 @@
 # (testy/stanowisko/ekran.c). Firefox loguje protokół Wayland (WAYLAND_DEBUG) — widać, co dostaje i co wysyła.
 # Użycie: scripts/stanowisko.sh [scenariusz] — domyślnie testy/stanowisko/palce.py (przewijanie dwoma palcami po nowej
 # karcie, plan 0.10.1 krok 5); K1_EKRAN=SZERxWYS — inny rozmiar ekranu sesji (0.11.4, np. 1366x640 jak okno sesji
-# na laptopie). Wynik: build/stanowisko/{firefox,kompozytor}.log, zrzuty *.ppm. Wymaga: root (unshare -m,
+# na laptopie); K1_EKRAN_POTEM=SZERxWYS@S — po S sekundach ekran sesji zmienia rozmiar (jak K1 maksymalizujący okno sesji
+# zaraz po starcie jej programu; 2026-12-03, testy/stanowisko/ekran.c). Wynik: build/stanowisko/{firefox,kompozytor}.log, zrzuty *.ppm. Wymaga: root (unshare -m,
 # chroot), scripts/zbuduj.sh (obraz strefy). Narzędzie do szukania błędów — nie wchodzi do scripts/testy.sh (Firefox
 # na hoście zależy od komputera budowy; od 0.10.1 przeglądarkę sprawdza tylko właściciel na sprzęcie — AGENTS.md).
 . "$(dirname "$0")/wspolne.sh"

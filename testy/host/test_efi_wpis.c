@@ -1,4 +1,4 @@
-/* Host test of the UEFI boot entry "Kons K1" (0.14.5 step 1, ADR 0072; src/wspolne/k1_efi_wpis.c).
+/* Host test of the UEFI boot entry "Kons K1" (0.14.8 step 1, ADR 0072; src/wspolne/k1_efi_wpis.c).
  *   test_efi_wpis KATALOG — also writes the variables there as efivarfs files (4 bytes of attributes + data): Boot0003
  *                           (K1's entry), Boot0000 (a stranger's: Windows Boot Manager), BootOrder 0003,0000. The
  *                           Makefile then reads them with efibootmgr (EFIVARFS_PATH): another program's reading of

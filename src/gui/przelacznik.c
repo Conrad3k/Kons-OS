@@ -84,8 +84,8 @@ static void kafelek(struct k1_obraz *o, const struct k1_motyw *m, int32_t x, int
         k1_zaokraglony(o, (float)x, (float)y, PRZEL_KAF_W, PRZEL_KAF_H, 12, k1_kolor(m->najechanie, 255));
     if (i == wybrany)
         k1_obrys(o, (float)x, (float)y, PRZEL_KAF_W, PRZEL_KAF_H, 12, 2.0f, k1_kolor(m->akcent, 255));
-    k1_ikona(o, aplikacje[lista[i].apl].ikona, (float)cx - 20, (float)y + 14, 40, k1_kolor(m->tekst, 255));
-    if (z != 0) { /* a zone: a dot in its colour, the session's name under the title */
+    ikona_pozycji(o, lista[i].apl, (float)cx - 20, (float)y + 14, 40, k1_kolor(m->tekst, 255));
+    if (z != 0 && !jedno_okno(POZYCJA_MENU_STREFY(z))) { /* a session: a dot in its colour, its name under the title */
         k1_kolo(o, (float)cx + 17, (float)y + 49, 7, k1_kolor(tlo, 255));
         k1_kolo(o, (float)cx + 17, (float)y + 49, 5, k1_kolor(k1_strefa(z)->kolor, 255));
     }

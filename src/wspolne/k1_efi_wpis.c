@@ -1,4 +1,4 @@
-/* K1 — the UEFI boot entry "Kons K1" and BootOrder (0.14.5 step 1, ADR 0072). See k1_efi_wpis.h. */
+/* K1 — the UEFI boot entry "Kons K1" and BootOrder (0.14.8 step 1, ADR 0072). See k1_efi_wpis.h. */
 #include "k1_efi_wpis.h"
 
 #include <string.h>

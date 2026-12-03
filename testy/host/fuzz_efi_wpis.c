@@ -1,4 +1,4 @@
-/* Fuzzing of the UEFI boot entries (0.14.5 step 1, ADR 0072): whatever the firmware or another system wrote into a
+/* Fuzzing of the UEFI boot entries (0.14.8 step 1, ADR 0072): whatever the firmware or another system wrote into a
  * Boot#### variable, nadzorca reads it without crashing; a GUID and a variable's name from any bytes; BootOrder edits
  * of any order. Invariants: an entry K1 builds for any partition reads back as K1's own for that GUID; the order keeps
  * every other entry once and in its place. */

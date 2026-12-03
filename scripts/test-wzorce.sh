@@ -254,7 +254,7 @@ for motyw in jasny ciemny; do
     porownaj "$TESTY/.wylaczanie-$motyw.ppm" "wylaczanie-$motyw"
 done
 
-# 0.14.5 step 1 (D2 sketch B): the Instalator window with the map of the disks — the list and "co zniknie"; QEMU has no
+# 0.14.8 step 1 (D2 sketch B): the Instalator window with the map of the disks — the list and "co zniknie"; QEMU has no
 # disk with Windows for it, the host draws it with the window's own code (podglad_instalatora)
 info "test wzorców: Instalator z mapą dysków (na hoście)"
 make -C "$K1_REPO" -s "$K1_BUDOWA/obj/podglad_instalatora" >/dev/null || r=1

@@ -4,18 +4,20 @@ K1 — PLAN I CO DO ZROBIENIA
 Jedno miejsce na plan (ADR 0035): tu jest mapa drogi, co teraz, co w kolejnych wersjach, Twoje otwarte decyzje,
 testy na laptopach, rozwiązania tymczasowe i otwarte decyzje techniczne. Kroki bieżącej wersji — w jej planie (punkt 1).
 Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamknięte plany — docs/archiwum/.
-Stan: 0.14.4 (poprawka Sklepu: aplikacje niezależne od wydań K1 — ADR 0073, nowe okno Sklepu; z nią krok 1 planu 0.14.5);
-przed nią 0.14.3 (poprawka szybkiej grafiki) i 0.14.2 — temat „Aplikacje” (Sklep w K1, aplikacje ze Sklepu we własnych
+Stan: 0.14.5 (poprawka Discorda, część 1: logo, jedna ikona na pasku, raport mówi, który program w strefie padł; awaria
+Discorda — w punkcie 4, „Najpierw — Discord i Sklep”); przed nią 0.14.4 (poprawka Sklepu: aplikacje niezależne od wydań
+K1 — ADR 0073, nowe okno Sklepu; z nią krok 1 planu 0.14.8), 0.14.3 (poprawka szybkiej grafiki) i 0.14.2 — temat „Aplikacje” (Sklep w K1, aplikacje ze Sklepu we własnych
 strefach z dostępem zapisanym w K1, aktualizacje aplikacji w tle; pierwsza aplikacja — Discord z rozmowami głosowymi)
 i porządki przed dużymi planami.
-Następna — 0.14.5 „Uniwersalizm” (docs/PLAN-0.14.5.txt, krok 2).
+Najpierw — awaria Discorda (punkt 4; poprawki biorą 0.14.6 i 0.14.7); potem plan 0.14.8 „Uniwersalizm” (docs/PLAN-0.14.8.txt,
+krok 2; do 2026-12-03 nazywał się planem 0.14.5 — przeniesiony na Twoją prośbę).
 Data: 2026-12-03.
 
 Oznaczenia:  [!] Twoja decyzja albo działanie   [ ] do zrobienia   [~] częściowo   [x] zrobione
 Praca we dwóch (AGENTS.md): punkt, który ktoś zaczyna, dostaje „[w toku: Claude|Codex, gałąź …]”.
 
 
-1. TERAZ — po wydaniu 0.14.2: następna 0.14.5 „Uniwersalizm”
+1. TERAZ — po wydaniu 0.14.2: następna 0.14.8 „Uniwersalizm”
 ------------------------------------------------------------
 Temat „Aplikacje” wyszedł w wydaniu 0.14.2 (2026-12-03) — razem z porządkami, o które prosiłeś przed dużymi planami
 (audyt długu technicznego; 0.14.0 nie miała osobnego wydania). Plan: docs/archiwum/PLAN-0.14.0.txt, ADR 0064, 0066, 0070,
@@ -26,10 +28,10 @@ w punkcie 4, „Najpierw — Discord i Sklep”. Gdyby Discord coś psuł: Ustaw
 Rozmowy na stronach (Meet, Teams) jeszcze nie: UDP w Raptor Bridge ma tylko Discord (zgoda „rozmowy”, ADR 0071); UDP dla
 przeglądarki — „Później”, Twoja decyzja, gdy będzie potrzebne.
 
-Plan następnej: docs/PLAN-0.14.5.txt „Uniwersalizm” (plan z 2026-11-29: instalacja obok innego systemu i na innych dyskach,
+Plan następnej: docs/PLAN-0.14.8.txt „Uniwersalizm” (plan z 2026-11-29: instalacja obok innego systemu i na innych dyskach,
 procesory i karty AMD, gładziki I2C, więcej kart Wi-Fi; nowy laptop testowy — ASUS ROG Zephyrus 14). Zaczyna się teraz.
 Co wpisać w nowym czacie:
-    „Korzystając ze skilla kons-dev, wykonaj Krok 1 z docs/PLAN-0.14.5.txt.”
+    „Korzystając ze skilla kons-dev, wykonaj Krok 2 z docs/PLAN-0.14.8.txt.”
 Dalej (plany napisane z góry 2026-11-30, ADR 0068; kolejność z ADR 0069 — każdy zaczyna się po wydaniu poprzedniego):
 docs/PLAN-0.15.0.txt „Nowe repozytorium” (dokumentacja od nowa, w stylu bezosobowym, przeprowadzka z zachowaniem
 aktualizacji, README nowego repozytorium pisze opiekun projektu), docs/PLAN-0.16.0.txt „Audyt: weryfikacja wstępna”
@@ -54,7 +56,7 @@ tego planu (nazwa nowego repozytorium, historia git); plany 0.16–0.18 wykonuje
              0.13.5 Mikrofon — gotowe (mikrofon w K1 i w przeglądarce, znak; gładziki MacBooków, ładowanie; ADR 0065)
     0.14     Aplikacje — gotowe: 0.14.2 (Sklep w K1, obraz bazowy, Discord z rozmowami głosowymi; ADR 0064, 0066, 0070,
              0071; porządki przed dużymi planami)
-             0.14.5 Uniwersalizm — NASTĘPNA (docs/PLAN-0.14.5.txt): Instalator obok innych systemów i na innych dyskach,
+             0.14.8 Uniwersalizm — NASTĘPNA (docs/PLAN-0.14.8.txt): Instalator obok innych systemów i na innych dyskach,
              AMD (procesor, Radeon), gładziki I2C, karty Wi-Fi; laptop testowy ASUS ROG Zephyrus 14
     0.15     Nowe repozytorium — dokumentacja od nowa (bezosobowo, nomenklatura projektowa), przeprowadzka z zachowaniem
              aktualizacji, README opiekuna projektu (docs/PLAN-0.15.0.txt, ADR 0069)
@@ -70,10 +72,10 @@ PATCH z poprawionym jądrem i pakietami przeglądarki wydaje też robot (ADR 004
 
 3. NASTĘPNE WERSJE I PÓŹNIEJ (zakres wstępny — dokładny plan pisze pierwszy czat danej wersji: docs/PLAN-<wersja>.txt)
 -------------------------------------------------------------------------------------------------------------------
-0.14.5 Uniwersalizm — plan: docs/PLAN-0.14.5.txt (stąd wziął: I2C-HID z „Laptop”, karty AMD z „Później”; instalacja obok
+0.14.8 Uniwersalizm — plan: docs/PLAN-0.14.8.txt (stąd wziął: I2C-HID z „Laptop”, karty AMD z „Później”; instalacja obok
     innego systemu — korekta ADR 0018; Twoja prośba z 2026-11-29: „nauczymy K1 bycie dyskretnym”)
 
-0.15 Nowe repozytorium — plan: docs/PLAN-0.15.0.txt (ADR 0069: zaraz po 0.14.5; wzór — plan napisany jako 0.18.0,
+0.15 Nowe repozytorium — plan: docs/PLAN-0.15.0.txt (ADR 0069: zaraz po 0.14.8; wzór — plan napisany jako 0.18.0,
     uzupełniony o styl dokumentów i README opiekuna projektu)
 0.16 Audyt: weryfikacja wstępna — plan: docs/PLAN-0.16.0.txt (przegląd w kroku 4 da każdemu punktowi niżej decyzję:
     teraz, następny audyt albo zaakceptowane; ADR 0068)
@@ -97,7 +99,7 @@ Audyty (0.16 i kolejne → 1.0) — sprawy czekające na przegląd w planie 0.16
 
 Laptop (PATCH w dowolnej wersji, po Twoich zgłoszeniach)
     [ ] jasność ekranu i klawisze Fn (sterownik i915 jest od 0.10.9); tablet USB w maszynie wirtualnej (pozycja
-        bezwzględna); I2C-HID (touchpady nowszych laptopów) — od 2026-11-29 w planie 0.14.5 (krok 4). Klawisze głośności — od 0.12.0; jeśli na laptopie nie działają,
+        bezwzględna); I2C-HID (touchpady nowszych laptopów) — od 2026-11-29 w planie 0.14.8 (krok 4). Klawisze głośności — od 0.12.0; jeśli na laptopie nie działają,
         log wejścia powie, czy potrzeba sterownika platformy (thinkpad_acpi, ideapad-laptop).
     [ ] z planu 0.13.5: gładziki SPI nowszych MacBooków (applespi, od 2015/2016), Magic Trackpad przez Bluetooth, gesty
         trzema palcami; klawisz Fn i podświetlenie klawiatury MacBooka (hid-apple — gdy Twój test pokaże, że trzeba);
@@ -118,7 +120,7 @@ Później (bez wersji — wejdą do planu którejś wersji, gdy będą potrzebne
     [ ] okno wyboru pliku K1 dla „Prześlij plik” na stronie (portal = D-Bus w strefie; ADR 0052 p. 14)
     [ ] obraz przeglądarki na ISO (ADR 0050): jądro K1 bez napędu CD, więc K1 z ISO nie ma przeglądarki
     [ ] z planu 0.10.11: karty Intela ze sterownikiem xe (Lunar Lake i nowsze), Arc, NVIDIA (AMD — od 2026-11-29 w planie
-        0.14.5, kroki 3 i 5); ekran składający pulpit kartą; klatki na sekundę w Zasobach (docs/archiwum/PLAN-0.10.11.txt, punkt 6)
+        0.14.8, kroki 3 i 5); ekran składający pulpit kartą; klatki na sekundę w Zasobach (docs/archiwum/PLAN-0.10.11.txt, punkt 6)
   Pliki:
     [ ] Przeglądarka PDF K1 — od 2026-11-30 w planie 0.18.0 (kroki 3–4)
     [ ] przeciąganie na okno aplikacji K1 (np. plik na Notatki); obrazy i pliki w schowku, historia schowka; kopiowanie
@@ -162,6 +164,12 @@ aktualizacja: Ustawienia → Aktualizacje → „Sprawdź teraz”). Potwierdzon
 IdeaPadzie (0.13.2: YouTube 1080p płynnie, laptop bierze 12,7 W — 2026-11-28).
 [!] Raz na każdym laptopie: wirtualizacja w BIOS-ie (README, punkt 8) — bez niej przeglądarka nie ruszy.
 Najpierw — Discord i Sklep (0.14.2; X230 i IdeaPad):
+    [!] AWARIA (2026-12-03, IdeaPad, 0.14.3): Discord pada po kilkunastu sekundach („Program w strefie uległ awarii”, kod
+        139), z siecią i bez; pada mały program startowy Discorda, zanim uruchomi właściwego Discorda (z dysku czyta ok.
+        1,3 MB). Pierwszy start trwał kilka minut i też padł. Po aktualizacji do 0.14.5: Ustawienia → Aplikacje → Discord →
+        „Usuń…” z „Usuń też dane aplikacji”, zainstaluj go od nowa w Sklepie, otwórz; jeśli znów padnie — raport
+        (Ustawienia → Informacje → „Zapisz raport na pendrive”): wiersz „program … zakończony sygnałem …” powie, który
+        program Discorda pada.
     [ ] Sklep (menu Start): kafelek „Discord” z logo; „Ma dostęp do: internetu, głośników, mikrofonu, rozmów głosowych”; „Zainstaluj” (najwcześniej
         20 minut po tym, jak K1 pierwszy raz zobaczył obraz — zwłoka) → postęp → Discord na dolnym pasku
     [ ] pierwsze otwarcie: ekran startu „Pobieram: Discord… N %”, potem okno instalatora Discorda (ok. 100 MB — kilka
@@ -368,8 +376,8 @@ Twoje ustalenia, które obowiązują (szczegóły w ADR-ach i docs/WYGLAD.md):
   - jedno konto na komputer; hasło opcjonalne (zapomniane = nowe konto, dane przepadają); bez hasła dane zaszyfrowane,
     ale bez ochrony przed kradzieżą nośnika;
   - X230 (8 GB) to maszyna testowa — szybka grafika i gry celują w nowszy sprzęt; dane na pendrivie albo, po
-    instalacji, na całym dysku (instalator może usuwać inne dane, ADR 0018; od 0.14.5 także obok innego systemu — plan
-    0.14.5, kroki 1–2);
+    instalacji, na całym dysku (instalator może usuwać inne dane, ADR 0018; od 0.14.8 także obok innego systemu — plan
+    0.14.8, kroki 1–2);
   - foldery jak w Windows (Pulpit, Dokumenty, Obrazy, Muzyka, Wideo, Pobrane); Kosz: 30 dni albo ręcznie;
   - najpierw pliki i izolacja, potem internet (ADR 0026); strefy: każda obca aplikacja w swojej mikro-maszynie,
     stała/jednorazowa, pełna izolacja/szybka grafika (ADR 0020); wspólna strefa na drobne aplikacje (ADR 0024);
@@ -385,7 +393,7 @@ Twoje ustalenia, które obowiązują (szczegóły w ADR-ach i docs/WYGLAD.md):
     wydań; zamkniętych aplikacji nie rozpowszechniamy — strefa pobiera je od producenta (2026-11-27, ADR 0064).
   - dokumentacja pokazuje system takim, jaki jest: bez dawnej historii, z uzasadnieniami w ADR-ach (2026-11-29,
     ADR 0067).
-  - kolejność po 0.14.5: 0.15 Nowe repozytorium, 0.16 Audyt (pierwszy z serii, weryfikacja wstępna), 0.17 Rozdzielczość,
+  - kolejność po 0.14.8: 0.15 Nowe repozytorium, 0.16 Audyt (pierwszy z serii, weryfikacja wstępna), 0.17 Rozdzielczość,
     0.18 Muzyka i PDF, potem kolejne audyty → 1.0; w nowym repozytorium dokumenty i plany bezosobowo, bez „decyzja
     właściciela” (nomenklatura — D8 planu 0.15), README pisze od nowa opiekun projektu (2026-11-30, ADR 0068, 0069).
 
@@ -401,5 +409,5 @@ Twoje ustalenia, które obowiązują (szczegóły w ADR-ach i docs/WYGLAD.md):
 
 7. OTWARTE DECYZJE TECHNICZNE (ADR — decyduje Claude, Ty dostajesz krótkie wyjaśnienie)
 ---------------------------------------------------------------------------------------
-    0.14.5–0.18 (docs/PLAN-0.14.5.txt … docs/PLAN-0.18.0.txt): decyzje T w punkcie 4 każdego planu
+    0.14.8–0.18 (docs/PLAN-0.14.8.txt … docs/PLAN-0.18.0.txt): decyzje T w punkcie 4 każdego planu
     Podjęte wcześniej: docs/adr/README.md (spis wszystkich decyzji).

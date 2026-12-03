@@ -20,6 +20,17 @@ static struct {
     int ciagnie;     /* moved far enough: dragging */
 } wcisk = { -1, 0, 0 };
 
+/* Item `a` runs and is not pinned: an application's or a session's window (0.10.0: the zones' too); an application from
+ * the Sklep by its Start-menu line, with its window under it like an application of K1 (the owner, 2026-12-03). */
+static int biegnie(int a)
+{
+    if (klucz_pozycji(a) && rozm_na_pasku(&rozm, klucz_pozycji(a)) >= 0)
+        return 0;
+    if (menu_strefy(a))
+        return jedno_okno(a) && okno_pozycji(a) != NULL;
+    return okno_aplikacji(a) != NULL && !jedno_okno(POZYCJA_MENU_STREFY(strefa_pozycji(a)));
+}
+
 /* The items and the bar's width; the bar is centred in the surface (DOK_SZER: the widest bar). */
 static void zbierz(void)
 {
@@ -29,9 +40,8 @@ static void zbierz(void)
         if (pozycja_klucza(rozm.pasek[a]))
             el[++n_el] = pozycja_klucza(rozm.pasek[a]);
     n_przyp = n_el;
-    for (a = 1; a <= POZYCJE_MAKS; a++) /* 0.10.0: the zones' windows too */
-        if ((!klucz_pozycji(a) || rozm_na_pasku(&rozm, klucz_pozycji(a)) < 0) && okno_aplikacji(a) != NULL &&
-            n_el < DOK_ELEMENTY) /* never wider than its surface (gui.h: DOK_SZER) */
+    for (a = 1; a <= POZYCJE_MAKS; a++)
+        if (biegnie(a) && n_el < DOK_ELEMENTY) /* never wider than its surface (gui.h: DOK_SZER) */
             el[++n_el] = a;
 }
 
@@ -131,7 +141,7 @@ void rysuj_dok(void)
         } else {
             const struct okno *w = okno_pozycji(el[i]);
             int z = menu_strefy(el[i]) ? 0 : strefa_pozycji(el[i]);
-            k1_ikona(o, aplikacje[el[i]].ikona, x + 10, y + 9, 24, k1_kolor(m->tekst, 255));
+            ikona_pozycji(o, el[i], x + 10, y + 9, 24, k1_kolor(m->tekst, 255));
             if (z != 0) { /* a session's window: a dot in its colour on the icon (D12, sketch A) */
                 k1_kolo(o, x + 33, y + 31, 5.5f, k1_kolor(m->tlo, 255));
                 k1_kolo(o, x + 33, y + 31, 4, k1_kolor(k1_strefa(z)->kolor, 255));

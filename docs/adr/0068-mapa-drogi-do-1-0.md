@@ -6,7 +6,7 @@
 - Dotyczy: SPEC §14; ADR 0035 (mapa drogi według wersji), ADR 0064 pkt 1 (0.15 Audyt → 1.0); `docs/DO_ZROBIENIA.txt`
 
 ## Kontekst
-Prośba właściciela z 2026-11-30, w trakcie planu 0.14.0 (kroki 1a, 1b, 2a scalone), z planem 0.14.5 „Uniwersalizm”
+Prośba właściciela z 2026-11-30, w trakcie planu 0.14.0 (kroki 1a, 1b, 2a scalone), z planem 0.14.8 „Uniwersalizm”
 napisanym na 2026-11-29: „stwórz plany na następne wersje. Wersja 0.15.0 to będzie pierwszy z serii audytów, skupiający
 się na weryfikacji wstępnej, wersja 0.16.0 będzie się natomiast skupiać na poprawie rozdzielczości systemu
 i przystosowaniu go do różnych rozdzielczości oraz »aspect-ratio«. Wersja 0.17.0 będzie dodaniem aplikacji Muzyka oraz
@@ -23,7 +23,7 @@ statyczna, dokumentacja końcowa → 1.0”. Lista spraw na ten audyt urosła (z
 
    | Wersja | Temat | Plan |
    |---|---|---|
-   | 0.14 | Aplikacje (Sklep, Discord); 0.14.5 Uniwersalizm | `docs/archiwum/PLAN-0.14.0.txt`, `docs/PLAN-0.14.5.txt` |
+   | 0.14 | Aplikacje (Sklep, Discord); 0.14.8 Uniwersalizm | `docs/archiwum/PLAN-0.14.0.txt`, `docs/PLAN-0.14.8.txt` |
    | 0.15 | **Audyt — weryfikacja wstępna** (pierwszy z serii): mapa granic zaufania, niezmienniki pod testami, narzędzia (analiza statyczna, pokrycie fuzzingu), pierwsze próby ucieczki, przegląd ryzyk i zgłoszeń, rejestr ustaleń; naprawy małe — duże dostają termin w następnych audytach | `docs/PLAN-0.15.0.txt` |
    | 0.16 | **Rozdzielczość**: skala interfejsu, ekrany o dowolnych proporcjach i rozdzielczościach (od 1024 × 768 po 4K), strefy w skali | `docs/PLAN-0.16.0.txt` |
    | 0.17 | **Muzyka i PDF**: aplikacja Muzyka, dokumenty PDF w Podglądzie | `docs/PLAN-0.17.0.txt` |
@@ -37,9 +37,9 @@ statyczna, dokumentacja końcowa → 1.0”. Lista spraw na ten audyt urosła (z
    ustalenia o wadze „wysoka”).
 3. **Plany napisane z góry.** Cztery plany powstają razem (2026-11-30), każdy samodzielny (ADR 0035). Stan kodu w nich
    to stan z 2026-11-30 („Z KODU”); pierwszy czat każdej wersji sprawdza luki jeszcze raz, bo przed nim wejdą 0.14.0
-   i 0.14.5 (i poprzednie wersje z tej listy).
+   i 0.14.8 (i poprzednie wersje z tej listy).
 4. **Numery ADR.** Ta decyzja bierze 0068 (pierwszy wolny). Przewidywane numery kroków w planach przesuwają się: plan
-   0.14.0 — 0069 (Discord), 0070 (rozmowy głosowe); plan 0.14.5 — 0071–0075; plany 0.15–0.18 — od 0076. Numer bierze
+   0.14.0 — 0069 (Discord), 0070 (rozmowy głosowe); plan 0.14.8 — 0071–0075; plany 0.15–0.18 — od 0076. Numer bierze
    krok, który ADR pisze (numery w planach są przewidywane).
 5. **Terminy.** Co w żywych dokumentach ma termin „audyt 0.15”, zostaje — przegląd ryzyk w planie 0.15 (krok 4) każdemu
    nadaje termin: 0.15, „następny audyt” albo „zaakceptowane” (z uzasadnieniem).

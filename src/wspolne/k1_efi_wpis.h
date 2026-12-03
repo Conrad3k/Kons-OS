@@ -1,4 +1,4 @@
-/* K1 — the UEFI boot entry "Kons K1" (0.14.5 step 1, ADR 0072): a load option Boot#### (UEFI 2.10, 3.1.3) whose device
+/* K1 — the UEFI boot entry "Kons K1" (0.14.8 step 1, ADR 0072): a load option Boot#### (UEFI 2.10, 3.1.3) whose device
  * path is the K1-EFI partition by its GUID (HD node) and the file \EFI\BOOT\BOOTX64.EFI (shim) on it; and the edits of
  * BootOrder. Pure: nadzorca (efi_wpis.c) reads and writes the variables through efivarfs, this builds and reads their
  * bytes (without efivarfs's 4 bytes of attributes). Host test: test_efi_wpis (efibootmgr reads what it builds), fuzzing:

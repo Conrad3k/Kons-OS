@@ -3,10 +3,10 @@ K1 — PLAN WERSJI 0.18.0 „MUZYKA I PDF” (nowy temat z mapy drogi: 0.18, ADR
 
 Data: 2026-11-30 (porządek w planie: ADR 0035). Plan napisany na prośbę właściciela (rozmowa z 2026-11-30, po kroku 2a
 planu 0.14.0): „Wersja 0.17.0 będzie dodaniem aplikacji Muzyka oraz Podglądu plików PDF w aplikacji Podgląd”. Kierunek
-i kolejność wersji: ADR 0068, 0069. Kolejność: 0.14.0 → 0.14.5 → 0.15.0 „Nowe repozytorium” → 0.16.0 „Audyt” →
+i kolejność wersji: ADR 0068, 0069. Kolejność: 0.14.0 → 0.14.8 → 0.15.0 „Nowe repozytorium” → 0.16.0 „Audyt” →
 0.17.0 „Rozdzielczość” → 0.18.0 — ten plan zaczyna się po wydaniu 0.17.0 (Muzyka i strony PDF rysują się od razu
 w skali interfejsu).
-Kolejność zmieniona tego samego dnia (ADR 0069): po 0.14.5 idzie przeprowadzka do nowego repozytorium (0.15.0,
+Kolejność zmieniona tego samego dnia (ADR 0069): po 0.14.8 idzie przeprowadzka do nowego repozytorium (0.15.0,
 docs/PLAN-0.15.0.txt), więc ten plan — napisany jako 0.17.0 — ma numer 0.18.0 i będzie wykonywany już w nowym
 repozytorium. Krok 3 planu 0.15.0 przepisze go tam w nowym stylu (bezosobowo, odesłania do zbioru decyzji zamiast
 numerów ADR); cytat wyżej zostaje w brzmieniu z rozmowy.

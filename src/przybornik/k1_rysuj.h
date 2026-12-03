@@ -90,6 +90,9 @@ enum k1_ikona {
     K1_IK_DISCORD,           /* 0.14.0 step 3 (D4, the owner: Discord's own logo) — a filled face with its eyes cut out */
 };
 void k1_ikona(struct k1_obraz *o, enum k1_ikona ik, float x, float y, float rozmiar, uint32_t kolor);
+/* An application from the Sklep (the owner, 2026-12-03: "kolorowa wszędzie"): its sign in white on a circle of diameter
+ * `srednica` at (x, y) in `kolo` (its zone's colour) — in the Sklep, the Start menu, on the bar and the desktop. */
+void k1_ikona_w_kole(struct k1_obraz *o, enum k1_ikona ik, float x, float y, float srednica, uint32_t kolo);
 
 /* The battery symbol over the wallpaper (top bar, password screen): a 22×12 body at (x, y) with its
  * terminal, filled to `procent` (no fill when < 0), the fill terracotta when `niska`. `alfa` 0..255. */

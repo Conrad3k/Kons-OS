@@ -344,7 +344,7 @@ void raport(void)
     EXPECT(zle(K(K1_KOM_INST_WYNIK, 0, 0, K1_INST_SIEC_STAN, 0, 0, 0), K1_KIER_OD_NADZORCY));
 }
 
-/* 0.14.5 step 1 (ADR 0072): the map of the disks — the writing program's mode, the table and its segments to the window */
+/* 0.14.8 step 1 (ADR 0072): the map of the disks — the writing program's mode, the table and its segments to the window */
 void mapa(void)
 {
     /* INST_ZADANIE MAPA: c = the number of disks 1..8; NEGATIVE: none, too many */

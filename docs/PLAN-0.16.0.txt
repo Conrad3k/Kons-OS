@@ -3,19 +3,19 @@ K1 — PLAN WERSJI 0.16.0 „AUDYT: WERYFIKACJA WSTĘPNA” (nowy temat z mapy d
 
 Data: 2026-11-30 (porządek w planie: ADR 0035). Plan napisany na prośbę właściciela (rozmowa z 2026-11-30, po
 kroku 2a planu 0.14.0): „Wersja 0.15.0 to będzie pierwszy z serii audytów, skupiający się na weryfikacji wstępnej”.
-Kierunek i kolejność wersji: ADR 0068, 0069. Kolejność: 0.14.0 „Aplikacje” → 0.14.5 „Uniwersalizm” → 0.15.0 „Nowe
+Kierunek i kolejność wersji: ADR 0068, 0069. Kolejność: 0.14.0 „Aplikacje” → 0.14.8 „Uniwersalizm” → 0.15.0 „Nowe
 repozytorium” → 0.16.0 — ten plan zaczyna się po wydaniu 0.15.0. Razem z nim powstały plany 0.15.0, 0.17.0 i 0.18.0.
-Kolejność zmieniona tego samego dnia (ADR 0069): po 0.14.5 idzie przeprowadzka do nowego repozytorium (0.15.0,
+Kolejność zmieniona tego samego dnia (ADR 0069): po 0.14.8 idzie przeprowadzka do nowego repozytorium (0.15.0,
 docs/PLAN-0.15.0.txt), więc ten plan — napisany jako 0.15.0 — ma numer 0.16.0 i będzie wykonywany już w nowym
 repozytorium. Krok 3 planu 0.15.0 przepisze go tam w nowym stylu (bezosobowo, odesłania do zbioru decyzji zamiast
 numerów ADR); cytat wyżej zostaje w brzmieniu z rozmowy.
 Wersja stoi (w chwili pisania) na 0.13.5 + kroki 1a, 1b i 2a planu 0.14.0. Przed tym planem wejdą jeszcze Discord, UDP
-w Raptor Bridge (0.14.0), instalacja obok innego systemu, AMD, gładziki I2C, nowe karty Wi-Fi (0.14.5) i przeprowadzka
+w Raptor Bridge (0.14.0), instalacja obok innego systemu, AMD, gładziki I2C, nowe karty Wi-Fi (0.14.8) i przeprowadzka
 (0.15.0: adres wydań w jednym miejscu, droga przejściowa aktualizacji, dokumentacja od nowa) — audyt obejmuje też je
 (pierwszy czat sprawdza luki jeszcze raz).
 Ten plik jest SAMODZIELNY: cel, kroki, ich stan, luki (punkt 5) i decyzje (punkt 4). Mapa drogi: docs/DO_ZROBIENIA.txt.
 Plik jest planem, nie specyfikacją: każdy krok ze zmianą architektury ustala swój ADR (od 0079 — 0068 i 0069 to mapa
-drogi, 0070–0076 biorą plany 0.14.0 i 0.14.5, 0077–0078 plan 0.15.0; numery w tabeli niżej są przewidywane, biorą je
+drogi, 0070–0076 biorą plany 0.14.0 i 0.14.8, 0077–0078 plan 0.15.0; numery w tabeli niżej są przewidywane, biorą je
 kroki po kolei).
 
 
@@ -30,7 +30,7 @@ testami. Wynik to **rejestr ustaleń audytu** — każde z wagą, stanem i termi
 (nadzorca w klatce, łącznik i grafika 3D stref w osobnych procesach, kCFI) z terminem w następnych audytach serii.
 Audyt 0.16 nie dodaje funkcji, które widać — jedyna zmiana dla użytkownika to poprawki, które z niego wyjdą.
 
-Kroki: PIĘĆ, każdy rozmiaru L (jak 0.14.5: „tylko kroki o rozmiarze L”; wydanie jest częścią ostatniego kroku).
+Kroki: PIĘĆ, każdy rozmiaru L (jak 0.14.8: „tylko kroki o rozmiarze L”; wydanie jest częścią ostatniego kroku).
 1 — Mapa granic zaufania i niezmienniki pod testami. 2 — Narzędzia: analiza statyczna, pokrycie i nocny fuzzing.
 3 — Pierwsze próby ucieczki (klatki, strefy, sieć, nośniki, aktualizacje). 4 — Przegląd ryzyk i zgłoszeń, naprawy małe,
 propozycja serii audytów. 5 — Zależności i dokumentacja zgodna z kodem; porządki; wydanie 0.16.0.

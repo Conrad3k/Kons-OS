@@ -152,7 +152,8 @@ static void karta(struct k1_obraz *o, const struct k1_motyw *m, int i, int nr)
     uklad(i, p);
     k1_zaokraglony(o, (float)k->x, (float)k->y, (float)k->w, (float)k->h, 10, k1_kolor(m->pole, 255));
     k1_obrys(o, (float)k->x, (float)k->y, (float)k->w, (float)k->h, 10, 1.0f, k1_kolor(m->tekst, 20));
-    k1_kolo(o, (float)k->x + 22, (float)k->y + 23, 6, k1_kolor(k1_strefa(nr)->kolor, 255));
+    k1_ikona_w_kole(o, (enum k1_ikona)k1_strefa(nr)->ikona, (float)k->x + 12, (float)k->y + 12, 22,
+                    k1_kolor(k1_strefa(nr)->kolor, 255)); /* its icon, as in the Start menu (2026-12-03) */
     k1_tekst(o, K1_CZ_TEKST_MOCNA, k->x + 38, k->y + 28, k1_strefa(nr)->tytul, k1_kolor(m->tekst, 255), k->w - 260);
     if (pytana == nr) {
         k1_tekst(o, K1_CZ_MALA, k->x + 38, k->y + 50, "Usunąć tę aplikację z komputera?", k1_kolor(m->tekst, 255), 0);

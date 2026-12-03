@@ -1,4 +1,4 @@
-# 0069. Nowe repozytorium w 0.15 — zaraz po 0.14.5; Audyt → 0.16, Rozdzielczość → 0.17, Muzyka i PDF → 0.18
+# 0069. Nowe repozytorium w 0.15 — zaraz po 0.14.8; Audyt → 0.16, Rozdzielczość → 0.17, Muzyka i PDF → 0.18
 
 - Status: Przyjęty (kierunek); wdrożenie — plan `docs/PLAN-0.15.0.txt`
 - Data: 2026-11-30
@@ -16,7 +16,7 @@ profesjonalną nomenklaturą, oraz, że ReadMe w nowym repo będzie już nowe i 
 
    | Wersja | Temat | Plan |
    |---|---|---|
-   | 0.14 | Aplikacje; 0.14.5 Uniwersalizm | `docs/archiwum/PLAN-0.14.0.txt`, `docs/PLAN-0.14.5.txt` |
+   | 0.14 | Aplikacje; 0.14.8 Uniwersalizm | `docs/archiwum/PLAN-0.14.0.txt`, `docs/PLAN-0.14.8.txt` |
    | 0.15 | **Nowe repozytorium** (dawniej 0.18): adres wydań w jednym miejscu, droga aktualizacji przez przeprowadzkę, dokumentacja od nowa, styl dokumentów, README opiekuna projektu | `docs/PLAN-0.15.0.txt` |
    | 0.16 | **Audyt — weryfikacja wstępna** (dawniej 0.15), pierwszy z serii | `docs/PLAN-0.16.0.txt` |
    | 0.17 | **Rozdzielczość** (dawniej 0.16) | `docs/PLAN-0.17.0.txt` |
@@ -34,7 +34,7 @@ profesjonalną nomenklaturą, oraz, że ReadMe w nowym repo będzie już nowe i 
    żaden test ani skrypt nie wymaga od niego treści (dziś `sprawdz-czytelnosc.py` sprawdza „Co już jest”) — plan
    0.15.0, krok 2d.
 4. **Numery ADR:** ta decyzja bierze 0069 (pierwszy wolny). Przewidywane numery w planach: 0.14.0 — 0070, 0071;
-   0.14.5 — 0072–0076; 0.15.0 — 0077, 0078; 0.16.0 — 0079, 0080; 0.17.0 — 0081, 0082; 0.18.0 — 0083, 0084. Numeracja
+   0.14.8 — 0072–0076; 0.15.0 — 0077, 0078; 0.16.0 — 0079, 0080; 0.17.0 — 0081, 0082; 0.18.0 — 0083, 0084. Numeracja
    w nowym repozytorium (od 0.15) — T4 planu 0.15.0; numer bierze krok, który decyzję pisze.
 5. **Terminy:** co w żywych dokumentach ma termin „audyt 0.15” / „0.15” (audyt), ma teraz „0.16” (jak ADR 0064 pkt 9).
    ADR-y i zamknięte plany zostają bez zmian (historia).

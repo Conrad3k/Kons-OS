@@ -24,7 +24,7 @@ enum { S_SZUKAM, S_LISTA, S_POTWIERDZ, S_POSTEP, S_GOTOWE, S_BLAD, S_SB };
 
 extern struct k1_apl apl;
 extern int stan;
-struct czesc { /* 0.14.5 step 1 (ADR 0072): a segment of the disk's map (INST_CZESC) */
+struct czesc { /* 0.14.8 step 1 (ADR 0072): a segment of the disk's map (INST_CZESC) */
     int32_t rodzaj, od, mib, flagi, nr; /* K1_CZ_*, start and size in MiB, K1_CZ_FL_*, the GPT entry (0: free) */
 };
 struct dysk {
@@ -35,7 +35,7 @@ struct dysk {
 };
 extern struct dysk dyski[K1_INST_DYSKI_MAKS];
 extern int32_t sb, sbk, sb_prawdziwy, sb_wynik; /* Secure Boot (SB_STAN); sb = -1: not known yet */
-extern int n_dyskow, zrodlo, wybrany, procent, etap, wynik, wpis; /* wpis: K1_WPIS_* (0.14.5 step 1) */
+extern int n_dyskow, zrodlo, wybrany, procent, etap, wynik, wpis; /* wpis: K1_WPIS_* (0.14.8 step 1) */
 extern char pole[64];                           /* the "USUŃ" field */
 extern size_t pole_dl;
 extern int hover; /* 0..7 disk, 10 primary button, 11 secondary button, 12 the Secure Boot link, 13 the Ustawienia link */
@@ -43,7 +43,7 @@ extern int hover; /* 0..7 disk, 10 primary button, 11 secondary button, 12 the S
 #define AKT_LINK "Otwórz Ustawienia → Aktualizacje"
 #define KARTA_H 92
 #define USUN_PRZYCISK "Usuń wszystko i zainstaluj"
-/* The map in a disk's card (0.14.5 step 1, D2 sketch B): the bar's top in the card (lower under the line about K1), the
+/* The map in a disk's card (0.14.8 step 1, D2 sketch B): the bar's top in the card (lower under the line about K1), the
  * legend in two columns below it */
 #define MAPA_Y 42
 #define MAPA_Y_K1 62
@@ -57,10 +57,10 @@ int karta_y(void);           /* the card "the update is in Ustawienia" (0.10.5 s
 int potwierdzone(void);      /* the field says "usuń" */
 int32_t przyciski_y(void);
 void przyciski(struct k1_przycisk p[2]);
-int32_t dysk_y(int i); /* the card of disk i (0.14.5 step 1): its top; dysk_y(n_dyskow) — just below the last one */
+int32_t dysk_y(int i); /* the card of disk i (0.14.8 step 1): its top; dysk_y(n_dyskow) — just below the last one */
 int32_t dysk_h(int i);
 
-/* mapa_dysku.c (0.14.5 step 1, ADR 0072) */
+/* mapa_dysku.c (0.14.8 step 1, ADR 0072) */
 struct pozycja { /* an item of the legend: a group of kinds with its colour, how many partitions, MiB together */
     const char *nazwa;
     uint32_t kolor; /* 0: the theme's (free room — an outline; the boot partitions — tekst3; K1 — the accent) */

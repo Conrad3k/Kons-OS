@@ -46,6 +46,16 @@ const struct k1_motyw *motyw(void)
     return k1_motyw(k.ustawienia[K1_UST_MOTYW]);
 }
 
+void ikona_pozycji(struct k1_obraz *o, int apl, float x, float y, float rozmiar, uint32_t kolor)
+{
+    const struct k1_strefa_opis *z = k1_strefa(strefa_pozycji(apl));
+    if (z != NULL && z->zrodlo == K1_OBRAZ_SKLEP) /* the circle a little bigger than a sign of K1 (7/6), on its centre */
+        k1_ikona_w_kole(o, aplikacje[apl].ikona, x - rozmiar / 12, y - rozmiar / 12, rozmiar * 7 / 6,
+                        k1_kolor(z->kolor, 255));
+    else
+        k1_ikona(o, aplikacje[apl].ikona, x, y, rozmiar, kolor);
+}
+
 void tlo_panelu(struct k1_obraz *o, float w, float h)
 {
     const struct k1_motyw *m = motyw();

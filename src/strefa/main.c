@@ -42,7 +42,10 @@
 #define JADRO_MAKS (64u << 20)
 /* no-kvmapf: no asynchronous page faults of KVM in the guest — under emulated SVM they gave Firefox a double fault, and
  * K1 swaps nothing, so they bring nothing (plan 0.10.0, S20) */
-#define LINIA_GOSCIA "console=hvc0 root=/dev/vda ro rootfstype=squashfs init=/init reboot=k panic=-1 no-kvmapf"
+/* print-fatal-signals=1 (2026-12-03): the guest kernel names a program that ends by a signal (konsola.c: its file's name
+ * and the number only) */
+#define LINIA_GOSCIA                                                                                                   \
+    "console=hvc0 root=/dev/vda ro rootfstype=squashfs init=/init reboot=k panic=-1 no-kvmapf print-fatal-signals=1"
 
 struct maszyna mz = { .kvm = FD_KVM, .vm = -1, .budzik = -1, .zamek = PTHREAD_MUTEX_INITIALIZER };
 

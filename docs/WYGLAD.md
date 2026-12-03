@@ -324,7 +324,9 @@ wybrany **A**. Znaczek i plakietka B2 zniknęły.
   **Przeglądarkę** (0.10.5 krok 6, decyzja właściciela D12 z 2026-11-18: szkic A „ikona + okna sesji”): jedna ikona globusa
   na wszystkie sesje (kliknięcie — okienko „Którą sesję otworzyć?”, kropka „uruchomiona”, gdy któraś sesja ma okno, kreska
   akcentu, gdy aktywna); okna otwartych sesji zostają po kresce, każde z kropką w kolorze sesji na ikonie (koło 4 px na
-  krążku 5,5 px w kolorze tła paska, prawy dolny róg ikony). Na pulpicie ikona „Przeglądarka” jak aplikacja. Przy
+  krążku 5,5 px w kolorze tła paska, prawy dolny róg ikony). **Aplikacja ze Sklepu** (bez sesji, jedno okno; prośba
+  właściciela 2026-12-03: „nikt nie będzie odpalać dwóch discordów naraz”) — jak aplikacja K1: jej okno to kropka albo
+  kreska akcentu pod jej ikoną, bez osobnej ikony okna i bez kropki koloru; nieprzypięta — jej ikona po kresce. Na pulpicie ikona „Przeglądarka” jak aplikacja. Przy
   pierwszym starcie (nowa instalacja) przypięta na końcu paska i na pulpicie za aplikacjami; po aktualizacji zapisane
   rozmieszczenie zostaje — K1 nie dodaje jej sam.
 - **Przełącznik okien — Alt+Tab (0.10.5 krok 6, decyzja właściciela D11 z 2026-11-18: szkic A „kafelki”, oba motywy):**
@@ -515,8 +517,8 @@ szczegóły z prawej) oraz okienko „Usuń”. Właściciel wybrał **B**, zain
 pasku** („da się ją odpiąć — jak każdą”), usuwanie z **pytaniem o dane, domyślnie „zostaw”**.
 - **Okno** 720 × 520, tytuł „Sklep”, ikona `K1_IK_SKLEP` (torba z uchwytem). Z lewej „Sklep” (Plex Serif 24, linia 76),
   kafelki 108 × 116 w dwóch kolumnach co 116 px od (28, 96): zaokrąglenie 10, tło `pole` (wybrany — `zaznaczenie`, pod
-  kursorem — `najechanie`), obwódka `linia`; ikona aplikacji 48 px na kwadracie w jej kolorze (zaokrąglenie 12, symbol
-  biały 60 %), nazwa Medium 13 i stan Sans 13 (`tekst3`) wyśrodkowane. Pod kafelkami u dołu — stan katalogu (Sans 13,
+  kursorem — `najechanie`), obwódka `linia`; ikona aplikacji 48 px — koło w jej kolorze z białym znakiem 75 % (od 2026-12-03, jak
+  w menu Start i na pasku; `k1_ikona_w_kole`), nazwa Medium 13 i stan Sans 13 (`tekst3`) wyśrodkowane. Pod kafelkami u dołu — stan katalogu (Sans 13,
   `tekst3`). Kreska `linia` 1 px na x = 268.
 - **Szczegóły** (od 0.14.4 — szkic A „dwa panele”, wybór właściciela 2026-12-03 po zgłoszeniu „nieintuicyjne”, ADR 0073)
   od x = 292 do 28 px od prawej: ikona 64 px, nazwa Plex Serif 24 (linia 92), wiersz aplikacji z menu Start Sans 13
@@ -540,10 +542,14 @@ pasku** („da się ją odpiąć — jak każdą”), usuwanie z **pytaniem o da
   kafelek „Wkrótce” z kroku 2a usunięty w kroku 3.
 
 ## Discord (0.14.0 krok 3, ADR 0070)
-- **Ikona (D4 — decyzja właściciela 2026-12-02: „dostarczamy po prostu ich aplikację, więc ich logo”):** logo Discorda —
-  wypełniona sylwetka (wielokąt na siatce 24 × 24 z zaokrągleniem 0,9) z wyciętymi oczami (owale 1,55 × 1,8), `K1_IK_DISCORD`;
-  jedyna wypełniona ikona K1, rysowana kolorem podanym jak każda (menu, pasek, kafelek Sklepu, ramka okna). Szkice A–C
-  (liniowe: pad, dymek, słuchawki) odrzucone.
+- **Ikona (D4 — decyzja właściciela 2026-12-02: „dostarczamy po prostu ich aplikację, więc ich logo”):** logo Discorda,
+  `K1_IK_DISCORD`. Od 2026-12-03 (zgłoszenie „wciąż nie ma swej prawdziwej ikony”) kształt 1:1 z oficjalnego logo: trzy
+  wielokąty (obrys i oczy, 70 + 32 + 32 punkty na siatce 24 × 24) wypełniane regułą parzystości. **Każda aplikacja ze
+  Sklepu jest kolorowa wszędzie** (szkic A, wybór właściciela 2026-12-03): biały znak 75 % na kole w kolorze strefy
+  (`k1_ikona_w_kole`; znak 0,115 średnicy od góry — optycznie na środku) — w Sklepie, menu Start, na pasku, na pulpicie,
+  w przełączniku okien i w Ustawieniach → Aplikacje (koło 22 px zamiast kropki). Gdzie ikona K1 ma N px, koło ma 7/6 N
+  na tym samym środku (`ikona_pozycji` w gui). Ramka okna strefy bez zmian. Szkice A–C z 2026-12-02 (liniowe: pad, dymek,
+  słuchawki) i szkic B z 2026-12-03 (znak w kolorze tekstu w menu i na pasku) odrzucone.
 - **Kolor strefy:** #5865F2 (niebieski Discorda) — kropka i linia ramki, kafelek w Sklepie.
 - **Ekran startu strefy** przy pobieraniu paczki producenta: „Pobieram: Discord… N %” (Sans 13, `tekst`), pod nim pasek
   160 × 4 z pobraną częścią w kolorze strefy (zamiast przesuwającego się odcinka); pierwszy start bez sieci: „Discord
@@ -606,7 +612,7 @@ Od 0.10.11 krok 2 (ADR 0051, decyzja D4 właściciela: A): gdy okno strefy jest 
 kursora karty — ten sam obraz kursora (strzałka, wciśnięta, podwójne strzałki), w tym samym miejscu; nie ma być widać
 różnicy poza płynnością. Okno częściowo zasłonięte — K1 sam wraca do składania obrazu.
 
-## Instalator z mapą dysku (0.14.5 krok 1, decyzja właściciela D2 „B” z 2026-12-03)
+## Instalator z mapą dysku (0.14.8 krok 1, decyzja właściciela D2 „B” z 2026-12-03)
 - Okno **640 × 520** (wcześniej 460 wysokości). Nagłówek: „Zainstaluj Kons K1”, pod nim „Wybierz dysk. K1 zajmie cały
   dysk: to, co na nim jest, zostanie usunięte.” (Sans 13, tekst drugi) i „Instalacja obok Windowsa przyjdzie w następnej
   wersji.” (tekst trzeci).

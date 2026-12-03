@@ -53,7 +53,7 @@ USLUGI  := src/wspolne/k1_uslugi.c $(KOMUNIKAT) src/wspolne/k1_kanal.c src/wspol
            src/wspolne/k1_skarb_klient.c src/wspolne/k1_odbior.c src/wspolne/k1_bat_arch.c \
            $(DOK_C) src/wspolne/k1_pendrive.c src/wspolne/k1_ogloszenie.c \
            src/wspolne/k1_sklep.c src/wspolne/k1_obraz_strefy.c \
-           src/wspolne/k1_mapa.c src/wspolne/k1_efi_wpis.c # 0.14.0 step 2a: the Sklep's catalog (nadzorca, Sklep, instalator); 0.14.5: the map of the disks, the boot entry
+           src/wspolne/k1_mapa.c src/wspolne/k1_efi_wpis.c # 0.14.0 step 2a: the Sklep's catalog (nadzorca, Sklep, instalator); 0.14.8: the map of the disks, the boot entry
 # Blob Vault (M5c, ADR 0015): format + Monocypher (src/zewnetrzne, docs/ZALEZNOSCI.md). Monocypher is
 # compiled as is; on the host (ASan build) -Wconversion warns about its code, so only there it is off.
 MONOCYPHER := src/zewnetrzne/monocypher/monocypher.c
@@ -400,7 +400,7 @@ $(OBJ)/podglad_wylaczania: testy/host/podglad_wylaczania.c src/przybornik/k1_wyl
 		src/przybornik/k1_wylaczanie.c src/przybornik/k1_rysuj.c src/przybornik/k1_ikony.c src/przybornik/k1_okno.c src/grafika/k1_grafika.c \
 		$(GEN)/k1_czcionki_dane.c -lm
 
-# 0.14.5 step 1 (D2): the Instalator window with the map, as the window draws it (test-wzorce compares it)
+# 0.14.8 step 1 (D2): the Instalator window with the map, as the window draws it (test-wzorce compares it)
 INST_OKNO := src/aplikacje/instalacja/ekrany.c src/aplikacje/instalacja/uklad.c src/aplikacje/instalacja/mapa_dysku.c
 $(OBJ)/podglad_instalatora: testy/host/podglad_instalatora.c $(INST_OKNO) src/aplikacje/instalacja/instalacja.h \
 		src/przybornik/k1_rysuj.c src/przybornik/k1_ikony.c src/przybornik/k1_okno.c $(GRAFIKA) $(NAGL_P) $(GEN)/k1_czcionki_dane.c | $(OBJ)
@@ -447,7 +447,7 @@ $(OBJ)/test_fat: testy/host/test_fat.c $(CZYTNIK_FAT) src/czytnik/fat.h src/wspo
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/czytnik -o $@ testy/host/test_fat.c $(CZYTNIK_FAT) src/wspolne/k1_pendrive.c \
 		$(DOK_C) src/wspolne/k1_uslugi.c
 
-# 0.14.5 step 1 (ADR 0072): the map of the disks — other systems' partition tables read and checked
+# 0.14.8 step 1 (ADR 0072): the map of the disks — other systems' partition tables read and checked
 $(OBJ)/test_gpt: testy/host/test_gpt.c src/instalator/gpt_czytaj.c src/instalator/gpt_czytaj.h src/instalator/gpt.c src/instalator/gpt.h \
 		src/wspolne/k1_mapa.c src/wspolne/k1_mapa.h testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/instalator -o $@ testy/host/test_gpt.c src/instalator/gpt_czytaj.c src/instalator/gpt.c src/wspolne/k1_mapa.c
@@ -502,6 +502,8 @@ $(OBJ)/test_agent_foldery: testy/host/test_agent_foldery.c src/strefa/agent/fold
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/strefa/agent -o $@ testy/host/test_agent_foldery.c src/strefa/agent/foldery.c
 $(OBJ)/test_schowek: testy/host/test_schowek.c src/wspolne/k1_schowek.c src/wspolne/k1_schowek.h testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -o $@ testy/host/test_schowek.c src/wspolne/k1_schowek.c
+$(OBJ)/test_sygnal: testy/host/test_sygnal.c src/strefa/sygnal.c src/strefa/sygnal.h testy/host/k1_test_host.h | $(OBJ)
+	$(CC_HOST) $(CFLAGS_HOST) -Isrc/strefa -o $@ testy/host/test_sygnal.c src/strefa/sygnal.c
 $(OBJ)/test_edid: testy/host/test_edid.c src/strefa/edid.c src/strefa/edid.h testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/strefa -o $@ testy/host/test_edid.c src/strefa/edid.c
 $(OBJ)/test_balon: testy/host/test_balon.c src/strefa/strony.c src/strefa/strony.h src/strefa/virtq.h testy/host/k1_test_host.h | $(OBJ)
@@ -639,7 +641,7 @@ TESTY_HOST := test_udp_strefy test_pakiety test_rozpakuj test_przekaznik_http te
 	test_strefa_start test_wifi_polacz test_wifi test_siec test_czas test_zalegle test_skarb_zalegle test_notatki \
 	test_rozmieszczenie test_kalkulator test_podglad test_manifest test_efi test_sha256 test_bat_arch test_odbior \
 	test_uevent test_cmdline test_log test_bateria test_zdarzenie test_komunikat test_przybornik test_menu \
-	test_przeciaganie test_lacznik test_touchpad test_dysk_strefy test_sesje test_powod_strefy test_pamiec_stref test_inst_prawa test_balon test_tlo test_edid test_pliki_strefy test_schowek test_agent_foldery test_palce \
+	test_przeciaganie test_lacznik test_touchpad test_dysk_strefy test_sesje test_powod_strefy test_pamiec_stref test_inst_prawa test_balon test_tlo test_edid test_sygnal test_pliki_strefy test_schowek test_agent_foldery test_palce \
 	test_opis test_obraz_strefy test_filmy test_posrednik test_karta_pomiar test_pomiar test_dzwiek test_mikrofon test_virtio_dzwiek test_dzw_tor test_korektor test_przestrzen test_stopka test_tpm test_urz_wejscia
 TESTY_HOST_PLIKI := test_gpt test_efi_wpis podglad_instalatora test_drzewo test_siec_instalatora test_dekoder test_fat test_raport test_start test_uklad test_instalator podglad_grafiki \
 	podglad_wylaczania
@@ -668,7 +670,7 @@ host-test_instalator: $(OBJ)/test_instalator
 host-test_gpt: $(OBJ)/test_gpt
 	sh testy/host/obrazy_gpt.sh $(OBJ)/gpt && $(OBJ)/test_gpt $(OBJ)/gpt && rm -rf $(OBJ)/gpt
 
-# 0.14.5 step 1: K1's boot entry as efibootmgr reads it (efivarfs in a directory: EFIVARFS_PATH)
+# 0.14.8 step 1: K1's boot entry as efibootmgr reads it (efivarfs in a directory: EFIVARFS_PATH)
 host-test_efi_wpis: $(OBJ)/test_efi_wpis
 	rm -rf $(OBJ)/efivars && mkdir -p $(OBJ)/efivars && $(OBJ)/test_efi_wpis $(OBJ)/efivars
 	EFIVARFS_PATH=$(OBJ)/efivars/ LIBEFIVAR_OPS=efivarfs efibootmgr -v > $(OBJ)/efivars.txt
@@ -814,7 +816,7 @@ FUZZ_ZR_przekaznik_http := src/strefa/przekaznik/http.c
 FUZZ_DL_przekaznik_http := 5000
 FUZZ_ZR_rozpakuj  := $(ROZPAKUJ)
 FUZZ_DL_rozpakuj  := 65536
-# 0.14.5 step 1 (ADR 0072): the partition tables of other systems (the map of the disks)
+# 0.14.8 step 1 (ADR 0072): the partition tables of other systems (the map of the disks)
 FUZZ_ZR_gpt       := src/instalator/gpt_czytaj.c src/instalator/gpt.c src/wspolne/k1_mapa.c
 FUZZ_DL_gpt       := 40000
 FUZZ_ZR_efi_wpis  := src/wspolne/k1_efi_wpis.c

@@ -1,4 +1,4 @@
-/* K1 Sklep — the look (the owner's D2: sketch B "Kafelki", 2026-11-29; 0.14.5: sketch A "dwa panele", the owner
+/* K1 Sklep — the look (the owner's D2: sketch B "Kafelki", 2026-11-29; 0.14.8: sketch A "dwa panele", the owner
  * 2026-12-03 after "nieintuicyjne"): on the left the title and the tiles of the applications (two columns, 108 × 116: the
  * icon in the application's colour, the name, its state in one word), a hairline, on the right the details of the chosen
  * one — its icon, name and line from the Start menu; the button ALWAYS in the same place under them (Zainstaluj — muted
@@ -92,13 +92,11 @@ int widok_pod(int32_t x, int32_t y)
     return -1;
 }
 
-/* An application's icon on a square in its colour (r: its side). */
+/* An application's icon: its sign on a circle in its colour (r: the diameter), as in the Start menu and on the bar. */
 static void ikona(struct k1_obraz *o, int nr, int32_t x, int32_t y, int32_t r)
 {
     const struct k1_strefa_opis *z = k1_strefa(nr);
-    k1_zaokraglony(o, (float)x, (float)y, (float)r, (float)r, (float)r / 4, k1_kolor(z->kolor, 255));
-    k1_ikona(o, (enum k1_ikona)z->ikona, (float)x + (float)r * 0.2f, (float)y + (float)r * 0.2f, (float)r * 0.6f,
-             k1_kolor(0xffffff, 255));
+    k1_ikona_w_kole(o, (enum k1_ikona)z->ikona, (float)x, (float)y, (float)r, k1_kolor(z->kolor, 255));
 }
 
 static void srodkiem(struct k1_obraz *o, enum k1_cz cz, int32_t x, int32_t w, int32_t y, const char *t, uint32_t kolor)
@@ -150,7 +148,7 @@ static const char *o_katalogu(void)
                                             : "";
 }
 
-/* Wrapped text (never cut, 0.14.5: the owner saw the description cut) from baseline `y`; the baseline after it. */
+/* Wrapped text (never cut, 0.14.8: the owner saw the description cut) from baseline `y`; the baseline after it. */
 struct zawijany {
     struct k1_obraz *o;
     enum k1_cz cz;

@@ -1,4 +1,4 @@
-/* Host picture of the Instalator window with the map of the disks (0.14.5 step 1, D2 sketch B): the same ekrany.c,
+/* Host picture of the Instalator window with the map of the disks (0.14.8 step 1, D2 sketch B): the same ekrany.c,
  * uklad.c and mapa_dysku.c the window draws with, its frame from przybornik, the disks as nadzorca sends them — a disk
  * with Windows 11 (EFI, MSR, Windows with BitLocker, free room, recovery) and one with Linux.
  *   podglad_instalatora EKRAN CIEMNY > obraz.ppm   (EKRAN: lista, potwierdz)

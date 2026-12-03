@@ -1,4 +1,4 @@
-/* K1 nadzorca — the list of the hardware in the report (0.14.5 step 1d, ADR 0072): what a computer K1 does not know has,
+/* K1 nadzorca — the list of the hardware in the report (0.14.8 step 1d, ADR 0072): what a computer K1 does not know has,
  * so that the owner's report says which driver is missing. Part of nadzorca (raport.c).
  *
  * From the kernel only (sysfs and the processor's CPUID): the model from the firmware (DMI, without its serial numbers

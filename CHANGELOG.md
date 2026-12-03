@@ -3,11 +3,42 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.14.5] — 2026-12-03
+
+**Poprawka Discorda — część 1** (Twoje zgłoszenia z 2026-12-03: „wciąż nie ma swej prawdziwej ikony”, „otwiera się tak jak
+przeglądarka, osobno”, „Program w strefie uległ awarii”). Discord ma prawdziwe logo i zachowuje się na pasku jak aplikacja
+K1. Awarii jeszcze nie naprawia: z Twoich raportów wiadomo, że pada mały program startowy Discorda, zanim w ogóle uruchomi
+właściwego Discorda (kod 139 — błąd dostępu do pamięci, po kilkunastu sekundach, z siecią i bez). Na stanowisku (bez
+maszyny wirtualnej) ten sam program nie pada — także przy zmianie rozmiaru okna w trakcie startu. Od tej wersji raport mówi,
+**który** program w strefie padł i jakim sygnałem.
+
+Opis w K1: Discord ma swoje logo i jedną ikonę na pasku. Raport mówi, który program w strefie padł.
+
+Numer 0.14.5 zajęła ta poprawka; plan „Uniwersalizm” przeniesiony na 0.14.8 (docs/PLAN-0.14.8.txt; Twoja prośba z
+2026-12-03), numery 0.14.6 i 0.14.7 zostają na dalsze poprawki.
+
+### Zmienione
+- Pasek: aplikacja ze Sklepu (Discord) ma **jedną ikonę** — jej okno to kropka albo kreska akcentu pod ikoną, jak przy
+  aplikacjach K1 (nikt nie otwiera dwóch Discordów naraz). Bez osobnej ikony okna po kresce i bez kropki koloru sesji, też
+  w Alt+Tab. Kliknięcie otwiera, pokazuje albo minimalizuje okno; „Zamknij okno” w menu paska (`jedno_okno` w gui).
+- Ikony aplikacji ze Sklepu są **kolorowe wszędzie** (szkic A, Twój wybór): biały znak na kole w kolorze aplikacji — w Sklepie
+  (zamiast kwadratu), menu Start, na pasku, pulpicie, w Alt+Tab i w Ustawieniach → Aplikacje (`k1_ikona_w_kole`,
+  `ikona_pozycji`).
+- Znak Discorda 1:1 z oficjalnego logo (trzy wielokąty: obrys i oczy).
+
+### Dodane
+- Strefy: jądro gościa z `print-fatal-signals=1`; VMM zapisuje nazwę pliku programu, który zakończył się sygnałem (np.
+  SIGSEGV), i numer sygnału — `K1-STREFA: gość: jądro gościa zgłasza: program <plik> zakończony sygnałem <N>` (czyste
+  `src/strefa/sygnal.c`, tylko litery, cyfry i `._+-`, najwyżej 4 razy na maszynę; test `test_sygnal`). Niezmiennik 8:
+  słowa gościa dalej nie trafiają do logu.
+- Stanowisko: `K1_EKRAN_POTEM=SZERxWYS@S` — zmiana rozmiaru ekranu sesji w trakcie (jak maksymalizacja okna zaraz po starcie).
+- `test-sklep.sh`: pasek ma jeden element aplikacji, wybrany, gdy jej okno jest otwarte.
+
 ## [0.14.4] — 2026-12-03
 
 **Poprawka Sklepu** (Twoje zgłoszenie z 2026-12-03: „nie ma przycisku zainstaluj… ucięty napis… nieintuicyjne”). Aplikacje
 ze Sklepu nie zależą już od tego, czy masz najnowsze wydanie K1, a okno Sklepu jest uporządkowane według szkicu A, który
-wybrałeś. Wydanie niesie też krok 1 planu 0.14.5: mapę dysków w Instalatorze, wpis „Kons K1” w menu startowym komputera
+wybrałeś. Wydanie niesie też krok 1 planu 0.14.8: mapę dysków w Instalatorze, wpis „Kons K1” w menu startowym komputera
 i spis sprzętu w raporcie (ADR 0072).
 
 Opis w K1: Sklep działa z każdą wersją K1 i ma zawsze widoczny przycisk. Instalator pokazuje, co jest na dyskach.
@@ -26,11 +57,11 @@ Uwaga: K1 do 0.14.3 zobaczy w Sklepie jeszcze raz „Potrzebna nowsza wersja K1�
   trzeba poczekać, a pod nim jest napisane dlaczego. Pod przyciskiem jest też, ile się pobierze („Teraz 3 MB, przy
   pierwszym otwarciu ok. 100 MB”) i gdzie jest zainstalowana aplikacja. Pod kafelkiem jest stan („Do pobrania”,
   „Zainstalowana”…), a nie rozmiar. Wiersz strefy ma nową kolumnę: ile MB aplikacja pobiera sama przy pierwszym otwarciu.
-- Instalator (krok 1 planu 0.14.5, ADR 0072): pokazuje mapę każdego dysku (pasek i legenda: Windows, wolne miejsce,
+- Instalator (krok 1 planu 0.14.8, ADR 0072): pokazuje mapę każdego dysku (pasek i legenda: Windows, wolne miejsce,
   BitLocker) i „co zniknie”. Po instalacji K1 dopisuje się do menu startowego komputera jako „Kons K1”. Raport na pendrive
   ma dział „Sprzęt” (model, procesor, karty, urządzenia; bez numerów seryjnych).
 - Testy w QEMU klikają tylko przycisk, który nie jest wyszarzony (`k1qemu.py`).
-- Numery ADR przewidziane w planach 0.14.5–0.18.0 przesunięte o jeden (nowy ADR 0073).
+- Numery ADR przewidziane w planach 0.14.8–0.18.0 przesunięte o jeden (nowy ADR 0073).
 
 ## [0.14.3] — 2026-12-03
 
@@ -46,7 +77,7 @@ Opis w K1: Poprawka: sesja przeglądarki albo Discord otwarte zaraz po zamknięc
 
 ## [0.14.2] — 2026-12-03
 
-**Porządki przed dużymi planami** (Twoja prośba z 2026-12-03: audyt długu technicznego przed 0.14.5 i dalej). Wydanie
+**Porządki przed dużymi planami** (Twoja prośba z 2026-12-03: audyt długu technicznego przed 0.14.8 i dalej). Wydanie
 niesie też cały temat „Aplikacje” (wpis 0.14.0 niżej) — 0.14.0 nie miała osobnego wydania, a numer 0.14.1 pominęliśmy.
 Dla Ciebie nic się nie zmienia w wyglądzie: system ma mniej martwego kodu, a dokumenty mówią, jaki K1 jest dziś.
 

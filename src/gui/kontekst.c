@@ -56,7 +56,7 @@ static void wiersze_aplikacji(void)
     int przypieta = kl && rozm_na_pasku(&rozm, kl) >= 0, na_pulpicie = kl && rozm_ikona(&rozm, kl) >= 0;
     char n[64];
     k1_menu_dodaj(&glowne, cel == K_PASEK ? nazwa_pozycji(apl, n, sizeof n) : "Otwórz", K1_MA_OTWORZ, 0)->mocna = 1;
-    if (cel == K_MENU && menu_strefy(apl))
+    if (cel == K_MENU && menu_strefy(apl) && !jedno_okno(apl))
         sesje();
     k1_menu_kreska(&glowne);
     if (kl && aplikacje[apl].domyslna >= 0) /* a window of K1 itself (the file picker) is never pinned */
@@ -65,7 +65,7 @@ static void wiersze_aplikacji(void)
         dodaj("Usuń z pulpitu", A_USUN_IKONE);
     else if (cel == K_MENU && kl)
         dodaj("Dodaj do pulpitu", A_DODAJ);
-    if (cel == K_PASEK && okno_aplikacji(apl) != NULL)
+    if (cel == K_PASEK && (jedno_okno(apl) ? okno_pozycji(apl) != NULL : okno_aplikacji(apl) != NULL))
         k1_menu_dodaj(&glowne, "Zamknij okno", A_ZAMKNIJ, 0)->akcent = 1;
 }
 

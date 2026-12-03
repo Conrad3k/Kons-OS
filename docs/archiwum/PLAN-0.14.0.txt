@@ -357,7 +357,7 @@ Krok 5 (2026-12-02, wydanie 0.14.0 — prośba właściciela: „od razu jak ten
   - Porządki: jedna funkcja portów ramek w vsock.c (pliki i UDP), słowa zgód w jednym miejscu (k1_zgody_slowa), przekaźnik
     w teście mostu przez sesja_uruchom. Tymczasowe: nic w kodzie (oba wpisy wersji usunięte w jej krokach).
   - Robot działał przez całą wersję (wydał 0.13.6 między krokami 2a i 2b) — wyłączać go nie trzeba było.
-  - README (wiersz 0.14, „Co już jest”), DO_ZROBIENIA (stan, następna 0.14.5, lista „co sprawdzić”), plan do archiwum,
+  - README (wiersz 0.14, „Co już jest”), DO_ZROBIENIA (stan, następna 0.14.8, lista „co sprawdzić”), plan do archiwum,
     CHANGELOG z „Opis w K1:”, VERSION 0.14.0.
   - Testy lokalne po porządkach (kontener, bez KVM): test-m1 12/12, test-pobrane 45/45 (port plików), test-most (port UDP) —
     pierwszy przebieg: maszyna K1 stanęła w połowie (ostrzeżenie jądra „vblank wait timed out”), bo w trakcie testu szły

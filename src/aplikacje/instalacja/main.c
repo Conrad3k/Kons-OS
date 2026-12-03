@@ -39,7 +39,7 @@ static void loguj_karte(void)
                karta_y() + 70);
 }
 
-/* The map of disk `i` as the tests read it (0.14.5 step 1): its table and its segments as kind:MiB (B = BitLocker). */
+/* The map of disk `i` as the tests read it (0.14.8 step 1): its table and its segments as kind:MiB (B = BitLocker). */
 static void loguj_mape(int i)
 {
     const struct dysk *d = &dyski[i];
@@ -60,7 +60,7 @@ static void loguj_mape(int i)
            (int)d->n_czesci, b, apl.szer / 2, dysk_y(i) + dysk_h(i) / 2);
 }
 
-/* The map of the disk just listed (0.14.5 step 1): INST_MAPA, then its segments one by one (INST_CZESC). */
+/* The map of the disk just listed (0.14.8 step 1): INST_MAPA, then its segments one by one (INST_CZESC). */
 static void mapa_komunikat(struct dysk *d, const struct k1_komunikat *k)
 {
     if (k->typ == K1_KOM_INST_MAPA) {
@@ -144,7 +144,7 @@ static void komunikat(const struct k1_komunikat *k)
         wpis = k->d;
         stan = k->a == 0 ? S_GOTOWE : S_BLAD;
         k1_log(TAG, "%s", k->a == 0 ? "zainstalowano" : "błąd instalacji");
-        if (k->a == 0) /* 0.14.5 step 1 */
+        if (k->a == 0) /* 0.14.8 step 1 */
             k1_log(TAG, "wpis startowy „Kons K1”: %s", wpis == K1_WPIS_ZAPISANY ? "zapisany" : "brak — menu startowe");
         if (k->a != 0)
             k1_log(TAG, "kod %d", (int)k->a);
@@ -183,7 +183,7 @@ static void szukaj(void)
 
 /* ---- input ---- */
 
-/* "Usuń wszystko i zainstaluj" (0.14.5 step 1, D2: the second button, never the default — Enter does not press it). */
+/* "Usuń wszystko i zainstaluj" (0.14.8 step 1, D2: the second button, never the default — Enter does not press it). */
 static void instaluj(void)
 {
     if (stan != S_POTWIERDZ || !potwierdzone())
@@ -301,7 +301,7 @@ static void klawisz(unsigned kod, int wartosc, unsigned mody)
     if (kod == KEY_ESC && (stan == S_POTWIERDZ || stan == S_SB)) {
         stan = S_LISTA;
     } else if (kod == KEY_ENTER) {
-        if (stan != S_POTWIERDZ) /* 0.14.5 step 1: Enter never wipes a disk */
+        if (stan != S_POTWIERDZ) /* 0.14.8 step 1: Enter never wipes a disk */
             glowny();
         return;
     } else if (stan == S_POTWIERDZ) {
@@ -318,7 +318,7 @@ int main(void)
     apl.tag = TAG;
     apl.numer = K1_APL_INSTALACJA;
     apl.szer = 640;
-    apl.wys = 520; /* 0.14.5 step 1: the cards with the map are taller */
+    apl.wys = 520; /* 0.14.8 step 1: the cards with the map are taller */
     apl.rysuj = rysuj;
     apl.wskaznik = wskaznik;
     apl.klawisz = klawisz;

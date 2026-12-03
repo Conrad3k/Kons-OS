@@ -1,5 +1,5 @@
 #!/bin/sh
-# Obrazy dysków do testu czytnika tablic partycji (test_gpt, 0.14.5 krok 1, ADR 0072), zrobione sfdisk — tak, jak robi je
+# Obrazy dysków do testu czytnika tablic partycji (test_gpt, 0.14.8 krok 1, ADR 0072), zrobione sfdisk — tak, jak robi je
 # inny system, a nie nasz kod (obrazy rzadkie, 1 GiB, sektor 512 B):
 #   windows.img  GPT jak Windows 11 po „Zmniejsz wolumin”: EFI 100 MiB, MSR 16 MiB, Windows 600 MiB (na początku znak
 #                BitLockera „-FVE-FS-”), wolne miejsce, Odzyskiwanie Windows 100 MiB (na końcu dysku), nazwy partycji

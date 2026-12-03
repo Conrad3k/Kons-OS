@@ -16,7 +16,7 @@
 #   scripts/uruchom-qemu.sh --dysk-uefi PLIK ...  (dysk SATA, start z niego przez UEFI — zainstalowany K1)
 #   ... --zmienne-uefi PLIK                      (z --pendrive/--dysk-uefi: OVMF z obsługą Secure Boot i trwałymi
 #                                                 zmiennymi UEFI w PLIKU — klucze, MOK, stan SB; M6d, 0.7.0)
-#   ... --dysk-uefi PLIK --kolejnosc-uefi        (0.14.5 krok 1: bez bootindex QEMU — firmware startuje według BootOrder
+#   ... --dysk-uefi PLIK --kolejnosc-uefi        (0.14.8 krok 1: bez bootindex QEMU — firmware startuje według BootOrder
 #                                                 ze zmiennych UEFI, np. wpisu „Kons K1”; test-obok)
 #
 # Domyślnie: build/wynik/rdzen.squashfs, linia poleceń z jadro/cmdline, log build/qemu/serial.log.

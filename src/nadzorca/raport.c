@@ -2,7 +2,7 @@
  * D4 "A": also Ustawienia → Informacje, since the release writes nothing on the serial port). Part of nadzorca (main.c).
  * The text: the version, the mode, the media K1 started from (A/B, grubenv), the TPM, the disks and the last lines of the
  * log (logi.c) — the same text the console gets, nothing more (niezmiennik 8: no secrets, content or keys in it). The
- * writing program (instalacja.c: inst_raport) writes it as one file on the first USB stick that is not K1's. 0.14.5 step 1d
+ * writing program (instalacja.c: inst_raport) writes it as one file on the first USB stick that is not K1's. 0.14.8 step 1d
  * (ADR 0072): the hardware and the map of the disks too (raport_sprzet.c) — the writing program reads the map first. */
 #include "nadzorca.h"
 
@@ -72,7 +72,7 @@ static size_t tresc(char *b, size_t n)
                        l.d[i].dane[0] ? ", K1-DANE" : "");
         p = raport_dopisz(b, n, p, "Pendrive'y z K1: %d\r\n", l.zrodel);
     }
-    p = raport_sprzet(b, n, p); /* 0.14.5 step 1d */
+    p = raport_sprzet(b, n, p); /* 0.14.8 step 1d */
     p = raport_dopisz(b, n, p, "\r\nOstatnie wpisy logu tego startu:\r\n");
     if (p + 1 < n) {
         size_t m = logi_ostatnie(b + p, n - p - 1), j, k = p;
@@ -98,7 +98,7 @@ static int zapisz(int okno)
     return r;
 }
 
-/* 0.14.5 step 1d: the map of the disks first (inst_mapa.c), the report when the writing program has ended — the stick is
+/* 0.14.8 step 1d: the map of the disks first (inst_mapa.c), the report when the writing program has ended — the stick is
  * checked now, so "brak pendrive'a" comes at once. */
 int raport_zapisz(int okno)
 {

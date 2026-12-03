@@ -188,7 +188,10 @@ static void ikona(struct k1_obraz *o, int32_t ox, int32_t oy, uint32_t klucz, in
         k1_tekst(o, K1_CZ_TEKST_MOCNA, (int32_t)cx - k1_tekst_szer(K1_CZ_TEKST_MOCNA, t) / 2, (int32_t)y + 40, t,
                  k1_kolor(m->tekst, 255), KAFEL - 4);
     } else {
-        k1_ikona(o, ikona_rysunek(klucz), cx - 14, y + 20, 28, k1_kolor(m->tekst, 255));
+        if (pozycja_klucza(klucz))
+            ikona_pozycji(o, pozycja_klucza(klucz), cx - 14, y + 20, 28, k1_kolor(m->tekst, 255));
+        else
+            k1_ikona(o, ikona_rysunek(klucz), cx - 14, y + 20, 28, k1_kolor(m->tekst, 255));
     }
     /* D6 (0.10.7): a soft dark pill under the name, readable on every wallpaper; it stays inside the cell */
     k1_zaokraglony(o, cx - (float)(szw + 2 * pad) / 2.0f, y + 65, (float)(szw + 2 * pad), 19, 6, k1_kolor(0x000000u, 89));
@@ -201,7 +204,10 @@ static void duch(struct k1_obraz *o, int32_t ox, int32_t oy)
     float x = (float)(upusc.px + 6 - ox), y = (float)(upusc.py + 10 - oy);
     k1_cien(o, x, y, KAFEL, KAFEL, 14, 3, 10, 50);
     k1_zaokraglony(o, x, y, KAFEL, KAFEL, 14, k1_kolor(m->tlo, 180));
-    k1_ikona(o, ikona_rysunek(wcisk.klucz), x + 12, y + 12, 28, k1_kolor(m->tekst, 190));
+    if (pozycja_klucza(wcisk.klucz))
+        ikona_pozycji(o, pozycja_klucza(wcisk.klucz), x + 12, y + 12, 28, k1_kolor(m->tekst, 190));
+    else
+        k1_ikona(o, ikona_rysunek(wcisk.klucz), x + 12, y + 12, 28, k1_kolor(m->tekst, 190));
     k1_prz_znak_rysuj(o, (int32_t)x, (int32_t)y + KAFEL + 8, &upusc.oc);
 }
 

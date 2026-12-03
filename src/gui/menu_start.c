@@ -106,7 +106,7 @@ static void rysuj_liste(struct k1_obraz *o, const struct k1_motyw *m)
             continue;
         if (hover_menu == a)
             k1_zaokraglony(&l, 8, (float)y, MENU_SZER - 16, (float)h, 10, k1_kolor(m->najechanie, 255));
-        k1_ikona(&l, aplikacje[a].ikona, 20, (float)y + 14, 24, k1_kolor(m->tekst, 255));
+        ikona_pozycji(&l, a, 20, (float)y + 14, 24, k1_kolor(m->tekst, 255));
         if (widac * 2 >= h)
             k1_el(K1_EL_WIERSZ, aplikacje[a].nazwa, MARG + 8, lista_y() + od, MENU_SZER - 16, widac, 0);
         k1_tekst(&l, K1_CZ_TEKST_MOCNA, 60, y + 22, aplikacje[a].nazwa, k1_kolor(m->tekst, 255), 0);

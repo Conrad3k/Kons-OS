@@ -55,4 +55,4 @@ Przyczyna (z kodu i katalogów wydań 0.14.2 i 0.14.3):
 - Gdyby kiedyś biblioteka w warstwie wymagała nowszej wersji biblioteki z bazy w ramach jednego wydania Debiana (rzadkie;
   Debian stabilny tego unika), pomoże aktualizacja K1 — błąd przy starcie aplikacji to zgłoszenie do poprawy, nie nowa
   zasada.
-- Numery ADR przewidziane w planach 0.14.5–0.18.0 (0073–0084) przesunięte o jeden (0074–0085), jak w ADR 0068 i 0069.
+- Numery ADR przewidziane w planach 0.14.8–0.18.0 (0073–0084) przesunięte o jeden (0074–0085), jak w ADR 0068 i 0069.

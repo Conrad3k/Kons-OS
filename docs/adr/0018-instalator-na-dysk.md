@@ -33,7 +33,7 @@ pendrive można zgubić razem z danymi). Instalator to pierwszy program K1, któ
    przy pierwszym starcie) → **tablica partycji na końcu**. Przerwana instalacja zostawia dysk bez
    tablicy — nigdy pół-działający system.
 5. **Start z dysku:** firmware UEFI ładuje `\EFI\BOOT\BOOTX64.EFI` (ścieżka domyślna — bez wpisów w
-   NVRAM, których zapis na ThinkPadach bywa ryzykowny). [korekta: ADR 0072 — od 0.14.5 także wpis startowy „Kons K1”;
+   NVRAM, których zapis na ThinkPadach bywa ryzykowny). [korekta: ADR 0072 — od 0.14.4 także wpis startowy „Kons K1”;
    ścieżka domyślna zostaje jako zapas] GRUB (USB i dysk) bierze jądro z **partycji, z
    której sam wystartował** (`$cmdpath`) — z podłączonym pendrive'em K1 nie pomyli nośników.
 6. **Które dane:** nadzorca daje skarbcowi partycję „K1-DANE”, gdy jest jedna, albo — gdy są dwie —
@@ -61,7 +61,7 @@ pendrive można zgubić razem z danymi). Instalator to pierwszy program K1, któ
 - **Kopiowanie plików systemu zamiast całej partycji** — wymaga sterownika FAT w K1; kopia partycji
   bajt w bajt jest prostsza i daje ten sam, sprawdzalny obraz co wydanie.
 - **Wpis rozruchowy w NVRAM (efivarfs)** — znane problemy firmware ThinkPadów z zapisem zmiennych;
-  ścieżka domyślna wystarcza. [korekta: ADR 0072 — wpis „Kons K1” od 0.14.5, bo na dysku z Windowsem albo na drugim
+  ścieżka domyślna wystarcza. [korekta: ADR 0072 — wpis „Kons K1” od 0.14.4, bo na dysku z Windowsem albo na drugim
   dysku ścieżka domyślna nie wystarcza]
 - **Instalacja obok innego systemu (dzielenie dysku)** — właściciel nie potrzebuje; większe ryzyko
-  pomyłki; odrzucone na teraz. [korekta: ADR 0072 — plan 0.14.5: mapa dysku w kroku 1, instalacja obok w kroku 2]
+  pomyłki; odrzucone na teraz. [korekta: ADR 0072 — plan 0.14.8: mapa dysku w kroku 1, instalacja obok w kroku 2]

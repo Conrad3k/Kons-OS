@@ -27,7 +27,7 @@ a dysk musi mieć ten sam rozmiar; zapis naraz najwyżej jeden (drugie okno: `K1
 
 ## Przebieg
 1. Okno → `INST_DYSKI`; nadzorca skanuje sysfs (`dyski.c`: dyski nie-USB ≥ 1 GiB, sektor 512/4096;
-   partycje „K1-EFI”/„K1-DANE”; źródło = jedyna „K1-EFI” na USB) → `INST_DYSK` × n + `INST_LISTA`. Od 0.14.5 (krok 1,
+   partycje „K1-EFI”/„K1-DANE”; źródło = jedyna „K1-EFI” na USB) → `INST_DYSK` × n + `INST_LISTA`. Od 0.14.4 (krok 1 planu 0.14.8,
    ADR 0072) przed listą dla okna Instalatora nadzorca prosi program zapisujący o **mapę dysków** (niżej) i za każdym
    `INST_DYSK` wysyła `INST_MAPA` (a = tabela `K1_MAPA_*`, b = liczba części, c = flagi: `KOPIA` — jedna kopia tabeli
    zła, `WIECEJ` — więcej niż 32 części) i części po kolei — `INST_CZESC` (a = rodzaj `K1_CZ_*`, b = początek w MiB,
@@ -97,7 +97,7 @@ wydań (wersja deweloperska: bez podpisu, tylko w teście Sklepu) i świeżość
 — do memfd czas serwera (8 B) i bajty katalogu. Wynik `INST_GOTOWE` a: 0, `K1_INST_BLAD_ZRODLO` (zły format, niepełne
 pobieranie), `_PODPIS`, `_STARSZA` (za stary). Opis całości: `docs/komponenty/sklep.md`.
 
-## Mapa dysków (0.14.5 krok 1, ADR 0072)
+## Mapa dysków (0.14.8 krok 1, ADR 0072)
 Tabele partycji dysków to cudze dane — nadzorca ich nie czyta. Tryb `K1_INST_MAPA` (`INST_ZADANIE` a = 9, c = liczba
 dysków 1…8; prosi tylko nadzorca, gdy okno Instalatora chce listy): fd 4 — memfd z pytaniem (`k1_mapa.h`: dla każdego
 dysku rozmiar sektora i liczba sektorów), fd 5… — dyski z listy otwarte **tylko do odczytu** (jądro nie pozwoli na zapis).
@@ -111,7 +111,7 @@ Microsoft” to Windows, gdy na jej początku jest NTFS albo znak BitLockera (`-
 ani do logu (log: rodzaj:MiB). Odpowiedź program pisze do tego samego memfd; nadzorca (`inst_mapa.c`) sprawdza ją pole po
 polu (`k1_mapa_sprawdz`: kolejność, zakresy, numery wpisów, wyrównanie, zera w nieużywanych polach) — zła = brak mapy.
 
-## Wpis startowy UEFI (0.14.5 krok 1, ADR 0072)
+## Wpis startowy UEFI (0.14.8 krok 1, ADR 0072)
 Po udanej instalacji nadzorca (`efi_wpis.c`, nie program zapisujący — ten nie ma efivarfs) zapisuje `Boot####` „Kons K1”
 → partycja K1-EFI nowego dysku po jej GUID-zie i `\EFI\BOOT\BOOTX64.EFI` (shim) i stawia go pierwszy w `BootOrder`;
 okno mówi wtedy „Komputer uruchomi Kons K1 sam: K1 jest pierwszy na jego liście startu.” Firmware, które wpisu nie
@@ -120,7 +120,7 @@ dysku tylko z K1. Przy starcie z dysku zgubiony wpis wraca na koniec kolejności
 
 ## Raport trybu ratunkowego (0.13.0 krok 3, ADR 0058)
 Tryb `K1_INST_RAPORT` (`INST_ZADANIE` a = 7, c = bajty raportu 1…64 KiB; prosi tylko nadzorca — tryb ratunkowy i od 0.13.0
-krok 4 Ustawienia → Informacje; od 0.14.5 krok 1 zaraz po trybie mapy, której wynik idzie do działu „Sprzęt” raportu): fd 4 —
+krok 4 Ustawienia → Informacje; od 0.14.4 (krok 1 planu 0.14.8) zaraz po trybie mapy, której wynik idzie do działu „Sprzęt” raportu): fd 4 —
 memfd z raportem, fd 5 — cały pierwszy pendrive bez K1 (`O_EXCL`). `raport.c`: wolumin FAT16/FAT32 znajduje czytnik FAT
 czytnika (`src/czytnik/fat.c`), jeden nowy plik `K1RAPORT.TXT` (zajęte — `K1RAPOR1.TXT` … `K1RAPOR9.TXT`) w katalogu
 głównym, data i czas zapisu (UTC) z zegara; kolejność: dane → łańcuch w każdej kopii FAT → wpis katalogu → FSInfo

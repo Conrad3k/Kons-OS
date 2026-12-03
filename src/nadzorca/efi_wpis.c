@@ -1,4 +1,4 @@
-/* K1 nadzorca — the UEFI boot entry "Kons K1" (0.14.5 step 1, ADR 0072 — a correction of ADR 0018, which kept K1 to the
+/* K1 nadzorca — the UEFI boot entry "Kons K1" (0.14.8 step 1, ADR 0072 — a correction of ADR 0018, which kept K1 to the
  * default path EFI/BOOT/BOOTX64.EFI). Part of nadzorca (main.c).
  *
  * After an install: the kernel reads the disk's new table (BLKRRPART, once the writing program has let the disk go),
