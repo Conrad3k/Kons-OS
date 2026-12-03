@@ -35,7 +35,7 @@ struct dysk {
 };
 extern struct dysk dyski[K1_INST_DYSKI_MAKS];
 extern int32_t sb, sbk, sb_prawdziwy, sb_wynik; /* Secure Boot (SB_STAN); sb = -1: not known yet */
-extern int n_dyskow, zrodlo, wybrany, procent, etap, wynik;
+extern int n_dyskow, zrodlo, wybrany, procent, etap, wynik, wpis; /* wpis: K1_WPIS_* (0.14.5 step 1) */
 extern char pole[64];                           /* the "USUŃ" field */
 extern size_t pole_dl;
 extern int hover; /* 0..7 disk, 10 primary button, 11 secondary button, 12 the Secure Boot link, 13 the Ustawienia link */

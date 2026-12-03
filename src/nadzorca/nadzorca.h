@@ -532,6 +532,17 @@ void obrazy_stref_zwolnij(void); /* 0.10.10 step 1: the devices let go (od_nowa.
 extern int sb_czeka;
 struct k1_komunikat sb_komunikat(void);
 void sb_przygotuj_klucz(void);
+/* efivarfs, mounted only for the moment of a read or a write (also efi_wpis.c): a variable's data without its 4 bytes of
+ * attributes — its length or -1; written with NON_VOLATILE | BOOTSERVICE_ACCESS | RUNTIME_ACCESS (at most 4 KiB) */
+#define EFIVARS SYS "/firmware/efi/efivars"
+#define GLOBALNA "8be4df61-93ca-11d2-aa0d-00e098032b8c"
+int efi_zamontuj(void);
+void efi_odmontuj(void);
+ssize_t efi_czytaj(const char *nazwa, uint8_t *buf, size_t maks);
+int efi_zapisz(const char *nazwa, const uint8_t *dane, size_t n);
+/* efi_wpis.c — the UEFI boot entry "Kons K1" (0.14.5 step 1, ADR 0072) */
+int efi_wpis_po_instalacji(const char *dysk); /* K1_WPIS_ZAPISANY or K1_WPIS_BRAK */
+void efi_wpis_przy_starcie(void);
 
 /* zasoby.c */
 extern int zasoby_kanal;

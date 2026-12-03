@@ -8,7 +8,7 @@ struct k1_apl apl;
 int stan = S_SZUKAM;
 struct dysk dyski[K1_INST_DYSKI_MAKS];
 int32_t sb = -1, sbk, sb_prawdziwy, sb_wynik;
-int n_dyskow, zrodlo, wybrany = -1, procent, etap, wynik;
+int n_dyskow, zrodlo, wybrany = -1, procent, etap, wynik, wpis;
 char pole[64];
 size_t pole_dl;
 int hover = -1;

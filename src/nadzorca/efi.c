@@ -14,8 +14,6 @@
 #include "k1_sha256.h"
 #include "k1_sb_cert.h"
 
-#define EFIVARS SYS "/firmware/efi/efivars"
-#define GLOBALNA "8be4df61-93ca-11d2-aa0d-00e098032b8c"
 #define SHIM "605dab50-e046-4300-abb6-3dd810dd8b23"
 #define ATRYBUTY 7u /* NON_VOLATILE | BOOTSERVICE_ACCESS | RUNTIME_ACCESS */
 #define K1_MOK_HASLO "kons"
@@ -23,7 +21,7 @@
 int sb_czeka; /* MokNew waits for MokManager: a restart from the Instalator window is allowed */
 static int sb_wynik = K1_SBP_NIC;
 
-static int zamontuj(void)
+int efi_zamontuj(void)
 {
     struct stat st;
     if (stat(EFIVARS, &st) != 0)
@@ -35,13 +33,12 @@ static int zamontuj(void)
     return 0;
 }
 
-static void odmontuj(void)
+void efi_odmontuj(void)
 {
     umount2(EFIVARS, MNT_DETACH);
 }
 
-/* The data of variable `nazwa` (without its 4 bytes of attributes): length, or -1. */
-static ssize_t czytaj_zmienna(const char *nazwa, uint8_t *buf, size_t maks)
+ssize_t efi_czytaj(const char *nazwa, uint8_t *buf, size_t maks)
 {
     static uint8_t tmp[65536];
     char sciezka[160];
@@ -76,21 +73,21 @@ static void stan(int *sb, int *klucz)
     int i;
     *sb = K1_SB_NIEZNANY;
     *klucz = K1_SBK_BRAK;
-    if (zamontuj() != 0)
+    if (efi_zamontuj() != 0)
         return;
-    n = czytaj_zmienna("SecureBoot-" GLOBALNA, b, sizeof b);
+    n = efi_czytaj("SecureBoot-" GLOBALNA, b, sizeof b);
     *sb = n == 1 && b[0] == 1 ? K1_SB_WL : K1_SB_WYL;
-    if (czytaj_zmienna("MokNew-" SHIM, b, sizeof b) > 0) {
+    if (efi_czytaj("MokNew-" SHIM, b, sizeof b) > 0) {
         *klucz = K1_SBK_CZEKA;
     } else {
         for (i = 0; i < 8 && *klucz == K1_SBK_BRAK; i++) { /* MokListRT, MokListRT1, … (shim splits big lists) */
             snprintf(nazwa, sizeof nazwa, i ? "MokListRT%d-" SHIM : "MokListRT-" SHIM, i);
-            n = czytaj_zmienna(nazwa, b, sizeof b);
+            n = efi_czytaj(nazwa, b, sizeof b);
             if (n > 0 && zawiera_cert(b, (size_t)n))
                 *klucz = K1_SBK_JEST;
         }
     }
-    odmontuj();
+    efi_odmontuj();
 }
 
 /* SB_STAN for the Instalator window */
@@ -103,7 +100,7 @@ struct k1_komunikat sb_komunikat(void)
     return k1_komunikat_nowy(K1_KOM_SB_STAN, 0, sb, klucz, K1_SB_PRAWDZIWY, sb_wynik, 0);
 }
 
-static int zapisz_zmienna(const char *nazwa, const uint8_t *dane, size_t n)
+int efi_zapisz(const char *nazwa, const uint8_t *dane, size_t n)
 {
     static uint8_t b[4 + 4096];
     char sciezka[160];
@@ -172,11 +169,11 @@ void sb_przygotuj_klucz(void)
         k1_sha256_dodaj(&c, z, sizeof z);
     }
     k1_sha256_koniec(&c, auth);
-    if (zamontuj() != 0) {
+    if (efi_zamontuj() != 0) {
         sb_wynik = K1_SBP_BLAD;
         return;
     }
-    if (zapisz_zmienna("MokNew-" SHIM, lista, sizeof lista) != 0 || zapisz_zmienna("MokAuth-" SHIM, auth, sizeof auth) != 0) {
+    if (efi_zapisz("MokNew-" SHIM, lista, sizeof lista) != 0 || efi_zapisz("MokAuth-" SHIM, auth, sizeof auth) != 0) {
         k1_log(TAG, "Secure Boot: zapis zmiennych dla MokManagera nieudany: %s", strerror(errno));
         sb_wynik = K1_SBP_BLAD;
     } else {
@@ -184,5 +181,5 @@ void sb_przygotuj_klucz(void)
         sb_wynik = K1_SBP_GOTOWE;
         sb_czeka = 1;
     }
-    odmontuj();
+    efi_odmontuj();
 }

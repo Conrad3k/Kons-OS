@@ -130,6 +130,9 @@ int otworz_urzadzenie(const char *nazwa, int flagi)
     return open(sciezka, flagi | O_CLOEXEC | O_NOFOLLOW);
 }
 
+static char inst_cel[32]; /* the disk of the last install: its boot entry once the writing program ends (0.14.5) */
+static int wpis_czeka;
+
 /* Starts the writing program for disk `nr` (1-based, from the list window `okno` saw). The disk must
  * still be there with the same size; install opens the whole disk exclusively (fails while anything
  * on it is open — the data partition of the running system too), update only its K1-EFI. */
@@ -158,6 +161,7 @@ int inst_zapis(int okno, int nr, int tryb)
     if (tryb == K1_INST_INSTALUJ && teraz_l.d[i].dane[0] && skarb_dane[0] && strcmp(teraz_l.d[i].dane, skarb_dane) == 0)
         return od_nowa_start(okno, nr); /* 0.10.10 step 1: its data first closed (od_nowa.c) */
     snprintf(cel, sizeof cel, "%s", tryb == K1_INST_INSTALUJ ? d->nazwa : teraz_l.d[i].efi);
+    snprintf(inst_cel, sizeof inst_cel, "%s", cel);
     fds[1] = otworz_urzadzenie(teraz_l.zrodlo, O_RDONLY);
     if (fds[1] < 0)
         return K1_INST_BLAD_ZRODLO;
@@ -355,7 +359,10 @@ void obsluz_zapis(void)
             inst_wynik_wyslany = 1;
             if (zadanie >= 0) /* a report written is no job that may ask for a restart */
                 sukces[zadanie] = k.a == 0 && inst_tryb != K1_INST_RAPORT;
-            wyslij(zadanie, k1_komunikat_nowy(K1_KOM_INST_WYNIK, 0, k.a, inst_tryb, k.b, 0, 0));
+            if (k.a == 0 && inst_tryb == K1_INST_INSTALUJ) /* 0.14.5 step 1: the result after the boot entry */
+                wpis_czeka = 1;
+            else
+                wyslij(zadanie, k1_komunikat_nowy(K1_KOM_INST_WYNIK, 0, k.a, inst_tryb, k.b, 0, 0));
             k1_log(TAG, "instalator: %s", k.a != 0                   ? "błąd"
                                           : inst_tryb == K1_INST_RAPORT ? "raport zapisany"
                                           : k.b                         ? "zakończono pomyślnie (nowe miejsce A/B)"
@@ -370,6 +377,10 @@ void inst_koniec(void)
     if (inst_ster >= 0)
         close(inst_ster);
     inst_ster = -1;
+    if (wpis_czeka) { /* 0.14.5 step 1: the disk is free now — the kernel reads its table, then the boot entry */
+        wpis_czeka = 0;
+        wyslij(zadanie, k1_komunikat_nowy(K1_KOM_INST_WYNIK, 0, 0, K1_INST_INSTALUJ, 0, efi_wpis_po_instalacji(inst_cel), 0));
+    }
     if (!inst_wynik_wyslany && zadanie == ZADANIE_SIEC) {
         struct k1_komunikat k = k1_komunikat_nowy(K1_KOM_INST_GOTOWE, 0, K1_INST_BLAD_PRZERWANE, 0, 0, 0, 0);
         akt_od_zapisu(&k);

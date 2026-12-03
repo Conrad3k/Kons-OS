@@ -141,8 +141,11 @@ static void komunikat(const struct k1_komunikat *k)
         if (stan != S_POSTEP)
             break;
         wynik = k->a;
+        wpis = k->d;
         stan = k->a == 0 ? S_GOTOWE : S_BLAD;
         k1_log(TAG, "%s", k->a == 0 ? "zainstalowano" : "błąd instalacji");
+        if (k->a == 0) /* 0.14.5 step 1 */
+            k1_log(TAG, "wpis startowy „Kons K1”: %s", wpis == K1_WPIS_ZAPISANY ? "zapisany" : "brak — menu startowe");
         if (k->a != 0)
             k1_log(TAG, "kod %d", (int)k->a);
         break;

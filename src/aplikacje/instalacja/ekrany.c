@@ -208,8 +208,11 @@ static void rysuj_gotowe(struct k1_obraz *o, const struct k1_motyw *m)
     k1_tekst(o, K1_CZ_TYTUL, LEWO, GORA + 26, "Gotowe", k1_kolor(m->tekst, 255), 0);
     k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 64, "Kons K1 jest na dysku tego komputera.", k1_kolor(m->tekst, 255), 0);
     k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 88, "Wyłącz komputer, wyjmij pendrive i włącz go ponownie.", k1_kolor(m->tekst, 255), 0);
-    k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 120, "Jeśli laptop uruchomi się z czymś innym: F12 przy starcie → wybierz dysk.",
-             k1_kolor(m->tekst3, 255), 0);
+    /* 0.14.5 step 1 (ADR 0072): the boot entry "Kons K1" — or, when the firmware took none, its boot menu */
+    k1_tekst(o, K1_CZ_MALA, LEWO, GORA + 120,
+             wpis == K1_WPIS_ZAPISANY ? "Komputer uruchomi Kons K1 sam: K1 jest pierwszy na jego liście startu."
+                                      : "Wybierz K1 z menu startowego komputera (F12, Esc albo F8 przy starcie).",
+             k1_kolor(wpis == K1_WPIS_ZAPISANY ? m->tekst3 : m->akcent_tekst, 255), apl.szer - 2 * LEWO);
 }
 
 static void rysuj_sb(struct k1_obraz *o, const struct k1_motyw *m)
