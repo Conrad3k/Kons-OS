@@ -2,7 +2,7 @@
 
 Zasada (SPEC §2.5): mechanizm bezpieczeństwa to nie gwarancja. Tu zapisujemy, czego system
 **jeszcze nie chroni** albo **nie może chronić**, i kiedy planujemy to zmienić.
-Stan na wersję 0.11.3 (przegląd przed planem 0.12.0, 2026-11-22). Kolumna „Plan” mówi numerem wersji (ADR 0035, 0053, 0064: 0.12 Dźwięk, 0.13 Bezpieczny start, 0.14 Aplikacje, 0.15 Nowe repozytorium, 0.16 Audyt — pierwszy z serii, ADR 0068, 0069 — potem 0.17, 0.18 i kolejne audyty → 1.0; terminy „0.12” i „0.13” sprzed 2026-11-22 przesunięte o jedną wersję, „0.14” (audyt) sprzed 2026-11-27 — na 0.15, „0.15” (audyt) — na 0.16, ADR 0069 pkt 5); dawne numery etapów M zostały w opisach jako historia. Klasyfikacja: **W** — wysokie, **Ś** — średnie, **N** — niskie.
+Stan na wersję 0.11.3 (przegląd przed planem 0.12.0, 2026-11-22). Kolumna „Plan” mówi numerem wersji (ADR 0035, 0053, 0064: 0.12 Dźwięk, 0.13 Bezpieczny start, 0.14 Aplikacje, 0.15 Nowe repozytorium, 0.16 Audyt — pierwszy z serii, ADR 0068, 0069 — potem 0.17, 0.18 i kolejne audyty → 1.0; terminy „0.12” i „0.13” sprzed 2026-11-22 przesunięte o jedną wersję, „0.14” (audyt) sprzed 2026-11-27 — na 0.15, „0.15” (audyt) — na 0.16, ADR 0069 pkt 5); dawne numery etapów M zostały w opisach jako historia. **Od 2026-12-03 (ADR 0075) terminy „0.15”–„0.18” (w tym „0.16 Audyt”) mówią o mapie sprzed tej decyzji — plany audytu, rozdzielczości i muzyki są usunięte; każdy termin dostanie nowy przy porządkach 0.15–0.19.** Klasyfikacja: **W** — wysokie, **Ś** — średnie, **N** — niskie.
 
 | Nr | Ryzyko / ograniczenie | Waga | Co je ogranicza teraz | Plan |
 |---|---|---|---|---|
