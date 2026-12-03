@@ -187,12 +187,18 @@ void inst_koniec(void); /* the writing program ended */
 void otworz_aktualizacje(void); /* Ustawienia on Aktualizacje (Instalator's link, gui's window) */
 int inst_efi_k1(char *efi, size_t n, int *pendrive); /* the K1-EFI K1 runs from (0.10.5 step 2b) */
 int inst_zapis(int okno, int nr, int tryb);         /* the writing program for disk nr of the window's list */
+int inst_uruchom(const int *fds, int n, int tryb, int zad, int sektor, int c); /* the writing program for one job */
+/* The jobs of the writing program that no window's disk list starts (inst_uruchom `zad`; a window's job: its number) */
+#define ZADANIE_SIEC (-2)   /* 0.10.5 step 2b: an update through the network (aktualizacja.c) */
+#define ZADANIE_RAPORT (-3) /* 0.13.0 step 3: the rescue mode's report onto a USB stick (ratunek.c) */
+#define ZADANIE_SKLEP (-4)  /* 0.14.0 step 2a: the Sklep's catalog checked (sklep_katalog.c) */
 void inst_odmowa(int okno, int tryb, int r);        /* a refused job: its result to the window */
 /* od_nowa.c (0.10.10 step 1): the Instalator installs anew on the disk of the data in use */
 int od_nowa_start(int okno, int nr);
 void od_nowa_zwolnione(void); /* skarbiec's SKARB_ZWOLNIONO */
 void od_nowa_krok(double t);  /* from the main loop */
 int od_nowa_bez_danych(void); /* 1: no K1-DANE for skarbiec any more */
+/* inst_zadania.c (0.14.5 step 1: out of instalacja.c) */
 int inst_siec(int tryb, int zrodlo, int ogl, int test); /* the writing program for updates through the network */
 int inst_sklep(int zrodlo, int wynik, int test); /* 0.14.0 step 2a: the writing program checks the Sklep's catalog */
 
@@ -502,7 +508,7 @@ void ratunek_prosba(int a);
 void ratunek_raport_wynik(int wynik, int numer);
 void ratunek_nowy_ekran(void);
 void ratunek_okresowe(void);
-/* instalacja.c: the writing program with the report and the USB stick; its result to window `okno` (OKNO_USTAWIENIA:
+/* inst_zadania.c: the writing program with the report and the USB stick; its result to window `okno` (OKNO_USTAWIENIA:
  * INST_WYNIK), or — okno < 0 — to the rescue mode (ratunek_raport_wynik) */
 int inst_raport(int fd_raport, uint32_t dl, int okno);
 int ratunek_nosnik(int i, struct k1_efi *e, const char **nazwa); /* the media K1 started from (the report) */
