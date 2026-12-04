@@ -449,7 +449,7 @@ Krok 1 (2026-12-03, PR #292, ADR 0072 — korekta ADR 0018; decyzja właściciel
   - Krok 2 dostaje: mapę z wolnym miejscem (rodzaj `K1_CZ_WOLNE`, MiB), wpis startowy (`efi_wpis_po_instalacji` — miejsce
     w `BootOrder` według D1: dziś `na_poczatek` = 1), `test-obok` jako bazę testu instalacji obok.
 
-Krok 2 (2026-12-03, PR #…, ADR 0076 — numer z tabeli; nagłówek kroku mówił 0074, zajęty przez „Zainstaluj teraz”;
+Krok 2 (2026-12-03, PR #298, ADR 0076 — numer z tabeli; nagłówek kroku mówił 0074, zajęty przez „Zainstaluj teraz”;
 decyzje właściciela D1 „A” — przełącznik „Uruchamiaj K1 domyślnie”, wyłączony; D3 „A” — całe największe wolne miejsce,
 najmniej 16 GiB; D4 „A” — K1 nie zmienia cudzych partycji):
   - Okno zapisu (T3): `dm-linear` i `dm-error` są częścią `dm-mod` (`drivers/md/Makefile`: `dm-mod-y` z `dm-linear.o`,
