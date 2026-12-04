@@ -1,6 +1,6 @@
 /* K1 — host test: an input device as nadzorca sees it in sysfs (src/wspolne/k1_urz_wejscia.c; 0.13.0 step 5, ADR 0060).
  * The bitmaps as the kernel writes them (input_print_bitmap: words of the most significant first, leading zeros cut) —
- * of QEMU's USB keyboard, mouse and tablet, a laptop's touchpad, a power button; then broken ones refused; the USB paths
+ * of QEMU's USB keyboard, mouse and tablet, a laptop's touchpad (PS/2, I2C), a power button; then broken ones refused; the USB paths
  * of sysfs against PS/2 and I2C ones; the mark of a device. */
 #include <string.h>
 
@@ -16,6 +16,9 @@ static const struct k1_urz_bity MYSZ = { "17\n", "70000 0 0 0 0\n", "103\n", "0\
 static const struct k1_urz_bity TABLET = { "1f\n", "70000 0 0 0 0\n", "100\n", "3\n", "0\n" };
 /* a touchpad (SynPS/2): ABS_X, ABS_Y, BTN_TOUCH (0x14a), BTN_TOOL_FINGER (0x145), INPUT_PROP_POINTER */
 static const struct k1_urz_bity TOUCHPAD = { "b\n", "e520 10000 0 0 0 0\n", "0\n", "660800011000003\n", "5\n" };
+/* 0.14.8 step 4: a "precision" pad on I2C (hid-multitouch): ev 1b (SYN KEY ABS MSC), BTN_LEFT, BTN_TOOL_FINGER…QUINTTAP,
+ * BTN_TOUCH; abs X Y and the slots (MT_SLOT, POSITION_X/Y, TOOL_TYPE, TRACKING_ID); POINTER and BUTTONPAD */
+static const struct k1_urz_bity PRECYZYJNY = { "1b\n", "e520 10000 0 0 0 0\n", "0\n", "2e0800000000003\n", "5\n" };
 /* the same with INPUT_PROP_DIRECT: a touch screen */
 static const struct k1_urz_bity EKRAN_DOTYK = { "b\n", "e520 10000 0 0 0 0\n", "0\n", "660800011000003\n", "2\n" };
 /* the power button: ev 3, KEY_POWER (116) only */
@@ -51,6 +54,7 @@ static void rodzaje(void)
     EXPECT(k1_urz_rodzaj(&KLAWIATURA) == K1_URZ_KLAWIATURA);
     EXPECT(k1_urz_rodzaj(&MYSZ) == K1_URZ_MYSZ);
     EXPECT(k1_urz_rodzaj(&TOUCHPAD) == K1_URZ_MYSZ);
+    EXPECT(k1_urz_rodzaj(&PRECYZYJNY) == K1_URZ_MYSZ);
     EXPECT(k1_urz_rodzaj(&TABLET) == K1_URZ_INNE);
     EXPECT(k1_urz_rodzaj(&EKRAN_DOTYK) == K1_URZ_INNE);
     EXPECT(k1_urz_rodzaj(&ZASILANIE) == K1_URZ_INNE);
@@ -75,6 +79,8 @@ static void sciezki(void)
     EXPECT(k1_urz_na_usb("../../devices/pci0000:00/0000:00:1d.0/usb2/2-1/2-1.4/2-1.4:1.1/0003:0627:0001.0002/input/input9/event9"));
     EXPECT(!k1_urz_na_usb("../../devices/platform/i8042/serio0/input/input3/event3"));
     EXPECT(!k1_urz_na_usb("../../devices/pci0000:00/0000:00:15.1/i2c_designware.1/i2c-1/i2c-ELAN0001:00/0018:04F3:3140.0001/input/input12/event12"));
+    /* 0.14.8 step 4: a pad on the I2C of an AMD laptop (ACPI AMDI0010) — built in, never asks */
+    EXPECT(!k1_urz_na_usb("../../devices/platform/AMDI0010:01/i2c-1/i2c-ASUE120A:00/0018:04F3:31FB.0001/input/input15/event9"));
     EXPECT(!k1_urz_na_usb("../../devices/LNXSYSTM:00/LNXPWRBN:00/input/input0/event0"));
     EXPECT(!k1_urz_na_usb("../../devices/virtual/input/usbfake/event4")); /* "/usb" without a bus number */
     EXPECT(!k1_urz_na_usb(""));

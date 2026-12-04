@@ -146,7 +146,8 @@ static void obsluz(struct urzadzenie *d, const struct input_event *ev)
         } else if (ev->code > 0 && ev->code <= K1_ZD_KOD_MAX && (ev->code < BTN_MISC || ev->code >= KEY_OK)) {
             if (ev->value < 0 || ev->value > 2)
                 return;
-            if (d->rodzaj == GLOSNOSC && ev->code != KEY_VOLUMEUP && ev->code != KEY_VOLUMEDOWN && ev->code != KEY_MUTE)
+            if (d->rodzaj == GLOSNOSC && ev->code != KEY_VOLUMEUP && ev->code != KEY_VOLUMEDOWN && ev->code != KEY_MUTE &&
+                ev->code != KEY_MICMUTE)
                 return; /* a device of the volume keys: nothing else of it (brightness, its own buttons) */
             z.typ = K1_ZD_KLAWISZ;
             if (ev->value == 1)
@@ -195,6 +196,23 @@ static void loguj(size_t n, int fd, const char *rodzaj)
     k1_log(TAG, "urządzenie %zu: %s „%s” (%04x:%04x:%04x)", n, rodzaj, nazwa, id.bustype, id.vendor, id.product);
 }
 
+/* A touchpad that marks palms (hid-multitouch, 0.14.8 step 4): slots with their own positions in the same ranges as
+ * ABS_X/ABS_Y (the kernel copies them for a pointer — input_mt_init_slots) and a tool type up to MT_TOOL_PALM. */
+static int znaczy_dlonie(int fd, const unsigned long *bezwzgl, const unsigned long *wlasc, const struct input_absinfo *ax,
+                         const struct input_absinfo *ay)
+{
+    struct input_absinfo nx, ny, narz;
+    if (!BIT_JEST(bezwzgl, ABS_MT_SLOT) || !BIT_JEST(bezwzgl, ABS_MT_TRACKING_ID) || !BIT_JEST(bezwzgl, ABS_MT_TOOL_TYPE) ||
+        !BIT_JEST(bezwzgl, ABS_MT_POSITION_X) || !BIT_JEST(bezwzgl, ABS_MT_POSITION_Y) ||
+        BIT_JEST(wlasc, INPUT_PROP_SEMI_MT))
+        return 0;
+    if (ioctl_k1(fd, EVIOCGABS(ABS_MT_POSITION_X), &nx) < 0 || ioctl_k1(fd, EVIOCGABS(ABS_MT_POSITION_Y), &ny) < 0 ||
+        ioctl_k1(fd, EVIOCGABS(ABS_MT_TOOL_TYPE), &narz) < 0)
+        return 0;
+    return narz.maximum >= MT_TOOL_PALM && nx.minimum == ax->minimum && nx.maximum == ax->maximum &&
+           ny.minimum == ay->minimum && ny.maximum == ay->maximum;
+}
+
 /* What the device at fd is (MYSZ | KLAWIATURA, TOUCHPAD; 0: none of them); a touchpad gets its ranges. */
 static int rozpoznaj(struct urzadzenie *d, int fd)
 {
@@ -223,10 +241,14 @@ static int rozpoznaj(struct urzadzenie *d, int fd)
         BIT_JEST(klawisze, BTN_TOUCH) && BIT_JEST(klawisze, BTN_TOOL_FINGER) && !BIT_JEST(wlasc, INPUT_PROP_DIRECT) &&
         ioctl_k1(fd, EVIOCGABS(ABS_X), &ax) == 0 && ioctl_k1(fd, EVIOCGABS(ABS_Y), &ay) == 0) {
         tp_start(&d->tp, &ax, &ay, BIT_JEST(wlasc, INPUT_PROP_BUTTONPAD) != 0);
+        if (znaczy_dlonie(fd, bezwzgl, wlasc, &ax, &ay))
+            tp_dlonie(&d->tp);
         r = TOUCHPAD;
     }
-    if (r != TOUCHPAD && r != MYSZ && BIT_JEST(typy, EV_KEY) && BIT_JEST(klawisze, KEY_VOLUMEUP) &&
-        BIT_JEST(klawisze, KEY_VOLUMEDOWN))
+    /* volume keys (or, 0.14.8 step 4, the microphone's: hid-asus gives the vendor keys of an ASUS keyboard as a device
+     * of their own) */
+    if (r != TOUCHPAD && r != MYSZ && BIT_JEST(typy, EV_KEY) &&
+        ((BIT_JEST(klawisze, KEY_VOLUMEUP) && BIT_JEST(klawisze, KEY_VOLUMEDOWN)) || BIT_JEST(klawisze, KEY_MICMUTE)))
         r |= GLOSNOSC;
     return r;
 }
@@ -234,6 +256,8 @@ static int rozpoznaj(struct urzadzenie *d, int fd)
 static const char *rodzaj_nazwa(const struct urzadzenie *d)
 {
     int r = d->rodzaj & ~GLOSNOSC, g = (d->rodzaj & GLOSNOSC) != 0;
+    if (d->rodzaj == TOUCHPAD && d->tp.dlonie)
+        return d->tp.przyciskowy ? "touchpad (cały jest przyciskiem, rozpoznaje dłoń)" : "touchpad (rozpoznaje dłoń)";
     if (d->rodzaj == TOUCHPAD)
         return d->tp.przyciskowy ? "touchpad (cały jest przyciskiem)" : "touchpad";
     if (r == 0)

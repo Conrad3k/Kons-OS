@@ -1,5 +1,6 @@
 /* Host test: a touchpad in its own mode (src/wejscie/touchpad.c, 0.10.0 step 4) — motion, two finger scrolling in
- * the natural direction (D8), taps, a clickpad's buttons, and that every K1 event it makes is a valid one. */
+ * the natural direction (D8), taps, a clickpad's buttons, and that every K1 event it makes is a valid one; 0.14.8 step 4:
+ * a "precision" pad on I2C (hid-multitouch) that marks a resting palm. */
 #include <string.h>
 
 #include "k1_test_host.h"
@@ -151,6 +152,131 @@ static void bcm5974(void)
     EXPECT(klik(BTN_RIGHT));
 }
 
+/* 0.14.8 step 4 (ADR 0078, T10): a "precision" pad as hid-multitouch gives it — slots (only the values that changed, as
+ * the input core passes them), a palm as a contact with MT_TOOL_PALM, and the pointer emulation that counts the palm too:
+ * BTN_TOUCH, BTN_TOOL_* and ABS_X/ABS_Y of the oldest contact. */
+struct kontakt {
+    int id, x, y, dlon; /* id < 0: none */
+};
+static struct kontakt pad[TP_SLOTY];
+
+static void pad_nowy(int z_dlonmi)
+{
+    nowy(1);
+    if (z_dlonmi)
+        tp_dlonie(&tp);
+    memset(pad, 0, sizeof pad);
+    for (int i = 0; i < TP_SLOTY; i++)
+        pad[i].id = -1;
+}
+
+/* One frame with contacts k[0..2] in slots 0..2. */
+static void pad_ramka(const struct kontakt k[3])
+{
+    static const int narz[] = { 0, BTN_TOOL_FINGER, BTN_TOOL_DOUBLETAP, BTN_TOOL_TRIPLETAP };
+    int i, ile = 0, najstarszy = -1, bylo = 0;
+    for (i = 0; i < 3; i++) {
+        bylo += pad[i].id >= 0;
+        if (k[i].id != pad[i].id || (k[i].id >= 0 && (k[i].dlon != pad[i].dlon || k[i].x != pad[i].x || k[i].y != pad[i].y)))
+            ev(EV_ABS, ABS_MT_SLOT, i);
+        if (k[i].id != pad[i].id)
+            ev(EV_ABS, ABS_MT_TRACKING_ID, k[i].id);
+        if (k[i].id >= 0) {
+            if (k[i].dlon != pad[i].dlon)
+                ev(EV_ABS, ABS_MT_TOOL_TYPE, k[i].dlon ? MT_TOOL_PALM : MT_TOOL_FINGER);
+            if (k[i].x != pad[i].x)
+                ev(EV_ABS, ABS_MT_POSITION_X, k[i].x);
+            if (k[i].y != pad[i].y)
+                ev(EV_ABS, ABS_MT_POSITION_Y, k[i].y);
+            ile++;
+            if (najstarszy < 0 || k[i].id < k[najstarszy].id)
+                najstarszy = i;
+        }
+        pad[i] = k[i];
+    }
+    ev(EV_KEY, BTN_TOUCH, ile > 0);
+    if (bylo != ile && bylo > 0)
+        ev(EV_KEY, narz[bylo], 0);
+    if (bylo != ile && ile > 0)
+        ev(EV_KEY, narz[ile], 1);
+    if (najstarszy >= 0) {
+        ev(EV_ABS, ABS_X, k[najstarszy].x);
+        ev(EV_ABS, ABS_Y, k[najstarszy].y);
+    }
+    syn(12);
+}
+
+#define BRAK { -1, 0, 0, 0 }
+static void precyzyjny(void)
+{
+    int i;
+    /* a palm resting at the bottom (the oldest contact) and a finger moving 10 mm right: the pointer follows the finger,
+     * nothing scrolls; the same frames on a pad without palms are two fingers — they scroll and the pointer stays */
+    for (int z = 1; z >= 0; z--) {
+        pad_nowy(z);
+        for (i = 0; i <= 20; i++) {
+            struct kontakt k[3] = { { 1, 500, 2200, 1 }, { 2, 2000 + i * 20, 1000, 0 }, BRAK };
+            pad_ramka(k);
+        }
+        pad_ramka((struct kontakt[3]){ BRAK, BRAK, BRAK });
+        if (z)
+            EXPECT(suma(K1_ZD_RUCH, 0) > 30 && suma(K1_ZD_RUCH, 0) < 120 && ile(K1_ZD_PRZEWIJANIE) == 0);
+        else
+            EXPECT(ile(K1_ZD_RUCH) == 0);
+    }
+    /* only a palm, moving: nothing at all */
+    pad_nowy(1);
+    for (i = 0; i <= 20; i++)
+        pad_ramka((struct kontakt[3]){ { 7, 1000 + i * 40, 1500, 1 }, BRAK, BRAK });
+    pad_ramka((struct kontakt[3]){ BRAK, BRAK, BRAK });
+    EXPECT(n_wynikow == 0);
+    /* a tap with the palm resting: left */
+    pad_nowy(1);
+    pad_ramka((struct kontakt[3]){ { 1, 500, 2200, 1 }, BRAK, BRAK });
+    pad_ramka((struct kontakt[3]){ { 1, 500, 2200, 1 }, { 2, 2000, 1000, 0 }, BRAK });
+    pad_ramka((struct kontakt[3]){ { 1, 500, 2200, 1 }, BRAK, BRAK });
+    EXPECT(klik(BTN_LEFT));
+    /* two fingers up 16 mm with a palm: they scroll (+2 notches) */
+    pad_nowy(1);
+    for (i = 0; i <= 32; i++)
+        pad_ramka((struct kontakt[3]){ { 1, 500, 2200, 1 }, { 2, 1800, 1600 - i * 20, 0 }, { 3, 2200, 1600 - i * 20, 0 } });
+    pad_ramka((struct kontakt[3]){ BRAK, BRAK, BRAK });
+    EXPECT(suma(K1_ZD_PRZEWIJANIE, 1) >= 2 * K1_ZD_ZABEK - 30 && ile(K1_ZD_RUCH) == 0);
+    /* the pad presses with a palm in the lower right corner and one finger elsewhere: the left button */
+    pad_nowy(1);
+    pad_ramka((struct kontakt[3]){ { 1, 3700, 2350, 1 }, { 2, 1000, 1000, 0 }, BRAK });
+    pad_ramka((struct kontakt[3]){ { 1, 3700, 2350, 1 }, { 2, 1000, 1000, 0 }, BRAK });
+    ev(EV_KEY, BTN_LEFT, 1), syn(12), ev(EV_KEY, BTN_LEFT, 0), syn(12);
+    pad_ramka((struct kontakt[3]){ BRAK, BRAK, BRAK });
+    EXPECT(klik(BTN_LEFT));
+    /* the moving finger lifts and another lands far away in the same frame: no jump of the pointer */
+    pad_nowy(1);
+    for (i = 0; i <= 10; i++)
+        pad_ramka((struct kontakt[3]){ { 4, 1000 + i * 20, 1000, 0 }, BRAK, BRAK });
+    pad_ramka((struct kontakt[3]){ BRAK, { 5, 3500, 2000, 0 }, BRAK });
+    pad_ramka((struct kontakt[3]){ BRAK, { 5, 3510, 2000, 0 }, BRAK });
+    EXPECT(suma(K1_ZD_RUCH, 0) > 0 && suma(K1_ZD_RUCH, 0) < 60 && suma(K1_ZD_RUCH, 1) < 5);
+    /* a finger the pad turns into a palm while it moves: the pointer stops */
+    pad_nowy(1);
+    for (i = 0; i <= 10; i++)
+        pad_ramka((struct kontakt[3]){ { 4, 1000 + i * 20, 1000, 0 }, BRAK, BRAK });
+    n_wynikow = 0;
+    for (i = 0; i <= 10; i++)
+        pad_ramka((struct kontakt[3]){ { 4, 1200 + i * 40, 1000, 1 }, BRAK, BRAK });
+    pad_ramka((struct kontakt[3]){ BRAK, BRAK, BRAK });
+    EXPECT(n_wynikow == 0);
+    /* hostile: slots outside the table, ids and positions out of range — only valid events */
+    pad_nowy(1);
+    ev(EV_ABS, ABS_MT_SLOT, TP_SLOTY), ev(EV_ABS, ABS_MT_TRACKING_ID, 3), ev(EV_ABS, ABS_MT_POSITION_X, 9999999);
+    ev(EV_ABS, ABS_MT_SLOT, -5), ev(EV_ABS, ABS_MT_TRACKING_ID, -77), syn(12);
+    ev(EV_ABS, ABS_MT_SLOT, 1), ev(EV_ABS, ABS_MT_TRACKING_ID, 9), ev(EV_ABS, ABS_MT_POSITION_X, -2147483647 - 1);
+    ev(EV_ABS, ABS_MT_POSITION_Y, 2147483647), ev(EV_ABS, ABS_MT_TOOL_TYPE, 12345), syn(12);
+    ev(EV_ABS, ABS_MT_POSITION_X, 2147483647), syn(12), ev(EV_ABS, ABS_MT_TRACKING_ID, -1), syn(12);
+    for (i = 0; i < n_wynikow; i++)
+        EXPECT(wyniki[i].typ != K1_ZD_RUCH ||
+               (wyniki[i].dx >= -K1_ZD_RUCH_MAX && wyniki[i].dx <= K1_ZD_RUCH_MAX));
+}
+
 int main(void)
 {
     int i;
@@ -285,6 +411,7 @@ int main(void)
         EXPECT(suma(K1_ZD_RUCH, 0) > 0);
     }
     bcm5974();
+    precyzyjny();
     EXPECT(zle_zdarzenia == 0);
     return K1_TEST_KONIEC("test_touchpad");
 }

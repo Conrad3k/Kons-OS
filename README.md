@@ -32,8 +32,9 @@ Kalkulator, Pliki, Przeglądarka; w menu Start też Instalator, Podgląd i Sklep
 mocy, dźwięk, data i godzina), okna, Alt+Tab, menu pod prawym przyciskiem i polska klawiatura. **Pliki**: foldery jak w Windows (Pulpit,
 Dokumenty, Obrazy…), Kosz, przeciąganie i zaznaczanie wielu, „Otwórz za pomocą”, zdjęcia z pendrive'a z aparatu albo
 telefonu (FAT; tylko odczyt i import), **Podgląd** zdjęć (PNG, JPEG, GIF, BMP, WebP, do 100 Mpx), tapeta z własnego
-zdjęcia. Zna dyski SATA/NVMe oraz klawiatury, myszy, touchpady (także gładziki starszych MacBooków) i pamięci
-USB. Karty graficzne Intela i AMD (Radeony zintegrowane od 2015 i laptopowe do RX 7000; laptop z dwiema kartami pokazuje
+zdjęcia. Zna dyski SATA/NVMe oraz klawiatury, myszy, touchpady (także gładziki na I2C nowszych laptopów — dłoń leżąca na
+gładziku nie przeszkadza — i gładziki starszych MacBooków), klawisze Fn laptopów ASUS ROG i pamięci USB. Karty Wi-Fi:
+Intel (także Wi-Fi 7: BE200, BE201), MediaTek (MT7921, MT7922, MT7902, MT7925), Realtek, Qualcomm Atheros (starsze). Karty graficzne Intela i AMD (Radeony zintegrowane od 2015 i laptopowe do RX 7000; laptop z dwiema kartami pokazuje
 pulpit na tej z ekranem, a nieużywany Radeon zasypia) i procesory Intela i AMD (częstotliwość, poprawki procesora) — AMD
 jeszcze niesprawdzone na prawdziwym laptopie. Notatki, pliki, ustawienia i hasło są
 zaszyfrowane na partycji K1-DANE (pendrive albo dysk po instalacji). **Sieć** kablem i Wi-Fi: adres od routera, zegar
@@ -65,8 +66,8 @@ nową wersję i pyta przed instalacją (Ustawienia → Aktualizacje). **Bezpiecz
 ustawiasz hasło — żadna strona go nie podrobi), nowa klawiatura albo mysz z USB czeka na „Pozwól”, a gdy K1 nie wstaje —
 **tryb ratunkowy** (Esc w pierwszej sekundzie startu albo sam po dwóch nieudanych startach: poprzednia wersja, raport na
 pendrive). Czego jeszcze nie ma: innych aplikacji w Sklepie,
-rozmów głosowych na stronach (Meet, Teams), kamery i udostępniania ekranu w Discordzie, dźwięku i mikrofonu przez HDMI, USB i Bluetooth, głośników
-ze wzmacniaczami Cirrus i mikrofonu cyfrowego w nowszych laptopach AMD, usypiania całego komputera (pokrywa), jasności ekranu i innych klawiszy Fn. Wygląd: [`docs/WYGLAD.md`](docs/WYGLAD.md).
+rozmów głosowych na stronach (Meet, Teams), kamery i udostępniania ekranu w Discordzie, dźwięku i mikrofonu przez HDMI, USB i Bluetooth, kart Wi-Fi Qualcomm
+w nowszych laptopach AMD (WCN6855, WCN7850) i Broadcom, głośników ze wzmacniaczami Cirrus i mikrofonu cyfrowego w nowszych laptopach AMD, usypiania całego komputera (pokrywa), jasności ekranu i innych klawiszy Fn. Wygląd: [`docs/WYGLAD.md`](docs/WYGLAD.md).
 
 ## Uruchom w maszynie wirtualnej
 1. Pobierz obraz: **Releases** → najnowsze `k1-vX.Y.Z` → plik `k1-X.Y.Z.iso` (ok. 27 MB; bez przeglądarki — K1 nie ma

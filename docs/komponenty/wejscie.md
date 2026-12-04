@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | PRZETESTOWANE (0.2, 0.3) — `scripts/test-m4.sh` (mysz i klawiatura przez monitor QEMU; do 0.10.0 `test-m2.sh`), `scripts/test-m5.sh` (USB), klatka: testy w systemie. Kółko (0.10.0 krok 4): PRZETESTOWANE w QEMU (`test-pendrive.sh`, `test-strefa.sh`); touchpad: ZAIMPLEMENTOWANE, test na hoście (`test_touchpad`) — QEMU nie udaje touchpada, sprawdza właściciel na X230 i IdeaPadzie |
+| **Status** | PRZETESTOWANE (0.2, 0.3) — `scripts/test-m4.sh` (mysz i klawiatura przez monitor QEMU; do 0.10.0 `test-m2.sh`), `scripts/test-m5.sh` (USB), klatka: testy w systemie. Kółko (0.10.0 krok 4): PRZETESTOWANE w QEMU (`test-pendrive.sh`, `test-strefa.sh`); touchpad: ZAIMPLEMENTOWANE, test na hoście (`test_touchpad`) — QEMU nie udaje touchpada, sprawdza właściciel na X230 i IdeaPadzie; gładziki I2C i dłoń (0.14.8 krok 4): ZAIMPLEMENTOWANE, `test_touchpad` z zapisem zdarzeń jak z hid-multitouch — sprawdza właściciel na Zephyrusie |
 | **Kod** | `src/wejscie/main.c` (urządzenia, klawiatura, mysz, kółko), `src/wejscie/touchpad.c` (touchpad — czysty, bez wywołań systemu), protokół `src/wspolne/k1_zdarzenie.h` |
 | **Decyzje** | ADR 0006, ADR 0007 (klatka, kanał) |
 
@@ -34,6 +34,14 @@ Czyta klawiatury, myszy i touchpady (evdev) i przekazuje zdarzenia do `ekran`. N
   MacBooków mają ok. 100–130 mm; test na hoście z zakresami „Wellspring 8” z `bcm5974.c`). Jest na USB, ale w środku:
   przy starcie jest przed pulpitem, więc nie pyta o zgodę (ADR 0060); po ponownym wykryciu przez jądro pyta jak każde
   urządzenie USB, chyba że nie ma innej klawiatury ani myszy (wtedy wchodzi od razu — ADR 0060 bez zmian).
+  **Gładziki na I2C** (0.14.8 krok 4, ADR 0078: i2c-hid + hid-multitouch — prawie każdy laptop od ok. 2016 r., Intel
+  i AMD) mają te same cechy i idą tą samą drogą; nie są na USB, więc nie pytają o zgodę. Gładzik „precision” oznacza
+  **dłoń** leżącą na płycie jako osobny kontakt (`ABS_MT_TOOL_TYPE` = `MT_TOOL_PALM`), a jądro liczy ją w `BTN_TOOL_*`
+  i podaje `ABS_X/ABS_Y` najstarszego kontaktu. Dla takiego gładzika (sloty `ABS_MT_*` w zakresach `ABS_X/Y`, typ
+  narzędzia do `MT_TOOL_PALM`, nie „semi-MT”) `touchpad.c` czyta kontakty slot po slocie (`tp_dlonie`, do 10): palce =
+  kontakty bez dłoni, położenie = jednego palca (tego samego, póki leży; inny palec = nowy początek ruchu, bez skoku).
+  Dłoń nie rusza wskaźnikiem, nie przewija, nie stuka i nie robi prawego przycisku w rogu płyty. Log: „touchpad (cały
+  jest przyciskiem, rozpoznaje dłoń)”.
 - Log: każde urządzenie z rodzajem, nazwą i identyfikatorami (`urządzenie 2: touchpad (cały jest przyciskiem)
   „SynPS/2 Synaptics TouchPad” (0011:0002:0007)`) — po nim widać, jaki touchpad ma laptop (S29); nazwa tylko z
   drukowalnych znaków ASCII (urządzenie USB nazywa się samo).
@@ -53,7 +61,9 @@ nadzorca i przekazuje jako fd 4, 5, … — wejscie samo niczego nie otwiera.
   Od 0.12.0 krok 2 zostaje też urządzenie z samymi **klawiszami głośności** (`KEY_VOLUMEUP` i `KEY_VOLUMEDOWN`, np.
   „extra buttons” laptopa albo „Consumer Control” klawiatury USB) — z niego idą dalej tylko klawisze głośności i wyciszenia.
   Log mówi, które urządzenie je ma („klawiatura (z klawiszami głośności)”, „klawisze głośności”) — nigdy wciśnięcia.
-  Ekran daje te klawisze tylko powłoce (`ekran.md`, „Pigułka głośności”). X230 i IdeaPad: klawisze głośności idą
+  Ekran daje te klawisze tylko powłoce (`ekran.md`, „Pigułka głośności”). Od 0.14.8 krok 4 także **wyciszenie
+  mikrofonu** (`KEY_MICMUTE`): przechodzi z takiego urządzenia, a urządzenie z samym tym klawiszem też zostaje (hid-asus
+  podaje klawisze producenta klawiatury ASUS jako osobne urządzenie). X230 i IdeaPad: klawisze głośności idą
   przez klawiaturę (atkbd) — do sprawdzenia w logu na sprzęcie; sterowników platformy (thinkpad_acpi, ideapad-laptop)
   jądro K1 nie ma.
 - Wyjście: fd 3 — kanał `SOCK_SEQPACKET` do ekranu (ekran sprawdza, że nadawca ma UID 100):
@@ -84,6 +94,6 @@ zdarzeniu jądra); od 0.13.0 krok 5 (ADR 0060) urządzenie z USB podłączone po
 „Pozwól” w okienku pulpitu — do tego czasu nadzorca go nie otwiera, więc `wejscie` nic od niego nie czyta (zgoda:
 `docs/komponenty/nadzorca.md`);
 odłączone urządzenie `wejscie` przestaje czytać (log „urządzenie odłączone”). Od 0.5.2 klawiatury
-i myszy USB (HID generic) — te same zdarzenia evdev co PS/2. Brak: pozycji bezwzględnej (tablet USB), touchpadów I2C-HID (nowsze laptopy — jądro K1 nie ma I2C-HID; X230 i
-IdeaPad 110 mają touchpad PS/2), bezwładności przewijania, przewijania trackpointem (środkowy przycisk + ruch);
+i myszy USB (HID generic) — te same zdarzenia evdev co PS/2. Brak: pozycji bezwzględnej (tablet USB), gładzików SPI (nowsze MacBooki) i na I2C starszych Inteli (Haswell,
+Broadwell, Atom — ADR 0078), bezwładności przewijania, przewijania trackpointem (środkowy przycisk + ruch);
 układ klawiatury liczy przybornik (0.4).
