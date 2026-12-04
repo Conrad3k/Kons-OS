@@ -129,7 +129,7 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
 [x]  3  Procesory i karty graficzne AMD: obraz, dwie karty,     L12–L16          0.14.0      D5, D6, T6–T9      L        0077
         usypianie karty, dźwięk, strefy na AMD-V — PR #299
 [ ]  4  Gładziki I2C (Intel i AMD), klawisze ASUS; karty Wi-Fi   L17–L19          0.14.0      D6, T10, T11       L        0075
-        (MediaTek, Intel Wi-Fi 7, Realtek, Qualcomm)
+        (MediaTek, Intel Wi-Fi 7, Realtek, Qualcomm) — [w toku: Claude, gałąź claude/admiring-shannon-plhz7d]
 [ ]  5  Szybka grafika na kartach AMD (filmy kartą AMD — może);  L20–L22          3           T12, T13           L        0076
         porządki; wydanie 0.14.8
 (ADR: 0072 to pierwszy wolny po planie 0.14.0 (0066, 0070, 0071) i ADR 0067, 0068, 0069 (ADR 0069 pkt 4); kolejne numery
