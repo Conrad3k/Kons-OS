@@ -543,7 +543,7 @@ Zephyrus G14 2022, Wi-Fi MediaTek MT7922):
     (`bz-b0-fm-c0`, `sc-a0-fm-c0`; numer `c107` = `*_UCODE_CORE_MAX` jądra 7.3) i AX211 w Meteor Lake (`ma-b0-gf-a0-89`, MVM —
     brakowało); rtw89 8852AE, 8852CE, 8851BE, 8852BTE, 8922AE (nazwy `-N` z `*_FW_FORMAT_MAX`). ath11k / ath12k — „Później”
     (MHI, QRTR — nowa rodzina gniazd, QMI; ok. 21 MiB plików), brcmfmac — „Później”. 18 plików, ok. 21 MiB; `.rodata` jądra
-    96 → 116 MiB, `k1.efi` 32,2 → 36,5 MB, ISO 41 → 45 MB. Nadzorca i siec bez zmian (mac80211, nl80211; bez MLO).
+    96 → 116 MiB, `k1.efi` 32,2 → 38,2 MB, ISO 41,2 → 47,2 MB. Nadzorca i siec bez zmian (mac80211, nl80211; bez MLO).
   - Testy: na hoście `test_touchpad` (zapis zdarzeń jak z hid-multitouch; dłoń, zmiana palca, wartości wrogie),
     `test_urz_wejscia` (gładzik „precision”, ścieżka I2C AMD — wbudowany). Lokalnie test-m1, test-wifi, test-m5;
     `porownaj-jadro.sh` — nic do rozstrzygnięcia, `sprawdz-kspp.sh` bez zmian. CI na PR-ze — komplet.
