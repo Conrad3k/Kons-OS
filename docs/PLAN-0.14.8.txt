@@ -126,9 +126,8 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
         UEFI „Kons K1”; spis sprzętu w raporcie — PR #292
 [x]  2  Instalacja obok innego systemu: wolne miejsce, okno     L7–L11           1           D1, D3, D4, T3–T5  L        0076
         zapisu pilnowane przez jądro, usuwanie K1 — PR #298
-[ ]  3  Procesory i karty graficzne AMD: obraz, dwie karty,     L12–L16          0.14.0      D5, D6, T6–T9      L        0077
-        usypianie karty, dźwięk, strefy na AMD-V
-        [w toku: Claude, gałąź claude/quirky-turing-u2hlba]
+[x]  3  Procesory i karty graficzne AMD: obraz, dwie karty,     L12–L16          0.14.0      D5, D6, T6–T9      L        0077
+        usypianie karty, dźwięk, strefy na AMD-V — PR #299
 [ ]  4  Gładziki I2C (Intel i AMD), klawisze ASUS; karty Wi-Fi   L17–L19          0.14.0      D6, T10, T11       L        0075
         (MediaTek, Intel Wi-Fi 7, Realtek, Qualcomm)
 [ ]  5  Szybka grafika na kartach AMD (filmy kartą AMD — może);  L20–L22          3           T12, T13           L        0076
@@ -483,7 +482,7 @@ najmniej 16 GiB; D4 „A” — K1 nie zmienia cudzych partycji):
     `test_gpt_obok`, `fuzz_gpt` (rozszerzony), `test_efi_wpis`, `test_inst_prawa`, `test_komunikat`; zrzuty wzorcowe
     `instalator-gdzie`, `-obok`, `-usun` i nowy nagłówek listy — po „OK” właściciela.
 
-Krok 3 (2026-12-04, ADR 0077; decyzje właściciela D5 „A” — `CONFIG_PM` zdjęte z `jadro/k1-odrzucone.txt`, tylko
+Krok 3 (2026-12-04, PR #299, ADR 0077; decyzje właściciela D5 „A” — `CONFIG_PM` zdjęte z `jadro/k1-odrzucone.txt`, tylko
 usypianie urządzeń; D6 — Zephyrus G14 2022: Ryzen 7 6800HS (Rembrandt, `yellow_carp`) + Radeon RX 6700S (Navi 23,
 `dimgrey_cavefish`), raportu z laptopa jeszcze nie ma):
   - T6: tabela generacji w jadro.md; pliki od producenta z kodu amdgpu jądra 7.3 (`MODULE_FIRMWARE`, `FIRMWARE_*`),
