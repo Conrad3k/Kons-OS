@@ -151,9 +151,11 @@ static const struct k1_warunek wa_strefa[] = { { SYS_ioctl, 1, 0xff00u, 0xae00u 
 /* the graphics broker (k1_posrednik.h, T14): the card's buffers up to K1_POSR_PAMIEC (charged to the cgroup of the
  * process that fills them — the broker when the card binds them, the VMM when the guest touches them through its mapping:
  * S26, plan T14) + 32 MiB: the code, its copy of a stream (1 MiB), the window and the shared memory (2 MiB), the table of
- * buffers. RLIMIT_FSIZE 0: it grows no file. 16 descriptors + K1_POSR_PLOTY_MAKS copies of fences. */
+ * buffers. RLIMIT_FSIZE 0: it grows no file. 16 descriptors + K1_POSR_GOSCIE render nodes of the guest contexts (amdgpu,
+ * 0.14.8 step 5) + K1_POSR_PLOTY_MAKS copies of fences. */
 #define KLATKA_POSREDNIK .wywolania = sc_posrednik, .warunki = wa_ekran, .n_warunkow = N(wa_ekran), \
-                         .pamiec = K1_POSR_PAMIEC + (32u << 20), .pliki = 16 + K1_POSR_PLOTY_MAKS, .rozmiar_pliku = 0
+                         .pamiec = K1_POSR_PAMIEC + (32u << 20), .pliki = 16 + K1_POSR_GOSCIE + K1_POSR_PLOTY_MAKS,    \
+                         .rozmiar_pliku = 0
 
 const struct k1_profil profile[K1_PROFIL_MAKS + 1] = {
 #define X_S(n, profil_, uid_, program_, ...) [K1_PROFIL_##n] = { .nazwa = program_, .uid = uid_, KLATKA_##n },

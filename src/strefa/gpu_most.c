@@ -42,9 +42,17 @@ void most_start(struct most *m, const struct most_lacze *l, uint32_t pci, uint32
     m->caps.version_patchlevel = wersja & 0xff;
     m->caps.context_type = MOST_KONTEKST_I915;
     m->okno_baza = MOST_OKNO_BAZA;
-    m->caps.pci_device_id = pci, m->caps.pci_revision_id = rewizja;
+    m->caps.u.intel.pci_device_id = pci, m->caps.u.intel.pci_revision_id = rewizja;
     for (uint32_t i = 0; i < K1_POSR_ZASOBY_MAKS; i++)
         m->zasoby[i].fd = -1;
+}
+
+void most_amd(struct most *m, uint32_t adres32)
+{
+    memset(&m->caps.u, 0, sizeof m->caps.u);
+    m->caps.context_type = MOST_KONTEKST_AMDGPU;
+    m->caps.u.amdgpu.address32_hi = adres32;
+    memcpy(m->caps.u.amdgpu.marketing_name, K1_POSR_AMD_NAZWA, sizeof K1_POSR_AMD_NAZWA);
 }
 
 uint64_t most_okno_baza(uint64_t koniec_pamieci)

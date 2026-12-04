@@ -26,11 +26,12 @@ GALEZIE = [("debian", "https://deb.debian.org/debian", "trixie"),
 # aktualizacji (sama baza, inny program startowy: gosc/pobieranie.c); od 0.10.9 krok 6 libdrm2 — dla naszej Mesy (szybka
 # grafika: scripts/zbuduj-mese.sh; sama Mesa nie jest z Debiana); od 0.13.2 krok 2 libva2 i libva-drm2 — dla naszego
 # FFmpeg i sterownika VA strefy (ADR 0063); od 0.14.0 krok 1 (ADR 0066) to, czego okno aplikacji GTK potrzebuje od
-# systemu (GTK 3, dźwięk ALSA, D-Bus jako biblioteka, X11/XCB dla GTK, fontconfig z czcionkami).
+# systemu (GTK 3, dźwięk ALSA, D-Bus jako biblioteka, X11/XCB dla GTK, fontconfig z czcionkami); od 0.14.8 krok 5
+# libelf1t64 — dla sterownika radeonsi naszej Mesy (karty AMD, ADR 0079).
 # Przeglądarka: Firefox ESR i jego polski interfejs.
-OBRAZY = [("baza", ["libc-bin", "curl", "ca-certificates", "libdrm2", "libva2", "libva-drm2", "libgtk-3-0t64",
-                    "libasound2t64", "libdbus-1-3", "libx11-xcb1", "libxcb-shm0", "libxcomposite1", "libxdamage1",
-                    "libxext6", "libxfixes3", "libxrandr2", "fontconfig"],
+OBRAZY = [("baza", ["libc-bin", "curl", "ca-certificates", "libdrm2", "libelf1t64", "libva2", "libva-drm2",
+                    "libgtk-3-0t64", "libasound2t64", "libdbus-1-3", "libx11-xcb1", "libxcb-shm0", "libxcomposite1",
+                    "libxdamage1", "libxext6", "libxfixes3", "libxrandr2", "fontconfig"],
            "obrazu bazowego stref (0.14.0 krok 1, ADR 0066)"),
           ("przegladarka", ["firefox-esr", "firefox-esr-l10n-pl"],
            "warstwy przeglądarki na obrazie bazowym (0.10.0 krok 2, ADR 0043; warstwa od 0.14.0 krok 1, ADR 0066)")]

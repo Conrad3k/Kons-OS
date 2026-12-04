@@ -133,6 +133,14 @@ ln -sfn /run/machine-id "$B/etc/machine-id" # gosc writes a new one for every ma
 # with intel-virtio, and its own pulls in LLVM); without the broker iris finds no card and the application draws with the
 # processor
 cp -a "$K1_BUDOWA/mesa/inst/usr/lib/x86_64-linux-gnu/." "$LIB/"
+# 0.14.8 step 5 (ADR 0079 pkt 7): Mesa is linked against the build machine's libdrm under a newer version number —
+# every libdrm function it calls must be in the base's libdrm2
+DRM_FUNKCJE=$(nm -D --defined-only "$LIB/libdrm.so.2" | awk '{print $3}')
+for f in $(find "$K1_BUDOWA/mesa/inst/usr/lib/x86_64-linux-gnu" -name '*.so*' -type f); do
+    for s in $(nm -D --undefined-only "$f" | awk '$2 ~ /^drm/ {print $2}'); do
+        printf '%s\n' "$DRM_FUNKCJE" | grep -qx "$s" || blad "Mesa woła $s, którego nie ma w libdrm strefy"
+    done
+done
 # 0.13.2 step 4 (ADR 0063 pkt 2): our VA driver — libva takes it by the kernel driver's name (virtio_gpu) from its own
 # driver directory; only libc, one visible function (the build in Makefile)
 grep -q /usr/lib/x86_64-linux-gnu/dri "$LIB/libva.so.2" || blad "libva strefy szuka sterowników gdzie indziej"

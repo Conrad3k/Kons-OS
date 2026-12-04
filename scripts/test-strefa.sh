@@ -540,7 +540,7 @@ sprawdz("SZYBKA GRAFIKA (0.10.9 krok 6): VMM strefy dostaje pośrednika grafiki 
         "virtio-gpu z kontekstami DRM",
         czekaj(r"K1-TEST: strefy: strefa próbna uruchomiona \(tryb 16\)", czas=300) and
         czekaj(r"K1-NADZORCA: strefa 1 \(Strefa próbna\): pid \d+, uid 300, .*szybka grafika, gość testowy", czas=60) and
-        czekaj(r"K1-STREFA: szybka grafika: most do karty 0x1916", czas=60))
+        czekaj(r"K1-STREFA: szybka grafika: most do karty Intel 0x1916", czas=60))
 sprawdz("NEGATYWNY (0.13.2 krok 3): szybka grafika bez filmów — VMM pyta o dekoder filmów, nadzorca odmawia (karta nie "
         "rozpakowuje), gość nie dostaje zbioru możliwości filmów",
         czekaj(r"K1-NADZORCA: strefa 1: dekoder filmów odmówiony \(bez szybkiej grafiki albo karta nie umie\)", czas=60) and

@@ -5,6 +5,8 @@
  *  - The sound card of the sound service: the one with the analog codec (speakers, headphones) — on AMD the HDMI outputs
  *    of the graphics cards are sound cards of their own, often with lower numbers. HD Audio numbers the analog playback
  *    device 0 (sound/hda/common/codec.c: audio_idx — HDMI 3, 7, 8, 9, S/PDIF 1, modem 6).
+ *  - The card of fast graphics (0.14.8 step 5, ADR 0079): of the render nodes whose driver the graphics broker knows
+ *    (K1_RODZINY_KART), the stronger one — a laptop with two cards gives the zones the Radeon, not the integrated one.
  * Host test: test_karty. */
 #ifndef K1_KARTY_H
 #define K1_KARTY_H
@@ -32,5 +34,26 @@ struct k1_wezel_dzwieku {
 /* The playback device for the sound service: the analog one (device 0) of the lowest card; with none, once `czekano`
  * (the codecs had their time, 5 s after the start), any — the lowest card, then device. Index into `w`, -1: none (yet). */
 int k1_karta_dzwieku(const struct k1_wezel_dzwieku *w, int n, int czekano);
+
+/* The families of cards the graphics broker serves: one row each — the enum (= K1_POSR_RODZINA_*, k1_posrednik.h), the
+ * driver's name in sysfs (device/driver) and its strength (more: the zones prefer it). A new family = a row here, its
+ * requests' format in src/wspolne and its file in src/posrednik (posrednik.h: struct rodzina). */
+#define K1_RODZINY_KART(X)                                                                                             \
+    X(I915, "i915", 1)                                                                                                 \
+    X(AMDGPU, "amdgpu", 2)
+
+/* The family of a driver's name: K1_POSR_RODZINA_*, 0: one the broker does not know. */
+int k1_rodzina_sterownika(const char *nazwa);
+
+/* A render node as nadzorca sees it in sysfs (class drm/renderD<N>). */
+struct k1_wezel_grafiki {
+    int nr;                   /* N of renderD<N> */
+    int rodzina;              /* k1_rodzina_sterownika of its driver */
+    unsigned long long vram;  /* the card's own memory, bytes (amdgpu: device/mem_info_vram_total; else 0) */
+};
+
+/* The card for the graphics broker: a known family only; the stronger family, then more memory of its own (a Radeon of
+ * its own before the processor's: a carve-out of the RAM is smaller), then the lowest number. Index into `w`, -1: none. */
+int k1_karta_grafiki(const struct k1_wezel_grafiki *w, int n);
 
 #endif

@@ -1,4 +1,5 @@
-/* K1 posrednik — the requests of the bridge (0.10.9 step 5; the rules: k1_posrednik.h, the checks: k1_posrednik.c).
+/* K1 posrednik — the stream of requests of the bridge, and the family i915 (0.10.9 step 5; the rules: k1_posrednik.h,
+ * the checks: k1_posrednik.c; the family amdgpu: amd.c, 0.14.8 step 5).
  * A stream from the window is copied first, then each request is checked and only then done — as in virglrenderer's
  * i915 bridge (src/drm/i915/i915_ccmd.c, the pattern), but every argument the kernel reads is built here from checked
  * fields: the guest's pointers are never used, its resource numbers become the card's handles, its extensions are linked
@@ -31,34 +32,34 @@ _Static_assert(I915_CONTEXT_PARAM_ENGINES == K1_POSR_PARAM_ENGINES && I915_CONTE
                "k1_posrednik.h: wartości z i915_drm.h");
 
 static uint8_t *strumien;                     /* our copy of the stream */
-static uint8_t odp[16 + K1_POSR_QUERY_MAKS];  /* the reply being built */
+uint8_t posr_odp[16 + K1_POSR_QUERY_MAKS];    /* the reply being built */
 static struct drm_i915_gem_exec_object2 bufory[K1_POSR_EXEC_BUFORY_MAKS];
 static uint32_t konteksty, przestrzenie;      /* T15: a zone's contexts and address spaces are limited */
-static uint32_t biezacy;                      /* the guest context of the stream being done (step 6) */
+uint32_t posr_biezacy;                        /* the guest context of the stream being done (step 6) */
 /* whose (the guest context) is each context and address space of the card: destroyed when it ends */
 static uint8_t wlasciciel_ctx[K1_POSR_ID_MAKS], wlasciciel_vm[K1_POSR_ID_MAKS];
 
-static void zapisz32(volatile uint8_t *gdzie, uint32_t v)
+void posr_zapisz32(volatile uint8_t *gdzie, uint32_t v)
 {
     for (int i = 0; i < 4; i++)
         gdzie[i] = (uint8_t)(v >> (8 * i)); /* native order: little-endian (x86-64) */
 }
 
-static uint32_t czytaj32(const volatile uint8_t *skad)
+uint32_t posr_czytaj32(const volatile uint8_t *skad)
 {
     return (uint32_t)skad[0] | (uint32_t)skad[1] << 8 | (uint32_t)skad[2] << 16 | (uint32_t)skad[3] << 24;
 }
 
 /* The reply into the shared memory at its place: at most what the guest's `len` there allows (it may be smaller). */
-static void odpowiedz(const struct k1_posr_prosba_ok *ok)
+void posr_odpowiedz(const struct k1_posr_prosba_ok *ok)
 {
-    volatile uint8_t *cel = wspolna[biezacy] + sizeof(struct k1_posr_wspolna) + ok->rsp_off;
-    uint32_t n = czytaj32(cel);
+    volatile uint8_t *cel = wspolna[posr_biezacy] + rodzina->naglowek + ok->rsp_off;
+    uint32_t n = posr_czytaj32(cel);
     n = n < ok->odp ? n : ok->odp;
-    zapisz32(odp, n);
+    posr_zapisz32(posr_odp, n);
     for (uint32_t i = 4; i < n; i++)
-        cel[i] = odp[i];
-    zapisz32(cel, n);
+        cel[i] = posr_odp[i];
+    posr_zapisz32(cel, n);
 }
 
 /* Bit ctx of the banned mask in the shared memory of the guest context that made ctx: set (ban) or cleared. */
@@ -75,8 +76,9 @@ static void maska(uint32_t ctx, int ban)
         w[8 + i] = (uint8_t)(m >> (8 * i));
 }
 
-void posr_ban(uint32_t ctx)
+static void ban(uint32_t g, uint32_t ctx)
 {
+    (void)g; /* the context's own guest context holds its bit */
     maska(ctx, 1);
 }
 
@@ -85,7 +87,7 @@ void posr_ban(uint32_t ctx)
 static int32_t nowy_id(uint8_t *wlasciciele, uint32_t id, unsigned long zniszcz)
 {
     if (id < K1_POSR_ID_MAKS) {
-        wlasciciele[id] = (uint8_t)biezacy;
+        wlasciciele[id] = (uint8_t)posr_biezacy;
         return 0;
     }
     if (zniszcz == DRM_IOCTL_I915_GEM_CONTEXT_DESTROY) {
@@ -98,9 +100,8 @@ static int32_t nowy_id(uint8_t *wlasciciele, uint32_t id, unsigned long zniszcz)
     return ENOSPC;
 }
 
-void posr_gosc_koniec(uint32_t g)
+static void i915_gosc_koniec(uint32_t g)
 {
-    uint32_t u;
     for (uint32_t id = 0; id < K1_POSR_ID_MAKS; id++) {
         if (wlasciciel_ctx[id] == g) {
             struct drm_i915_gem_context_destroy d = { .ctx_id = id };
@@ -115,10 +116,6 @@ void posr_gosc_koniec(uint32_t g)
             wlasciciel_vm[id] = 0;
             przestrzenie -= przestrzenie > 0;
         }
-    }
-    while ((u = k1_posr_ob_usun_czekajacy(&obiekty, g)) != 0) {
-        struct drm_gem_close z = { .handle = u };
-        silnik->ioctl(DRM_IOCTL_GEM_CLOSE, &z);
     }
 }
 
@@ -165,7 +162,7 @@ static int32_t ioctl_prosty(const struct k1_posr_prosba_ok *ok, const uint8_t *p
     if (ok->uchwyt)
         memcpy(arg, &res, 4); /* the card's handle never goes back to the guest */
     if (ok->odp > 8)
-        memcpy(odp + 8, arg, n);
+        memcpy(posr_odp + 8, arg, n);
     return ret;
 }
 
@@ -180,7 +177,7 @@ static int32_t getparam(const uint8_t *p)
     ret = silnik->ioctl(DRM_IOCTL_I915_GETPARAM, &gp);
     if (g.param == I915_PARAM_MMAP_GTT_VERSION && wartosc >= 5)
         wartosc = 4; /* virtio-gpu maps no part of a buffer (virglrenderer: the same) */
-    memcpy(odp + 12, &wartosc, 4);
+    memcpy(posr_odp + 12, &wartosc, 4);
     return ret;
 }
 
@@ -192,10 +189,10 @@ static int32_t query(const uint8_t *p)
     int32_t ret;
     memcpy(&q, p, sizeof q);
     item.query_id = q.query_id, item.length = (int32_t)q.length, item.flags = q.flags;
-    item.data_ptr = q.length ? (uintptr_t)(odp + 16) : 0;
+    item.data_ptr = q.length ? (uintptr_t)(posr_odp + 16) : 0;
     zapytanie.num_items = 1, zapytanie.items_ptr = (uintptr_t)&item;
     ret = silnik->ioctl(DRM_IOCTL_I915_QUERY, &zapytanie);
-    memcpy(odp + 12, &item.length, 4);
+    memcpy(posr_odp + 12, &item.length, 4);
     return ret;
 }
 
@@ -213,7 +210,7 @@ static int nowy_bufor(const uint8_t *p, int ext)
     memcpy(&c, p, ext ? sizeof c : sizeof(struct k1_posr_gem_create));
     if (!ext)
         c.gem_flags = 0, c.ext_size = 0;
-    w = k1_posr_ob_moze(&obiekty, biezacy, c.blob_id, c.size);
+    w = k1_posr_ob_moze(&obiekty, posr_biezacy, c.blob_id, c.size);
     if (w != 0)
         return w;
     n.size = c.size, n.flags = c.gem_flags;
@@ -235,7 +232,7 @@ static int nowy_bufor(const uint8_t *p, int ext)
     }
     if (silnik->ioctl(DRM_IOCTL_I915_GEM_CREATE_EXT, &n) != 0)
         return K1_POSR_BLAD_KARTA; /* the bridge has no reply for it: the stream stops (virglrenderer: the same) */
-    w = k1_posr_ob_dodaj(&obiekty, biezacy, c.blob_id, n.handle, c.size, mapa);
+    w = k1_posr_ob_dodaj(&obiekty, posr_biezacy, c.blob_id, n.handle, c.size, mapa);
     if (w != 0) {
         struct drm_gem_close z = { .handle = n.handle };
         silnik->ioctl(DRM_IOCTL_GEM_CLOSE, &z);
@@ -274,7 +271,7 @@ static int32_t kontekst(const uint8_t *p, uint32_t len)
     ret = silnik->ioctl(DRM_IOCTL_I915_GEM_CONTEXT_CREATE_EXT, &c);
     if (ret == 0 && (ret = nowy_id(wlasciciel_ctx, c.ctx_id, DRM_IOCTL_I915_GEM_CONTEXT_DESTROY)) == 0)
         konteksty++;
-    memcpy(odp + 12, &c.ctx_id, 4);
+    memcpy(posr_odp + 12, &c.ctx_id, 4);
     return ret;
 }
 
@@ -296,10 +293,10 @@ static int32_t execbuffer(const uint8_t *p)
     x.flags = e.flags | I915_EXEC_FENCE_OUT, x.rsvd1 = e.context_id;
     ret = silnik->ioctl(DRM_IOCTL_I915_GEM_EXECBUFFER2_WR, &x);
     if (ret == 0)
-        plot_nowy(biezacy, 1 + (uint32_t)(e.flags & I915_EXEC_RING_MASK), (int)(int32_t)(x.rsvd2 >> 32),
+        plot_nowy(posr_biezacy, 1 + (uint32_t)(e.flags & I915_EXEC_RING_MASK), (int)(int32_t)(x.rsvd2 >> 32),
                   (uint32_t)e.context_id);
     if (ret == EIO) { /* T15, S39: the context was banned after it hung the card — fast graphics of this zone ends */
-        posr_ban((uint32_t)e.context_id);
+        ban(posr_biezacy, (uint32_t)e.context_id);
         zawieszona = 1;
     }
     return ret;
@@ -329,15 +326,23 @@ static int32_t busy(const uint8_t *p)
         return EINVAL;
     x.handle = o->uchwyt;
     ret = silnik->ioctl(DRM_IOCTL_I915_GEM_BUSY, &x);
-    memcpy(odp + 12, &x.busy, 4);
+    memcpy(posr_odp + 12, &x.busy, 4);
     return ret;
+}
+
+/* Did context ctx hang the card (it was guilty in a reset)? */
+static int winny(uint32_t g, uint32_t ctx)
+{
+    struct drm_i915_reset_stats s = { .ctx_id = ctx };
+    (void)g;
+    return silnik->ioctl(DRM_IOCTL_I915_GET_RESET_STATS, &s) == 0 && s.batch_active > 0;
 }
 
 /* One checked request: 0 (its reply, if any, written) or K1_POSR_BLAD_*. */
 static int wykonaj(const struct k1_posr_prosba_ok *ok, const uint8_t *p)
 {
     int32_t ret = 0;
-    memset(odp, 0, ok->odp);
+    memset(posr_odp, 0, ok->odp);
     switch (ok->cmd) {
     case K1_POSR_IOCTL:
         ret = ioctl_prosty(ok, p);
@@ -365,29 +370,47 @@ static int wykonaj(const struct k1_posr_prosba_ok *ok, const uint8_t *p)
         break;
     }
     /* ret: after the header (4 bytes) — at 4 for IOCTL and EXECBUFFER, after a pad at 8 for the others */
-    memcpy(odp + (ok->cmd == K1_POSR_IOCTL || ok->cmd == K1_POSR_EXECBUFFER ? 4 : 8), &ret, 4);
-    odpowiedz(ok);
+    memcpy(posr_odp + (ok->cmd == K1_POSR_IOCTL || ok->cmd == K1_POSR_EXECBUFFER ? 4 : 8), &ret, 4);
+    posr_odpowiedz(ok);
     return 0;
+}
+
+static void zwolnij(uint32_t res)
+{
+    (void)res; /* the handle in fd 4 is all there is */
+}
+
+const struct rodzina rodzina_i915 = { "i915", sizeof(struct k1_posr_wspolna), k1_posr_sprawdz, wykonaj, i915_gosc_koniec,
+                                      zwolnij, winny, ban };
+
+void posr_gosc_koniec(uint32_t g)
+{
+    uint32_t u;
+    rodzina->gosc_koniec(g);
+    while ((u = k1_posr_ob_usun_czekajacy(&obiekty, g)) != 0) {
+        struct drm_gem_close z = { .handle = u };
+        silnik->ioctl(DRM_IOCTL_GEM_CLOSE, &z);
+    }
 }
 
 int posr_prosby(const volatile uint8_t *okno, uint32_t dl, uint32_t gosc, int32_t *zrobione)
 {
     uint32_t o = 0;
-    biezacy = gosc; /* checked: 1..K1_POSR_GOSCIE */
+    posr_biezacy = gosc; /* checked: 1..K1_POSR_GOSCIE */
     if (strumien == NULL && (strumien = malloc(K1_POSR_PROSBY_BAJTY)) == NULL)
         return K1_POSR_BLAD_PAMIEC;
     for (uint32_t i = 0; i < dl; i++)
         strumien[i] = okno[i]; /* first a copy: the client may change the window while we look */
     while (o < dl) {
         struct k1_posr_prosba_ok ok;
-        uint32_t miejsce = wspolna[gosc] != NULL ? wspolna_rozmiar[gosc] - (uint32_t)sizeof(struct k1_posr_wspolna) : 0;
-        int r = k1_posr_sprawdz(strumien + o, dl - o, miejsce, &ok);
+        uint32_t miejsce = wspolna[gosc] != NULL ? wspolna_rozmiar[gosc] - rodzina->naglowek : 0;
+        int r = rodzina->sprawdz(strumien + o, dl - o, miejsce, &ok);
         if (r == 0)
-            r = wykonaj(&ok, strumien + o);
+            r = rodzina->wykonaj(&ok, strumien + o);
         if (r != 0)
             return r;
         if (wspolna[gosc] != NULL)
-            zapisz32(wspolna[gosc], ok.seqno); /* the last request done */
+            posr_zapisz32(wspolna[gosc], ok.seqno); /* the last request done */
         o += ok.len;
         (*zrobione)++;
         if (zawieszona)

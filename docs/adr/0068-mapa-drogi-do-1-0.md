@@ -23,7 +23,7 @@ statyczna, dokumentacja końcowa → 1.0”. Lista spraw na ten audyt urosła (z
 
    | Wersja | Temat | Plan |
    |---|---|---|
-   | 0.14 | Aplikacje (Sklep, Discord); 0.14.8 Uniwersalizm | `docs/archiwum/PLAN-0.14.0.txt`, `docs/PLAN-0.14.8.txt` |
+   | 0.14 | Aplikacje (Sklep, Discord); 0.14.8 Uniwersalizm | `docs/archiwum/PLAN-0.14.0.txt`, `docs/archiwum/PLAN-0.14.8.txt` |
    | 0.15 | **Audyt — weryfikacja wstępna** (pierwszy z serii): mapa granic zaufania, niezmienniki pod testami, narzędzia (analiza statyczna, pokrycie fuzzingu), pierwsze próby ucieczki, przegląd ryzyk i zgłoszeń, rejestr ustaleń; naprawy małe — duże dostają termin w następnych audytach | `docs/PLAN-0.15.0.txt` |
    | 0.16 | **Rozdzielczość**: skala interfejsu, ekrany o dowolnych proporcjach i rozdzielczościach (od 1024 × 768 po 4K), strefy w skali | `docs/PLAN-0.16.0.txt` |
    | 0.17 | **Muzyka i PDF**: aplikacja Muzyka, dokumenty PDF w Podglądzie | `docs/PLAN-0.17.0.txt` |

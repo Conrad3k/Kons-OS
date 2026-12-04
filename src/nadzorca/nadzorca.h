@@ -445,10 +445,16 @@ int siec_trasa(int nr, uint32_t router);                     /* the default rout
 /* skarb.c: the start is confirmed — skarbiec may move its vault to format 2 (0.8.2, ADR 0036) */
 
 /* karta.c — the services of the graphics card (0.10.9): the film decoder and the graphics broker */
-int karta_render(void); /* the render node of the i915 driver (read-write), or -1 */
+int karta_render(void); /* the render node of the i915 driver (read-write; the film decoder), or -1 */
+/* 0.14.8 step 5 (ADR 0079): the card of the graphics broker — N of its renderD<N> and *rodzina (K1_POSR_RODZINA_*), -1:
+ * none; karta_otworz: renderD<N> read-write, or -1. */
+int karta_grafiki(int *rodzina);
+int karta_otworz(int nr);
 /* Starts `u` (argument: the zone, 0 for the question at boot; test: the test engine, test image only) with fd 3 = a new
- * channel, fd 4 = the render node `karta_fd` or /dev/null. Returns our end of the channel (the client's), or -1. */
+ * channel, fd 4 = the render node `karta_fd` or /dev/null. Returns our end of the channel (the client's), or -1.
+ * karta_uruchom_pliki: fd 4 .. 3 + n = karty[0..n-1] (n at most 1 + K1_POSR_GOSCIE; -1 in it: /dev/null). */
 int karta_uruchom(struct usluga *u, int strefa, int test, int karta_fd);
+int karta_uruchom_pliki(struct usluga *u, int strefa, int test, const int *karty, int n);
 void karta_oom_tlo(pid_t pid);                        /* the kernel takes it before a K1 service */
 int32_t karta_pamiec_mib(const struct usluga *u);     /* its cgroup's memory, MiB; 0 when it does not run */
 struct usluga *karta_usluga_strefy(int baza, int nr); /* the service of zone nr: profile baza + nr, or NULL */

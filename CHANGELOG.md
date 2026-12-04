@@ -3,6 +3,77 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.14.8] — 2026-12-04
+
+**Uniwersalizm** (plan 0.14.8, Twoja prośba z 2026-11-29: „nauczymy K1 bycie dyskretnym”). K1 instaluje się **obok
+Windowsa** w wolnym miejscu dysku i nie rusza Windowsa — pilnuje tego jądro. Działa na laptopach z **procesorem i kartą
+AMD** (Twój nowy ASUS ROG Zephyrus G14): obraz przez Radeona, przy dwóch kartach pulpit na tej z ekranem, a przeglądarka na
+mocniejszej, z **szybką grafiką**. Do tego gładziki I2C (prawie każdy laptop od ok. 2016 r., z rozpoznawaniem dłoni),
+klawisze ASUS ROG i więcej kart Wi-Fi. Mapa dysków w Instalatorze i wpis „Kons K1” w menu startowym komputera przyszły
+już z 0.14.4 (krok 1). ADR 0076, 0077, 0078, 0079. Zanim zainstalujesz K1 obok Windowsa: kopia ważnych plików i klucz
+odzyskiwania BitLockera (DO_ZROBIENIA, punkt 4).
+
+Opis w K1: Instalacja obok Windowsa, karty i procesory AMD z szybką grafiką, gładziki I2C i więcej kart Wi-Fi.
+
+### Dodane
+- **Instalacja obok innego systemu** (krok 2, ADR 0076; Twoje decyzje D1 „A”, D3 „A”, D4 „A”): na dysku z Windowsem albo
+  Linuksem Instalator pyta „Gdzie zainstalować K1?” — „Obok innych systemów” (całe największe wolne miejsce, najmniej
+  16 GB; za mało — opcja szara z podpowiedzią „Zarządzanie dyskami → Zmniejsz wolumin”) albo „Cały dysk”. Ekran „K1 obok
+  innych systemów”: co się stanie, ostrzeżenie o kluczu BitLockera, przełącznik „Uruchamiaj K1 domyślnie” (wyłączony —
+  komputer startuje jak dotąd, K1 z menu startowego). Na dysku z K1 obok Windowsa: „Od nowa w miejscu K1” i „Usuń K1
+  z tego dysku” (tablica partycji wraca bajt w bajt, wpis „Kons K1” znika).
+  - **Okno zapisu pilnowane przez jądro:** program zapisujący dostaje urządzenie device-mapper `k1-okno` (cel `linear`
+    nad tablicą partycji bez sektora 0 i nad wybranym miejscem, `error` wszędzie indziej) — zapis do cudzej partycji kończy
+    się błędem jądra; tablica czytana i pisana z `O_DIRECT`; zmieniane tylko wpisy K1, kopia tablicy przed główną.
+  - Dwa dyski z K1: skarbiec bierze dane z dysku, z którego K1 wystartował.
+- **Karty graficzne i procesory AMD** (krok 3, ADR 0077; Twoja decyzja D5 „A”): amdgpu z plikami od producenta dla
+  Radeonów zintegrowanych (Carrizo, 2015 — Ryzen AI 300 / Strix Halo) i laptopowych (do RX 7700S) — 361 plików, 57 MiB;
+  mikrokod AMD w jądrze, `amd_pstate`. **Karta ekranu** przy dwóch kartach — ta z ekranem laptopa (`k1_karta_ekranu`).
+  **Usypianie urządzeń** (`PM=y`, bez usypiania komputera) — nieużywany Radeon śpi (z kodekiem HDMI AMD). Usługa dźwięku
+  bierze kartę z kodekiem analogowym, nie HDMI karty graficznej (`k1_karta_dzwieku`). Zasoby → „Karta graficzna” na AMD:
+  obciążenie i taktowanie.
+- **Gładziki I2C, klawisze ASUS, Wi-Fi** (krok 4, ADR 0078): `I2C_HID`, `HID_MULTITOUCH`, kontrolery DesignWare przez
+  Intel LPSS (od Skylake) i AMD; dłoń rozpoznana przez gładzik (`MT_TOOL_PALM`) nie rusza wskaźnikiem, nie przewija i nie
+  klika (`tp_dlonie`); `HID_ASUS` — klawisze Fn ROG, wyciszenie mikrofonu; Wi-Fi MediaTek MT7922 / MT7902 / MT7925, Intel
+  BE200, BE201, AX211 w Meteor Lake (`IWLMLD`), Realtek 8852AE / 8852CE / 8851BE / 8852BE-VT / 8922AE — 18 plików, 21 MiB.
+- **Szybka grafika na kartach AMD** (krok 5, ADR 0079 — korekta ADR 0049 „tylko i915”): pośrednik grafiki zna dwie
+  **rodziny kart** (tabela `K1_RODZINY_KART`; `struct rodzina` w pośredniku — i915 i amdgpu). Dla amdgpu native context
+  jak w virglrendererze (wzór, nie biblioteka; mniej poleceń — 7, każde pole po polu: `src/wspolne/k1_posr_amd.c`), każdy
+  proces strefy z kartą ma własny plik karty i własną przestrzeń adresów (fd 5–12), płot zgłoszenia przez `SYNCOBJ_OUT`.
+  Nadzorca daje przeglądarce kartę **mocniejszą** (`k1_karta_grafiki`: rodzina, pamięć karty, numer). VMM: capset
+  amdgpu (`context_type` 2, `address32_hi` od pośrednika — nowy komunikat `POSR_AMD` 262). Mesa strefy z radeonsi
+  (`-Damdgpu-virtio=true`, ACO bez LLVM, libdrm_amdgpu 2.4.134 statycznie; 33 → 40 MiB); obraz bazowy + `libelf1t64`
+  (obrazy stref w miejscu A/B 135 → 137 MiB).
+
+### Zmienione
+- `POSR_UMIE` b = rodzina karty (i915 1, amdgpu 2); powód `K1_POSR_NIE_PLIKI` (pośrednik amdgpu bez plików kontekstów).
+- Pamięć: jądro z amdgpu i plikami kart większe o ok. 90 MiB (`k1.efi` 23,2 → ok. 38 MB, ISO 32 → ok. 47 MB; miejsce A/B
+  768 MiB — zapas duży).
+- README: tabela etapów, „Co już jest”, Zephyrus („SVM Mode”), instalacja obok Windowsa; AGENTS.md i skill kons-dev:
+  Zephyrus, mapa kodu.
+
+### Bezpieczeństwo
+- Nowe ryzyka: R124 (K1 pisze na dysku z cudzym systemem — okno zapisu w jądrze i w kodzie), R125 (amdgpu i pliki kart),
+  R126 („W+X mappings” na nowszych Intelach z Enhanced IBRS — błąd Linuksa, Twoja decyzja: na razie bez łatki;
+  DO_ZROBIENIA, „Później → Jądro”), R127 (gładziki I2C i karty Wi-Fi — więcej sterowników czyta dane z zewnątrz),
+  R128 (polecenia strefy w sterowniku amdgpu: zawieszenie może zresetować całą kartę — winny kontekst kończy szybką
+  grafikę strefy).
+
+### Testy
+- Na hoście: `test_gpt_obok`, `fuzz_gpt`, `test_efi_wpis`, `test_inst_prawa`, `test_karty` (karta ekranu, dźwięku,
+  grafiki), `test_karta_pomiar` (takt AMD), `test_touchpad` (dłonie), `test_urz_wejscia`, `test_posrednik_amd` +
+  `fuzz_posrednik_amd` (nowe), `test_posrednik` (rodzina w `POSR_UMIE`, `POSR_AMD`), `test_gpu_most` (capset amdgpu).
+- W systemie: `t_okno` (zapis poza oknem → EIO od jądra), `t_posrednik` (rodzina i915 w odpowiedzi).
+- QEMU: `test-obok.sh` (nowy: instalacja obok udawanego Windowsa z BitLockerem — sektor 0 i partycje bajt w bajt, wpis,
+  dwa dyski, „Usuń K1”), `test-m5f`, `test-m6`, `test-wifi`, `test-m5`, `test-dzwiek`, `test-posrednik` (i915, bez zmian),
+  `test-wzorce` (nowe ekrany Instalatora — przyjęte przez Ciebie). QEMU nie udaje kart AMD, gładzików I2C ani tych kart
+  Wi-Fi — Zephyrusa sprawdzasz Ty (DO_ZROBIENIA, punkt 4, „Nowe w 0.14.8”).
+
+### Porządki
+- Przegląd „Tymczasowe”: w kodzie żadnego rozwiązania tymczasowego (DO_ZROBIENIA, punkt 6). Plan 0.14.8 zamknięty →
+  `docs/archiwum/PLAN-0.14.8.txt`; jego „Później” (obie karty w Zasobach, HDMI, CS35L41, ath11k/ath12k, filmy kartą AMD…)
+  w DO_ZROBIENIA.
+
 ## [0.14.6] — 2026-12-03
 
 **Bez czekania 20 minut** (Twoja decyzja z 2026-12-03: „zniesie wymóg czekania 20 min na aplikacje ze sklepu, bo to

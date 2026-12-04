@@ -1,5 +1,7 @@
 /* K1 nadzorca — the graphics broker (0.10.9 step 5, ADR 0049 pkt 2, 7; plan T11, T14, T15, S44). The render node of the
- * card (karta.c, as for the film decoder) goes only to it — never to ekran, an application or a VMM.
+ * card (karta.c: the stronger card of a family it knows — i915 or amdgpu, 0.14.8 step 5, ADR 0079) goes only to it —
+ * never to ekran, an application or a VMM. A zone's broker on amdgpu gets it once more for each guest context (fd 5..12:
+ * radeonsi allocates the card's addresses itself, so each guest context needs an address space of its own).
  *  - The question at boot: a few seconds after the desktop, one broker (row POSREDNIK, UID 110) says whether the card
  *    can keep the zones apart (fast graphics possible) and ends; Ustawienia → Przeglądarka show it (POSR_KARTA). Ended
  *    without an answer: BLAD with its code.
@@ -17,6 +19,28 @@ static struct {
 } karta = { K1_POSR_KARTA_SPRAWDZA, 0 };
 static int zapytano, wezel_sprawdzony, wyslano = -1;
 
+static void zamknij(const int *k, int n)
+{
+    for (int i = 0; i < n; i++)
+        close(k[i]);
+}
+
+/* The render node(s) of the broker's card into k: one, and on amdgpu for a zone's broker one more per guest context.
+ * How many, or -1: no card. */
+static int pliki_karty(int *k, int strefa)
+{
+    int rodzina = 0, wezel = karta_grafiki(&rodzina), n;
+    if (wezel < 0)
+        return -1;
+    n = rodzina == K1_POSR_RODZINA_AMDGPU && strefa > 0 ? 1 + K1_POSR_GOSCIE : 1;
+    for (int i = 0; i < n; i++)
+        if ((k[i] = karta_otworz(wezel)) < 0) {
+            zamknij(k, i);
+            return -1;
+        }
+    return n;
+}
+
 static void ustaw(int stan, int kod)
 {
     karta.stan = stan;
@@ -31,18 +55,16 @@ void posrednik_po_starcie(double t)
 {
     static double kiedy;
     struct usluga *gui = usluga_profilu(K1_PROFIL_GUI);
-    int fd;
+    int fd, rodzina;
     if (zapytano)
         return;
-    if (!wezel_sprawdzony) { /* no card of i915: known at once (and Ustawienia never wait) */
+    if (!wezel_sprawdzony) { /* no card of a known family: known at once (and Ustawienia never wait) */
         wezel_sprawdzony = 1;
-        fd = karta_render();
-        if (fd < 0) {
+        if (karta_grafiki(&rodzina) < 0) {
             zapytano = 1;
             ustaw(K1_POSR_KARTA_BRAK, 0);
             return;
         }
-        close(fd);
     }
     if (gui == NULL || gui->pid <= 0)
         return;
@@ -53,8 +75,7 @@ void posrednik_po_starcie(double t)
     if (t < kiedy)
         return;
     zapytano = 1;
-    fd = karta_render();
-    if (fd < 0) {
+    if (pliki_karty(&fd, 0) != 1) {
         ustaw(K1_POSR_KARTA_BRAK, 0);
         return;
     }
@@ -145,17 +166,18 @@ static void stary_zebrany(struct usluga *u, int nr)
 int posrednik_dla_strefy(int nr, int test)
 {
     struct usluga *u = karta_usluga_strefy(K1_PROFIL_POSREDNIK, nr);
-    int fd, klient;
+    int k[1 + K1_POSR_GOSCIE], n, klient;
     stary_zebrany(u, nr);
-    fd = test ? pamiec_testowa() : karta_render();
-    if (u == NULL || (!test && (fd < 0 || karta.stan != K1_POSR_KARTA_UMIE))) {
-        if (fd >= 0)
-            close(fd);
+    if (test)
+        k[0] = pamiec_testowa(), n = k[0] >= 0;
+    else
+        n = pliki_karty(k, nr);
+    if (u == NULL || (!test && (n < 1 || karta.stan != K1_POSR_KARTA_UMIE))) {
+        zamknij(k, n);
         return -1;
     }
-    klient = karta_uruchom(u, nr, test, fd);
-    if (fd >= 0)
-        close(fd);
+    klient = karta_uruchom_pliki(u, nr, test, k, n);
+    zamknij(k, n);
     if (klient >= 0)
         karta_oom_tlo(u->pid);
     return klient;

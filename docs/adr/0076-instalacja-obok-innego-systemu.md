@@ -3,7 +3,7 @@
 - Status: Przyjęty; wdrożony w 0.14.8 (krok 2 planu 0.14.8)
 - Data: 2026-12-03
 - Dotyczy: ADR 0072 (mapa dysku, wpis startowy — tu wpis według D1), ADR 0018 (instalator), ADR 0015 (skarbiec na
-  K1-DANE), ADR 0007 (klatki), ADR 0050 (dm-verity — ta sama obsługa device-mapper); plan `docs/PLAN-0.14.8.txt`, krok 2,
+  K1-DANE), ADR 0007 (klatki), ADR 0050 (dm-verity — ta sama obsługa device-mapper); plan `docs/archiwum/PLAN-0.14.8.txt`, krok 2,
   luki L7–L11, decyzje D1, D3, D4, T3–T5
 
 ## Kontekst

@@ -1,13 +1,18 @@
 #!/bin/sh
 # Mesa dla strefy przeglądarki — szybka grafika (0.10.9 krok 6, ADR 0049 pkt 7, plan S36, S43): przeglądarka w sesji
-# z szybką grafiką rysuje kartą przez Mesę z opcją intel-virtio-experimental (sterownik iris, karty Intela od Gen8) —
-# jej prośby idą mostem native context do pośrednika grafiki K1 (src/posrednik), który sprawdza każdą.
-# Dwa etapy (Mesa 26 kompiluje swoje małe programy karty Intela z OpenCL C — a to wymaga LLVM):
+# z szybką grafiką rysuje kartą przez Mesę z opcją intel-virtio-experimental (sterownik iris, karty Intela od Gen8)
+# albo amdgpu-virtio (sterownik radeonsi, karty AMD — od 0.14.8 krok 5, ADR 0079) — jej prośby idą mostem native
+# context do pośrednika grafiki K1 (src/posrednik), który sprawdza każdą.
+# Trzy etapy (Mesa 26 kompiluje swoje małe programy karty Intela z OpenCL C — a to wymaga LLVM):
 #   1. narzędzia na komputer budowy: mesa_clc i vtn_bindgen2 (z LLVM 18 Ubuntu, libclc, tłumaczem SPIR-V) —
 #      tylko do budowy, nie trafiają do strefy;
-#   2. Mesa dla strefy: tylko iris (+ intel-virtio), EGL (Wayland, bez GLX), GBM, OpenGL i GLES 2, bez LLVM, VA-API,
-#      Vulkan i narzędzi. Linkowana z bibliotekami komputera budowy (Ubuntu 24.04, glibc 2.39), w strefie działa
-#      z bibliotekami Debiana 13 (glibc 2.41 i nowszy libstdc++ — zgodne wstecz; libdrm2 z tabeli strefy).
+#   2. libdrm_amdgpu 2.4.134 statycznie (radeonsi wymaga co najmniej 2.4.133; Debian 13 i Ubuntu 24.04 mają starszą) —
+#      tylko ona, z jej nagłówkiem amdgpu.h; rdzeń libdrm zostaje z systemu (w strefie libdrm2 z tabeli strefy: z niej
+#      libdrm_amdgpu woła tylko funkcje, które ma od dawna — drmIoctl, drmSyncobj…, drmPrime…);
+#   3. Mesa dla strefy: tylko iris (+ intel-virtio) i radeonsi (+ amdgpu-virtio), EGL (Wayland, bez GLX), GBM, OpenGL
+#      i GLES 2, bez LLVM, VA-API, Vulkan i narzędzi. Linkowana z bibliotekami komputera budowy (Ubuntu 24.04, glibc
+#      2.39), w strefie działa z bibliotekami Debiana 13 (glibc 2.41 i nowszy libstdc++ — zgodne wstecz; libdrm2
+#      i libelf1t64 — radeonsi czyta nią swoje shadery — z tabeli strefy).
 # Źródła i sumy: src/zewnetrzne/mesa/zrodla.txt. Wynik: build/mesa/inst/usr/lib/x86_64-linux-gnu/ (okrojone),
 # scripts/zbuduj-strefe.sh kopiuje je do obrazu strefy. Pomija budowę, gdy build/mesa/gotowe ma ten sam znak (skrót
 # tabeli i tego skryptu) — CI na PR-ze przywraca build/mesa z pamięci podręcznej (.github/workflows/k1.yml).
@@ -43,6 +48,8 @@ done <"$TABELA"
 
 ZR=$(find "$B/zr" -mindepth 1 -maxdepth 1 -type d -name 'mesa-*')
 [ -d "$ZR" ] || blad "brak źródeł Mesy"
+DRM=$(find "$B/zr" -mindepth 1 -maxdepth 1 -type d -name 'libdrm-*')
+[ -d "$DRM" ] || blad "brak źródeł libdrm"
 # meson from the wheel, run by the system's Python 3 (python3-mako, -packaging, -yaml from apt); ninja from apt
 PY=/usr/bin/python3
 meson() { PYTHONPATH="$B/meson-py" "$PY" -m mesonbuild.mesonmain "$@"; }
@@ -64,10 +71,32 @@ mesa_clc = '$B/narzedzia/src/compiler/clc/mesa_clc'
 vtn_bindgen2 = '$B/narzedzia/src/compiler/spirv/vtn_bindgen2'
 EOF
 
-info "mesa: etap 2 — Mesa dla strefy (iris + intel-virtio, EGL na Waylandzie, GBM, bez LLVM)"
+info "mesa: etap 2 — libdrm_amdgpu (statycznie, dla radeonsi)"
+(cd "$DRM" && meson setup "$B/drm" --prefix=/usr --libdir=lib -Dbuildtype=release -Ddefault_library=static \
+    -Damdgpu=enabled -Dintel=disabled -Dradeon=disabled -Dnouveau=disabled -Dvmwgfx=disabled -Domap=disabled \
+    -Dexynos=disabled -Dfreedreno=disabled -Dtegra=disabled -Dvc4=disabled -Detnaviv=disabled -Dcairo-tests=disabled \
+    -Dman-pages=disabled -Dvalgrind=disabled -Dtests=false -Dudev=false -Dc_args="-ffile-prefix-map=$DRM=.") \
+    >"$B/drm.log" 2>&1 || { tail -20 "$B/drm.log"; blad "mesa: konfiguracja libdrm nieudana"; }
+ninja -C "$B/drm" amdgpu/libdrm_amdgpu.a >>"$B/drm.log" 2>&1 || { tail -20 "$B/drm.log"; blad "mesa: libdrm się nie buduje"; }
+# only libdrm_amdgpu: its library, its header and a pkg-config file that takes libdrm itself from the system
+WERSJA_DRM=$(basename "$DRM" | cut -d- -f2)
+mkdir -p "$B/drm-pc" "$B/drm-inc/libdrm" "$B/drm-lib"
+cp "$B/drm/amdgpu/libdrm_amdgpu.a" "$B/drm-lib/"
+cp "$DRM/amdgpu/amdgpu.h" "$B/drm-inc/libdrm/"
+printf '%s\n' "Name: libdrm_amdgpu" "Description: libdrm_amdgpu, static (K1)" "Version: $WERSJA_DRM" "Requires: libdrm" \
+    "Libs: -L$B/drm-lib -ldrm_amdgpu -pthread" "Cflags: -I$B/drm-inc/libdrm -pthread" >"$B/drm-pc/libdrm_amdgpu.pc"
+# Mesa asks every libdrm module for the highest version any driver needs (radeonsi: libdrm_amdgpu's) — libdrm itself
+# only by policy: its functions are the same since 2.4.124 (core-symbols.txt). So libdrm itself under our version
+# number, its header and library from the system; scripts/zbuduj-strefe.sh checks Mesa calls nothing the zone's lacks.
+printf '%s\n' "Name: libdrm" "Description: libdrm from the system, version of libdrm_amdgpu (K1)" "Version: $WERSJA_DRM" \
+    "Libs: $(pkg-config --libs libdrm)" "Cflags: $(pkg-config --cflags libdrm)" >"$B/drm-pc/libdrm.pc"
+export PKG_CONFIG_PATH="$B/drm-pc"
+
+info "mesa: etap 3 — Mesa dla strefy (iris + intel-virtio, radeonsi + amdgpu-virtio, EGL na Waylandzie, GBM, bez LLVM)"
 (cd "$ZR" && meson setup "$B/strefa" --native-file "$B/narzedzia.ini" --prefix=/usr --libdir=lib/x86_64-linux-gnu \
-    -Dbuildtype=release -Db_ndebug=true -Dplatforms=wayland -Dgallium-drivers=iris -Dvulkan-drivers= \
-    -Dintel-virtio-experimental=true -Dmesa-clc=system -Dprecomp-compiler=system -Dllvm=disabled -Dglx=disabled \
+    -Dbuildtype=release -Db_ndebug=true -Dplatforms=wayland -Dgallium-drivers=iris,radeonsi -Dvulkan-drivers= \
+    -Dintel-virtio-experimental=true -Damdgpu-virtio=true -Dmesa-clc=system -Dprecomp-compiler=system -Dllvm=disabled \
+    -Dglx=disabled \
     -Dglvnd=disabled -Degl=enabled -Dgbm=enabled -Dopengl=true -Dgles1=disabled -Dgles2=enabled -Dgallium-va=disabled \
     -Dvideo-codecs= -Dxmlconfig=disabled -Dvalgrind=disabled -Dlibunwind=disabled -Dzstd=disabled -Dintel-rt=disabled \
     -Dtools= -Dbuild-tests=false -Dshader-cache=enabled -Dgallium-extra-hud=false -Dlmsensors=disabled \

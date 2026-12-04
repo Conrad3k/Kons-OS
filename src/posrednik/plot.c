@@ -2,14 +2,13 @@
  * (a sync_file the kernel signals when the batch is done); the last one of each timeline (1 + the batch's engine — as
  * virglrenderer's drm_timeline) is kept. POSR_PLOT asks "tell me when the last batch of this timeline is done": the
  * broker waits on a copy of that fence and answers POSR_PLOT_GOTOWY. When a fence is done, the card is asked whether
- * the context of that batch hung it (GET_RESET_STATS: batch_active) — a hang ends fast graphics of the zone (T15, S39).
+ * the context of that batch hung it (the family's winny: i915 GET_RESET_STATS batch_active, amdgpu the context's state
+ * GUILTY) — a hang ends fast graphics of the zone (T15, S39).
  * The test engine gives no fences: every POSR_PLOT is answered at once. */
 #include <errno.h>
 #include <fcntl.h>
 #include <string.h>
 #include <unistd.h>
-
-#include <drm/i915_drm.h>
 
 #include "k1_log.h"
 #include "posrednik.h"
@@ -85,13 +84,6 @@ int plot_deskryptory(struct pollfd *p, int maks)
     return n;
 }
 
-/* Did context ctx hang the card (it was guilty in a reset)? */
-static int winny(uint32_t ctx)
-{
-    struct drm_i915_reset_stats s = { .ctx_id = ctx };
-    return silnik->ioctl(DRM_IOCTL_I915_GET_RESET_STATS, &s) == 0 && s.batch_active > 0;
-}
-
 void plot_gotowe(const struct pollfd *p, int n)
 {
     for (int j = 0; j < n; j++) {
@@ -99,8 +91,8 @@ void plot_gotowe(const struct pollfd *p, int n)
             continue;
         for (uint32_t i = 0; i < K1_POSR_PLOTY_MAKS; i++)
             if (czeka[i].fd == p[j].fd) {
-                if (winny(czeka[i].ctx)) {
-                    posr_ban(czeka[i].ctx);
+                if (rodzina->winny(czeka[i].gosc, czeka[i].ctx)) {
+                    rodzina->zawieszony(czeka[i].gosc, czeka[i].ctx);
                     zawieszona = 1;
                 }
                 gotowy(czeka[i].gosc, czeka[i].pierscien, czeka[i].nr);
