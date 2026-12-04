@@ -39,6 +39,11 @@ innego niż dm-verity (L10); przy dwóch dyskach z K1-DANE skarbiec nie dostawa�
      zapisujący był przejęty), nie poszerzy okna na inny system.
    - **Kod:** program zapisujący liczy okno sam (z tablicy przeczytanej przez okno) i sprawdza każdy zapis przed
      `pwrite` (`pisz_cel` → `k1_okno_pozwala`).
+   - **Tablica z pominięciem pamięci podręcznej (`O_DIRECT`).** Jądro czyta urządzenie blokowe stronami po 4 KiB: odczyt
+     LBA 1 przez pamięć podręczną czyta też LBA 0 (poza oknem — błąd), a na końcu dysku strona kopii tablicy może zawierać
+     ostatnie sektory cudzej partycji (partycja odzyskiwania Windowsa kończy się zwykle tuż przed kopią). Dlatego tablicę
+     program zapisujący czyta i pisze całymi sektorami przez wyrównany bufor z `O_DIRECT` — granica okna jest co do
+     sektora. Miejsce K1 zaczyna się i kończy na pełnym MiB, więc kopia systemu idzie zwykłą drogą.
    - Test w systemie (`t_okno`, obraz testowy, komunikat `TEST_OKNO`): zapis w oknie wraca, zapis LBA 0, cudzej partycji,
      przez krawędź okna i za nim — `EIO` od jądra.
 3. **Zapis (T4).** Program zapisujący (`src/instalator/obok.c`, tryb `K1_INST_OBOK`): czyta mapę i tablicę przez okno

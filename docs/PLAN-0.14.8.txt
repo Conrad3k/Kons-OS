@@ -474,6 +474,10 @@ najmniej 16 GiB; D4 „A” — K1 nie zmienia cudzych partycji):
     `obok.c`); aktualizacja z pendrive'a i przez sieć na dysku dzielonym w `test-obok` (ta sama droga co na całym dysku —
     `test-m5f`, `test-aktualizacja-siec`). BitLocker: profil PCR — NIEPEWNE, w ADR; sprawdzi właściciel na X230.
   - Test w systemie `t_okno` (komunikat `TEST_OKNO` 261): urządzenie okna nad dyskiem testu, `O_DIRECT` — `EIO` od jądra.
+  - Znalezione przez `test-obok`: (1) tablicę partycji przez okno zapisu trzeba czytać i pisać z `O_DIRECT` — przez pamięć
+    podręczną odczyt LBA 1 ciągnie stronę z LBA 0 (poza oknem); w ADR pkt 2; (2) program zapisujący brał tryby 10 i 11 za
+    tryby sieci (`tryb >= K1_INST_SIEC_STAN`) — teraz przedział, test w `test_komunikat`. Scenariusz „usun” przenosi wpis
+    „Kons K1” na koniec `BootOrder` (jak wybór pendrive'a w menu F12) — z nim pierwszym OVMF startuje dysk mimo bootindex.
   - Testy: `test-obok.sh` (scenariusze: obok — za małe miejsce i instalacja z sumami, z-wpisu, odtworzenie, usun),
     `test_gpt_obok`, `fuzz_gpt` (rozszerzony), `test_efi_wpis`, `test_inst_prawa`, `test_komunikat`; zrzuty wzorcowe
     `instalator-gdzie`, `-obok`, `-usun` i nowy nagłówek listy — po „OK” właściciela.
