@@ -128,8 +128,8 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
         zapisu pilnowane przez jądro, usuwanie K1 — PR #298
 [x]  3  Procesory i karty graficzne AMD: obraz, dwie karty,     L12–L16          0.14.0      D5, D6, T6–T9      L        0077
         usypianie karty, dźwięk, strefy na AMD-V — PR #299
-[ ]  4  Gładziki I2C (Intel i AMD), klawisze ASUS; karty Wi-Fi   L17–L19          0.14.0      D6, T10, T11       L        0075
-        (MediaTek, Intel Wi-Fi 7, Realtek, Qualcomm) — [w toku: Claude, gałąź claude/admiring-shannon-plhz7d]
+[x]  4  Gładziki I2C (Intel i AMD), klawisze ASUS; karty Wi-Fi   L17–L19          0.14.0      D6, T10, T11       L        0078
+        (MediaTek, Intel Wi-Fi 7, Realtek, Qualcomm) — PR #300
 [ ]  5  Szybka grafika na kartach AMD (filmy kartą AMD — może);  L20–L22          3           T12, T13           L        0076
         porządki; wydanie 0.14.8
 (ADR: 0072 to pierwszy wolny po planie 0.14.0 (0066, 0070, 0071) i ADR 0067, 0068, 0069 (ADR 0069 pkt 4); kolejne numery
@@ -524,3 +524,31 @@ usypianie urządzeń; D6 — Zephyrus G14 2022: Ryzen 7 6800HS (Rembrandt, `yell
     dźwięk, USB, Wi-Fi, bateria po `PM`).
   - „Później”: obie karty w Zasobach, pobór mocy karty AMD, dźwięk przez HDMI, CS35L41, mikrofon ACP, mikrokod Intela,
     usypianie kodeka analogowego, laptopy z ATPX, karty AMD stacjonarne.
+
+Krok 4 (2026-12-04, PR #300, ADR 0078 — tabela mówiła 0075/0076, zajęte; decyzji właściciela w kroku nie było — D6 z kroku 3:
+Zephyrus G14 2022, Wi-Fi MediaTek MT7922):
+  - T10: `I2C_HID` + `I2C_HID_ACPI`, `HID_MULTITOUCH`; DesignWare (`I2C_DESIGNWARE_CORE`, `_PLATFORM`) przez Intel LPSS
+    (`MFD_INTEL_LPSS_PCI`, `_ACPI` — od Skylake) i AMD (`X86_AMD_PLATFORM_DEVICE` — zegar AMDI0010 z `acpi_apd.c`; bez niego
+    kontroler AMD nie ruszy). GPIO: tabela generacji w jadro.md (AMD; Intel Apollo Lake … Lunar / Panther Lake). Bez
+    `X86_INTEL_LPSS` (Haswell, Broadwell, Atomy) — „Później”. `I2C_HID` ma „default y”, ale allnoconfig go wyłącza — wprost.
+    `GPIO_CDEV` („domyślnie tak”, `/dev/gpiochipN`) wprost wyłączony — wyszedł jako PYTANIE w `porownaj-jadro.sh`.
+  - Znalezione w źródłach (hid-multitouch, input-mt): dłoń (`confidence` = 0) to aktywny kontakt z `MT_TOOL_PALM`, a
+    emulacja wskaźnika liczy go w `BTN_TOOL_*` i podaje `ABS_X/Y` najstarszego kontaktu — przy dłoni na płycie ruch palcem
+    byłby przewijaniem. Stąd `tp_dlonie` (touchpad.c): sloty, palce bez dłoni, położenie jednego palca. Tylko dla
+    urządzeń z typem narzędzia do `MT_TOOL_PALM` (PS/2 i Apple bez zmian — X230 nietknięty). Wejście jądra przepuszcza
+    tylko zmienione wartości slotu — stan slotu trzyma się między kontaktami (typ narzędzia nie jest zerowany).
+  - Klawisze ASUS (4b): `HID_ASUS` (klawiatura ROG N-KEY: klawisze Fn, 0x7c → `KEY_MICMUTE`); wejscie bierze urządzenie
+    z samym `KEY_MICMUTE`. `ASUS_NB_WMI` — „Później” (hwmon, podświetlenie, hotplug PCI).
+  - T11: MT7922 i MT7902 (sterownik `MT7921E` był — same pliki), `MT7925E`; Intel `IWLMLD` — BE200 (`gl-c0-fm-c0`), BE201
+    (`bz-b0-fm-c0`, `sc-a0-fm-c0`; numer `c107` = `*_UCODE_CORE_MAX` jądra 7.3) i AX211 w Meteor Lake (`ma-b0-gf-a0-89`, MVM —
+    brakowało); rtw89 8852AE, 8852CE, 8851BE, 8852BTE, 8922AE (nazwy `-N` z `*_FW_FORMAT_MAX`). ath11k / ath12k — „Później”
+    (MHI, QRTR — nowa rodzina gniazd, QMI; ok. 21 MiB plików), brcmfmac — „Później”. 18 plików, ok. 21 MiB; `.rodata` jądra
+    96 → 116 MiB, `k1.efi` 32,2 → 36,5 MB, ISO 41 → 45 MB. Nadzorca i siec bez zmian (mac80211, nl80211; bez MLO).
+  - Testy: na hoście `test_touchpad` (zapis zdarzeń jak z hid-multitouch; dłoń, zmiana palca, wartości wrogie),
+    `test_urz_wejscia` (gładzik „precision”, ścieżka I2C AMD — wbudowany). Lokalnie test-m1, test-wifi, test-m5;
+    `porownaj-jadro.sh` — nic do rozstrzygnięcia, `sprawdz-kspp.sh` bez zmian. CI na PR-ze — komplet.
+  - Do sprawdzenia przez właściciela (krok 5 przenosi do DO_ZROBIENIA, punkt 4): Zephyrus — gładzik (ruch, dwa palce,
+    stuknięcia 1/2 palcami, wciśnięcie w prawym dolnym rogu, dłoń na płycie przy ruchu drugim palcem; log „touchpad (cały
+    jest przyciskiem, rozpoznaje dłoń)”), klawisze głośności i mikrofonu, Wi-Fi MT7922 (lista, hasło, po restarcie samo);
+    X230 i IdeaPad — touchpad i Wi-Fi bez zmian.
+  - „Później”: ath11k / ath12k, brcmfmac, asus-nb-wmi, gładziki na LPSS starszych Inteli i Atomów, gładziki SPI, WPA3 (6 GHz).
