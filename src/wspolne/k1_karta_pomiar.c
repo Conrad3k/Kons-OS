@@ -59,3 +59,34 @@ int32_t k1_karta_moc_mw(uint64_t e0_uj, uint64_t e1_uj, uint64_t zakres_uj, doub
     mw = (double)d / 1000.0 / dt_s;
     return mw > (double)K1_MOC_MAKS_MW ? -1 : (int32_t)(mw + 0.5);
 }
+
+int k1_karta_amd_takt(const char *tekst, uint64_t *akt, uint64_t *najw)
+{
+    int jest = 0, wiersze = 0;
+    *najw = 0;
+    while (tekst != NULL && *tekst != '\0') {
+        char *k;
+        uint64_t mhz;
+        strtoull(tekst, &k, 10); /* the level's number */
+        if (k == tekst || k[0] != ':' || k[1] != ' ')
+            return -1;
+        tekst = k + 2;
+        mhz = strtoull(tekst, &k, 10);
+        if (k == tekst || mhz > K1_KARTA_MHZ_MAKS || (k[0] != 'M' && k[0] != 'm') || k[1] != 'h' || k[2] != 'z')
+            return -1;
+        k += 3;
+        while (*k == ' ')
+            k++;
+        if (*k == '*') {
+            *akt = mhz, jest = 1;
+            k++;
+        }
+        if (*k != '\n' && *k != '\0')
+            return -1;
+        if (mhz > *najw)
+            *najw = mhz;
+        wiersze++;
+        tekst = *k == '\n' ? k + 1 : k;
+    }
+    return jest && wiersze > 0 ? 0 : -1;
+}

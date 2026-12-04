@@ -34,8 +34,10 @@ ADR 0054 pkt 1); swoje kopie zamyka od razu. Bez `open`, `socket`, `memfd_create
 
 ## Przebieg
 1. **Start** (przy starcie systemu, ponownie po awarii): usługa czeka na kartę; stan „szukam” (`K1_DZW_KARTA_SZUKA`).
-2. **Karta** (nadzorca `dzwiek.c`): pierwsza karta z odtwarzaniem z sysfs `class/sound` (najniższe numery karty
-   i urządzenia), szukana co 2 s i od razu po zdarzeniu jądra „sound”. Węzeł odtwarzania (`O_NONBLOCK`) → `DZWIEK_KARTA`
+2. **Karta** (nadzorca `dzwiek.c`): urządzenie odtwarzania z sysfs `class/sound` — od 0.14.8 krok 3 (ADR 0077)
+   analogowe (HD Audio numeruje je 0; HDMI 3, 7, 8, 9) z najniższej karty, bo na laptopach AMD wyjścia HDMI kart
+   graficznych to osobne karty dźwiękowe z niższymi numerami; gdy 5 s od startu systemu żadnej karty z urządzeniem 0 nie
+   ma — jakiekolwiek (najniższa karta, potem urządzenie; czysta reguła `k1_karta_dzwieku`, test `test_karty`). Szukana co 2 s i od razu po zdarzeniu jądra „sound”. Węzeł odtwarzania (`O_NONBLOCK`) → `DZWIEK_KARTA`
    ODTWARZANIE, kontrolki → `DZWIEK_KARTA` KONTROLKI. Usługa pyta węzeł o nazwę (log: „karta 0, urządzenie 0: odtwarzanie
    „ALC269VC Analog””) i włącza wyjścia kodeka (`kontrolki.c`: przełączniki „… Playback Switch” i głośność „… Playback
    Volume” wyjść o nazwach z parsera HDA — na 0 dB ze skali dB karty, bez niej na największą; nazwy w logu). 5 s po starcie

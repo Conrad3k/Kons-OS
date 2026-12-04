@@ -91,9 +91,27 @@ static void t_pliki(void)
     }
 }
 
+/* amdgpu (0.14.8 step 3): pp_dpm_sclk as a Radeon (three levels) and an APU (two, the marked one in the middle) give it */
+static void t_amd(void)
+{
+    uint64_t akt = 0, najw = 0;
+    EXPECT(k1_karta_amd_takt("0: 500Mhz \n1: 1700Mhz *\n2: 2435Mhz \n", &akt, &najw) == 0 && akt == 1700 && najw == 2435);
+    EXPECT(k1_karta_amd_takt("0: 200Mhz *\n1: 2400Mhz\n", &akt, &najw) == 0 && akt == 200 && najw == 2400);
+    EXPECT(k1_karta_amd_takt("0: 800Mhz *", &akt, &najw) == 0 && akt == 800 && najw == 800);
+    EXPECT(k1_karta_amd_takt("0: 500Mhz \n1: 1700Mhz \n", &akt, &najw) == -1); /* nothing marked */
+    EXPECT(k1_karta_amd_takt("", &akt, &najw) == -1);
+    EXPECT(k1_karta_amd_takt(NULL, &akt, &najw) == -1);
+    EXPECT(k1_karta_amd_takt("0: 500 *\n", &akt, &najw) == -1);
+    EXPECT(k1_karta_amd_takt("0:500Mhz *\n", &akt, &najw) == -1);
+    EXPECT(k1_karta_amd_takt("x: 500Mhz *\n", &akt, &najw) == -1);
+    EXPECT(k1_karta_amd_takt("0: 500Mhz *x\n", &akt, &najw) == -1);
+    EXPECT(k1_karta_amd_takt("0: 99999999Mhz *\n", &akt, &najw) == -1);
+}
+
 int main(void)
 {
     t_pliki();
+    t_amd();
     /* busy: 1 s, asleep 250 ms → 75 %; asleep the whole time → 0; never asleep → 100 % */
     EXPECT(k1_karta_obciazenie(1000, 1250, 1.0) == 750);
     EXPECT(k1_karta_obciazenie(1000, 2000, 1.0) == 0);

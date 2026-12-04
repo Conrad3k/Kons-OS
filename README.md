@@ -33,7 +33,9 @@ mocy, dźwięk, data i godzina), okna, Alt+Tab, menu pod prawym przyciskiem i po
 Dokumenty, Obrazy…), Kosz, przeciąganie i zaznaczanie wielu, „Otwórz za pomocą”, zdjęcia z pendrive'a z aparatu albo
 telefonu (FAT; tylko odczyt i import), **Podgląd** zdjęć (PNG, JPEG, GIF, BMP, WebP, do 100 Mpx), tapeta z własnego
 zdjęcia. Zna dyski SATA/NVMe oraz klawiatury, myszy, touchpady (także gładziki starszych MacBooków) i pamięci
-USB. Notatki, pliki, ustawienia i hasło są
+USB. Karty graficzne Intela i AMD (Radeony zintegrowane od 2015 i laptopowe do RX 7000; laptop z dwiema kartami pokazuje
+pulpit na tej z ekranem, a nieużywany Radeon zasypia) i procesory Intela i AMD (częstotliwość, poprawki procesora) — AMD
+jeszcze niesprawdzone na prawdziwym laptopie. Notatki, pliki, ustawienia i hasło są
 zaszyfrowane na partycji K1-DANE (pendrive albo dysk po instalacji). **Sieć** kablem i Wi-Fi: adres od routera, zegar
 z internetu, lista sieci, hasło wpisane raz; z zewnątrz nic w K1 nie odpowiada. **Przeglądarka**: Firefox w osobnej
 mikro-maszynie (strefie) w zaufanej ramce K1, sesje Ogólna / Bank / Prywatna, okno o dowolnym rozmiarze, **szybka
@@ -63,7 +65,8 @@ nową wersję i pyta przed instalacją (Ustawienia → Aktualizacje). **Bezpiecz
 ustawiasz hasło — żadna strona go nie podrobi), nowa klawiatura albo mysz z USB czeka na „Pozwól”, a gdy K1 nie wstaje —
 **tryb ratunkowy** (Esc w pierwszej sekundzie startu albo sam po dwóch nieudanych startach: poprzednia wersja, raport na
 pendrive). Czego jeszcze nie ma: innych aplikacji w Sklepie,
-rozmów głosowych na stronach (Meet, Teams), kamery i udostępniania ekranu w Discordzie, dźwięku i mikrofonu przez HDMI, USB i Bluetooth, jasności ekranu i innych klawiszy Fn. Wygląd: [`docs/WYGLAD.md`](docs/WYGLAD.md).
+rozmów głosowych na stronach (Meet, Teams), kamery i udostępniania ekranu w Discordzie, dźwięku i mikrofonu przez HDMI, USB i Bluetooth, głośników
+ze wzmacniaczami Cirrus i mikrofonu cyfrowego w nowszych laptopach AMD, usypiania całego komputera (pokrywa), jasności ekranu i innych klawiszy Fn. Wygląd: [`docs/WYGLAD.md`](docs/WYGLAD.md).
 
 ## Uruchom w maszynie wirtualnej
 1. Pobierz obraz: **Releases** → najnowsze `k1-vX.Y.Z` → plik `k1-X.Y.Z.iso` (ok. 27 MB; bez przeglądarki — K1 nie ma
@@ -168,8 +171,9 @@ zapisuje na dysku laptopa** — zmienia go tylko Instalator (punkt 7). Pendrive 
 8. **Przeglądarka**: menu Start → **Przeglądarka** — prawdziwy Firefox w osobnej maszynie (strefie).
    **Najpierw raz włącz wirtualizację w BIOS-ie:** X230 — F1 → Security → Virtualization → „Intel Virtualization
    Technology” i „Intel VT-d Feature”: *Enabled*; IdeaPad 110 — F2 → Configuration → „Intel Virtual Technology”:
-   *Enabled*; F10 zapisuje. Bez tego K1 powie, że przeglądarka nie może ruszyć. Sesje (okienko „Którą sesję
-   otworzyć?” po kliknięciu Przeglądarki): **Ogólna** i **Bank** pamiętają zalogowania, zakładki i historię (zaszyfrowane
+   *Enabled*; laptopy ASUS z procesorem AMD (np. Zephyrus) — F2, tryb zaawansowany (F7) → Advanced → „SVM Mode”
+   (bywa w „CPU Configuration”): *Enabled*; F10 zapisuje. Bez tego K1 powie, że przeglądarka nie może ruszyć. Sesje
+   (okienko „Którą sesję otworzyć?” po kliknięciu Przeglądarki): **Ogólna** i **Bank** pamiętają zalogowania, zakładki i historię (zaszyfrowane
    w danych K1), **Prywatna** zapomina wszystko po zamknięciu. Ustawienia → **Przeglądarka**: pamięta / zapomina, zmiana
    nazwy, „Wyczyść dane…”. **Pamięć:** sesja bierze tyle pamięci, ile w tej chwili potrzebuje (najwyżej pamięć
    komputera minus 768 MB na 4 GB albo 1 GB na 8 GB, które K1 zostawia sobie), a nieużywaną oddaje K1 sama po kilku

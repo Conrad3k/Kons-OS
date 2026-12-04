@@ -137,7 +137,8 @@ void czytaj_log(struct usluga *u);
 void zamknij_log(struct usluga *u);
 
 /* urzadzenia.c */
-int otworz_karte(void);
+int otworz_karte(void); /* the card node for ekran: the card with the laptop's own screen (0.14.8 step 3) */
+extern int karta_ekranu_nr; /* its N of drm/cardN, -1 none */
 int otworz_partycje_danych(int *ile);
 int otworz_dane(int *ile); /* powieksz.c: the same, K1-DANE first grown to the end of a USB stick when still empty */
 int zapas_danych_mib(void);    /* powieksz.c: MiB the stick has after K1-DANE (0: not a stick, under 16 MiB) */

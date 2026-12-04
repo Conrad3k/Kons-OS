@@ -482,3 +482,38 @@ najmniej 16 GiB; D4 „A” — K1 nie zmienia cudzych partycji):
   - Testy: `test-obok.sh` (scenariusze: obok — za małe miejsce i instalacja z sumami, z-wpisu, odtworzenie, usun),
     `test_gpt_obok`, `fuzz_gpt` (rozszerzony), `test_efi_wpis`, `test_inst_prawa`, `test_komunikat`; zrzuty wzorcowe
     `instalator-gdzie`, `-obok`, `-usun` i nowy nagłówek listy — po „OK” właściciela.
+
+Krok 3 (2026-12-04, ADR 0077; decyzje właściciela D5 „A” — `CONFIG_PM` zdjęte z `jadro/k1-odrzucone.txt`, tylko
+usypianie urządzeń; D6 — Zephyrus G14 2022: Ryzen 7 6800HS (Rembrandt, `yellow_carp`) + Radeon RX 6700S (Navi 23,
+`dimgrey_cavefish`), raportu z laptopa jeszcze nie ma):
+  - T6: tabela generacji w jadro.md; pliki od producenta z kodu amdgpu jądra 7.3 (`MODULE_FIRMWARE`, `FIRMWARE_*`),
+    linux-firmware 20261019 — 361 plików, 57,3 MiB (+ mikrokod AMD 0,3 MiB). Reguła z kodu: od gfx9 brak pliku = amdgpu
+    odpuszcza przed przejęciem obrazu (obraz z firmware zostaje), GCN 3–4 (VI) — po przejęciu (czarny ekran) → dla VI
+    wszystkie pliki z odmianami. Bez kart stacjonarnych (Navi 21/31/32, Vega 10/12/20, RX 9000) i Van Gogh. bzImage 15,5 →
+    23,9 MB, `k1.efi` 23,2 → 32,2 MB (miejsce A/B 768 MiB — zapas duży), ISO 32 → 41,2 MB; `.rodata` jądra ok. 98 MB.
+    `scripts/porownaj-jadro.sh` — „nic do rozstrzygnięcia”; `sprawdz-kspp.sh` — bez nowych braków (poprawki Zen były).
+  - T7: karta ekranu — ta z podłączonym ekranem wbudowanym (eDP / LVDS / DSI), potem z jakimkolwiek ekranem, potem ze
+    złączem (`k1_karta_ekranu`, `src/wspolne/k1_karty.c`, test `test_karty` — plan mówił `test_karta_ekranu`; jeden test
+    na obie reguły). Nadzorca czeka do 5 s na karty (kolejne sterowniki zgłaszają złącza), log z liczbą kart. Zasoby
+    pokazują **tylko kartę ekranu** (plan: „obie” — „Później”); amdgpu: `gpu_busy_percent`, `pp_dpm_sclk`
+    (`k1_karta_amd_takt`); pobór mocy karty AMD nieznany (brak RAPL „uncore”; hwmon — „Później”). Szybka grafika i filmy
+    na mocniejszej karcie — krok 5.
+  - D5: `PM=y`, `SUSPEND` wprost wyłączony. Pomiar „przed i po” na X230 i IdeaPadzie — robi właściciel po wydaniu (w CI
+    pobór mocy nie istnieje). Znalezione w źródłach: Radeon nie zaśnie, dopóki nie śpi jego funkcja dźwięku HDMI
+    (`quirk_gpu_hda`); ogólny parser kodeków nie usypia kodeka przy `power_save=0`, sterownik HDMI AMD tak
+    (`auto_runtime_pm`) → `SND_HDA_CODEC_HDMI` + `_HDMI_ATI` (HDMI Intela, NVIDII, Tegry, „simple” wyłączone).
+    `VGA_SWITCHEROO` (laptopy z ATPX, ok. przed 2019) wymaga `FB` — nie; tam Radeon nie zaśnie („Później”).
+  - T9: usługa dźwięku na urządzeniu analogowym (0) z najniższej karty (`k1_karta_dzwieku`; wyjścia HDMI kart AMD to
+    osobne karty dźwiękowe z niższymi numerami); po 5 s bez takiego — jakiekolwiek. Zephyrus G14 2022: ALC289 (rodzina
+    ALC269 — jest). CS35L41 (ASUS 2023+) i mikrofon ACP (`SND_SOC`) — „Później”, po raporcie.
+  - T8: mikrokod AMD wbudowany (rodziny 15h–1Ah); Intel — „Później”, z robotem (osobne repozytorium Intela).
+  - L15: strefy na AMD-V — bez zmian w kodzie; README: „SVM Mode” (ASUS). Temperatura (`SENSORS_K10TEMP`) — nie
+    (Zasoby jej nie pokazują).
+  - Testy: na hoście `test_karty` (nowy), `test_karta_pomiar` (takt AMD); lokalnie test-m1, test-dzwiek, test-m4 (tekst
+    logu Zasobów bez karty: „brak karty i915 ani amdgpu”); CI na PR-ze — komplet.
+  - Do sprawdzenia przez właściciela (krok 5 przenosi do DO_ZROBIENIA, punkt 4): Zephyrus — pulpit przez kartę AMD (log
+    „karta ekranu: card… (amdgpu), z ekranem laptopa”), Zasoby → „Karta graficzna”, bateria w spoczynku (Radeon śpi),
+    głośniki i słuchawki, przeglądarka z „SVM Mode”, raport z laptopa; X230 i IdeaPad — nic się nie zepsuło (pulpit,
+    dźwięk, USB, Wi-Fi, bateria po `PM`).
+  - „Później”: obie karty w Zasobach, pobór mocy karty AMD, dźwięk przez HDMI, CS35L41, mikrofon ACP, mikrokod Intela,
+    usypianie kodeka analogowego, laptopy z ATPX, karty AMD stacjonarne.
