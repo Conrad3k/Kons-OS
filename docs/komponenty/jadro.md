@@ -73,7 +73,8 @@ Wymuszone przez architekturę mimo naszego wyboru: `PERF_EVENTS` (x86 `select PE
   (bez mousedev; od 0.10.0 krok 4 z protokołami touchpadów Synaptics — X230 — Elantech i ALPS: dopiero w nich jądro
   podaje palce, więc działa przewijanie dwoma palcami i stuknięcia, `src/wejscie/touchpad.c`; bez wersji przez SMBus; od
   0.13.5 krok 3 gładziki Apple: `MOUSE_BCM5974` — wbudowany w starsze MacBooki (ok. 2008–2015, na USB w środku) i
-  `HID_MAGICMOUSE` — Magic Trackpad na kablu; oba podają palce jak touchpad; bez `hid-apple` i bez gładzików SPI); od 0.4: `simpledrm` (obraz z firmware), loop, CMOS RTC (od 0.9.0
+  `HID_MAGICMOUSE` — Magic Trackpad na kablu; oba podają palce jak touchpad; bez `hid-apple` i bez gładzików SPI; od
+  0.14.8 krok 4 gładziki na I2C — niżej, „Gładziki I2C”); od 0.4: `simpledrm` (obraz z firmware), loop, CMOS RTC (od 0.9.0
   krok 8 z `/dev/rtc0` — tylko nadzorca zapisuje tam czas z internetu);
   od 0.5.0: `vmwgfx` (VirtualBox VMSVGA, VMware) z `HYPERVISOR_GUEST` — bez PARAVIRT, KVM_GUEST, Xen
   (ADR 0012); od 0.5.2 (ADR 0013): dyski SATA (AHCI) i NVMe, dyski SCSI (`sd`: SATA i pamięci USB),
@@ -105,7 +106,7 @@ Wymuszone przez architekturę mimo naszego wyboru: `PERF_EVENTS` (x86 `select PE
   `USB_NET_CDC_NCM`). `IGC` wymaga `ETHTOOL_NETLINK`; `IGB` wybiera `I2C`; `R8169` wybiera `FW_LOADER` (K1 nie ma
   plików od producenta — karta działa bez nich). Nie dają się wyłączyć (`def_bool`): `NET_DEVMEM`, `NET_SELFTESTS`.
   Jądro: bzImage 5,0 → 6,3 MiB, `k1.efi` 7,1 → 8,4 MiB. ICMP i ARP ograniczają sysctl w init (`init.md`).
-  Brak VT, IPv6, I2C-HID.
+  Brak VT, IPv6.
 
 ### Karta graficzna Intela (0.10.9 krok 2, ADR 0049 pkt 1)
 `DRM_I915` (X230: HD 4000, Ivy Bridge; IdeaPad: HD 520, Skylake): przejmuje obraz od simpledrm (zawsze —
@@ -236,10 +237,40 @@ procesorów na komputerze, na którym pracuje też K1).
 **`CPU_IDLE` + `HALTPOLL_CPUIDLE`** (z listy odrzuconych zdjęte też `CPU_IDLE_GOV_HALTPOLL`) — bezczynny procesor strefy
 czeka chwilę czynnie przed HLT; włącza go `cpuidle_haltpoll.force=1` od VMM-a (poza emulacją QEMU).
 
+### Gładziki I2C i klawisze ASUS (0.14.8 krok 4, ADR 0078)
+`I2C_HID` + `I2C_HID_ACPI` (gładzik HID przez I2C, opis z ACPI „PNP0C50”; bez wersji dla Device Tree), `HID_MULTITOUCH`
+(tryb palców gładzików „precision”: sloty `ABS_MT_*`, płyta-przycisk, dłoń jako `MT_TOOL_PALM` — touchpad K1 ją pomija,
+`wejscie.md`), `HID_ASUS` (klawiatura ROG „N-KEY” i klawiatury ASUS na I2C: klawisze Fn, `KEY_MICMUTE`; wybiera
+`POWER_SUPPLY`, wymaga `LEDS_CLASS` — był). Kontroler I2C DesignWare (`I2C_DESIGNWARE_CORE`, `_PLATFORM`; wybiera
+`REGMAP`) w Intelu przez LPSS (`MFD_INTEL_LPSS_PCI`, `_ACPI`, od Skylake; wybierają `COMMON_CLK`, `MFD_CORE`), w AMD
+przez ACPI „AMDI0010” (`X86_AMD_PLATFORM_DEVICE`: zegar kontrolera z `acpi_apd.c`, wybiera `COMMON_CLK` i `PINCTRL`).
+Przerwanie gładzika to linia GPIO z ACPI (GpioInt) — sterownik GPIO generacji (`PINCTRL` — menu, wprost; sterowniki
+wybierają `GPIOLIB`):
+
+| Generacja | Sterownik GPIO |
+|---|---|
+| AMD (Carrizo i nowsze, także Ryzen) | `PINCTRL_AMD` |
+| Intel Apollo Lake | `PINCTRL_BROXTON` |
+| Intel Gemini Lake | `PINCTRL_GEMINILAKE` |
+| Intel Skylake, Kaby Lake (IdeaPad 110-15ISK) | `PINCTRL_SUNRISEPOINT` |
+| Intel Coffee, Whiskey, Comet Lake | `PINCTRL_CANNONLAKE` |
+| Intel Ice Lake | `PINCTRL_ICELAKE` |
+| Intel Jasper Lake | `PINCTRL_JASPERLAKE` |
+| Intel Tiger Lake, Alder Lake P/U, Raptor Lake P/U | `PINCTRL_TIGERLAKE` |
+| Intel Alder Lake N i S, Raptor Lake S i HX | `PINCTRL_ALDERLAKE` |
+| Intel Meteor Lake, Arrow Lake | `PINCTRL_METEORLAKE` |
+| Intel Lunar Lake, Panther Lake | `PINCTRL_INTEL_PLATFORM` |
+
+Bez: Haswell, Broadwell i Atomów Bay / Cherry Trail (LPSS w ACPI — `X86_INTEL_LPSS`), `I2C_CHARDEV` i `HIDRAW` (żaden
+proces nie mówi do I2C ani HID wprost), sterownika platformy ASUS (`ASUS_NB_WMI` — „Później”), gładzików SPI.
+
 ### Wi-Fi (0.9.1, ADR 0041)
 `WIRELESS`, `CFG80211` (bez `CFG80211_WEXT` i CRDA), `MAC80211` z minstrelem (bez mesh), `RFKILL` (bez `RFKILL_INPUT`),
-sterowniki kart PCIe: Intel iwlwifi (DVM, MVM), Qualcomm Atheros ath9k (z `ATH9K_PCOEM`) i ath10k, Realtek rtlwifi
-(8723BE, 8821AE), rtw88 (8822CE, 8822BE, 8821CE, 8723DE), rtw89 (8852BE), MediaTek MT7921E; `MAC80211_HWSIM` do testów
+sterowniki kart PCIe: Intel iwlwifi (DVM, MVM; od 0.14.8 krok 4 MLD — Wi-Fi 7: BE200, BE201), Qualcomm Atheros ath9k
+(z `ATH9K_PCOEM`) i ath10k, Realtek rtlwifi (8723BE, 8821AE), rtw88 (8822CE, 8822BE, 8821CE, 8723DE), rtw89 (8852BE; od
+0.14.8 krok 4 także 8852AE, 8852CE, 8851BE, 8852BE-VT, 8922AE), MediaTek MT7921E (MT7921; od 0.14.8 krok 4 z plikami
+MT7922 — Zephyrus — i MT7902) i MT7925E (od 0.14.8 krok 4). Bez ath11k / ath12k (MHI, QRTR, QMI — ADR 0078, „Później”)
+i brcmfmac; `MAC80211_HWSIM` do testów
 — od 0.13.0 krok 4 (#234 p. 3, ADR 0059) tylko w jądrze testów `bzImage` (`mac80211_hwsim.radios=0` w `jadro/cmdline`);
 `k1.efi` go nie ma (`jadro/k1-zamkniete.config`). **Pliki od producentów** kart są wbudowane (`EXTRA_FIRMWARE`, tabela
 `jadro/oprogramowanie-kart.txt`, 32 pliki z linux-firmware 20261019, 27 MB) — `scripts/zbuduj-jadro.sh` dokłada

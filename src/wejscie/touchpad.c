@@ -40,6 +40,16 @@ void tp_start(struct touchpad *t, const struct input_absinfo *ax, const struct i
         t->przycisk_nowy[i] = -1;
 }
 
+void tp_dlonie(struct touchpad *t)
+{
+    int i;
+    t->dlonie = 1;
+    t->slot = 0;
+    for (i = 0; i < TP_SLOTY; i++)
+        t->sloty[i].id = -1;
+    t->prowadzi = -1;
+}
+
 void tp_klawisz(struct touchpad *t, int64_t czas)
 {
     t->klawisz_ms = czas;
@@ -156,9 +166,35 @@ static void przyciski(struct touchpad *t, void (*wyslij)(const struct k1_zdarzen
     }
 }
 
+/* A pad that marks palms: its fingers this frame (palms left out); the position is that of one finger — the same one
+ * while it stays, otherwise the first in the slots (then motion starts afresh: no jump to where the other finger is). */
+static int palce_bez_dloni(struct touchpad *t)
+{
+    int i, ile = 0, prowadzacy = -1, pierwszy = -1;
+    for (i = 0; i < TP_SLOTY; i++) {
+        if (t->sloty[i].id < 0 || t->sloty[i].dlon)
+            continue;
+        ile++;
+        if (pierwszy < 0)
+            pierwszy = i;
+        if (t->sloty[i].id == t->prowadzi)
+            prowadzacy = i;
+    }
+    if (prowadzacy < 0) {
+        prowadzacy = pierwszy;
+        t->prowadzi = pierwszy < 0 ? -1 : t->sloty[pierwszy].id;
+        t->ma_poz = 0;
+    }
+    if (prowadzacy >= 0) {
+        t->x = t->sloty[prowadzacy].x;
+        t->y = t->sloty[prowadzacy].y;
+    }
+    return ile;
+}
+
 static void ramka(struct touchpad *t, int64_t czas, void (*wyslij)(const struct k1_zdarzenie *))
 {
-    int palce = t->dotyk ? (t->narzedzie > 0 ? t->narzedzie : 1) : 0, wcisniety;
+    int palce = t->dlonie ? palce_bez_dloni(t) : t->dotyk ? (t->narzedzie > 0 ? t->narzedzie : 1) : 0, wcisniety;
     float dx, dy;
     przyciski(t, wyslij); /* before the fingers: a press with two fingers is the right button */
     if (palce != t->palce)
@@ -191,11 +227,37 @@ static void ramka(struct touchpad *t, int64_t czas, void (*wyslij)(const struct 
     }
 }
 
+static int32_t w_zakresie(int32_t v, int32_t min, int32_t max)
+{
+    return v < min ? min : (v > max ? max : v);
+}
+
+/* One ABS_MT_* event of a pad that marks palms: the slot it is about (others than TP_SLOTY are ignored). */
+static void zdarzenie_slotu(struct touchpad *t, const struct input_event *ev)
+{
+    if (ev->code == ABS_MT_SLOT) {
+        t->slot = ev->value >= 0 && ev->value < TP_SLOTY ? ev->value : -1;
+        return;
+    }
+    if (t->slot < 0)
+        return;
+    if (ev->code == ABS_MT_TRACKING_ID)
+        t->sloty[t->slot].id = ev->value < 0 ? -1 : ev->value;
+    else if (ev->code == ABS_MT_TOOL_TYPE)
+        t->sloty[t->slot].dlon = ev->value == MT_TOOL_PALM;
+    else if (ev->code == ABS_MT_POSITION_X)
+        t->sloty[t->slot].x = w_zakresie(ev->value, t->min_x, t->max_x);
+    else if (ev->code == ABS_MT_POSITION_Y)
+        t->sloty[t->slot].y = w_zakresie(ev->value, t->min_y, t->max_y);
+}
+
 void tp_zdarzenie(struct touchpad *t, const struct input_event *ev, void (*wyslij)(const struct k1_zdarzenie *))
 {
     switch (ev->type) {
     case EV_ABS:
-        if (ev->code == ABS_X)
+        if (t->dlonie && ev->code >= ABS_MT_SLOT)
+            zdarzenie_slotu(t, ev);
+        else if (ev->code == ABS_X)
             t->x = ev->value < t->min_x ? t->min_x : (ev->value > t->max_x ? t->max_x : ev->value);
         else if (ev->code == ABS_Y)
             t->y = ev->value < t->min_y ? t->min_y : (ev->value > t->max_y ? t->max_y : ev->value);

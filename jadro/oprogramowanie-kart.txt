@@ -13,7 +13,8 @@ iwlwifi-6000-4.ucode                         intel/iwlwifi/iwlwifi-6000-4.ucode 
 iwlwifi-6000g2a-6.ucode                      intel/iwlwifi/iwlwifi-6000g2a-6.ucode                9c435c7f413ff2ff1320604c68beb6e8239bb93522dc4b7c02c8cc94a393d88a
 iwlwifi-6000g2b-6.ucode                      intel/iwlwifi/iwlwifi-6000g2b-6.ucode                49f2408828b9b8ea3818f487a7c0b736d13879d4fcd21cf1082d41e03fb00e4f
 
-# Intel iwlwifi MVM — 7265, 8260, 8265, 9560, 9260, AX200 (cc), AX201 (Qu/QuZ hr), 9560 na Comet Lake (QuZ jf), AX210 (ty), AX211 (so);
+# Intel iwlwifi MVM — 7265, 8260, 8265, 9560, 9260, AX200 (cc), AX201 (Qu/QuZ hr), 9560 na Comet Lake (QuZ jf), AX210 (ty), AX211 (so;
+# w Meteor Lake — ma, od 0.14.8 krok 4);
 # numer API = jedyny, który przyjmuje jądro 6.18 (drivers/net/wireless/intel/iwlwifi/cfg/*.c, iwl-drv.c); .pnvm — dane radia AX210/AX211
 iwlwifi-7265D-29.ucode                       intel/iwlwifi/iwlwifi-7265D-29.ucode                 c52bcaa0595f64d5fb32b7db3dd4b832ea7bf78f1037bcafc19d9c0f5c5c617e
 iwlwifi-8000C-36.ucode                       intel/iwlwifi/iwlwifi-8000C-36.ucode                 479931721f5e168d69d67c297c11738acd75da390adb94f96030a1055f4cf57a
@@ -29,6 +30,16 @@ iwlwifi-ty-a0-gf-a0-89.ucode                 intel/iwlwifi/iwlwifi-ty-a0-gf-a0-8
 iwlwifi-ty-a0-gf-a0.pnvm                     intel/iwlwifi/iwlwifi-ty-a0-gf-a0.pnvm               9697e327f8171454b3c19b1ec9449753d5b934d4e91722f469616818a6d477b0
 iwlwifi-so-a0-gf-a0-89.ucode                 intel/iwlwifi/iwlwifi-so-a0-gf-a0-89.ucode           fae8230ebd1426dfb7d5b5594fdd89e346af5144080659d010b8d2a2fd2f7d4a
 iwlwifi-so-a0-gf-a0.pnvm                     intel/iwlwifi/iwlwifi-so-a0-gf-a0.pnvm               78abe08cf33bc209b96a887c7e3db8855a1d9650edacf849c4fa0d4596bcfac5
+iwlwifi-ma-b0-gf-a0-89.ucode                 intel/iwlwifi/iwlwifi-ma-b0-gf-a0-89.ucode           83c358a33c66bd41f753ee8e0e4fff5c9741694a397ac13a61e851e6bcf5dd6b
+iwlwifi-ma-b0-gf-a0.pnvm                     intel/iwlwifi/iwlwifi-ma-b0-gf-a0.pnvm               65ccc7ed05c0ecb3ea0374b607ecacfdc693df4e5cbf825a4c91f71ce8fa9b7b
+
+# Intel iwlwifi MLD — Wi-Fi 7 (0.14.8 krok 4, ADR 0078): BE200 (gl, karta M.2 — też w laptopach AMD), BE201 w Meteor / Arrow Lake
+# (bz) i w Lunar Lake (sc). Numer „cNNN” = najwyższy, o który prosi jądro 7.3 (cfg/bz.c, cfg/sc.c: *_UCODE_CORE_MAX).
+iwlwifi-gl-c0-fm-c0-c107.ucode               intel/iwlwifi/iwlwifi-gl-c0-fm-c0-c107.ucode         cb33a383c65f3bc3bb19db319f50eedcae07c2ea2e53bfb4c88173d0b51144ed
+iwlwifi-gl-c0-fm-c0.pnvm                     intel/iwlwifi/iwlwifi-gl-c0-fm-c0.pnvm               f481e3b0403ca43a0a444b01c04fa4d1582868afcb026b1e697905f0039ccfa3
+iwlwifi-bz-b0-fm-c0-c107.ucode               intel/iwlwifi/iwlwifi-bz-b0-fm-c0-c107.ucode         b271756a357b6f9a901d2f0c8a56a5c1046dae12905728dd9163729e3b5ceabc
+iwlwifi-bz-b0-fm-c0.pnvm                     intel/iwlwifi/iwlwifi-bz-b0-fm-c0.pnvm               2da92f02418fbde8d8210eb582d9697faa222f8ee2da229e29b8a108ea5c4c5c
+iwlwifi-sc-a0-fm-c0-c107.ucode               intel/iwlwifi/iwlwifi-sc-a0-fm-c0-c107.ucode         57ba546820b2ebb7f9ab2e6949855b42fddad9ae002bed38192c6651de1013a6
 
 # Qualcomm Atheros ath10k — QCA9377 (prawdopodobnie IdeaPad 110-15ISK), QCA6174; board-2.bin — dane anteny według modelu laptopa
 ath10k/QCA9377/hw1.0/firmware-6.bin          ath10k/QCA9377/hw1.0/firmware-6.bin                  8f8b002fccfe81d42238f27dd1f56d189604f180bd4772c7c8e75ae1fef16f01
@@ -36,7 +47,8 @@ ath10k/QCA9377/hw1.0/board-2.bin             ath10k/QCA9377/hw1.0/board-2.bin   
 ath10k/QCA6174/hw3.0/firmware-6.bin          ath10k/QCA6174/hw3.0/firmware-6.bin                  04d3bad5efa3f9fbe3ba53fd3e25fa9b0585ed227eea8111303b4e08861f979d
 ath10k/QCA6174/hw3.0/board-2.bin             ath10k/QCA6174/hw3.0/board-2.bin                     66e83dde1c9af535df1fcd17c72971a96a263357300e921b358d35a353227d60
 
-# Realtek — rtw88: 8822CE, 8822BE, 8821CE, 8723DE; rtlwifi: RTL8723BE, RTL8821AE; rtw89: 8852BE
+# Realtek — rtw88: 8822CE, 8822BE, 8821CE, 8723DE; rtlwifi: RTL8723BE, RTL8821AE; rtw89: 8852BE, od 0.14.8 krok 4 także 8852AE,
+# 8852CE, 8851BE, 8852BE-VT (8852bt) i 8922AE (Wi-Fi 7); numer „-N” = najwyższy format, o który prosi jądro 7.3 (*_FW_FORMAT_MAX)
 rtw88/rtw8822c_fw.bin                        rtw88/rtw8822c_fw.bin                                3deecb31210986d98cdbfb000391e08d602a6eee4ffc883969faa2b907ab03ba
 rtw88/rtw8822b_fw.bin                        rtw88/rtw8822b_fw.bin                                a72da690597bfa99d8eb6fc2ab090d18d8ad92ac2befd35db1c9e3662d8d8418
 rtw88/rtw8821c_fw.bin                        rtw88/rtw8821c_fw.bin                                2ef409bc418549fcf294061dd0cae1fc22fd9da79b60524950b25de18732f3f0
@@ -44,10 +56,21 @@ rtw88/rtw8723d_fw.bin                        rtw88/rtw8723d_fw.bin              
 rtlwifi/rtl8723befw_36.bin                   rtlwifi/rtl8723befw_36.bin                           adba42ade555a5e4383373b76706443f27bf0f006fbc296a640c7155192febf2
 rtlwifi/rtl8821aefw_29.bin                   rtlwifi/rtl8821aefw_29.bin                           11e7ea00504fa2fa6f5216bb59403c4f2f20eec5b676c0add0695db3b0c4a335
 rtw89/rtw8852b_fw-1.bin                      rtw89/rtw8852b_fw-1.bin                              5b68415e3bfe72715d63a70703d4471b04b5475b8ff69cfdc8cdf48233cd5d3a
+rtw89/rtw8852a_fw-1.bin                      rtw89/rtw8852a_fw-1.bin                              fdb5513cf7372440d7980a61aa4b753b192b056734a978458ae4a4ef7f4b2c1e
+rtw89/rtw8852c_fw-2.bin                      rtw89/rtw8852c_fw-2.bin                              916e87d1470bce5400712f53d419ae68a0f44d858670c57e118d4f0b1d89c5b4
+rtw89/rtw8851b_fw-1.bin                      rtw89/rtw8851b_fw-1.bin                              1c4ccb5fa06bf5649146025e95993db66876a1fbc0bd766ec05686587f69c1b7
+rtw89/rtw8852bt_fw.bin                       rtw89/rtw8852bt_fw.bin                               b75914312181a2cd8a15fe65024d218e875324de9231ce2071e31513bffbffa3
+rtw89/rtw8922a_fw-4.bin                      rtw89/rtw8922a_fw-4.bin                              d11927f593c82879bd0437435475d7915a60932374747984b3dc906a23009dea
 
-# MediaTek MT7921E
+# MediaTek MT7921E (MT7921; od 0.14.8 krok 4 także MT7922 — ASUS ROG Zephyrus — i MT7902) i MT7925E (MT7925, Wi-Fi 7)
 mediatek/WIFI_MT7961_patch_mcu_1_2_hdr.bin   mediatek/WIFI_MT7961_patch_mcu_1_2_hdr.bin           a276c06c2b772adb50b86639d33c82824ff4c21d617feb78caea74c040b873f6
 mediatek/WIFI_RAM_CODE_MT7961_1.bin          mediatek/WIFI_RAM_CODE_MT7961_1.bin                  b94217a951518a9c14095765f367bc5dd7698f2dc033941d6f18fc2ebd6a2ab9
+mediatek/WIFI_MT7922_patch_mcu_1_1_hdr.bin   mediatek/WIFI_MT7922_patch_mcu_1_1_hdr.bin           7fc9075d6d54b31e0539734614ca971fa52caf41b642a3000c8a4501591a4d98
+mediatek/WIFI_RAM_CODE_MT7922_1.bin          mediatek/WIFI_RAM_CODE_MT7922_1.bin                  d100e5e04c324fc8da6302112d1e0b4fac952286447d2419eabcd8fb0a1f5b93
+mediatek/WIFI_MT7902_patch_mcu_1_1_hdr.bin   mediatek/WIFI_MT7902_patch_mcu_1_1_hdr.bin           d73ba9e982f781221a2b9f10c42031f20a9dce046929fc0d55c791a417efe30a
+mediatek/WIFI_RAM_CODE_MT7902_1.bin          mediatek/WIFI_RAM_CODE_MT7902_1.bin                  b5958ac72c71fb8405e080f52d378d02b484812b9f1010c8843727056bbfc998
+mediatek/mt7925/WIFI_MT7925_PATCH_MCU_1_1_hdr.bin mediatek/mt7925/WIFI_MT7925_PATCH_MCU_1_1_hdr.bin 8eb46014d2a6b4124472eee7476d995008a6f40b1daffef87eb42f30d98699e1
+mediatek/mt7925/WIFI_RAM_CODE_MT7925_1_1.bin mediatek/mt7925/WIFI_RAM_CODE_MT7925_1_1.bin         23ff53b4bb639b30481e2e06bb1688569ad1ba971b897936db539882abfbd120
 
 # Intel i915 — karty zintegrowane (0.10.9 krok 2, S10; od 0.10.11 krok 3 także nowsze — ADR 0051, uzupełnienie; tabela
 # generacji: docs/komponenty/jadro.md). Nazwy z drivers/gpu/drm/i915 jądra 7.3: display/intel_dmc.c (dmc_firmware_default)
