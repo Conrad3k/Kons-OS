@@ -190,7 +190,7 @@ def instalator():
     if not m: sprawdz("menu Start otwarte", False); koniec()
     klik(int(m.group(1)), int(m.group(2)) + 4 * int(m.group(3)))
     o = czekaj(r"K1-EKRAN: okno (\d+) \(instalacja\) (\d+)x(\d+) w (\d+),(\d+)", czas=30)
-    d = czekaj(r"K1-INSTALACJA: dyski: (\d+) \(system do skopiowania: jest\); dysk 1 (\d+),(\d+) co (\d+); przycisk (\d+),(\d+)",
+    d = czekaj(r"K1-INSTALACJA: dyski: (\d+) \(system do skopiowania: jest[^)]*\); dysk 1 (\d+),(\d+) co (\d+); przycisk (\d+),(\d+)",
                czas=120)
     sprawdz("Instalator: lista dysków z pendrive'a K1", o and d, d.group(0) if d else "brak listy")
     if not (o and d): koniec()
