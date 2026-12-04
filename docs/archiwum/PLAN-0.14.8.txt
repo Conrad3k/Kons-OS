@@ -130,8 +130,8 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
         usypianie karty, dźwięk, strefy na AMD-V — PR #299
 [x]  4  Gładziki I2C (Intel i AMD), klawisze ASUS; karty Wi-Fi   L17–L19          0.14.0      D6, T10, T11       L        0078
         (MediaTek, Intel Wi-Fi 7, Realtek, Qualcomm) — PR #300
-[ ]  5  Szybka grafika na kartach AMD (filmy kartą AMD — może);  L20–L22          3           T12, T13           L        0079
-        porządki; wydanie 0.14.8 [w toku: Claude, gałąź claude/youthful-cerf-3uhm3f]
+[x]  5  Szybka grafika na kartach AMD (filmy kartą AMD — może);  L20–L22          3           T12, T13           L        0079
+        porządki; wydanie 0.14.8 — PR #NNN
 (ADR: 0072 to pierwszy wolny po planie 0.14.0 (0066, 0070, 0071) i ADR 0067, 0068, 0069 (ADR 0069 pkt 4); kolejne numery
 biorą kroki po kolei — numer w tabeli jest przewidywany. ADR 0072 jest korektą ADR 0018 — „instalacja obok innego
 systemu” i „wpis w NVRAM” były tam odrzucone.)
@@ -552,3 +552,32 @@ Zephyrus G14 2022, Wi-Fi MediaTek MT7922):
     jest przyciskiem, rozpoznaje dłoń)”), klawisze głośności i mikrofonu, Wi-Fi MT7922 (lista, hasło, po restarcie samo);
     X230 i IdeaPad — touchpad i Wi-Fi bez zmian.
   - „Później”: ath11k / ath12k, brcmfmac, asus-nb-wmi, gładziki na LPSS starszych Inteli i Atomów, gładziki SPI, WPA3 (6 GHz).
+
+Krok 5 (2026-12-04, PR #NNN, ADR 0079 — nagłówek kroku mówił 0077, zajęty; decyzji właściciela w kroku nie było):
+  - T12 (Z KODU, potwierdzone w źródłach): amdgpu ma **osobną przestrzeń adresów karty na każdy otwarty plik DRM**
+    (`amdgpu_driver_open_kms` → `amdgpu_vm_init`), a radeonsi sam wybiera adresy — stąd każdy kontekst gościa ma własny plik
+    karty (fd 5–12, `FD_KARTA_GOSCIA`), bufor powstaje w nim i przechodzi PRIME do fd 4 pośrednika. Jeden plik na strefę
+    (jak i915) — odrzucony. Rodziny kart: tabela `K1_RODZINY_KART` (i915 1, amdgpu 2) + `struct rodzina` w pośredniku.
+  - Wzór: native context amdgpu virglrenderera 1.3.0 i strona strefy Mesy 26.2.6 (`amdgpu_virtio`): polecenia 1–7
+    (`QUERY_INFO`, `GEM_NEW`, `BO_VA_OP`, `CS_SUBMIT`, `SET_METADATA`, `BO_QUERY_INFO`, `CREATE_CTX`), reszta (8–10:
+    `RESERVE_VMID`, `SET_PSTATE`, `CS_QUERY_FENCE_STATUS`) odrzucana — Mesa ich nie potrzebuje do rysowania; pamięć
+    wspólna 88 B (`amdvgpu_shmem`); `QUERY_INFO` tylko z listy 20 zapytań; bez `VM_ALWAYS_VALID` (capset mówi „nie”).
+    Płot: pośrednik sam dokłada `SYNCOBJ_OUT` i oddaje sync_file do `plot.c`; zawieszenie (`ECANCELED` z winnym
+    kontekstem) kończy szybką grafikę strefy, reset bez winy — `async_error` (gość robi nowy kontekst).
+  - Mesa: radeonsi wymaga libdrm_amdgpu ≥ 2.4.133 (NIEPEWNE w planie — z `meson.build` Mesy 26.2.6), Debian 13 ma
+    2.4.124 → libdrm 2.4.134 (Debian, suma z podpisanego `.dsc`) zbudowana statycznie tylko z amdgpu i wbudowana w Mesę;
+    rdzeń libdrm zostaje libdrm2 strefy (libdrm_amdgpu woła z niego tylko stare funkcje — sprawdzone `nm`). Mesa chce
+    też rdzenia ≥ 2.4.133 (tylko zasada „jedna wersja” — funkcje rdzenia 2.4.124 i 2.4.134 te same): `.pc` rdzenia z naszym
+    numerem, biblioteka z systemu; `zbuduj-strefe.sh` sprawdza funkcje `drm*` Mesy w libdrm2 strefy. Bez LLVM
+    (ACO); w obrazie bazowym dochodzi `libelf1t64` (robot odświeża ją z resztą bazy).
+  - Karta szybkiej grafiki (T7): `k1_karta_grafiki` — rodzina silniejsza, potem większa pamięć karty
+    (`mem_info_vram_total`), potem niższy numer; dekoder filmów dalej tylko i915 (`karta_render`).
+  - T13 (filmy kartą AMD) — „Później” (ADR 0079 pkt 8): sterownik VA radeonsi w świecie natywnym to za dużo na krok.
+  - Testy: na hoście `test_posrednik_amd` (267 sprawdzeń) i `fuzz_posrednik_amd` (nowe), `test_posrednik` (819; rodzina
+    w `POSR_UMIE`), `test_karty` (karta grafiki), `test_gpu_most` (capset 592 B amdgpu); fuzzing 60 s każdy — bez błędów.
+    Lokalnie test-m1, test-posrednik, test-wzorce; CI na PR-ze — komplet. QEMU nie udaje kart AMD — Radeona sprawdza
+    właściciel (Speedometer z przełącznikiem i bez, YouTube, Zasoby; DO_ZROBIENIA, punkt 4, „Nowe w 0.14.8”).
+  - Porządki: „Tymczasowe” — w kodzie nic; RYZYKA R128 (numer R127 zajął krok 4); README, AGENTS.md, skill, DO_ZROBIENIA
+    (lista „co sprawdzić” z kroków 3–5, „Później” planu, punkt W+X — R126). Plan → docs/archiwum/.
+  - „Później”: filmy kartą AMD, obie karty w Zasobach, polecenia native context 8–10, mapowania PRT zwalniane z
+    kontekstem gościa (dziś do końca pośrednika — tylko ta sama strefa).

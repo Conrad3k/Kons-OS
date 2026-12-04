@@ -145,10 +145,11 @@ na komputerze, którego karta oddziela pracę stref (pośrednik grafiki: „umie
 na **fd 10** kanał do swojego **pośrednika grafiki** (`docs/komponenty/posrednik.md`), a VMM pamięć większą
 o `K1_POSR_PAMIEC` (bufory karty zmapowane w VMM-ie liczą się do jego klatki). Bez tego virtio-gpu zostaje 2D, a
 przeglądarka rysuje procesorem.
-- **Start** (`gpu_lacze.c`): pierwsze słowo pośrednika (`POSR_UMIE`: numer karty PCI, rewizja, wersja sterownika),
+- **Start** (`gpu_lacze.c`): pierwsze słowo pośrednika (`POSR_UMIE`: rodzina karty, numer karty PCI, rewizja, wersja
+  sterownika; amdgpu — zaraz po nim `POSR_AMD` z `address32_hi`, 0.14.8, ADR 0079),
   okno strumienia (memfd 1 MiB z pieczęciami) → `POSR_OKNO`; dopiero wtedy virtio-gpu ma cechy `VIRGL`, `RESOURCE_BLOB`,
-  `CONTEXT_INIT`, jeden zbiór możliwości (capset `DRM`, 160 bajtów jak `virgl_renderer_capset_drm` Mesy: kontekst i915,
-  numer karty), obszar pamięci widocznej dla gościa (rejestry pamięci dzielonej virtio-mmio: 1 GiB od 32 GiB adresów
+  `CONTEXT_INIT`, jeden zbiór możliwości (capset `DRM`, 592 bajty jak `virgl_renderer_capset_drm` Mesy zbudowanej z amdgpu: kontekst i915 z numerem
+  karty albo — od 0.14.8 — kontekst amdgpu z `address32_hi` i nazwą „AMD Radeon Graphics”, `most_amd`), obszar pamięci widocznej dla gościa (rejestry pamięci dzielonej virtio-mmio: 1 GiB od 32 GiB adresów
   gościa) i linia poleceń gościa `k1.grafika=1`. Pośrednik mówi „nie” albo milczy 10 s → strefa rysuje procesorem.
 - **Polecenia 3D** (`gpu_most.c`, czyste — `test_gpu_most`, `fuzz_gpu_most`): kontekst z capsetem `DRM` (każdy proces
   strefy z otwartą kartą: najwyżej `K1_POSR_GOSCIE` = 8; kontekst bez capsetu — jądro gościa robi go każdemu, kto otworzy
@@ -169,7 +170,8 @@ przeglądarka rysuje procesorem.
 - **Koniec pośrednika** (awaria, zawieszenie karty — T15): każde polecenie 3D dostaje błąd, czekające płoty od razu
   „gotowe”, mapowania zostają (trzymają swoje bufory) — Mesa w strefie dostaje błędy, Firefox rysuje dalej procesorem,
   strefa i K1 żyją. Licznik w logu na końcu: „szybka grafika: polecenia 3D …, płoty …, mapowania …”.
-- **W strefie**: nasza Mesa (`scripts/zbuduj-mese.sh`, ADR 0049 pkt 7 — iris z `intel-virtio-experimental`, bez LLVM),
+- **W strefie**: nasza Mesa (`scripts/zbuduj-mese.sh`, ADR 0049 pkt 7 — iris z `intel-virtio-experimental`, od 0.14.8
+  radeonsi z `amdgpu-virtio` — ADR 0079; bez LLVM),
   kompozytor przyjmuje bufory karty (`zwp_linux_dmabuf_v1` w wersji 4, tylko z `K1_GRAFIKA=1`: liniowe XRGB8888 i
   ARGB8888, urządzenie z „feedbacku” — `/dev/dri/renderD128`; czeka, aż karta skończy — `VIRTGPU_WAIT`; od 0.10.11
   krok 1 bufora karty nie kopiuje: scena czyta go tam, gdzie jest, a kompozytor oddaje go przeglądarce dopiero, gdy

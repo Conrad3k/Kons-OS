@@ -15,7 +15,7 @@ Do tego dnia (ADR 0069): 0.14.8 „Uniwersalizm” → 0.15 „Nowe repozytorium
 0.18 „Muzyka i PDF”, każdy z gotowym planem `docs/PLAN-0.1x.0.txt`.
 
 ## Decyzja
-1. **0.14.8 „Uniwersalizm”** zostaje bez zmian (`docs/PLAN-0.14.8.txt`).
+1. **0.14.8 „Uniwersalizm”** zostaje bez zmian (`docs/archiwum/PLAN-0.14.8.txt`).
 2. **0.15–0.19 — porządki i usprawnienia** przed przeprowadzką. Ich tematy i plany ustala właściciel; dziś bez planów.
 3. **0.20.0 „Nowe repozytorium”** — dawny plan 0.15.0, skrócony do opisu celu (`docs/PLAN-0.20.0.txt`): **szkic**, który
    przed pracą trzeba doprecyzować i podzielić na kroki.

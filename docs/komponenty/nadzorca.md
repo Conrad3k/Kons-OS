@@ -11,9 +11,9 @@ prośbę — `filmy_dla_strefy`, od 0.13.2 krok 3 na prośbę VMM-a — `filmy_d
 krok 5, ADR 0049 pkt 7: pośrednik grafiki — pytanie przy starcie, czy karta obsługuje szybką grafikę → Ustawienia
 `POSR_KARTA`; pośrednik strefy na prośbę — `posrednik_dla_strefy`, koniec z VMM-em, powód końca w logu; jego pamięć
 w rozdzielaczu — `docs/komponenty/posrednik.md`), `karta.c` (0.10.9 krok 5: co dekoder filmów i pośrednik grafiki dzielą —
-węzeł render tylko sterownika i915, uruchomienie usługi karty z kanałem i węzłem, `oom_score_adj`, pamięć cgroup),
+węzeł render: dekoderowi filmów tylko sterownika i915, pośrednikowi — karty mocniejszej ze znanych rodzin, i915 albo amdgpu — `k1_karta_grafiki`, ADR 0079; amdgpu: węzeł jeszcze raz dla każdego kontekstu gościa; uruchomienie usługi karty z kanałem i węzłem, `oom_score_adj`, pamięć cgroup),
 `test.c` (kanał testowy, od 0.10.9 krok 2 też `TEST_FILMY`, od kroku 5 `TEST_POSREDNIK`); czyste części z testami na hoście: `bateria.c`, `dyski.c`, `uevent.c`; wspólne: `nadzorca.h`. Klatka `src/wspolne/k1_klatka.c`, kanały `k1_kanal.c`, odbiór `k1_odbior.c`, protokół `k1_komunikat.c` |
-| **Decyzje** | ADR 0006 (wersja 0.2), ADR 0007 (0.3, klatki), ADR 0008 (pulpit i aplikacje), ADR 0013 (dyski i USB), ADR 0019 (moduły, zdarzenia jądra), ADR 0022 (A/B, Secure Boot), ADR 0030–0033 (pliki, pendrive, dekoder, K1-DANE do końca pendrive'a), ADR 0036 (potwierdzony start), ADR 0037 (Podgląd), ADR 0039 (sieć), ADR 0072 (mapa dysku, wpis startowy UEFI, sprzęt w raporcie) |
+| **Decyzje** | ADR 0006 (wersja 0.2), ADR 0007 (0.3, klatki), ADR 0008 (pulpit i aplikacje), ADR 0013 (dyski i USB), ADR 0019 (moduły, zdarzenia jądra), ADR 0022 (A/B, Secure Boot), ADR 0030–0033 (pliki, pendrive, dekoder, K1-DANE do końca pendrive'a), ADR 0036 (potwierdzony start), ADR 0037 (Podgląd), ADR 0039 (sieć), ADR 0072 (mapa dysku, wpis startowy UEFI, sprzęt w raporcie), ADR 0079 (karta szybkiej grafiki) |
 
 ## Etapy startu (0.6.0)
 `dane` (czeka na partycję K1-DANE: do 3 s, z pendrive'em bez dysku do 15 s) → `stan magazynu` (skarbiec

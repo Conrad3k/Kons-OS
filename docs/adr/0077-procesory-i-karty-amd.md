@@ -4,7 +4,7 @@
 - Data: 2026-12-04
 - Dotyczy: ADR 0003 (minimalne jądro, lista „świadomie nie chcemy” — tu `CONFIG_PM` zdjęte decyzją właściciela D5),
   ADR 0049 i 0051 (karty Intela, generacje — tu tabela generacji AMD obok), ADR 0054 (dźwięk — wybór karty dźwiękowej),
-  ADR 0042 (strefy — AMD-V), ADR 0041 (pliki od producentów w jądrze); plan `docs/PLAN-0.14.8.txt`, krok 3, luki
+  ADR 0042 (strefy — AMD-V), ADR 0041 (pliki od producentów w jądrze); plan `docs/archiwum/PLAN-0.14.8.txt`, krok 3, luki
   L12–L16, decyzje D5, D6, T6–T9
 
 ## Kontekst

@@ -1,7 +1,8 @@
 /* K1 strefa — fast graphics: the bridge between the guest's virtio-gpu and its graphics broker (0.10.9 step 6, ADR 0049
  * pkt 4, 7; plan T12, S40, S44). A session with fast graphics on gets the channel to its broker on fd 10 (nadzorca:
  * strefy.c); without it, or when the broker says the card cannot keep the zones apart, virtio-gpu stays 2D.
- *  - At the start: the broker's POSR_UMIE (the card's PCI id, revision, the driver's version — the capset DRM for the
+ *  - At the start: the broker's POSR_UMIE (the card's family, PCI id, revision, the driver's version; amdgpu: then
+ *    POSR_AMD with the upper bits of its 32-bit addresses — 0.14.8 step 5 — the capset DRM for the
  *    guest's Mesa), the window (a memfd of K1_POSR_OKNO bytes, sealed against shrinking and growing) → POSR_OKNO.
  *  - The control queue is this file's thread's: the broker answers in milliseconds and a fence waits for the card, so a
  *    processor thread only wakes it (gpu.c). Each chain: a 2D command under mz.zamek (gpu.c), a 3D one without it
@@ -490,7 +491,24 @@ int gpu_lacze_okno(const struct mmio_urz *u, uint32_t id, uint64_t *baza, uint64
     return 0;
 }
 
-/* The broker's first word: whether the card can; then the window. 0 with or without fast graphics; -1 only when a
+/* 0.14.8 step 5 (ADR 0079): an amdgpu card — the broker's second word, POSR_AMD (the upper 32 bits of the card's
+ * 32-bit addresses, for the capset); 0, or -1: it did not come. */
+static int slowo_amd(uint32_t *adres32)
+{
+    struct k1_komunikat k;
+    int fd = -1, r = 0;
+    double do_kiedy = k1_teraz() + CZEKAJ_S;
+    while (r == 0 && k1_teraz() < do_kiedy)
+        r = odbierz(&k, &fd, 200);
+    if (fd >= 0)
+        close(fd);
+    if (r <= 0 || k.typ != K1_KOM_POSR_AMD)
+        return -1;
+    *adres32 = (uint32_t)k.a;
+    return 0;
+}
+
+/* The broker's first word: whether the card can (and its family); then the window. 0 with or without fast graphics; -1 only when a
  * memfd cannot be made (the machine would not start anyway). */
 int gpu_lacze_start(void)
 {
@@ -502,6 +520,7 @@ int gpu_lacze_start(void)
                                          l_obraz_koniec, l_filmy_wspolna, l_filmy, l_filmy_koniec };
     struct k1_filmy_zbior filmy;
     struct stat st;
+    uint32_t adres32 = 0;
     if (fstat(FD_POSREDNIK, &st) != 0 || !S_ISSOCK(st.st_mode))
         return 0; /* the session draws with the processor (main.c calls this before it opens a descriptor itself) */
     gl.uid = (uid_t)(K1_UID_POSREDNIK_STREF + mz.opis->nr);
@@ -512,6 +531,10 @@ int gpu_lacze_start(void)
     if (r <= 0 || k.typ != K1_KOM_POSR_UMIE || k.a != K1_POSR_KARTA_UMIE) {
         k1_log(TAG, "szybka grafika: pośrednik grafiki %s — strefa rysuje procesorem",
                r <= 0 ? "nie odpowiedział" : "mówi, że karta nie oddziela stref");
+        return 0;
+    }
+    if (k.b == K1_POSR_RODZINA_AMDGPU && slowo_amd(&adres32) != 0) {
+        k1_log(TAG, "szybka grafika: pośrednik grafiki nie podał adresów karty AMD — strefa rysuje procesorem");
         return 0;
     }
     gl.l = l;
@@ -528,13 +551,16 @@ int gpu_lacze_start(void)
     }
     close(okno);
     most_start(&gl.m, &gl.l, (uint32_t)k.c, (uint32_t)k.d, (uint32_t)k.e);
+    if (k.b == K1_POSR_RODZINA_AMDGPU)
+        most_amd(&gl.m, adres32);
     gl.m.okno_baza = most_okno_baza(strefa_koniec_pamieci()); /* 0.11.3: above a large guest's memory */
     if (filmy_lacze_start(&filmy) == 0) /* 0.13.2 step 3 (ADR 0063): the film context, when the card decodes */
         most_filmy(&gl.m, &filmy);
     if (pthread_create(&gl.watek, NULL, watek, NULL) != 0)
         return -1;
     gl.jest = 1;
-    k1_log(TAG, "szybka grafika: most do karty 0x%04x (rewizja %d) — virtio-gpu z kontekstami DRM", (unsigned)k.c, k.d);
+    k1_log(TAG, "szybka grafika: most do karty %s 0x%04x (rewizja %d) — virtio-gpu z kontekstami DRM",
+           k.b == K1_POSR_RODZINA_AMDGPU ? "AMD" : "Intel", (unsigned)k.c, k.d);
     return 0;
 }
 

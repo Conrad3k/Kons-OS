@@ -4,7 +4,7 @@
 - Data: 2026-12-03
 - Dotyczy: **korekta ADR 0018** (instalator: start z dysku tylko przez ścieżkę domyślną, bez wpisów w NVRAM), ADR 0007
   (klatki), ADR 0022 (zmienne UEFI przez efivarfs — `MokNew`), ADR 0038 (pliki startowe), ADR 0058 i 0059 (raport na
-  pendrive), ADR 0003 (konfiguracja jądra); plan `docs/PLAN-0.14.8.txt`, krok 1, luki L1–L6, decyzje D2, T1, T2
+  pendrive), ADR 0003 (konfiguracja jądra); plan `docs/archiwum/PLAN-0.14.8.txt`, krok 1, luki L1–L6, decyzje D2, T1, T2
 
 ## Kontekst
 Plan 0.14.8 „Uniwersalizm”: K1 ma być **dyskretny** — instalować się obok innego systemu albo na wybranym z kilku dysków,

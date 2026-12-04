@@ -79,18 +79,40 @@ static void t_capset(void)
     EXPECT(wykonaj(&i, sizeof i) == 0 && dl == sizeof ri);
     memcpy(&ri, odp, sizeof ri);
     EXPECT(ri.hdr.type == VIRTIO_GPU_RESP_OK_CAPSET_INFO && ri.capset_id == VIRTIO_GPU_CAPSET_DRM &&
-           ri.capset_max_size == 160);
+           ri.capset_max_size == 592);
     i.capset_index = 1;
     EXPECT(wykonaj(&i, sizeof i) == 0 && typ() == VIRTIO_GPU_RESP_ERR_INVALID_PARAMETER);
-    EXPECT(wykonaj(&c, sizeof c) == 0 && dl == 24 + 160 && typ() == VIRTIO_GPU_RESP_OK_CAPSET);
+    EXPECT(wykonaj(&c, sizeof c) == 0 && dl == 24 + 592 && typ() == VIRTIO_GPU_RESP_OK_CAPSET);
     memcpy(&caps, odp + 24, sizeof caps);
-    EXPECT(caps.context_type == MOST_KONTEKST_I915 && caps.pci_device_id == 0x1916 && caps.pci_revision_id == 7 &&
-           caps.version_major == 1 && caps.version_minor == 6);
+    EXPECT(caps.context_type == MOST_KONTEKST_I915 && caps.u.intel.pci_device_id == 0x1916 &&
+           caps.u.intel.pci_revision_id == 7 && caps.version_major == 1 && caps.version_minor == 6);
     c.capset_id = 1; /* virgl: not offered */
     EXPECT(wykonaj(&c, sizeof c) == 0 && typ() == VIRTIO_GPU_RESP_ERR_INVALID_PARAMETER);
     c.capset_id = VIRTIO_GPU_CAPSET_DRM, c.capset_version = 1;
     EXPECT(wykonaj(&c, sizeof c) == 0 && typ() == VIRTIO_GPU_RESP_ERR_INVALID_PARAMETER);
     EXPECT(wykonaj(&c, sizeof c - 1) == -1 && powod != NULL); /* shorter than its structure: the machine ends */
+}
+
+/* 0.14.8 step 5: an amdgpu card — the same capset, its amdgpu part (as Mesa's amdgpu_virtio.c reads it). */
+static void t_capset_amd(void)
+{
+    struct virtio_gpu_get_capset c = { .hdr = { .type = VIRTIO_GPU_CMD_GET_CAPSET }, .capset_id = VIRTIO_GPU_CAPSET_DRM };
+    uint8_t surowe[592];
+    uint32_t v;
+    most_amd(&m, 0xffff8000u);
+    EXPECT(wykonaj(&c, sizeof c) == 0 && dl == 24 + 592 && typ() == VIRTIO_GPU_RESP_OK_CAPSET);
+    memcpy(surowe, odp + 24, sizeof surowe);
+    memcpy(&v, surowe + 16, 4);
+    EXPECT(v == MOST_KONTEKST_AMDGPU);
+    memcpy(&v, surowe + 24, 4);
+    EXPECT(v == 0xffff8000u);
+    memcpy(&v, surowe + 28, 4);
+    EXPECT(v == 0); /* has_vm_always_valid: no */
+    EXPECT(memcmp(surowe + 464, "AMD Radeon Graphics", 20) == 0 && surowe[591] == 0);
+    for (int i = 32; i < 464; i++)
+        EXPECT(surowe[i] == 0);
+    memcpy(&v, surowe + 4, 4);
+    EXPECT(v == 3); /* the driver's version stays (most_start): amdgpu 3.27 */
 }
 
 static void t_konteksty(void)
@@ -410,5 +432,8 @@ int main(void)
     t_obraz();
     t_submit();
     t_koniec();
+    memset(&f, 0, sizeof f);
+    most_start(&m, &f_lacze, 0x73bf, 0xc1, 0x031b00);
+    t_capset_amd();
     return K1_TEST_KONIEC("test_gpu_most");
 }

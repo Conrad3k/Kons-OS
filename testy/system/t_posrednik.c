@@ -277,7 +277,8 @@ void t_posrednik(void)
     r = zapytaj(k1_komunikat_nowy(K1_KOM_TEST_POSREDNIK, 0, K1_STREFA_PROBNA, 1, 0, 0, 0), &kanal, 10);
     memset(&w, 0, sizeof w);
     jest = r == 0 && kanal >= 0 && odbierz(&w, 10000);
-    check(jest && w.typ == K1_KOM_POSR_UMIE && w.a == K1_POSR_KARTA_UMIE && w.c == 0x1916,
+    check(jest && w.typ == K1_KOM_POSR_UMIE && w.a == K1_POSR_KARTA_UMIE && w.b == K1_POSR_RODZINA_I915 &&
+              w.c == 0x1916,
           "posrednik: silnik testowy strefy próbnej mówi, co umie karta (POSR_UMIE)", "wynik %d, typ %d, karta 0x%x", r,
           w.typ, (unsigned)w.c);
     if (kanal < 0)

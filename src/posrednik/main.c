@@ -7,9 +7,11 @@
  * Arguments: the zone (0: nadzorca's question), "t" / "s": the test engine (no card; test image only — for the test
  * program, or "s" for the test zone's VMM, 0.10.9 step 6), "k": the card (on request of the test
  * program). fd 3 = the channel to the client (its UID checked: the zone's VMM, or UID 0 for nadzorca and the test
- * program), fd 4 = the render node of the card (i915; nadzorca gives it only to the card's services) or /dev/null.
- * First message: POSR_UMIE — whether the card can keep the zones apart (full PPGTT, context isolation, pinned
- * addresses, out-fences); without it the broker ends (no fast graphics on that computer — X230). Then: the window
+ * program), fd 4 = the render node of the card (i915 or amdgpu; nadzorca gives it only to the card's services) or
+ * /dev/null; amdgpu (0.14.8 step 5, ADR 0079): fds 5..12 = the same render node once more for each guest context.
+ * First message: POSR_UMIE — whether the card can keep the zones apart (i915: full PPGTT, context isolation, pinned
+ * addresses, out-fences; amdgpu: every file its own address space — always), and its family (the requests' format:
+ * struct rodzina); without it the broker ends (no fast graphics on that computer — X230). Then: the window
  * (once), the shared memory of each guest context (step 6: one per process of the zone with the card open), streams of
  * requests, buffers given resource numbers, shared (dma-buf for the VMM),
  * released, fences waited for.
@@ -38,6 +40,7 @@
 #include "posrednik.h"
 
 const struct silnik *silnik;
+const struct rodzina *rodzina = &rodzina_i915;
 struct k1_posr_obiekty obiekty;
 volatile uint8_t *wspolna[K1_POSR_GOSCIE + 1];
 uint32_t wspolna_rozmiar[K1_POSR_GOSCIE + 1];
@@ -65,14 +68,15 @@ static volatile uint8_t *mapuj(int fd, uint32_t rozmiar)
     return m == MAP_FAILED ? NULL : m;
 }
 
+/* The family's header of the shared memory: zeros (the last request, the counters), then where the replies start. */
 static int przyjmij_wspolna(uint32_t g, int fd, uint32_t rozmiar)
 {
-    struct k1_posr_wspolna w = { 0, sizeof w, 0 };
     if (wspolna[g] != NULL || (wspolna[g] = mapuj(fd, rozmiar)) == NULL)
         return K1_POSR_BLAD_OKNO;
     wspolna_rozmiar[g] = rozmiar;
-    for (size_t i = 0; i < sizeof w; i++)
-        wspolna[g][i] = ((const uint8_t *)&w)[i];
+    for (uint32_t i = 0; i < rodzina->naglowek; i++)
+        wspolna[g][i] = 0;
+    posr_zapisz32(wspolna[g] + 4, rodzina->naglowek); /* rsp_mem_offset */
     return 0;
 }
 
@@ -107,9 +111,11 @@ static int bufor(uint32_t res)
 
 static int zwolnij(uint32_t res)
 {
-    struct drm_gem_close z = { .handle = k1_posr_ob_usun(&obiekty, res) };
-    if (z.handle == 0)
+    struct drm_gem_close z = { 0 };
+    if (k1_posr_ob(&obiekty, res) == NULL)
         return K1_POSR_BLAD_ZASOB;
+    rodzina->zwolnij(res);
+    z.handle = k1_posr_ob_usun(&obiekty, res);
     silnik->ioctl(DRM_IOCTL_GEM_CLOSE, &z);
     return 0;
 }
@@ -197,14 +203,22 @@ int main(int argc, char **argv)
     klient = strefa == 0 || (argc > 2 && strcmp(argv[2], "t") == 0) ? 0 : (uid_t)k1_strefa(strefa)->uid;
     silnik = test ? &silnik_testowy : &silnik_karty;
     stan = posr_karta(&powod, &pci, &rewizja, &wersja);
-    k1_log(TAG, "%s, strefa %d: %s (powód %d, karta 0x%04x rewizja %d, i915 %d.%d.%d)", silnik->nazwa, strefa,
+    if (stan == K1_POSR_KARTA_UMIE && strefa > 0 && rodzina == &rodzina_amd && !amd_pliki())
+        stan = K1_POSR_KARTA_NIE, powod = K1_POSR_NIE_PLIKI;
+    k1_log(TAG, "%s, strefa %d: %s (powód %d, karta 0x%04x rewizja %d, %s %d.%d.%d)", silnik->nazwa, strefa,
            stan == K1_POSR_KARTA_UMIE ? "szybka grafika możliwa" : stan == K1_POSR_KARTA_NIE ? "karta nie oddziela stref"
                                                                                              : "brak karty",
-           powod, (unsigned)pci, rewizja, wersja >> 16, wersja >> 8 & 0xff, wersja & 0xff);
-    wyslij(k1_komunikat_nowy(K1_KOM_POSR_UMIE, 0, stan, stan == K1_POSR_KARTA_NIE ? powod : 0,
+           powod, (unsigned)pci, rewizja, rodzina->nazwa, wersja >> 16, wersja >> 8 & 0xff, wersja & 0xff);
+    wyslij(k1_komunikat_nowy(K1_KOM_POSR_UMIE, 0, stan,
+                             stan == K1_POSR_KARTA_NIE    ? powod
+                             : stan == K1_POSR_KARTA_UMIE ? (rodzina == &rodzina_amd ? K1_POSR_RODZINA_AMDGPU
+                                                                                      : K1_POSR_RODZINA_I915)
+                                                          : 0,
                              stan == K1_POSR_KARTA_UMIE ? pci : 0, stan == K1_POSR_KARTA_UMIE ? rewizja : 0,
                              stan == K1_POSR_KARTA_UMIE ? wersja : 0),
            -1);
+    if (stan == K1_POSR_KARTA_UMIE && rodzina == &rodzina_amd) /* the capset's address32_hi (ADR 0079) */
+        wyslij(k1_komunikat_nowy(K1_KOM_POSR_AMD, 0, (int32_t)amd_adres32(), 0, 0, 0, 0), -1);
     if (strefa == 0 || stan != K1_POSR_KARTA_UMIE)
         return 0; /* nadzorca's question answered, or a card that cannot keep the zones apart */
     petla();

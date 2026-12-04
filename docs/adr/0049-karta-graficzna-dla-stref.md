@@ -3,7 +3,8 @@
 - Status: Przyjęty; wdrożony w 0.10.9 (kroki 2, 5, 6 planu `docs/archiwum/PLAN-0.10.9.txt`); filmy kartą po stronie
   strefy (pkt 4–6) — nie wdrożone: wypadły z wersji (decyzja właściciela 2026-11-20, „może” w `docs/DO_ZROBIENIA.txt`)
   — wracają w 0.13.2; pkt 4–6: **[korekta: ADR 0063]** (kontekst filmów zamiast wspólnego kontekstu DRM, klatka w
-  buforze karty strefy, dekoder strefy na prośbę, pomiar zamiast bramki zysku)
+  buforze karty strefy, dekoder strefy na prośbę, pomiar zamiast bramki zysku); pkt 7: **[korekta: ADR 0079]** (szybka
+  grafika także na kartach AMD — rodziny kart w pośredniku, native context amdgpu, radeonsi w strefie)
 - Data: 2026-11-19
 - Dotyczy: SPEC (grafika rozdzielona na procesy; niezmiennik „jeden właściciel zasobu” — skill kons-dev §4 p. 7),
   ADR 0020 p. 2 (strefy rysują procesorem), ADR 0042, ADR 0043 (Firefox w strefie, rysowanie procesorem); plan 0.10.9:
@@ -59,7 +60,10 @@ więc pomiary ze sprzętu przechodzą do kroków 2, 3 i 5 (niżej, „Sprawdzeni
    wszystkie konteksty w jednej przestrzeni adresów — więc **na X230 szybkiej grafiki nie ma** (T15, D8 A); Skylake
    (IdeaPad) ma pełne, 48 bitów. Zawieszenie karty: i915 resetuje sam silnik i oznacza winny kontekst, po kilku
    zawieszeniach blokuje go (`gt/intel_reset.c`); obrazu to nie dotyka. Minimum bezpieczeństwa w 0.10.9 i „opakowanie”
-   później — jak T15 planu (wpis w RYZYKA w kroku 5, termin najpóźniej 0.13).
+   później — jak T15 planu (wpis w RYZYKA w kroku 5, termin najpóźniej 0.13). **[korekta: ADR 0079 — od 0.14.8 także
+   karty AMD: tabela rodzin kart (i915, amdgpu), pośrednik amdgpu na wzór `virglrenderer/src/drm/amdgpu` z osobną
+   przestrzenią adresów karty dla każdego kontekstu gościa, Mesa strefy z radeonsi (`amdgpu-virtio`); strefa dostaje
+   kartę mocniejszą]**
 8. **FFmpeg w strefie (T5): B — własna budowa** tylko z potrzebnymi dekoderami (sprawdzone na musl w sondzie:
    `--enable-small`, H.264 + VA-API; w strefie pod glibc Debiana, krok 3) — pakiet Debiana ciągnie wiele bibliotek.
 

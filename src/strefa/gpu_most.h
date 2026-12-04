@@ -12,12 +12,14 @@
 #ifndef K1_STREFA_GPU_MOST_H
 #define K1_STREFA_GPU_MOST_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 #include <linux/virtio_gpu.h>
 
 #include "k1_filmy.h"     /* 0.13.2 step 3: the film context (K1_FILMY_CAPSET, k1_kf_*) */
 #include "k1_komunikat.h" /* K1_POW_MAKS_BOK, K1_STREFA_* (0.10.11 step 2) */
+#include "k1_posr_amd.h" /* 0.14.8 step 5: the capset of an amdgpu card */
 #include "k1_posrednik.h"
 
 #define MOST_OKNO_BAZA (32ull << 30) /* the host-visible region (virtio-gpu shm id 1) in guest addresses: here for a guest
@@ -26,20 +28,33 @@
 #define MOST_OKNO_DL (1ull << 30)    /* its length: K1_POSR_PAMIEC of buffers + the shared memories, with room */
 #define MOST_MAPY_MAKS 2048u         /* buffers mapped at once (each a memory slot of KVM) */
 #define MOST_SLOT_PIERWSZY 2u        /* KVM's slots 0, 1: the guest's memory (kvm.c) */
-#define MOST_ODP_MAKS 512u           /* the longest reply (the capset) */
+#define MOST_ODP_MAKS 640u           /* the longest reply (the capset: 24 + 592) */
 #define MOST_SUBMIT 32u              /* struct virtio_gpu_cmd_submit: the header and the stream's size */
 #define MOST_POLECENIE_MAKS (MOST_SUBMIT + K1_POSR_PROSBY_BAJTY) /* the longest command: SUBMIT_3D with its stream */
 
 /* The capset DRM (VIRTIO_GPU_CAPSET_DRM) — Mesa's struct virgl_renderer_capset_drm (src/virtio/virtio-gpu/drm_hw.h,
- * Mesa 26.2.6) as a driver built without amdgpu sees it: 24 bytes, then the union whose largest member (amdgpu's,
- * without its library) has 136 bytes; for i915 (context_type 3) only the PCI part means something. */
+ * Mesa 26.2.6) as our zone's Mesa sees it, built with amdgpu-virtio (0.14.8 step 5): 24 bytes, then the union whose
+ * largest member is amdgpu's (with libdrm_amdgpu's alignments and gpu_info, which the guest never reads — it asks
+ * the card itself). One size for both families; the context type says which part means something. */
 struct most_capset {
     uint32_t wire_format_version, version_major, version_minor, version_patchlevel, context_type, pad;
-    uint32_t pci_bus, pci_dev, pci_func, pci_revision_id, pci_domain, pci_device_id;
-    uint8_t reszta[112];
+    union {
+        struct {
+            uint32_t pci_bus, pci_dev, pci_func, pci_revision_id, pci_domain, pci_device_id;
+        } intel; /* context_type 3 */
+        struct {
+            uint32_t address32_hi, flagi; /* flagi bit 0: has_vm_always_valid — K1 says no (the broker refuses it) */
+            uint8_t zera[432];            /* struct amdgpu_buffer_size_alignments + struct amdgpu_gpu_info */
+            char marketing_name[128];
+        } amdgpu; /* context_type 2 */
+    } u;
 };
-_Static_assert(sizeof(struct most_capset) == 160, "most_capset: Mesa's virgl_renderer_capset_drm");
-#define MOST_KONTEKST_I915 3 /* VIRTGPU_DRM_CONTEXT_I915 */
+_Static_assert(sizeof(struct most_capset) == K1_POSR_AMD_CAPSET, "most_capset: Mesa's virgl_renderer_capset_drm");
+_Static_assert(offsetof(struct most_capset, u.amdgpu.address32_hi) == K1_POSR_AMD_CAPSET_ADRES32 &&
+                   offsetof(struct most_capset, u.amdgpu.marketing_name) == K1_POSR_AMD_CAPSET_NAZWA,
+               "most_capset: amdgpu's part");
+#define MOST_KONTEKST_AMDGPU 2 /* VIRTGPU_DRM_CONTEXT_AMDGPU */
+#define MOST_KONTEKST_I915 3   /* VIRTGPU_DRM_CONTEXT_I915 */
 #ifndef VIRTIO_GPU_CAPSET_DRM
 #define VIRTIO_GPU_CAPSET_DRM 6 /* linux/virtio_gpu.h since Linux 6.12; the host tests may build with older headers */
 #endif
@@ -111,6 +126,9 @@ struct most {
 
 /* The bridge with the card the broker described (POSR_UMIE: PCI id, revision, the driver's version). */
 void most_start(struct most *m, const struct most_lacze *l, uint32_t pci, uint32_t rewizja, uint32_t wersja);
+/* 0.14.8 step 5: the card is amdgpu (POSR_UMIE b) — the capset says so, with the upper bits of its 32-bit addresses
+ * (POSR_AMD a). */
+void most_amd(struct most *m, uint32_t adres32);
 
 /* One command of the control queue (the readable part of the chain: p, n bytes; its type is not 2D — gpu.c does those).
  * The reply (its header too; gpu.c copies the fence's fields) into odp, *odp_dl bytes. Returns 0: answer now; 1: answer

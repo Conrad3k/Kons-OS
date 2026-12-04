@@ -707,9 +707,10 @@ enum k1_komunikat_typ {
                                     * c=the guest context, d=e=0: answer POSR_PLOT_GOTOWY when the last batch of that
                                     * context's timeline is done */
     /* posrednik → its client (K1_KIER_OD_POSREDNIKA) */
-    K1_KOM_POSR_UMIE = 213,        /* first, once: obiekt=0, a=K1_POSR_KARTA_BRAK/NIE/UMIE, b=K1_POSR_NIE_* (NIE; else 0),
-                                    * c=the card's PCI id 1..0xffff, d=its revision 0..255, e=the driver's version
-                                    * major << 16 | minor << 8 | patch (c..e: UMIE only; else 0) */
+    K1_KOM_POSR_UMIE = 213,        /* first, once: obiekt=0, a=K1_POSR_KARTA_BRAK/NIE/UMIE, b=K1_POSR_NIE_* (NIE),
+                                    * K1_POSR_RODZINA_* (UMIE; 0.14.8 step 5), else 0, c=the card's PCI id 1..0xffff,
+                                    * d=its revision 0..255, e=the driver's version major << 16 | minor << 8 | patch
+                                    * (c..e: UMIE only; else 0). With K1_POSR_RODZINA_AMDGPU POSR_AMD follows at once. */
     K1_KOM_POSR_WYNIK = 214,       /* obiekt=as the request, a=the request's type (POSR_OKNO..POSR_ZWOLNIJ, GOSC_KONIEC), b=0
                                     * or K1_POSR_BLAD_*, c=PROSBY: the requests done 0..K1_POSR_PROSBY_BAJTY/16 (else 0),
                                     * d=e=0 */
@@ -754,8 +755,11 @@ enum k1_komunikat_typ {
     K1_KOM_TEST_OKNO = 261,        /* obiekt=0, all 0 → TEST_GNIAZDO + 1 fd: a write window over the NVMe disk of the
                                     * in-system test (serial "k1test"): LBA 1..2047 and 8192..12287 linear, the rest error
                                     * (nadzorca inst_okno.c; the device goes when the fd closes) */
+    /* 0.14.8 step 5 (ADR 0079): posrednik → its client, right after POSR_UMIE of an amdgpu card */
+    K1_KOM_POSR_AMD = 262,         /* obiekt=0, a=the upper 32 bits of the card's 32-bit addresses (libdrm address32_hi —
+                                    * the capset DRM of the zone's radeonsi; any value), b..e=0 */
 };
-#define K1_KOM_TYP_MAKS K1_KOM_TEST_OKNO /* the highest type in use (the checks: test_komunikat) */
+#define K1_KOM_TYP_MAKS K1_KOM_POSR_AMD /* the highest type in use (the checks: test_komunikat) */
 
 /* What happened to the connection (SIEC_WIFI_ZDARZENIE a). */
 enum k1_wifi_zdarzenie {

@@ -189,8 +189,9 @@ $(BIN)/filmy: $(FILMY) $(wildcard src/filmy/*.h) src/filmy/obce.txt $(VA)/gotowe
 # 0.10.9 step 5 (ADR 0049 pkt 7): the graphics broker — our code only (virglrenderer's i915 bridge is the pattern, not a
 # library); the kernel's i915 layouts from the UAPI headers (build/naglowki)
 POSREDNIK := $(sort $(wildcard src/posrednik/*.c))
-$(BIN)/posrednik: $(POSREDNIK) $(wildcard src/posrednik/*.h) $(WSPOLNE) $(USLUGI) $(NAGL) | $(BIN)
-	$(CC_K1) $(CFLAGS_K1) -o $@ $(POSREDNIK) $(WSPOLNE) $(USLUGI) $(LDFLAGS_K1)
+# 0.14.8 step 5 (ADR 0079): the family amdgpu — its requests' checks in src/wspolne/k1_posr_amd.c
+$(BIN)/posrednik: $(POSREDNIK) $(wildcard src/posrednik/*.h) src/wspolne/k1_posr_amd.c $(WSPOLNE) $(USLUGI) $(NAGL) | $(BIN)
+	$(CC_K1) $(CFLAGS_K1) -o $@ $(POSREDNIK) src/wspolne/k1_posr_amd.c $(WSPOLNE) $(USLUGI) $(LDFLAGS_K1)
 
 # 0.12.0 step 1 (ADR 0054): the sound service — ALSA without alsa-lib (sound/asound.h from build/naglowki); a client's ring
 # in src/wspolne/k1_dzwiek.c, the path (mixing, the volume, the limiter, the dither; 0.12.3, ADR 0055) in k1_dzw_tor.c
@@ -369,6 +370,9 @@ $(OBJ)/test_filmy: testy/host/test_filmy.c $(KOMUNIKAT) $(NAGL) testy/host/k1_te
 # 0.10.9 step 5: the graphics broker's requests, buffers and messages
 $(OBJ)/test_posrednik: testy/host/test_posrednik.c $(KOMUNIKAT) $(NAGL) testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -o $@ testy/host/test_posrednik.c $(KOMUNIKAT) $(DOK_C)
+# 0.14.8 step 5 (ADR 0079): the requests of the family amdgpu
+$(OBJ)/test_posrednik_amd: testy/host/test_posrednik_amd.c src/wspolne/k1_posr_amd.c $(NAGL) testy/host/k1_test_host.h | $(OBJ)
+	$(CC_HOST) $(CFLAGS_HOST) -o $@ testy/host/test_posrednik_amd.c src/wspolne/k1_posr_amd.c
 
 $(OBJ)/test_powod_strefy: testy/host/test_powod_strefy.c src/nadzorca/strefy_powod.c src/nadzorca/strefy_powod.h $(NAGL) testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/nadzorca -o $@ testy/host/test_powod_strefy.c src/nadzorca/strefy_powod.c
@@ -649,7 +653,7 @@ TESTY_HOST := test_udp_strefy test_pakiety test_rozpakuj test_przekaznik_http te
 	test_rozmieszczenie test_kalkulator test_podglad test_manifest test_efi test_sha256 test_bat_arch test_odbior \
 	test_uevent test_cmdline test_log test_bateria test_zdarzenie test_komunikat test_przybornik test_menu \
 	test_przeciaganie test_lacznik test_touchpad test_dysk_strefy test_sesje test_powod_strefy test_pamiec_stref test_inst_prawa test_balon test_tlo test_edid test_sygnal test_pliki_strefy test_schowek test_agent_foldery test_palce \
-	test_opis test_obraz_strefy test_filmy test_posrednik test_karta_pomiar test_pomiar test_dzwiek test_mikrofon test_virtio_dzwiek test_dzw_tor test_korektor test_przestrzen test_stopka test_tpm test_urz_wejscia test_karty
+	test_opis test_obraz_strefy test_filmy test_posrednik test_karta_pomiar test_pomiar test_dzwiek test_mikrofon test_virtio_dzwiek test_dzw_tor test_korektor test_przestrzen test_stopka test_tpm test_urz_wejscia test_karty test_posrednik_amd
 TESTY_HOST_PLIKI := test_gpt test_gpt_obok test_efi_wpis podglad_instalatora test_drzewo test_siec_instalatora test_dekoder test_fat test_raport test_start test_uklad test_instalator podglad_grafiki \
 	podglad_wylaczania
 
@@ -744,7 +748,7 @@ host-podglad_grafiki: $(OBJ)/podglad_grafiki
 # in FUZZ_ZR_<name>; its corpus in build/fuzz-korpus-<name> (plus testy/host/korpus-<name> when there is one),
 # inputs up to FUZZ_DL_<name> bytes. A new one: its .c file and these two lines.
 FUZZ := cmdline zdarzenie komunikat magazyn uevent bat_arch manifest uklad rozmieszczenie dokument fat pendrive dekoder fat32 dhcp sntp wifi eapol virtq \
-        lacznik balon opis ogloszenie paczka vsock filmy posrednik gpu_most pliki_strefy schowek dzwiek mikrofon virtio_dzwiek korektor przestrzen stopka tpm raport \
+        lacznik balon opis ogloszenie paczka vsock filmy posrednik posrednik_amd gpu_most pliki_strefy schowek dzwiek mikrofon virtio_dzwiek korektor przestrzen stopka tpm raport \
         va_strefy drzewo sklep rozpakuj przekaznik_http udp_strefy pakiety gpt efi_wpis
 FUZZ_ZR_cmdline   := src/wspolne/k1_cmdline.c
 FUZZ_DL_cmdline   := 8192
@@ -811,6 +815,8 @@ FUZZ_ZR_filmy     := src/wspolne/k1_filmy.c
 FUZZ_DL_filmy     := 4500
 FUZZ_ZR_posrednik := src/wspolne/k1_posrednik.c
 FUZZ_DL_posrednik := 4200
+FUZZ_ZR_posrednik_amd := src/wspolne/k1_posr_amd.c
+FUZZ_DL_posrednik_amd := 4200
 FUZZ_ZR_gpu_most  := src/strefa/gpu_most.c src/strefa/gpu_filmy.c src/wspolne/k1_filmy.c
 FUZZ_ZR_pliki_strefy := src/wspolne/k1_pliki_strefy.c src/wspolne/k1_schowek.c
 FUZZ_DL_pliki_strefy := 200000

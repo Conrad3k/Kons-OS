@@ -277,20 +277,28 @@ uint32_t k1_posr_ob_usun(struct k1_posr_obiekty *t, uint32_t res);
 /* --- What the card can do (the broker's first message, nadzorca's question at boot) ------------------------------- */
 enum k1_posr_karta {
     K1_POSR_KARTA_SPRAWDZA = 0, /* nadzorca → Ustawienia only: not known yet */
-    K1_POSR_KARTA_BRAK = 1,     /* no card of i915 (a virtual machine, another card) */
-    K1_POSR_KARTA_NIE = 2,      /* a card of i915 that cannot keep the zones apart (the reason: K1_POSR_NIE_*) */
+    K1_POSR_KARTA_BRAK = 1,     /* no card of i915 or amdgpu (a virtual machine, another card) */
+    K1_POSR_KARTA_NIE = 2,      /* a card that cannot keep the zones apart (the reason: K1_POSR_NIE_*) */
     K1_POSR_KARTA_UMIE = 3,     /* fast graphics possible */
     K1_POSR_KARTA_BLAD = 4,     /* nadzorca → Ustawienia only: the question ended without an answer (code) */
 };
 #define K1_POSR_KARTA_MAKS 4
 enum k1_posr_nie { /* why not (POSR_UMIE b with NIE) — one check each, in this order */
-    K1_POSR_NIE_WERSJA = 1,   /* DRM_IOCTL_VERSION failed or the driver is not i915 */
+    K1_POSR_NIE_WERSJA = 1,   /* DRM_IOCTL_VERSION failed, the driver is neither i915 nor amdgpu, or amdgpu older than
+                               * 3.40 / its card not working (0.14.8) */
     K1_POSR_NIE_PPGTT = 2,    /* I915_PARAM_HAS_ALIASING_PPGTT < 2: no address space per client (Ivy Bridge — X230) */
     K1_POSR_NIE_IZOLACJA = 3, /* I915_PARAM_HAS_CONTEXT_ISOLATION 0 */
     K1_POSR_NIE_SOFTPIN = 4,  /* I915_PARAM_HAS_EXEC_SOFTPIN 0 (iris needs pinned addresses) */
     K1_POSR_NIE_PLOTY = 5,    /* I915_PARAM_HAS_EXEC_FENCE 0 (no out-fence) */
+    K1_POSR_NIE_PLIKI = 6,    /* amdgpu (0.14.8): a zone's broker without a file of the card for every guest context */
 };
-#define K1_POSR_NIE_MAKS 5
+#define K1_POSR_NIE_MAKS 6
+/* The family of the card (POSR_UMIE b with UMIE; 0.14.8 step 5, ADR 0079): whose requests the bridge speaks. */
+enum k1_posr_rodzina {
+    K1_POSR_RODZINA_I915 = 1,   /* Intel: k1_posrednik.h, virglrenderer's i915 bridge, Mesa iris */
+    K1_POSR_RODZINA_AMDGPU = 2, /* AMD Radeon: k1_posr_amd.h, virglrenderer's amdgpu bridge, Mesa radeonsi */
+};
+#define K1_POSR_RODZINA_MAKS 2
 
 /* The test engine (src/posrednik/testowy.c — test image only): a batch of this length "hangs the card". */
 #define K1_POSR_TEST_ZAWIESZENIE 0x7fff0000u

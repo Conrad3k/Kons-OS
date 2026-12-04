@@ -3,7 +3,7 @@
 - Status: Przyjęty; wdrożony w 0.14.8 (krok 4 planu 0.14.8)
 - Data: 2026-12-04
 - Dotyczy: ADR 0006 i 0007 (wejscie, klatka), ADR 0060 (zgoda USB — gładzik I2C jest wbudowany), ADR 0041 (Wi-Fi, pliki od
-  producentów w jądrze), ADR 0077 (krok 3 — rozmiar jądra); plan `docs/PLAN-0.14.8.txt`, krok 4, luki L17–L19, decyzje
+  producentów w jądrze), ADR 0077 (krok 3 — rozmiar jądra); plan `docs/archiwum/PLAN-0.14.8.txt`, krok 4, luki L17–L19, decyzje
   D6, T10, T11
 
 ## Kontekst

@@ -4,22 +4,29 @@ K1 — PLAN I CO DO ZROBIENIA
 Jedno miejsce na plan (ADR 0035): tu jest mapa drogi, co teraz, co w kolejnych wersjach, Twoje otwarte decyzje,
 testy na laptopach, rozwiązania tymczasowe i otwarte decyzje techniczne. Kroki bieżącej wersji — w jej planie (punkt 1).
 Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamknięte plany — docs/archiwum/.
-Stan: 0.14.6 (aplikacje ze Sklepu bez czekania 20 minut, „Zainstaluj teraz” w Ustawieniach → Aktualizacje — ADR 0074);
-przed nią 0.14.5 (poprawka Discorda, część 1: logo, jedna ikona na pasku, raport mówi, który program w strefie padł; awaria
+Stan: 0.14.8 „Uniwersalizm” (instalacja obok Windowsa i na innych dyskach, mapa dysków w Instalatorze, wpis „Kons K1”
+w menu startowym komputera, procesory i karty AMD — też szybka grafika w przeglądarce na Radeonie, gładziki I2C, więcej kart
+Wi-Fi; ADR 0072, 0076–0079); przed nią 0.14.6 (aplikacje ze Sklepu bez czekania 20 minut, „Zainstaluj teraz” w Ustawieniach
+→ Aktualizacje — ADR 0074), 0.14.5 (poprawka Discorda, część 1: logo, jedna ikona na pasku, raport mówi, który program w strefie padł; awaria
 Discorda — w punkcie 4, „Najpierw — Discord i Sklep”), 0.14.4 (poprawka Sklepu: aplikacje niezależne od wydań
 K1 — ADR 0073, nowe okno Sklepu; z nią krok 1 planu 0.14.8), 0.14.3 (poprawka szybkiej grafiki) i 0.14.2 — temat „Aplikacje” (Sklep w K1, aplikacje ze Sklepu we własnych
 strefach z dostępem zapisanym w K1, aktualizacje aplikacji w tle; pierwsza aplikacja — Discord z rozmowami głosowymi)
 i porządki przed dużymi planami.
-Najpierw — awaria Discorda (punkt 4; poprawka bierze 0.14.7); potem plan 0.14.8 „Uniwersalizm” (docs/PLAN-0.14.8.txt,
-krok 2; do 2026-12-03 nazywał się planem 0.14.5 — przeniesiony na Twoją prośbę).
-Data: 2026-12-03.
+Najpierw — Twój test 0.14.8 na Zephyrusie (punkt 4, „Nowe w 0.14.8”) i awaria Discorda (punkt 4; poprawka — następna
+wersja PATCH); potem 0.15–0.19 (tematy ustalasz Ty).
+Data: 2026-12-04.
 
 Oznaczenia:  [!] Twoja decyzja albo działanie   [ ] do zrobienia   [~] częściowo   [x] zrobione
 Praca we dwóch (AGENTS.md): punkt, który ktoś zaczyna, dostaje „[w toku: Claude|Codex, gałąź …]”.
 
 
-1. TERAZ — po wydaniu 0.14.2: następna 0.14.8 „Uniwersalizm”
-------------------------------------------------------------
+1. TERAZ — po wydaniu 0.14.8 „Uniwersalizm”: następne 0.15–0.19
+---------------------------------------------------------------
+Plan 0.14.8 „Uniwersalizm” zamknięty (docs/archiwum/PLAN-0.14.8.txt; kroki 1–5: PR #292, #298, #299, #300 i krok 5 —
+ADR 0072, 0076, 0077, 0078, 0079; Twoje decyzje D1 „A”, D2 „B”, D3 „A”, D4 „A”, D5 „A”). Wydany przed Twoim testem na
+Zephyrusie — lista w punkcie 4, „Nowe w 0.14.8” (zanim zainstalujesz obok Windowsa: kopia ważnych plików i klucz
+BitLockera). Filmy kartą AMD — „Później” (na Radeonie film gra procesorem).
+
 Temat „Aplikacje” wyszedł w wydaniu 0.14.2 (2026-12-03) — razem z porządkami, o które prosiłeś przed dużymi planami
 (audyt długu technicznego; 0.14.0 nie miała osobnego wydania). Plan: docs/archiwum/PLAN-0.14.0.txt, ADR 0064, 0066, 0070,
 0071; Twoje decyzje D1: A, D2: B, D3: A, D4 — logo Discorda, pamięć na start 768 MiB, D5 — mikrofon Discorda włączony po
@@ -29,10 +36,6 @@ w punkcie 4, „Najpierw — Discord i Sklep”. Gdyby Discord coś psuł: Ustaw
 Rozmowy na stronach (Meet, Teams) jeszcze nie: UDP w Raptor Bridge ma tylko Discord (zgoda „rozmowy”, ADR 0071); UDP dla
 przeglądarki — „Później”, Twoja decyzja, gdy będzie potrzebne.
 
-Plan następnej: docs/PLAN-0.14.8.txt „Uniwersalizm” (plan z 2026-11-29: instalacja obok innego systemu i na innych dyskach,
-procesory i karty AMD, gładziki I2C, więcej kart Wi-Fi; nowy laptop testowy — ASUS ROG Zephyrus 14). Zaczyna się teraz.
-Co wpisać w nowym czacie:
-    „Korzystając ze skilla kons-dev, wykonaj Krok 2 z docs/PLAN-0.14.8.txt.”
 Dalej (ADR 0075, 2026-12-03): 0.15–0.19 — porządki i usprawnienia przed przeprowadzką (tematy i plany ustalasz Ty;
 dziś bez planów), potem docs/PLAN-0.20.0.txt „Nowe repozytorium” — na razie szkic celu, przed pracą do doprecyzowania
 i podziału na kroki. Dawne plany 0.16–0.18 (Audyt, Rozdzielczość, Muzyka i PDF) usunięte — są w historii git.
@@ -54,8 +57,8 @@ i podziału na kroki. Dawne plany 0.16–0.18 (Audyt, Rozdzielczość, Muzyka i 
              0.13.5 Mikrofon — gotowe (mikrofon w K1 i w przeglądarce, znak; gładziki MacBooków, ładowanie; ADR 0065)
     0.14     Aplikacje — gotowe: 0.14.2 (Sklep w K1, obraz bazowy, Discord z rozmowami głosowymi; ADR 0064, 0066, 0070,
              0071; porządki przed dużymi planami)
-             0.14.8 Uniwersalizm — NASTĘPNA (docs/PLAN-0.14.8.txt): Instalator obok innych systemów i na innych dyskach,
-             AMD (procesor, Radeon), gładziki I2C, karty Wi-Fi; laptop testowy ASUS ROG Zephyrus 14
+             0.14.8 Uniwersalizm — gotowe: Instalator obok innych systemów i na innych dyskach, AMD (procesor, Radeon,
+             szybka grafika), gładziki I2C, karty Wi-Fi; laptop testowy ASUS ROG Zephyrus G14 (ADR 0072, 0076–0079)
     0.15–0.19 Porządki i usprawnienia przed przeprowadzką — tematy i plany ustalasz Ty (ADR 0075)
     0.20     Nowe repozytorium — szkic: docs/PLAN-0.20.0.txt (do doprecyzowania i podziału na kroki; ADR 0075)
     potem    do ustalenia (audyty, rozdzielczość, muzyka i PDF — dawne plany 0.16–0.18 w historii git) → 1.0
@@ -67,9 +70,6 @@ PATCH z poprawionym jądrem i pakietami przeglądarki wydaje też robot (ADR 004
 
 3. NASTĘPNE WERSJE I PÓŹNIEJ (zakres wstępny — dokładny plan pisze pierwszy czat danej wersji: docs/PLAN-<wersja>.txt)
 -------------------------------------------------------------------------------------------------------------------
-0.14.8 Uniwersalizm — plan: docs/PLAN-0.14.8.txt (stąd wziął: I2C-HID z „Laptop”, karty AMD z „Później”; instalacja obok
-    innego systemu — korekta ADR 0018; Twoja prośba z 2026-11-29: „nauczymy K1 bycie dyskretnym”)
-
 0.15–0.19 Porządki i usprawnienia — bez planów (ADR 0075); tematy ustalasz Ty.
 0.20 Nowe repozytorium — szkic: docs/PLAN-0.20.0.txt (do doprecyzowania i podziału na kroki).
 
@@ -89,7 +89,7 @@ Audyty (termin do ustalenia, przed 1.0; ADR 0075) — sprawy czekające na przeg
 
 Laptop (PATCH w dowolnej wersji, po Twoich zgłoszeniach)
     [ ] jasność ekranu i klawisze Fn (sterownik i915 jest od 0.10.9); tablet USB w maszynie wirtualnej (pozycja
-        bezwzględna); I2C-HID (touchpady nowszych laptopów) — od 2026-11-29 w planie 0.14.8 (krok 4). Klawisze głośności — od 0.12.0; jeśli na laptopie nie działają,
+        bezwzględna); I2C-HID (gładziki nowszych laptopów) — od 0.14.8. Klawisze głośności — od 0.12.0; jeśli na laptopie nie działają,
         log wejścia powie, czy potrzeba sterownika platformy (thinkpad_acpi, ideapad-laptop).
     [ ] z planu 0.13.5: gładziki SPI nowszych MacBooków (applespi, od 2015/2016), Magic Trackpad przez Bluetooth, gesty
         trzema palcami; klawisz Fn i podświetlenie klawiatury MacBooka (hid-apple — gdy Twój test pokaże, że trzeba);
@@ -107,10 +107,11 @@ Później (bez wersji — wejdą do planu którejś wersji, gdy będą potrzebne
     [ ] z planu 0.13.2 (punkt 6 i ustalenia kroków): filmy bez kopii (karta rozpakowuje prosto do bufora strefy — bufor
         w kafelkach Y, L5); HEVC i VP8 kartą na IdeaPadzie; VP9 i AV1 kartą (nowsze karty, sterownik xe); robot dla FFmpeg
         strefy (RYZYKA R114); procesor dekodera filmów doliczony do sesji w Zasobach
+    [ ] filmy kartą AMD (plan 0.14.8, T13; ADR 0079 pkt 8): sterownik VA z Mesy (radeonsi) w dekoderze filmów — największa
+        obca biblioteka w świecie natywnym; do tego czasu film na Radeonie gra procesorem
     [ ] okno wyboru pliku K1 dla „Prześlij plik” na stronie (portal = D-Bus w strefie; ADR 0052 p. 14)
     [ ] obraz przeglądarki na ISO (ADR 0050): jądro K1 bez napędu CD, więc K1 z ISO nie ma przeglądarki
-    [ ] z planu 0.10.11: karty Intela ze sterownikiem xe (Lunar Lake i nowsze), Arc, NVIDIA (AMD — od 2026-11-29 w planie
-        0.14.8, kroki 3 i 5); ekran składający pulpit kartą; klatki na sekundę w Zasobach (docs/archiwum/PLAN-0.10.11.txt, punkt 6)
+    [ ] z planu 0.10.11: karty Intela ze sterownikiem xe (Lunar Lake i nowsze), Arc, NVIDIA (AMD — od 0.14.8); ekran składający pulpit kartą; klatki na sekundę w Zasobach (docs/archiwum/PLAN-0.10.11.txt, punkt 6)
   Pliki:
     [ ] Przeglądarka PDF K1 (był w planie 0.18.0 — usuniętym, ADR 0075); aplikacja Muzyka
     [ ] przeciąganie na okno aplikacji K1 (np. plik na Notatki); obrazy i pliki w schowku, historia schowka; kopiowanie
@@ -136,8 +137,17 @@ Później (bez wersji — wejdą do planu którejś wersji, gdy będą potrzebne
     pusty dysk jako miejsce na dane.
   Wi-Fi (z planu 0.9.1): sieci tylko WPA3 (SAE), firmowe i uczelniane z loginem (WPA2-Enterprise, eduroam), sieci ukryte;
     karty Wi-Fi na USB; losowy adres karty; logowanie na stronie w sieciach otwartych; Bluetooth; IPv6.
+  Sprzęt (z planu 0.14.8 — po raporcie z Zephyrusa): obie karty w Zasobach, pobór mocy karty AMD, dźwięk przez HDMI,
+    głośniki ze wzmacniaczami Cirrus (CS35L41, ASUS 2023+), mikrofon cyfrowy AMD (ACP), mikrokod Intela (z robotem),
+    usypianie kodeka analogowego, laptopy z ATPX (Radeon przed ok. 2019 nie zaśnie), karty AMD stacjonarne; Wi-Fi
+    Qualcomm ath11k / ath12k i Broadcom (brcmfmac), WPA3 (6 GHz); asus-nb-wmi (podświetlenie, wentylatory); gładziki na
+    LPSS starszych Inteli i Atomów, gładziki SPI.
   Jądro: ochrona jądra „piętro niżej” (mały hiperwizor pod jądrem, jak VBS/HVCI, pKVM; ADR 0062 pkt 3) — po 1.0 albo gdy
     do jądra wejdzie pKVM / ochrona przez hiperwizor dla x86; wymaga przebudowy stref (ADR 0042).
+    [ ] „W+X mappings: FAILED” na nowszych procesorach Intela z Enhanced IBRS (RYZYKA R126; plan 0.14.8, krok 3): łatka
+        ITS jądra zostawia strony z kodem zapisywalne, bo bez modułów `execmem_restore_rox` jest pusta — błąd Linuksa.
+        Twoja decyzja 2026-12-04: na razie bez łatki w jądrze. Przy każdej nowej wersji jądra (robot) sprawdzić, czy
+        Linux to naprawił; jeśli nie do 0.20 — własna mała łatka albo `mitigations` ITS inaczej (ADR).
 
 Zgłoszenia na GitHubie (Issues) — naprawiać w kroku, który dotyka tej części:
     [ ] #272 CI: niewyjaśnione błędy stref przy PR #271 („zła ramka” na porcie plików, gość z mikrofonem zrestartował się
@@ -146,9 +156,10 @@ Zgłoszenia na GitHubie (Issues) — naprawiać w kroku, który dotyka tej czę�
     [ ] #99 pomysł po 1.0: boczna wersja K1 na stare laptopy 32-bit / BIOS
 
 
-4. TESTY NA PRAWDZIWYM SPRZĘCIE (ThinkPad X230, Lenovo IdeaPad 110-15ISK; od 0.13.5 też Lenovo Y700 i MacBook)
+4. TESTY NA PRAWDZIWYM SPRZĘCIE (ThinkPad X230, Lenovo IdeaPad 110-15ISK; od 0.13.5 też Lenovo Y700 i MacBook; od 0.14.8
+   ASUS ROG Zephyrus G14 2022)
 -----------------------------------------------------------------------------------------------------------
-Jedna lista, ułożona tematami; w nawiasie wersja, która to wprowadziła. Sprawdzasz na najnowszym wydaniu (dziś 0.14.3;
+Jedna lista, ułożona tematami; w nawiasie wersja, która to wprowadziła. Sprawdzasz na najnowszym wydaniu (dziś 0.14.8;
 aktualizacja: Ustawienia → Aktualizacje → „Sprawdź teraz”). Potwierdzone przez Ciebie: Wi-Fi (2026-11-14), pulpit z i915 na obu laptopach (2026-11-20), instalacja
 0.10.9 od nowa (2026-11-20), przeglądarka i szybka grafika na IdeaPadzie (Speedometer, 2026-11-22), filmy kartą na
 IdeaPadzie (0.13.2: YouTube 1080p płynnie, laptop bierze 12,7 W — 2026-11-28).
@@ -176,6 +187,29 @@ Najpierw — Discord i Sklep (0.14.2; X230 i IdeaPad):
         Cię nie słyszy); „Mikrofon” wyłączony w Ustawieniach i Discord otwarty od nowa — Discord nie widzi mikrofonu
     [ ] rozmowa kilka minut: dźwięk bez przerw; Zasoby — pamięć strefy Discorda w rozmowie (podaj liczbę); jeśli rozmowa
         się nie łączy — raport (Ustawienia → Informacje → „Zapisz raport na pendrive”: liczniki „rozmowy” VMM-a)
+Nowe w 0.14.8 (Zephyrus G14; X230 i IdeaPad — ostatnie punkty):
+    [!] ZANIM zainstalujesz K1 obok Windowsa: kopia ważnych plików na zewnętrzny dysk albo w chmurę i **klucz odzyskiwania
+        BitLockera** zapisany poza laptopem (konto Microsoft → Urządzenia → klucze odzyskiwania BitLockera) — zmiana
+        Secure Boot albo menu startowego może sprawić, że Windows o niego zapyta
+    [!] w BIOS-ie Zephyrusa: F2, tryb zaawansowany (F7) → Advanced → „SVM Mode” → Enabled (bez tego przeglądarka nie
+        ruszy); Secure Boot wyłączony (README, punkt 2)
+    [ ] z pendrive'a: pulpit przez kartę AMD; Ustawienia → Informacje → „Zapisz raport na pendrive” — w raporcie „karta
+        ekranu: card… (amdgpu), z ekranem laptopa” i dział „Sprzęt” (wyślij mi raport — z niego „Później” dla Zephyrusa)
+    [ ] w Windowsie: Zarządzanie dyskami → „Zmniejsz wolumin” (najmniej 16 GB wolnego); Instalator K1: mapa dysku z
+        Windowsem i wolnym miejscem, instalacja obok (nie „Usuń wszystko i zainstaluj”); przełącznik „Uruchamiaj K1
+        domyślnie” zostaw wyłączony — komputer startuje Windowsa jak dotąd (pliki, BitLocker bez pytania o klucz), a K1
+        z menu startowego komputera (Esc albo F8 przy logo ASUS-a) → „Kons K1”; potem spróbuj z przełącznikiem włączonym
+    [ ] gładzik: ruch, dwa palce przewijają, stuknięcie 1 i 2 palcami, wciśnięcie w prawym dolnym rogu = prawy przycisk,
+        dłoń na płycie przy ruchu drugim palcem nie przeszkadza; klawisze głośności i wyciszenia mikrofonu (Fn)
+    [ ] Wi-Fi MediaTek MT7922: lista sieci, hasło, po restarcie łączy się samo
+    [ ] dźwięk z głośników i ze słuchawek (próba w okienku „Dźwięk”), mikrofon („Powiedz coś”)
+    [ ] bateria na górnym pasku; w spoczynku (pulpit, nic nie gra) pobór w okienku baterii — Radeon RX 6700S śpi (podaj W)
+    [ ] Zasoby → „Karta graficzna” (zajętość i takt karty z ekranem)
+    [ ] przeglądarka z kartą: Ustawienia → Przeglądarka — „Szybka grafika” dostępna, przy Ogólnej włączona; Speedometer
+        w Ogólnej z przełącznikiem i bez (podaj oba wyniki); YouTube 1080p (gra procesorem); Zasoby w czasie filmu;
+        w raporcie po teście „pośrednik grafiki: … amdgpu” i karta, którą dostała strefa (RX 6700S — mocniejsza)
+    [ ] X230 i IdeaPad po aktualizacji do 0.14.8: pulpit, dźwięk, USB, Wi-Fi, touchpad, bateria (pobór taki jak przed —
+        od 0.14.8 jądro usypia nieużywane urządzenia); IdeaPad — przeglądarka z szybką grafiką jak dotąd (Speedometer)
 Potem — nowe w 0.13.5 (mikrofon — X230 i IdeaPad; gładzik — MacBook; ładowanie — Y700):
     [ ] Ustawienia → Dźwięk → „Powiedz coś”: mówisz — pasek się rusza; źródło „Wbudowany”; włóż słuchawki z mikrofonem —
         „W słuchawkach” samo; na górnym pasku terakotowa pigułka z mikrofonem, póki próba trwa; „Zatrzymaj” — znika
@@ -366,8 +400,8 @@ Twoje ustalenia, które obowiązują (szczegóły w ADR-ach i docs/WYGLAD.md):
   - jedno konto na komputer; hasło opcjonalne (zapomniane = nowe konto, dane przepadają); bez hasła dane zaszyfrowane,
     ale bez ochrony przed kradzieżą nośnika;
   - X230 (8 GB) to maszyna testowa — szybka grafika i gry celują w nowszy sprzęt; dane na pendrivie albo, po
-    instalacji, na całym dysku (instalator może usuwać inne dane, ADR 0018; od 0.14.8 także obok innego systemu — plan
-    0.14.8, kroki 1–2);
+    instalacji, na całym dysku (instalator może usuwać inne dane, ADR 0018) albo obok innego systemu w wolnym miejscu
+    (od 0.14.8; K1 nigdy nie zmienia cudzych partycji, Windows startuje domyślnie — ADR 0072, 0076);
   - foldery jak w Windows (Pulpit, Dokumenty, Obrazy, Muzyka, Wideo, Pobrane); Kosz: 30 dni albo ręcznie;
   - najpierw pliki i izolacja, potem internet (ADR 0026); strefy: każda obca aplikacja w swojej mikro-maszynie,
     stała/jednorazowa, pełna izolacja/szybka grafika (ADR 0020); wspólna strefa na drobne aplikacje (ADR 0024);
@@ -394,10 +428,13 @@ Twoje ustalenia, które obowiązują (szczegóły w ADR-ach i docs/WYGLAD.md):
     scripts/sprawdz-czytelnosc.py (testy) pilnuje, żeby żadne nie zostało bez wpisu.
     [x] przegląd przy porządkach 0.14.0 (2026-12-02): oba wpisy tej wersji usunięte w jej krokach; w kodzie nic.
     [x] przegląd przy porządkach 0.14.2 (2026-12-03): w kodzie nie ma żadnego rozwiązania tymczasowego.
+    [x] przegląd przy porządkach 0.14.8 (2026-12-04): w kodzie nadal żadnego rozwiązania tymczasowego; plan 0.14.8 nie
+        dodał żadnego.
     Wcześniejsze przeglądy i usunięte rozwiązania — CHANGELOG, „Porządki”.
 
 
 7. OTWARTE DECYZJE TECHNICZNE (ADR — decyduje Claude, Ty dostajesz krótkie wyjaśnienie)
 ---------------------------------------------------------------------------------------
-    0.14.8 (docs/PLAN-0.14.8.txt): decyzje T w punkcie 4 planu; 0.20 — przy doprecyzowaniu docs/PLAN-0.20.0.txt
+    0.20 — przy doprecyzowaniu docs/PLAN-0.20.0.txt (0.14.8: decyzje T podjęte — docs/archiwum/PLAN-0.14.8.txt,
+    ADR 0072, 0076–0079)
     Podjęte wcześniej: docs/adr/README.md (spis wszystkich decyzji).

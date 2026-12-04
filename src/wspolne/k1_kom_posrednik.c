@@ -47,12 +47,14 @@ static int do_posrednika(const struct k1_komunikat *k)
     }
 }
 
-/* POSR_UMIE: the card's numbers only with UMIE, the reason only with NIE. */
+/* POSR_UMIE: the card's numbers and family only with UMIE, the reason only with NIE. */
 static int umie(const struct k1_komunikat *k)
 {
     if (k->obiekt != 0 || !w(k->a, K1_POSR_KARTA_BRAK, K1_POSR_KARTA_UMIE))
         return 0;
-    if (k->a == K1_POSR_KARTA_NIE ? !w(k->b, 1, K1_POSR_NIE_MAKS) : k->b != 0)
+    if (k->a == K1_POSR_KARTA_NIE   ? !w(k->b, 1, K1_POSR_NIE_MAKS)
+        : k->a == K1_POSR_KARTA_UMIE ? !w(k->b, K1_POSR_RODZINA_I915, K1_POSR_RODZINA_MAKS)
+                                     : k->b != 0)
         return 0;
     if (k->a != K1_POSR_KARTA_UMIE)
         return zera(k, 2);
@@ -64,6 +66,8 @@ static int od_posrednika(const struct k1_komunikat *k)
     switch (k->typ) {
     case K1_KOM_POSR_UMIE:
         return umie(k);
+    case K1_KOM_POSR_AMD: /* a: the upper 32 bits of the card's 32-bit addresses — any */
+        return k->obiekt == 0 && zera(k, 1);
     case K1_KOM_POSR_WYNIK:
         return (k->obiekt == 0 || zasob(k->obiekt)) &&
                (w(k->a, K1_KOM_POSR_OKNO, K1_KOM_POSR_ZWOLNIJ) || k->a == K1_KOM_POSR_GOSC_KONIEC) &&
@@ -101,6 +105,7 @@ int k1_kom_sprawdz_posrednik(const struct k1_komunikat *k, enum k1_kanal_kierune
     case K1_KOM_POSR_GOSC_KONIEC:
         return kier == K1_KIER_DO_POSREDNIKA && do_posrednika(k);
     case K1_KOM_POSR_UMIE:
+    case K1_KOM_POSR_AMD:
     case K1_KOM_POSR_WYNIK:
     case K1_KOM_POSR_DMABUF:
     case K1_KOM_POSR_PLOT_GOTOWY:
