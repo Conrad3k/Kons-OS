@@ -66,9 +66,11 @@ repo, out, limit, cmdline, znak, emulacja = sys.argv[1], sys.argv[2], float(sys.
 ZNAK = (f"-drive if=none,id=znak,file={znak},format=raw,readonly=on -device virtio-blk-pci,drive=znak,serial=k1-test-strefy,"
         f"addr=0x1e -drive if=none,id=dane,file={znak.replace('-znak', '-dane')},format=raw -device ide-hd,drive=dane,bus=ide.0")
 log, mon = f"{out}/strefa.log", f"{out}/strefa.sock"
+# 1 GiB as K1 saw it before 0.14.8 step 3: the AMD card files (ADR 0077) take ~70 MiB of the kernel's memory, so +64 MiB keeps
+# the balloon's limit above its start (BALON) and K1 below its reserve (ROZDZIELACZ)
 qemu = subprocess.Popen([f"{repo}/scripts/uruchom-qemu.sh", "--obraz", f"{repo}/build/wynik/rdzen-test.squashfs",
                          "--cmdline", cmdline, "--log", log, "--monitor", mon, "--czas", str(int(limit)),
-                         "--pamiec", "1024", "--qemu", ZNAK] + emulacja)
+                         "--pamiec", "1088", "--qemu", ZNAK] + emulacja)
 q = Maszyna(log, mon, out, limit, "strefa")
 czekaj, sprawdz = q.czekaj, q.sprawdz
 PIASEK = (0xA8, 0x83, 0x4A)   # K1_STREFY: the test zone's colour (0.10.7 step 4: the dot and the line under the bar)
@@ -630,7 +632,7 @@ sprawdz("NEGATYWNY: złośliwy gość kontekstu filmów — krótkie i nieznane 
         czekaj(r"K1-GOSC: filmy \(złe\): zalew 300 poleceniami — odpowiedzi 300, potem otwarcie 0", czas=600) and
         czekaj(r"K1-TEST: strefy: strefa skończyła się \(tryb 24\)", czas=300),
         "; ".join(re.findall(r"K1-GOSC: filmy \(złe\)[^\n]*", q.tekst())))
-# 0.10.1 step 3 (T6, D3): the rozdzielacz — K1 here has 1 GiB, below its reserve (768 MiB): nadzorca takes the guest's
+# 0.10.1 step 3 (T6, D3): the rozdzielacz — K1 here has ~1 GiB, below its reserve (768 MiB): nadzorca takes the guest's
 # free memory by its balloon itself; when no more can be taken, gui shows "Mało pamięci" with the zone and "Zamknij"
 sprawdz("ROZDZIELACZ (0.10.1 krok 3): K1 poniżej rezerwy — nadzorca sam bierze balonem wolną pamięć strefy (cel od "
         "rozdzielacza, gość oddaje strony)",
