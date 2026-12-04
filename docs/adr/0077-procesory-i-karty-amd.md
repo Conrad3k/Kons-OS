@@ -32,7 +32,8 @@ numerem); Zasoby → „Karta graficzna” znały tylko i915.
    - **Bez plików (obraz z firmware):** karty tylko do komputerów stacjonarnych (Navi 21, 31, 32, Vega 10/12/20, RX 9000)
      i Van Gogh (Steam Deck). Razem 361 plików, 57,3 MiB.
    - **Rozmiar:** bzImage 15,5 → 23,9 MB, `k1.efi` 23,2 → 32,2 MB (miejsce A/B 768 MiB — zapas duży), ISO 32 → 41 MB.
-     Pliki AMD leżą w pamięci jądra przez cały czas pracy (`.rodata`, także na X230 i IdeaPadzie): ok. 57 MiB z 8 GB.
+     Pliki AMD leżą w pamięci jądra przez cały czas pracy (`.rodata`, także na X230 i IdeaPadzie). Zmierzone w CI (QEMU,
+     1 GiB): jądro zajmuje o ok. 70 MiB więcej (kod +8 MiB, `.rodata` +62 MiB) — tyle mniej dostają K1 i strefy.
    Węzeł `card` karty AMD dostaje tylko ekran; węzła render nie dostaje nikt (szybka grafika i filmy na Radeonie — krok 5).
 2. **Karta ekranu (T7).** Nadzorca zbiera karty z sysfs (`class/drm/cardN` i ich złącza `cardN-<typ>-<i>/status`) i daje
    ekranowi **kartę ekranu**: tę, do której podłączony jest ekran wbudowany laptopa (złącze eDP, LVDS albo DSI w stanie
@@ -94,7 +95,9 @@ numerem); Zasoby → „Karta graficzna” znały tylko i915.
 ## Konsekwencje
 - Laptopy z kartami AMD (zintegrowanymi od 2015 i osobnymi Radeonami laptopów do RDNA 3) mają pulpit przez sterownik karty
   (zmiana trybu, page flip), nieużywany Radeon zasypia, częstotliwość Ryzena zmienia się.
-- Każdy laptop nosi ok. 57 MiB plików AMD w pamięci jądra (R125).
+- Każdy laptop ma ok. 70 MiB mniej pamięci dla K1 i stref (pliki AMD i kod amdgpu w jądrze, R125). Testy QEMU: ekran
+  awarii przez UEFI dostaje 512 MiB (w 256 MiB OVMF nie mieści już jądra), test stref 1088 MiB zamiast 1 GiB (granica
+  balonu powyżej startu, jak przedtem).
 - **Niesprawdzone na sprzęcie AMD** — QEMU nie udaje kart AMD. CI pilnuje, że reszta działa jak przedtem (X230, IdeaPad,
   QEMU — także z `CONFIG_PM`); sprawdza właściciel na Zephyrusie (DO_ZROBIENIA: pulpit kartą AMD, Zasoby, bateria
   w spoczynku, głośniki i słuchawki, przeglądarka z „SVM Mode”).

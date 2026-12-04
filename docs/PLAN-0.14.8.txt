@@ -489,7 +489,9 @@ usypianie urządzeń; D6 — Zephyrus G14 2022: Ryzen 7 6800HS (Rembrandt, `yell
     linux-firmware 20261019 — 361 plików, 57,3 MiB (+ mikrokod AMD 0,3 MiB). Reguła z kodu: od gfx9 brak pliku = amdgpu
     odpuszcza przed przejęciem obrazu (obraz z firmware zostaje), GCN 3–4 (VI) — po przejęciu (czarny ekran) → dla VI
     wszystkie pliki z odmianami. Bez kart stacjonarnych (Navi 21/31/32, Vega 10/12/20, RX 9000) i Van Gogh. bzImage 15,5 →
-    23,9 MB, `k1.efi` 23,2 → 32,2 MB (miejsce A/B 768 MiB — zapas duży), ISO 32 → 41,2 MB; `.rodata` jądra ok. 98 MB.
+    23,9 MB, `k1.efi` 23,2 → 32,2 MB (miejsce A/B 768 MiB — zapas duży), ISO 32 → 41,2 MB; pamięć: jądro o ok. 70 MiB
+    więcej (CI: kod 17 → 25 MiB, `.rodata` 34 → 96 MiB) — CI pokazało to dwoma testami: ekran awarii przez UEFI w 256 MiB
+    (OVMF nie mieści jądra — test dostaje 512 MiB) i granica balonu strefy w 1 GiB (test stref: 1088 MiB).
     `scripts/porownaj-jadro.sh` — „nic do rozstrzygnięcia”; `sprawdz-kspp.sh` — bez nowych braków (poprawki Zen były).
   - T7: karta ekranu — ta z podłączonym ekranem wbudowanym (eDP / LVDS / DSI), potem z jakimkolwiek ekranem, potem ze
     złączem (`k1_karta_ekranu`, `src/wspolne/k1_karty.c`, test `test_karty` — plan mówił `test_karta_ekranu`; jeden test
@@ -509,7 +511,10 @@ usypianie urządzeń; D6 — Zephyrus G14 2022: Ryzen 7 6800HS (Rembrandt, `yell
   - L15: strefy na AMD-V — bez zmian w kodzie; README: „SVM Mode” (ASUS). Temperatura (`SENSORS_K10TEMP`) — nie
     (Zasoby jej nie pokazują).
   - Testy: na hoście `test_karty` (nowy), `test_karta_pomiar` (takt AMD); lokalnie test-m1, test-dzwiek, test-m4 (tekst
-    logu Zasobów bez karty: „brak karty i915 ani amdgpu”); CI na PR-ze — komplet.
+    logu Zasobów bez karty: „brak karty i915 ani amdgpu”), test-wydanie; CI na PR-ze — komplet. Runner CI: Intel (Xeon
+    6975P) — strefy na AMD-V w CI nie biegły. Na tym runnerze jądro zgłasza „W+X mappings: FAILED” (37 stron w obszarze
+    execmem) — także na PR-ach przed tym krokiem (Intel 6975P, nie na Xeonie 8370C i AMD EPYC): nie z tego kroku, do
+    zbadania osobno (DO_ZROBIENIA — krok 5).
   - Do sprawdzenia przez właściciela (krok 5 przenosi do DO_ZROBIENIA, punkt 4): Zephyrus — pulpit przez kartę AMD (log
     „karta ekranu: card… (amdgpu), z ekranem laptopa”), Zasoby → „Karta graficzna”, bateria w spoczynku (Radeon śpi),
     głośniki i słuchawki, przeglądarka z „SVM Mode”, raport z laptopa; X230 i IdeaPad — nic się nie zepsuło (pulpit,
