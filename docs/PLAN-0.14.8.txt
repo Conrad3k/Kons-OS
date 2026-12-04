@@ -513,8 +513,11 @@ usypianie urządzeń; D6 — Zephyrus G14 2022: Ryzen 7 6800HS (Rembrandt, `yell
   - Testy: na hoście `test_karty` (nowy), `test_karta_pomiar` (takt AMD); lokalnie test-m1, test-dzwiek, test-m4 (tekst
     logu Zasobów bez karty: „brak karty i915 ani amdgpu”), test-wydanie; CI na PR-ze — komplet. Runner CI: Intel (Xeon
     6975P) — strefy na AMD-V w CI nie biegły. Na tym runnerze jądro zgłasza „W+X mappings: FAILED” (37 stron w obszarze
-    execmem) — także na PR-ach przed tym krokiem (Intel 6975P, nie na Xeonie 8370C i AMD EPYC): nie z tego kroku, do
-    zbadania osobno (DO_ZROBIENIA — krok 5).
+    execmem) — także na PR-ach przed tym krokiem (Intel 6975P, nie na Xeonie 8370C i AMD EPYC): nie z tego kroku.
+    Przyczyna (źródła jądra 7.3.7 i najnowszego): łatka ITS przy „Enhanced IBRS” tworzy strony z kodem i blokuje je
+    `execmem_restore_rox`, a ta bez modułów jądra (`STRICT_MODULE_RWX` → `ARCH_HAS_EXECMEM_ROX`) jest pusta — błąd Linuksa,
+    nie naprawiony. Decyzja właściciela 2026-12-04: na razie zostawić (bez łatki w jądrze) — RYZYKA R126; krok 5 dopisuje
+    punkt do DO_ZROBIENIA.
   - Do sprawdzenia przez właściciela (krok 5 przenosi do DO_ZROBIENIA, punkt 4): Zephyrus — pulpit przez kartę AMD (log
     „karta ekranu: card… (amdgpu), z ekranem laptopa”), Zasoby → „Karta graficzna”, bateria w spoczynku (Radeon śpi),
     głośniki i słuchawki, przeglądarka z „SVM Mode”, raport z laptopa; X230 i IdeaPad — nic się nie zepsuło (pulpit,
