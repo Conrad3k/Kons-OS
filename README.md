@@ -127,12 +127,28 @@ zapisuje na dysku laptopa** — zmienia go tylko Instalator (punkt 7). Pendrive 
    **Gdy K1 nie wstaje**: przy starcie wciśnij **Esc** w pierwszej sekundzie (albo K1 sam pokaże menu po
    dwóch nieudanych startach) → *Tryb ratunkowy*: *Uruchom poprzednią wersję* albo *Zapisz raport na pendrive* (pendrive
    z FAT32 — raport dołącz do zgłoszenia na GitHubie).
-7. **Instalacja na dysk laptopa**: znak K1 → **Instalator** → wybierz dysk → *Zainstaluj* →
-   wpisz **USUŃ** → *Usuń wszystko i zainstaluj*. **Wszystko na tym dysku zostanie usunięte** (Windows,
+7. **Instalacja na dysk laptopa** (cały dysk): znak K1 → **Instalator** → wybierz dysk → *Zainstaluj* (na dysku
+   z Windowsem: *Cały dysk* → *Dalej*) → wpisz **USUŃ** → *Usuń wszystko i zainstaluj*. **Wszystko na tym dysku zostanie usunięte** (Windows,
    pliki). Po „Gotowe”: *Wyłącz komputer*, wyjmij pendrive, włącz laptop — K1 startuje z dysku (jeśli nie:
    F12 → dysk), a Twoje zaszyfrowane dane mają cały dysk. Dane z pendrive'a nie są przenoszone (nowe
    konto). **Ustaw hasło** (punkt 6) — bez niego złodziej laptopa może odczytać dane. Dysk: co najmniej 4 GB (K1 zajmuje
    3 GB na system i jego aktualizacje, reszta to dane).
+   **Instalacja obok Windowsa** (Windows zostaje; K1 bierze tylko wolne miejsce, najmniej 16 GB):
+   1. W Windowsie **zapisz klucz odzyskiwania BitLockera**, jeśli dysk jest zaszyfrowany: wyszukaj „Zarządzaj funkcją
+      BitLocker” → „Utwórz kopię zapasową klucza odzyskiwania” (albo konto Microsoft → urządzenia). Windows może raz o niego
+      poprosić po zmianach w ustawieniach komputera.
+   2. **Zrób miejsce:** prawy przycisk na Start → *Zarządzanie dyskami* → prawy przycisk na dysku C: → *Zmniejsz wolumin*
+      → wpisz, ile MB oddać (np. 40000 to ok. 40 GB) → *Zmniejsz*. Powstanie „Nieprzydzielone” miejsce — tego nie formatuj.
+      K1 nigdy sam nie zmniejsza Windowsa.
+   3. *Szybkie uruchamianie* Windowsa K1 nie przeszkadza (K1 nie czyta dysku Windowsa) — nie trzeba go wyłączać.
+   4. Uruchom K1 z pendrive'a → **Instalator** → wybierz dysk → *Zainstaluj* → **„Obok innych systemów”** → *Dalej* →
+      ustaw przełącznik **„Uruchamiaj K1 domyślnie”** (wyłączony: komputer startuje Windows jak dotąd, K1 wybierasz z menu
+      startowego) → *Zainstaluj*.
+   5. **Menu startowe:** przy włączaniu wciskaj **F12** (ThinkPad; inne: Esc, F8, F9 albo F11) → *Kons K1* albo *Windows
+      Boot Manager*.
+   Na dysku z K1 obok Windowsa Instalator proponuje też **„Od nowa w miejscu K1”** (Windows zostaje, dane K1 znikają) i
+   **„Usuń K1 z tego dysku”** (po wpisaniu USUŃ; miejsce wraca jako „Nieprzydzielone” — w Windowsie *Rozszerz wolumin*
+   je odzyska, a „Kons K1” znika z menu startowego). Jeden K1 na dysk.
    **Aktualizacja przez sieć:** K1 na dysku sam sprawdza (po połączeniu z internetem i co 6 godzin), pobiera
    nową wersję i pyta okienkiem „Jest nowa wersja K1” — instaluje dopiero po *Zainstaluj*; pobrana wersja
    czeka 20 minut, zanim K1 ją zaproponuje (gdyby ktoś przejął konto K1 na GitHubie, jest czas, żeby ją zatrzymać).

@@ -131,7 +131,8 @@ enum k1_komunikat_typ {
     /* Instalator application → nadzorca (ADR 0018) */
     K1_KOM_INST_DYSKI = 54,   /* obiekt=0: list the disks (reply: INST_DYSK…, INST_LISTA) */
     K1_KOM_INST_START = 55,   /* obiekt=disk 1..K1_INST_DYSKI_MAKS from the last list, a=K1_INST_* mode; 0.13.0 step 4:
-                               * obiekt=0, a=K1_INST_RAPORT — the report onto a USB stick (Ustawienia → Informacje) */
+                               * obiekt=0, a=K1_INST_RAPORT — the report onto a USB stick (Ustawienia → Informacje);
+                               * 0.14.8 step 2: a=K1_INST_OBOK b=MiB c=0/1, a=K1_INST_USUN (see K1_INST_OBOK) */
     /* instalator (the writing program) → nadzorca */
     K1_KOM_INST_ETAP = 56,    /* obiekt=0, a=percent 0..100, b=K1_INST_ETAP_* */
     K1_KOM_INST_GOTOWE = 57,  /* obiekt=0, a=result (0 or K1_INST_BLAD_* < 0), b=1 a new slot to try (A/B, 0.7.0) */
@@ -355,7 +356,8 @@ enum k1_komunikat_typ {
     K1_KOM_INST_POSTEP = 68,  /* obiekt=0, a=percent 0..100, b=K1_INST_ETAP_* */
     K1_KOM_INST_WYNIK = 69,   /* obiekt=0, a=result (0 or K1_INST_BLAD_* < 0), b=K1_INST_* mode, c=1 new slot (A/B);
                                * b=K1_INST_RAPORT (0.13.0 step 4): c=the report's file 0..9 (as INST_GOTOWE b);
-                               * d (0.14.8 step 1): after a finished install K1_WPIS_* the boot entry, else 0 */
+                               * d (0.14.8 step 1): after a finished install (INSTALUJ, OBOK) K1_WPIS_* the boot entry,
+                               * else 0 */
     /* nadzorca → Instalator window (0.7.0, ADR 0022): A/B and Secure Boot */
     K1_KOM_INST_AB = 76,      /* obiekt=disk 1..K1_INST_DYSKI_MAKS (after its INST_DYSK), a=version it runs, b=version in the
                                * other slot (0: none), c=slot it runs (1=A, 2=B), d=K1_AB_FL_* flags, e=1 the manifest of
@@ -748,8 +750,12 @@ enum k1_komunikat_typ {
                                     * 0..K1_MAPA_CZESCI (only K1_MAPA_GPT has any), c=K1_MAPA_FL_*, d..e=0 */
     K1_KOM_INST_CZESC = 260,       /* obiekt=disk, a=K1_CZ_* kind, b=its start in MiB (rounded down), c=its size in MiB
                                     * (rounded down; 0: under 1 MiB), d=K1_CZ_FL_*, e=the GPT entry 1..255 (0: free space) */
+    /* 0.14.8 step 2 (ADR 0076): the test program → nadzorca (test image only) */
+    K1_KOM_TEST_OKNO = 261,        /* obiekt=0, all 0 → TEST_GNIAZDO + 1 fd: a write window over the NVMe disk of the
+                                    * in-system test (serial "k1test"): LBA 1..2047 and 8192..12287 linear, the rest error
+                                    * (nadzorca inst_okno.c; the device goes when the fd closes) */
 };
-#define K1_KOM_TYP_MAKS K1_KOM_INST_CZESC /* the highest type in use (the checks: test_komunikat) */
+#define K1_KOM_TYP_MAKS K1_KOM_TEST_OKNO /* the highest type in use (the checks: test_komunikat) */
 
 /* What happened to the connection (SIEC_WIFI_ZDARZENIE a). */
 enum k1_wifi_zdarzenie {
@@ -1021,7 +1027,14 @@ enum { K1_INST_SIEC_STAN = 3, K1_INST_SIEC_POBIERZ = 4, K1_INST_SIEC_ZAINSTALUJ 
 /* 0.14.8 step 1 (ADR 0072): the map of the disks (k1_mapa.h) — fd 4: a memfd with nadzorca's question, the writing
  * program writes the map over it; fd 5…: the disks, read only; INST_ZADANIE c = their number 1..K1_INST_DYSKI_MAKS */
 #define K1_INST_MAPA 9
-#define K1_INST_TRYB_MAKS 9
+/* 0.14.8 step 2 (ADR 0076): K1 beside another system. OBOK — K1 into a free space of at least K1_OKNO_MIN_MIB (or anew
+ * into K1's own place on a disk it shares with another system): INST_START obiekt=disk, b=where that space begins (MiB,
+ * from the map), c=1 K1 first in the firmware's boot order (the owner's D1: a switch, off by default); INST_ZADANIE
+ * c=b. USUN — K1 taken away from a disk it shares (from a stick): INST_START b=c=0. fd 4: the stick's K1-EFI (USUN:
+ * /dev/null), fd 5: the write window (k1_okno.h) — a device-mapper device of the disk's size that errors outside it. */
+#define K1_INST_OBOK 10
+#define K1_INST_USUN 11
+#define K1_INST_TRYB_MAKS 11
 /* INST_WYNIK d after an install (0.14.8 step 1, ADR 0072): the boot entry "Kons K1" in the firmware's memory */
 enum { K1_WPIS_NIC = 0, K1_WPIS_ZAPISANY = 1, K1_WPIS_BRAK = 2 }; /* BRAK: no UEFI variables, or the write failed */
 #define K1_RAPORT_BAJTY 65536
@@ -1095,7 +1108,9 @@ enum { K1_INST_ETAP_CZYSZCZENIE = 1, K1_INST_ETAP_KOPIA = 2, K1_INST_ETAP_SPRAWD
 #define K1_INST_BLAD_MIEJSCE (-12) /* 0.10.5 step 2: no waiting room on this disk (or nothing waits in it) */
 #define K1_INST_BLAD_UKLAD (-13)   /* 0.10.9 step 4b: the disk's K1-EFI has other slots (older K1) — install anew */
 #define K1_INST_BLAD_FAT (-14)    /* 0.13.0 step 3: no FAT16/FAT32 on the stick for the report */
-#define K1_INST_BLAD_MIN (-14)
+#define K1_INST_BLAD_TABLICA (-15) /* 0.14.8 step 2: the disk's partition table is not one K1 may change now (changed since
+                                    * the list, damaged, its copies differ) — nothing written */
+#define K1_INST_BLAD_MIN (-15)
 #define K1_AB_FL_NOWY 1        /* INST_AB d: a new slot waits to be tried on the next start */
 #define K1_AB_FL_NIEUDANA 2    /* INST_AB d: the last new slot did not start (GRUB went back) */
 enum { K1_SB_WYL = 0, K1_SB_WL = 1, K1_SB_NIEZNANY = 2 };            /* Secure Boot off / on / no UEFI variables */

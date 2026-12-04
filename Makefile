@@ -53,7 +53,7 @@ USLUGI  := src/wspolne/k1_uslugi.c $(KOMUNIKAT) src/wspolne/k1_kanal.c src/wspol
            src/wspolne/k1_skarb_klient.c src/wspolne/k1_odbior.c src/wspolne/k1_bat_arch.c \
            $(DOK_C) src/wspolne/k1_pendrive.c src/wspolne/k1_ogloszenie.c \
            src/wspolne/k1_sklep.c src/wspolne/k1_obraz_strefy.c \
-           src/wspolne/k1_mapa.c src/wspolne/k1_efi_wpis.c # 0.14.0 step 2a: the Sklep's catalog (nadzorca, Sklep, instalator); 0.14.8: the map of the disks, the boot entry
+           src/wspolne/k1_mapa.c src/wspolne/k1_efi_wpis.c src/wspolne/k1_okno_zapisu.c # 0.14.0 step 2a: the Sklep's catalog (nadzorca, Sklep, instalator); 0.14.8: the map of the disks, the boot entry, the write window
 # Blob Vault (M5c, ADR 0015): format + Monocypher (src/zewnetrzne, docs/ZALEZNOSCI.md). Monocypher is
 # compiled as is; on the host (ASan build) -Wconversion warns about its code, so only there it is off.
 MONOCYPHER := src/zewnetrzne/monocypher/monocypher.c
@@ -401,7 +401,7 @@ $(OBJ)/podglad_wylaczania: testy/host/podglad_wylaczania.c src/przybornik/k1_wyl
 		$(GEN)/k1_czcionki_dane.c -lm
 
 # 0.14.8 step 1 (D2): the Instalator window with the map, as the window draws it (test-wzorce compares it)
-INST_OKNO := src/aplikacje/instalacja/ekrany.c src/aplikacje/instalacja/uklad.c src/aplikacje/instalacja/mapa_dysku.c
+INST_OKNO := src/aplikacje/instalacja/ekrany.c src/aplikacje/instalacja/uklad.c src/aplikacje/instalacja/mapa_dysku.c src/aplikacje/instalacja/obok.c
 $(OBJ)/podglad_instalatora: testy/host/podglad_instalatora.c $(INST_OKNO) src/aplikacje/instalacja/instalacja.h \
 		src/przybornik/k1_rysuj.c src/przybornik/k1_ikony.c src/przybornik/k1_okno.c $(GRAFIKA) $(NAGL_P) $(GEN)/k1_czcionki_dane.c | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/wspolne -Isrc/grafika -Isrc/przybornik -Isrc/aplikacje/instalacja -I$(GEN) -o $@ \
@@ -451,6 +451,11 @@ $(OBJ)/test_fat: testy/host/test_fat.c $(CZYTNIK_FAT) src/czytnik/fat.h src/wspo
 $(OBJ)/test_gpt: testy/host/test_gpt.c src/instalator/gpt_czytaj.c src/instalator/gpt_czytaj.h src/instalator/gpt.c src/instalator/gpt.h \
 		src/wspolne/k1_mapa.c src/wspolne/k1_mapa.h testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/instalator -o $@ testy/host/test_gpt.c src/instalator/gpt_czytaj.c src/instalator/gpt.c src/wspolne/k1_mapa.c
+# 0.14.8 step 2 (ADR 0076): K1 beside another system — the write window and K1's entries in someone else's GPT
+GPT_OBOK := src/instalator/gpt_obok.c src/instalator/gpt_czytaj.c src/instalator/gpt.c src/wspolne/k1_mapa.c src/wspolne/k1_okno_zapisu.c
+$(OBJ)/test_gpt_obok: testy/host/test_gpt_obok.c $(GPT_OBOK) $(wildcard src/instalator/gpt*.h) src/wspolne/k1_okno_zapisu.h \
+		src/wspolne/k1_mapa.h testy/host/k1_test_host.h | $(OBJ)
+	$(CC_HOST) $(CFLAGS_HOST) -Isrc/instalator -o $@ testy/host/test_gpt_obok.c $(GPT_OBOK)
 $(OBJ)/test_efi_wpis: testy/host/test_efi_wpis.c src/wspolne/k1_efi_wpis.c src/wspolne/k1_efi_wpis.h testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/wspolne -o $@ testy/host/test_efi_wpis.c src/wspolne/k1_efi_wpis.c
 $(OBJ)/test_instalator: testy/host/test_instalator.c src/instalator/gpt.c src/instalator/gpt.h src/nadzorca/dyski.c src/nadzorca/dyski.h \
@@ -643,7 +648,7 @@ TESTY_HOST := test_udp_strefy test_pakiety test_rozpakuj test_przekaznik_http te
 	test_uevent test_cmdline test_log test_bateria test_zdarzenie test_komunikat test_przybornik test_menu \
 	test_przeciaganie test_lacznik test_touchpad test_dysk_strefy test_sesje test_powod_strefy test_pamiec_stref test_inst_prawa test_balon test_tlo test_edid test_sygnal test_pliki_strefy test_schowek test_agent_foldery test_palce \
 	test_opis test_obraz_strefy test_filmy test_posrednik test_karta_pomiar test_pomiar test_dzwiek test_mikrofon test_virtio_dzwiek test_dzw_tor test_korektor test_przestrzen test_stopka test_tpm test_urz_wejscia
-TESTY_HOST_PLIKI := test_gpt test_efi_wpis podglad_instalatora test_drzewo test_siec_instalatora test_dekoder test_fat test_raport test_start test_uklad test_instalator podglad_grafiki \
+TESTY_HOST_PLIKI := test_gpt test_gpt_obok test_efi_wpis podglad_instalatora test_drzewo test_siec_instalatora test_dekoder test_fat test_raport test_start test_uklad test_instalator podglad_grafiki \
 	podglad_wylaczania
 
 # notatki_w_plikach and magazyn_testowy are not run here: scripts/test-*.sh use them
@@ -669,6 +674,17 @@ host-test_instalator: $(OBJ)/test_instalator
 
 host-test_gpt: $(OBJ)/test_gpt
 	sh testy/host/obrazy_gpt.sh $(OBJ)/gpt && $(OBJ)/test_gpt $(OBJ)/gpt && rm -rf $(OBJ)/gpt
+
+# 0.14.8 step 2: sfdisk reads the table with K1 beside "Windows" (K1-EFI 3 GiB and K1-DANE in the free space, the other
+# four as they were); after K1 is taken away the test itself compares the table byte for byte
+host-test_gpt_obok: $(OBJ)/test_gpt_obok
+	sh testy/host/obrazy_gpt_obok.sh $(OBJ)/gpt-obok && $(OBJ)/test_gpt_obok $(OBJ)/gpt-obok
+	sfdisk --verify $(OBJ)/gpt-obok/obok.img-k1 >/dev/null
+	sfdisk -d $(OBJ)/gpt-obok/obok.img-k1 | grep -q 'img-k1p5 : start=    31696896, size=     6291456, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B.*name="K1-EFI"'
+	sfdisk -d $(OBJ)/gpt-obok/obok.img-k1 | grep -q 'img-k1p6 : start=    37988352, size=    44666880, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4.*name="K1-DANE"'
+	sfdisk -d $(OBJ)/gpt-obok/obok.img-k1 | grep -q 'img-k1p3 : start=      239616, size=    31457280, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7.*name="Basic data partition"'
+	rm -rf $(OBJ)/gpt-obok
+	@echo "test_gpt_obok: sfdisk czyta K1 obok „Windowsa” (K1-EFI, K1-DANE w wolnym miejscu, reszta bez zmian)"
 
 # 0.14.8 step 1: K1's boot entry as efibootmgr reads it (efivarfs in a directory: EFIVARFS_PATH)
 host-test_efi_wpis: $(OBJ)/test_efi_wpis
@@ -705,6 +721,9 @@ host-test_dekoder: $(OBJ)/test_dekoder
 host-podglad_instalatora: $(OBJ)/podglad_instalatora
 	$(OBJ)/podglad_instalatora lista 0 > /dev/null
 	$(OBJ)/podglad_instalatora potwierdz 1 > /dev/null
+	$(OBJ)/podglad_instalatora gdzie 0 > /dev/null
+	$(OBJ)/podglad_instalatora obok 1 > /dev/null
+	$(OBJ)/podglad_instalatora usun 0 > /dev/null
 
 host-podglad_wylaczania: $(OBJ)/podglad_wylaczania
 	$(OBJ)/podglad_wylaczania 1280 800 0 0 > /dev/null
@@ -817,7 +836,7 @@ FUZZ_DL_przekaznik_http := 5000
 FUZZ_ZR_rozpakuj  := $(ROZPAKUJ)
 FUZZ_DL_rozpakuj  := 65536
 # 0.14.8 step 1 (ADR 0072): the partition tables of other systems (the map of the disks)
-FUZZ_ZR_gpt       := src/instalator/gpt_czytaj.c src/instalator/gpt.c src/wspolne/k1_mapa.c
+FUZZ_ZR_gpt       := $(GPT_OBOK)
 FUZZ_DL_gpt       := 40000
 FUZZ_ZR_efi_wpis  := src/wspolne/k1_efi_wpis.c
 FUZZ_DL_efi_wpis  := 1024

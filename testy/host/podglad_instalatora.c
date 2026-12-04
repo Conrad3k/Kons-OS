@@ -1,7 +1,8 @@
 /* Host picture of the Instalator window with the map of the disks (0.14.8 step 1, D2 sketch B): the same ekrany.c,
  * uklad.c and mapa_dysku.c the window draws with, its frame from przybornik, the disks as nadzorca sends them — a disk
  * with Windows 11 (EFI, MSR, Windows with BitLocker, free room, recovery) and one with Linux.
- *   podglad_instalatora EKRAN CIEMNY > obraz.ppm   (EKRAN: lista, potwierdz)
+ *   podglad_instalatora EKRAN CIEMNY > obraz.ppm   (EKRAN: lista, potwierdz; 0.14.8 step 2: gdzie, obok — K1 beside
+ *   Windows on the first disk, ADR 0076)
  * scripts/test-wzorce.sh compares it with testy/wzorce/instalator-<ekran>-<motyw>.png. Checked on the way (ASan/UBSan):
  * the cards follow one another and both have room for the map. */
 #include <stdio.h>
@@ -45,9 +46,37 @@ int main(int argc, char **argv)
     dysk(953674, K1_DYSK_SATA, 2, linux_);
     zrodlo = 1;
     wybrany = 0;
-    stan = argc > 1 && strcmp(argv[1], "potwierdz") == 0 ? S_POTWIERDZ : S_LISTA;
-    if (stan == S_POTWIERDZ)
-        strcpy(pole, "USUŃ"), pole_dl = strlen(pole);
+    stan = S_LISTA;
+    if (argc > 1 && strcmp(argv[1], "potwierdz") == 0)
+        stan = S_POTWIERDZ, strcpy(pole, "USUŃ"), pole_dl = strlen(pole);
+    else if (argc > 1 && strcmp(argv[1], "gdzie") == 0)
+        stan = S_GDZIE, opcja = 0;
+    else if (argc > 1 && strcmp(argv[1], "obok") == 0)
+        stan = S_OBOK, cel = CEL_OBOK;
+    else if (argc > 1 && strcmp(argv[1], "usun") == 0) /* K1 beside Windows on the first disk, taken away */
+        stan = S_POTWIERDZ, cel = CEL_USUN, strcpy(pole, "USUŃ"), pole_dl = strlen(pole);
+    if (cel == CEL_USUN) {
+        static const struct czesc k1[] = {
+            { K1_CZ_EFI, 1, 100, 0, 1 },        { K1_CZ_MSR, 101, 16, 0, 2 },        { K1_CZ_WINDOWS, 117, 450000, K1_CZ_FL_BITLOCKER, 3 },
+            { K1_CZ_K1_EFI, 450117, 3072, 0, 5 }, { K1_CZ_K1_DANE, 453189, 34343, 0, 6 }, { K1_CZ_WIN_ODZYSK, 487532, 750, 0, 4 },
+        };
+        int32_t od, mib;
+        n_dyskow = 0;
+        dysk(488281, K1_DYSK_NVME, 6, k1);
+        dyski[0].k1 = 1;
+        n_dyskow = 2;
+        if (miejsce_dysku(0, &od, &mib) != MIEJSCE_K1 || od != 450117 || mib != 37415) {
+            fprintf(stderr, "podglad_instalatora: miejsce K1 obok Windowsa źle policzone\n");
+            return 1;
+        }
+    } else {
+        int32_t od, mib;
+        if (miejsce_dysku(0, &od, &mib) != MIEJSCE_WOLNE || od != 450117 || mib != 37415 || !bitlocker(0) ||
+            miejsce_dysku(1, &od, &mib) != MIEJSCE_WOLNE || przelacznik_y() + 28 > przyciski_y()) {
+            fprintf(stderr, "podglad_instalatora: miejsce obok Windowsa źle policzone\n");
+            return 1;
+        }
+    }
     if (dysk_y(1) != dysk_y(0) + dysk_h(0) + 8 || dysk_h(0) <= DYSK_H || dysk_h(1) <= DYSK_H) {
         fprintf(stderr, "podglad_instalatora: karty dysków nie mają miejsca na mapę\n");
         return 1;

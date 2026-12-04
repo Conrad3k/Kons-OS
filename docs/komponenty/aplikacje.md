@@ -222,7 +222,15 @@ dysku **mapa**: cienki pasek partycji i legenda (Windows, Odzyskiwanie Windows, 
 i BitLockerem — tylko rodzaje i rozmiary od nadzorcy, nigdy nazwa z dysku), a „Na pewno?” wylicza, co zniknie; „Anuluj”
 jest głównym przyciskiem, „Usuń wszystko i zainstaluj” zwykłym (Enter go nie naciska). Moduły: `main.c` (kanał, klawisze,
 mysz), `uklad.c` (stan, karty, przyciski), `ekrany.c`, `mapa_dysku.c` (grupy rodzajów — jedna tabela). Logi dla testów:
-„mapa dysku N: stan …, części … [rodzaj:MiB…]; środek x,y”, „potwierdzenie: dysk N; usuń i zainstaluj x,y, anuluj x,y”.
+„mapa dysku N: stan …, części … [rodzaj:MiB…]; środek x,y”, „potwierdzenie: dysk N; usuń i zainstaluj x,y, anuluj x,y (cel C)”.
+Od 0.14.8 krok 2 (ADR 0076, D1 „A”, D3 „A”) na dysku z innym systemem ekran **„Gdzie zainstalować K1?”** (opcje jedna pod
+drugą: „Obok innych systemów” — wolne miejsce od 16 GB, mniej → wyszarzone z „Zrób więcej w Windowsie: Zarządzanie dyskami
+→ Zmniejsz wolumin.”; na dysku z K1 obok innego systemu „Od nowa w miejscu K1” i „Usuń K1 z tego dysku”; zawsze „Cały
+dysk”) i **„K1 obok innych systemów”** (co się stanie, ostrzeżenie o kluczu odzyskiwania BitLockera, przełącznik
+„Uruchamiaj K1 domyślnie”, wyłączony); „Usuń K1” — potwierdzenie z „USUŃ”, postęp „Usuwam K1”. Moduł `obok.c` (opcje,
+oba ekrany). Logi: „gdzie: dysk N, miejsce M (od X MiB, Y MiB, BitLocker B), opcji K; opcja 1 x,y co h; dalej x,y, wróć
+x,y”, „gdzie: wybrano J (cel C)”, „obok: dysk N; przełącznik x,y; zainstaluj x,y, wróć x,y”, „potwierdzono: …”,
+„usunięto K1 z dysku”.
 
 ### Kalkulator
 (0.7.1, `src/aplikacje/kalkulator/`, UID 205) — cztery działania liczone od lewej do

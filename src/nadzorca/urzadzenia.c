@@ -20,13 +20,30 @@ int otworz_karte(void)
     return -1;
 }
 
+/* Two internal disks with K1 (0.14.8 step 2, ADR 0076): the K1-DANE of the disk this start came from (BootCurrent →
+ * its entry's partition, efi_dysk_startu) into w[0]. 0, or -1: the start's disk unknown or none of them. */
+static int dane_startu(char (*w)[32], int n)
+{
+    struct k1_czesc c;
+    char dysk[32];
+    int i;
+    if (efi_dysk_startu(dysk) != 0)
+        return -1;
+    for (i = 0; i < n; i++)
+        if (k1_czesc_opis(SYS, w[i], &c) == 0 && strcmp(c.dysk, dysk) == 0) {
+            memmove(w[0], w[i], sizeof w[0]);
+            return 0;
+        }
+    return -1;
+}
+
 /* The data partition: a block device partition named "K1-DANE" (GPT, sysfs PARTNAME —
  * block/partitions/core.c part_uevent). Exactly one, or (ADR 0018) exactly one on an internal disk:
  * an installed K1 keeps its data there even when started from a K1 stick (an update), the stick's own
- * partition is then left alone. Otherwise -1 (*ile = how many were found; errno set if open failed). */
+ * partition is then left alone; two internal ones — the one on the disk this start came from (0.14.8 step 2). Otherwise -1 (*ile = how many were found; errno set if open failed). */
 int otworz_partycje_danych(int *ile)
 {
-    char dev[64] = "", wew[64] = "";
+    char dev[64] = "", wew[K1_DYSKI_MAKS][32];
     int wewn = 0;
     DIR *d = opendir(SYS "/class/block");
     struct dirent *de;
@@ -51,17 +68,16 @@ int otworz_partycje_danych(int *ile)
         if (strcspn(p, "\n") >= 32 || strchr(p, '/') != NULL)
             continue;
         snprintf(dev, sizeof dev, "%.*s", (int)strcspn(p, "\n"), p);
-        if (!k1_dysk_na_usb(SYS, dev)) {
-            wewn++;
-            snprintf(wew, sizeof wew, "%s", dev);
-        }
+        if (!k1_dysk_na_usb(SYS, dev) && wewn < K1_DYSKI_MAKS)
+            snprintf(wew[wewn++], sizeof wew[0], "%s", dev);
         (*ile)++;
     }
     if (d != NULL)
         closedir(d);
-    if (*ile > 1 && wewn == 1) {
-        k1_log(TAG, "K1-DANE na dysku wewnętrznym (%s) — partycja na pendrivie pominięta", wew);
-        snprintf(dev, sizeof dev, "%s", wew);
+    if (*ile > 1 && (wewn == 1 || dane_startu(wew, wewn) == 0)) {
+        k1_log(TAG, "K1-DANE na dysku wewnętrznym (%s) — %s", wew[0],
+               wewn == 1 ? "partycja na pendrivie pominięta" : "z dysku, z którego K1 wystartował");
+        snprintf(dev, sizeof dev, "%s", wew[0]);
     } else if (*ile != 1) {
         errno = EINVAL;
         return -1;

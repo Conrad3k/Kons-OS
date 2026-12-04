@@ -9,7 +9,7 @@
 enum { OKNO_INSTALATOR, OKNO_USTAWIENIA, OKIEN };
 
 /* 1 when window `okno` may send `k` (already checked field by field): the list of disks; its own job (INST_START with
- * its mode only); a restart (WYLACZ a=1) only after its finished job (`sukces`) — Instalator also when the K1 key waits
+ * its mode only; Instalator also K1 beside another system and K1 away from a disk — 0.14.8 step 2, ADR 0076); a restart (WYLACZ a=1) only after its finished job (`sukces`) — Instalator also when the K1 key waits
  * for MokManager (`sb_czeka`); power off (a=0) only for Instalator after an install; Secure Boot and the link to
  * Ustawienia — Instalator only; updates through the network (AKT_PROSBA, 0.10.5 step 2b) — Ustawienia only. Everything
  * else: 0. */

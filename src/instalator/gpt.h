@@ -50,6 +50,13 @@ void k1_gpt_zbuduj(const struct k1_gpt_uklad *u, const uint8_t losowe[48], uint8
 int k1_gpt_powieksz(uint32_t sektor, uint64_t sektory, uint64_t dane_od, uint8_t *mbr, uint8_t *glowny, uint8_t *zapasowy,
                     uint8_t *wpisy, uint64_t *nowy_koniec);
 
+/* 0.14.8 step 2 (ADR 0076): one entry of K1 (128 B at `w`): K1-EFI (`dane` 0) or K1-DANE, LBA od..do_ inclusive, its
+ * GUID from 16 random bytes. */
+void k1_gpt_wpis(uint8_t *w, int dane, const uint8_t losowe[16], uint64_t od, uint64_t do_);
+
+/* Which of K1's entries `w` is (type and name exactly): 1 K1-EFI, 2 K1-DANE, 0 neither. */
+int k1_gpt_wpis_k1(const uint8_t *w);
+
 /* CRC-32 (IEEE 802.3, as in GPT). */
 uint32_t k1_crc32(const void *dane, size_t n);
 

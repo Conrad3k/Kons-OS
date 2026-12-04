@@ -76,21 +76,15 @@ static void dm_init(struct dm_ioctl *io, size_t size, const char *nazwa)
     snprintf(io->name, sizeof io->name, "%s", nazwa);
 }
 
-int k1_verity_utworz(const char *dev, const char *nazwa, const char *urz, uint64_t bloki, const char *skrot, char *out,
-                     size_t n)
+int k1_dm_utworz(const char *dev, const char *nazwa, const struct k1_dm_cel *c, int n, int tylko_odczyt, char *out, size_t m)
 {
     union {
         struct dm_ioctl io;
         char b[4096];
     } u;
-    struct dm_target_spec *t;
-    struct stat st;
     char sciezka[64];
-    int ctl, e;
-    if (stat(urz, &st) != 0 || !S_ISBLK(st.st_mode)) {
-        errno = ENOTBLK;
-        return -K1_VERITY_DM;
-    }
+    size_t poz;
+    int ctl, e, i;
     snprintf(sciezka, sizeof sciezka, "%s/mapper/control", dev);
     ctl = open(sciezka, O_RDWR | O_CLOEXEC);
     if (ctl < 0)
@@ -99,16 +93,24 @@ int k1_verity_utworz(const char *dev, const char *nazwa, const char *urz, uint64
     if (ioctl(ctl, (int)DM_DEV_CREATE, &u.io) != 0)
         goto blad;
     dm_init(&u.io, sizeof u, nazwa);
-    u.io.target_count = 1;
-    u.io.flags = DM_READONLY_FLAG;
-    t = (struct dm_target_spec *)(u.b + sizeof u.io);
-    t->sector_start = 0;
-    t->length = bloki * (K1_VERITY_BLOK / 512);
-    snprintf(t->target_type, sizeof t->target_type, "verity");
-    snprintf((char *)(t + 1), sizeof u - sizeof u.io - sizeof *t, "1 %u:%u %u:%u %u %u %llu %llu sha256 %s %s",
-             major(st.st_rdev), minor(st.st_rdev), major(st.st_rdev), minor(st.st_rdev), K1_VERITY_BLOK, K1_VERITY_BLOK,
-             (unsigned long long)bloki, (unsigned long long)bloki, skrot, K1_VERITY_SOL);
-    t->next = 0;
+    u.io.target_count = (uint32_t)n;
+    u.io.flags = tylko_odczyt ? DM_READONLY_FLAG : 0;
+    poz = sizeof u.io;
+    for (i = 0; i < n; i++) { /* each target: its spec, its parameters, then the next one 8-byte aligned */
+        struct dm_target_spec *t = (struct dm_target_spec *)(u.b + poz);
+        size_t dl = strlen(c[i].parametry) + 1, nast = (sizeof *t + dl + 7) / 8 * 8;
+        if (poz + nast > sizeof u) {
+            errno = E2BIG;
+            goto usun;
+        }
+        memset(t, 0, nast);
+        t->sector_start = c[i].od;
+        t->length = c[i].dl;
+        snprintf(t->target_type, sizeof t->target_type, "%s", c[i].typ);
+        memcpy(t + 1, c[i].parametry, dl);
+        t->next = (uint32_t)nast;
+        poz += nast;
+    }
     if (ioctl(ctl, (int)DM_TABLE_LOAD, &u.io) != 0)
         goto usun;
     dm_init(&u.io, sizeof u, nazwa);
@@ -116,7 +118,7 @@ int k1_verity_utworz(const char *dev, const char *nazwa, const char *urz, uint64
         goto usun;
     close(ctl);
     /* huge_encode_dev: minor = low 8 bits | bits 20.. */
-    snprintf(out, n, "%s/dm-%u", dev, (unsigned)((u.io.dev & 0xff) | ((u.io.dev >> 12) & ~0xffull)));
+    snprintf(out, m, "%s/dm-%u", dev, (unsigned)((u.io.dev & 0xff) | ((u.io.dev >> 12) & ~0xffull)));
     return k1_czekaj_na_wezel(out, 100) == 0 ? 0 : -K1_VERITY_WEZEL;
 usun:
     e = errno;
@@ -130,7 +132,27 @@ blad:
     return -K1_VERITY_DM;
 }
 
+int k1_verity_utworz(const char *dev, const char *nazwa, const char *urz, uint64_t bloki, const char *skrot, char *out,
+                     size_t n)
+{
+    struct k1_dm_cel c = { 0, bloki * (K1_VERITY_BLOK / 512), "verity", "" };
+    struct stat st;
+    if (stat(urz, &st) != 0 || !S_ISBLK(st.st_mode)) {
+        errno = ENOTBLK;
+        return -K1_VERITY_DM;
+    }
+    snprintf(c.parametry, sizeof c.parametry, "1 %u:%u %u:%u %u %u %llu %llu sha256 %s %s", major(st.st_rdev),
+             minor(st.st_rdev), major(st.st_rdev), minor(st.st_rdev), K1_VERITY_BLOK, K1_VERITY_BLOK,
+             (unsigned long long)bloki, (unsigned long long)bloki, skrot, K1_VERITY_SOL);
+    return k1_dm_utworz(dev, nazwa, &c, 1, 1, out, n);
+}
+
 int k1_verity_usun(const char *dev, const char *nazwa)
+{
+    return k1_dm_usun(dev, nazwa, 1);
+}
+
+int k1_dm_usun(const char *dev, const char *nazwa, int odroczone)
 {
     struct dm_ioctl io;
     char sciezka[64];
@@ -140,7 +162,7 @@ int k1_verity_usun(const char *dev, const char *nazwa)
     if (ctl < 0)
         return -1;
     dm_init(&io, sizeof io, nazwa);
-    io.flags = DM_DEFERRED_REMOVE;
+    io.flags = odroczone ? DM_DEFERRED_REMOVE : 0;
     r = ioctl(ctl, (int)DM_DEV_REMOVE, &io);
     close(ctl);
     return r == 0 || errno == ENXIO ? 0 : -1; /* ENXIO: there was no such device */

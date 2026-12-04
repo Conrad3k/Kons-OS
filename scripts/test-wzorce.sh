@@ -255,10 +255,11 @@ for motyw in jasny ciemny; do
 done
 
 # 0.14.8 step 1 (D2 sketch B): the Instalator window with the map of the disks — the list and "co zniknie"; QEMU has no
-# disk with Windows for it, the host draws it with the window's own code (podglad_instalatora)
+# disk with Windows for it, the host draws it with the window's own code (podglad_instalatora); step 2: where to install
+# K1, K1 beside other systems, K1 away from the disk
 info "test wzorców: Instalator z mapą dysków (na hoście)"
 make -C "$K1_REPO" -s "$K1_BUDOWA/obj/podglad_instalatora" >/dev/null || r=1
-for ekran in lista potwierdz; do
+for ekran in lista potwierdz gdzie obok usun; do
     for motyw in jasny ciemny; do
         "$K1_BUDOWA/obj/podglad_instalatora" $ekran "$([ $motyw = ciemny ] && echo 1 || echo 0)" \
             > "$TESTY/.instalator-$ekran-$motyw.ppm" || r=1

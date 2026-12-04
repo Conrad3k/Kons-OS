@@ -167,3 +167,14 @@ int k1_efi_kolejnosc(uint16_t *k, int n, int maks, uint16_t nr, int na_poczatek)
     k[0] = nr;
     return j + 1;
 }
+
+int k1_efi_kolejnosc_bez(uint16_t *k, int n, uint16_t nr)
+{
+    int i, j = 0;
+    if (n < 0)
+        return -1;
+    for (i = 0; i < n; i++)
+        if (k[i] != nr)
+            k[j++] = k[i];
+    return j;
+}

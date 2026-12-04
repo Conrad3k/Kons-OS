@@ -613,9 +613,10 @@ kursora karty — ten sam obraz kursora (strzałka, wciśnięta, podwójne strza
 różnicy poza płynnością. Okno częściowo zasłonięte — K1 sam wraca do składania obrazu.
 
 ## Instalator z mapą dysku (0.14.8 krok 1, decyzja właściciela D2 „B” z 2026-12-03)
-- Okno **640 × 520** (wcześniej 460 wysokości). Nagłówek: „Zainstaluj Kons K1”, pod nim „Wybierz dysk. K1 zajmie cały
-  dysk: to, co na nim jest, zostanie usunięte.” (Sans 13, tekst drugi) i „Instalacja obok Windowsa przyjdzie w następnej
-  wersji.” (tekst trzeci).
+- Okno **640 × 520** (wcześniej 460 wysokości). Nagłówek: „Zainstaluj Kons K1”, pod nim w dwóch liniach „Wybierz dysk. Na
+  dysku z innym systemem K1 może zająć samo wolne miejsce, / a tamten system zostanie nietknięty (najmniej 16 GB wolnego
+  miejsca).” (Sans 13, tekst drugi; od 0.14.8 krok 2 — wcześniej „K1 zajmie cały dysk…” i „Instalacja obok Windowsa
+  przyjdzie w następnej wersji.”).
 - **Karta dysku** (szkic B, jak Ustawienia → Miejsce): ikona dysku, „Dysk NVMe · 512 GB” (Medium 15; od 999,5 GB — TB);
   pod nim **cienki pasek 10 px** na szerokość karty bez ikony: każda partycja tam, gdzie leży na dysku (najmniej 3 px),
   2 px przerwy, zaokrąglone końce; wolne miejsce — tor z kreskowaną górą i dołem (`tekst2`, krycie 120). Pod paskiem
@@ -630,3 +631,23 @@ różnicy poza płynnością. Okno częściowo zasłonięte — K1 sam wraca do 
   w niej jest; ostrzeżenie w `akcent_tekst`; pole „Wpisz USUŃ”. **„Anuluj” jest głównym przyciskiem**, „Usuń wszystko
   i zainstaluj” — zwykłym, z lewej, aktywny po wpisaniu „USUŃ”; Enter go nie naciska. Zrzuty wzorcowe: `instalator-lista-*`,
   `instalator-potwierdz-*` (rysowane na hoście, `podglad_instalatora`).
+
+## Instalator obok innego systemu (0.14.8 krok 2, ADR 0076, decyzje właściciela D1 „A”, D3 „A”)
+- **„Gdzie zainstalować K1?”** (po „Zainstaluj” na dysku z innym systemem): tytuł, opis dysku (Sans 13, `tekst2`), pasek mapy
+  na całą szerokość, pod nim **opcje jedna pod drugą** — karta 76 px co 84 px, zaokrąglenie 10, obrys 1 px (`tekst`, krycie
+  36); kółko wyboru 16 px z lewej (wybrane: obrys i kropka 8 px w kolorze akcentu, tło `zaznaczenie`, obrys akcentu 1,5 px;
+  najechanie — `najechanie`), tytuł Medium 15, pod nim opis Sans 13 w jednej albo dwóch liniach (`tekst2`). Opcja
+  niedostępna (za mało miejsca) — tytuł `tekst3`, opis w `akcent_tekst`, nie da się jej wybrać. Przyciski: „Dalej” (główny,
+  aktywny po wyborze) i „Wróć”. Dysk z K1 obok innego systemu: „Od nowa w miejscu K1”, „Usuń K1 z tego dysku”, „Cały dysk”.
+- **„K1 obok innych systemów”**: dwie linie (Sans 15) „K1 zajmie wolne miejsce na dysku (X GB). / Windows i inne partycje
+  zostaną nietknięte.”, pasek mapy; przy BitLockerze karta `pole` 92 px: „Najpierw zapisz klucz odzyskiwania
+  BitLockera.” (Medium 15, `akcent_tekst`) i trzy małe linie, gdzie go znaleźć; potem **przełącznik** (jak w Ustawieniach)
+  „Uruchamiaj K1 domyślnie” (Medium 15, wyłączony) z jedną małą linią, co to znaczy — zmienia się z przełącznikiem.
+  Przyciski: „Zainstaluj” (główny — bez wpisywania, nic cudzego nie znika) i „Wróć”.
+- **„Usuń K1 z tego dysku”**: ekran „Usunąć K1 z tego dysku?” z wpisaniem USUŃ (jak cały dysk): „Partycje K1 znikną, a ich
+  miejsce (X GB) wróci jako wolne.”, „Windows i inne partycje zostają nietknięte.” (`tekst`), „Twoje pliki w K1, hasło
+  i sesje przeglądarki znikną.” i „Tego nie da się cofnąć.” (`akcent_tekst`), przycisk „Usuń K1”; „Od nowa w miejscu K1” —
+  ten sam ekran z „Na pewno?”; postęp „Usuwam K1”; „Gotowe”: „Kons K1 został usunięty
+  z dysku. Jego miejsce jest wolne.” i podpowiedź „Rozszerz wolumin”.
+- Zrzuty wzorcowe: `instalator-lista-*` (nowy nagłówek), `instalator-gdzie-*`, `instalator-obok-*`, `instalator-usun-*`
+  (rysowane na hoście, `podglad_instalatora`).

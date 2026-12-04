@@ -125,6 +125,14 @@ static void pasek(struct k1_obraz *o, const struct k1_motyw *m, int i, int32_t x
     }
 }
 
+int32_t mapa_rysuj_pasek(struct k1_obraz *o, const struct k1_motyw *m, int i, int32_t x, int32_t y, int32_t w)
+{
+    if (mapa_legenda(i, NULL) == 0)
+        return y;
+    pasek(o, m, i, x, y, w);
+    return y + PASEK_H;
+}
+
 /* The square of a group: its colour, the free room only outlined. */
 static void znak(struct k1_obraz *o, const struct k1_motyw *m, int g, float x, float y, float r)
 {
