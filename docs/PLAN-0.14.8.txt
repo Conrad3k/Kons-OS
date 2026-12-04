@@ -130,8 +130,8 @@ Robot i wydania (ADR 0046, 0047; AGENTS.md „Robot aktualizacji”):
         usypianie karty, dźwięk, strefy na AMD-V — PR #299
 [x]  4  Gładziki I2C (Intel i AMD), klawisze ASUS; karty Wi-Fi   L17–L19          0.14.0      D6, T10, T11       L        0078
         (MediaTek, Intel Wi-Fi 7, Realtek, Qualcomm) — PR #300
-[ ]  5  Szybka grafika na kartach AMD (filmy kartą AMD — może);  L20–L22          3           T12, T13           L        0076
-        porządki; wydanie 0.14.8
+[ ]  5  Szybka grafika na kartach AMD (filmy kartą AMD — może);  L20–L22          3           T12, T13           L        0079
+        porządki; wydanie 0.14.8 [w toku: Claude, gałąź claude/youthful-cerf-3uhm3f]
 (ADR: 0072 to pierwszy wolny po planie 0.14.0 (0066, 0070, 0071) i ADR 0067, 0068, 0069 (ADR 0069 pkt 4); kolejne numery
 biorą kroki po kolei — numer w tabeli jest przewidywany. ADR 0072 jest korektą ADR 0018 — „instalacja obok innego
 systemu” i „wpis w NVRAM” były tam odrzucone.)
