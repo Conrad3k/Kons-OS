@@ -22,7 +22,7 @@ Praca we dwóch (AGENTS.md): punkt, który ktoś zaczyna, dostaje „[w toku: Cl
 
 1. TERAZ — po wydaniu 0.14.8 „Uniwersalizm”: następne 0.15–0.19
 ---------------------------------------------------------------
-Plan 0.14.8 „Uniwersalizm” zamknięty (docs/archiwum/PLAN-0.14.8.txt; kroki 1–5: PR #292, #298, #299, #300 i krok 5 —
+Plan 0.14.8 „Uniwersalizm” zamknięty (docs/archiwum/PLAN-0.14.8.txt; kroki 1–5: PR #292, #298, #299, #300 i #302 —
 ADR 0072, 0076, 0077, 0078, 0079; Twoje decyzje D1 „A”, D2 „B”, D3 „A”, D4 „A”, D5 „A”). Wydany przed Twoim testem na
 Zephyrusie — lista w punkcie 4, „Nowe w 0.14.8” (zanim zainstalujesz obok Windowsa: kopia ważnych plików i klucz
 BitLockera). Filmy kartą AMD — „Później” (na Radeonie film gra procesorem).
