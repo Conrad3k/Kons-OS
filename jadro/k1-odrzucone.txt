@@ -160,7 +160,6 @@ CONFIG_PERF_EVENTS_AMD_UNCORE  pierwsze wypełnienie: allnoconfig — K1 tego ni
 CONFIG_PERF_EVENTS_INTEL_CSTATE  pierwsze wypełnienie: allnoconfig — K1 tego nie używa (ADR 0003)
 CONFIG_PERF_EVENTS_INTEL_RAPL  pierwsze wypełnienie: allnoconfig — K1 tego nie używa (ADR 0003)
 CONFIG_PERF_EVENTS_INTEL_UNCORE  pierwsze wypełnienie: allnoconfig — K1 tego nie używa (ADR 0003)
-CONFIG_PM  pierwsze wypełnienie: allnoconfig — K1 tego nie używa (ADR 0003)
 CONFIG_PNP_DEBUG_MESSAGES  pierwsze wypełnienie: allnoconfig — K1 tego nie używa (ADR 0003)
 CONFIG_POWER_SUPPLY_HWMON  pierwsze wypełnienie: allnoconfig — K1 tego nie używa (ADR 0003)
 CONFIG_PPS  pierwsze wypełnienie: allnoconfig — K1 tego nie używa (ADR 0003)

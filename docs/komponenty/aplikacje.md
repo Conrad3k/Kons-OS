@@ -262,8 +262,9 @@ przełącznik dwóch **zakładek** — „Procesor i pamięć” (wszystko wyże
 i „Karta graficzna” (`karta.c`, z `ZASOBY_KARTA`): **obciążenie karty** — liczba i wykres z ostatniej minuty (część czasu,
 w której karta nie spała: i915 RC6), **taktowanie** („650 z 1050 MHz”), **pobór mocy** — wykres dwóch linii: karta
 (kolor akcentu, licznik RAPL „uncore”) i cały laptop (szara, z baterii — tylko gdy laptop działa na baterii), skala od
-5 W w górę; **sesje rysujące kartą** (kropka w kolorze sesji i jej nazwa — te, którym działa pośrednik grafiki) albo
-„Żadna sesja nie rysuje teraz kartą.”. Bez karty i915 (QEMU, inna karta) albo bez RAPL: „Ta karta graficzna nie podaje
+5 W w górę (od 0.14.8 krok 3, ADR 0077: karta ekranu — przy dwóch kartach ta z ekranem laptopa; karta AMD — obciążenie
+z `gpu_busy_percent`, taktowanie z `pp_dpm_sclk`, pobór mocy karty nieznany — procesory AMD nie mają RAPL „uncore”); **sesje rysujące kartą** (kropka w kolorze sesji i jej nazwa — te, którym działa pośrednik grafiki) albo
+„Żadna sesja nie rysuje teraz kartą.”. Bez karty i915 ani amdgpu (QEMU, inna karta) albo bez RAPL: „Ta karta graficzna nie podaje
 swojego obciążenia” / „Pobór mocy nieznany…”. Log: „zakładki: x,y i x,y” (raz), „zakładka: …” przy przełączeniu,
 „karta: obciążenie …‰, taktowanie … z … MHz, moc karty … mW…” (raz).
 

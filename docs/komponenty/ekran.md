@@ -26,7 +26,9 @@ tylko kopiowana i mieszana (bez interpretacji).
 UID/GID 101, bez capabilities, `NO_NEW_PRIVS`, seccomp (baza + `ioctl` typu `'d'` = DRM + `memfd_create` —
 ustawienia i zdjęcie tapety dla skarbca),
 Landlock bez żadnej ścieżki, cgroup `ekran` (176 MiB — z miejscem na zdjęcie na tapetę, 0.8.0; 1 proces). Kartę otwiera nadzorca (to
-otwarcie jest DRM masterem) i przekazuje jako fd 4.
+otwarcie jest DRM masterem) i przekazuje jako fd 4. Od 0.14.8 krok 3 (ADR 0077) to **karta ekranu** — przy dwóch kartach
+(zintegrowana i Radeon) ta, do której podłączony jest ekran laptopa (złącze eDP / LVDS / DSI „connected”), nie pierwsza
+z brzegu (`k1_karta_ekranu`, `src/wspolne/k1_karty.c`).
 
 ## Wejścia i wyjścia
 - fd 3: kanał sterujący od nadzorcy — `KLIENT(rola, aplikacja, uid)` + koniec kanału klienta.
@@ -298,7 +300,8 @@ potem działa kolejka w ekranie.
 
 ## Zależności
 musl (statycznie, w tym libm), jądro: DRM + `bochs` (QEMU), `i915` (karty Intela — od 0.10.9 krok 2, ADR 0049; page flip
-jak bochs), `vmwgfx` albo `simpledrm` (firmware). Bez libdrm.
+jak bochs), `amdgpu` (karty AMD — od 0.14.8 krok 3, ADR 0077; ta sama droga KMS, niesprawdzone na sprzęcie), `vmwgfx` albo
+`simpledrm` (firmware). Bez libdrm.
 
 Od 0.10.9 krok 2 (S3) ekran mówi nadzorcy na kanale sterującym (fd 3), że jego obraz jest na ekranie: `EKRAN_OBRAZ`
 (a = 1) raz po każdym starcie — po pierwszym zakończonym page flipie (silnik obrazu pokazuje nasze klatki), przy

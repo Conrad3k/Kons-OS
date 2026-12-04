@@ -1,12 +1,12 @@
 /* K1 nadzorca — sound (0.12.0 step 1, ADR 0054 T1): the card for the sound service and its clients' channels.
- *  - The card: the first one with a playback device (sysfs class sound: pcmC<k>D<u>p, the lowest numbers), found at start
- *    and on a kernel event of the subsystem "sound" (the HDA driver finds its codecs a moment after start). We open its
- *    playback node and its controls and hand both to the service (DZWIEK_KARTA) — nobody else gets a node of /dev/snd
- *    (one owner of a resource, niezmiennik 7; t_sprzet). 0.13.5 (ADR 0065): with them the card's first recording node
- *    (pcmC<k>D<u>c, the microphone) — the service records only while someone hears it. No card 5 s after the start:
- *    DZWIEK_BEZ_KARTY (the popover says
- *    so); a card found later still goes to the service. A card that comes later than the first (USB) is ignored (plan 0.12.0,
- *    punkt 6).
+ *  - The card: the one with the analog playback device (sysfs class sound: pcmC<k>D0p, the lowest card — 0.14.8 step 3,
+ *    k1_karta_dzwieku; only HDMI after 5 s: the lowest pcmC<k>D<u>p), found at start and on a kernel event of the
+ *    subsystem "sound" (the HDA driver finds its codecs a moment after start). We open its playback node and its
+ *    controls and hand both to the service (DZWIEK_KARTA) — nobody else gets a node of /dev/snd (one owner of a
+ *    resource, niezmiennik 7; t_sprzet). 0.13.5 (ADR 0065): with them the card's first recording node (pcmC<k>D<u>c, the
+ *    microphone) — the service records only while someone hears it. No card 5 s after the start: DZWIEK_BEZ_KARTY (the
+ *    popover says so); a card found later still goes to the service. A card that comes later than the first (USB) is
+ *    ignored (plan 0.12.0, punkt 6).
  *  - The clients (k1_dzwiek.h, K1_DZW_KLIENCI): a new socketpair for each, the service's end with the client's row and UID
  *    (DZWIEK_KLIENT), the client's end: gui on its fd 5 (DZWIEK_KANAL), Ustawienia on its fd 4 (step 2: the section Dźwięk),
  *    the test program in TEST_GNIAZDO, and (step 3) the VMM of each zone with a window on its fd 7 (for its guest's
@@ -17,6 +17,7 @@
 #include <dirent.h>
 
 #include "k1_dzwiek.h"
+#include "k1_karty.h"
 
 int dzwiek_kanal = -1; /* our end of the service's fd 3 (KN_DO: one way) */
 int uevent_dzwiek;      /* a kernel event of "sound" since the last loop pass (urzadzenia.c) */
@@ -74,21 +75,42 @@ static int wezel(const char *nazwa, char rodzaj, int *karta, int *urz)
     return s[0] == rodzaj && s[1] == '\0' ? 0 : -1;
 }
 
-/* The first card with a playback device and its first such device (`rodzaj` 'p'), or — 0.13.5 — the first recording
- * device of card *karta (`rodzaj` 'c'): 0, or -1 when there is none. */
-static int znajdz(char rodzaj, int *karta, int *urz)
+/* The playback device for the service (0.14.8 step 3, ADR 0077): the analog one — device 0 — of the lowest card
+ * (k1_karta_dzwieku: on AMD the HDMI outputs of the graphics cards are cards of their own, often with lower numbers);
+ * only HDMI or the like 5 s after the start — the lowest. 0 and *karta, *urz; -1: none (yet). */
+static int znajdz_odtwarzanie(int *karta, int *urz)
+{
+    struct k1_wezel_dzwieku w[32];
+    DIR *d = opendir(SYS "/class/sound");
+    struct dirent *e;
+    int n = 0, j;
+    if (d == NULL)
+        return -1;
+    while ((e = readdir(d)) != NULL && n < 32)
+        if (wezel(e->d_name, 'p', &w[n].karta, &w[n].urz) == 0)
+            n++;
+    closedir(d);
+    j = k1_karta_dzwieku(w, n, od_startu_systemu() >= 5.0);
+    if (j < 0)
+        return -1;
+    *karta = w[j].karta, *urz = w[j].urz;
+    return 0;
+}
+
+/* 0.13.5: the first recording device of card `karta`: 0 and *urz, or -1 when there is none. */
+static int znajdz_nagrywanie(int karta, int *urz)
 {
     DIR *d = opendir(SYS "/class/sound");
     struct dirent *e;
-    int jest = -1, ta = *karta;
+    int jest = -1;
     if (d == NULL)
         return -1;
     while ((e = readdir(d)) != NULL) {
         int k, u;
-        if (wezel(e->d_name, rodzaj, &k, &u) != 0 || (rodzaj == 'c' && k != ta))
+        if (wezel(e->d_name, 'c', &k, &u) != 0 || k != karta)
             continue;
-        if (jest != 0 || k < *karta || (k == *karta && u < *urz)) {
-            *karta = k, *urz = u;
+        if (jest != 0 || u < *urz) {
+            *urz = u;
             jest = 0;
         }
     }
@@ -113,7 +135,7 @@ static int wyslij_karte(void)
 {
     char sciezka[64];
     int karta = 0, urz = 0;
-    if (znajdz('p', &karta, &urz) != 0)
+    if (znajdz_odtwarzanie(&karta, &urz) != 0)
         return -1;
     snprintf(sciezka, sizeof sciezka, DEV "/snd/pcmC%dD%dp", karta, urz);
     if (wyslij_wezel(K1_DZW_WEZEL_ODTWARZANIE, karta, urz, sciezka, O_RDWR | O_NONBLOCK) != 0)
@@ -121,7 +143,7 @@ static int wyslij_karte(void)
     snprintf(sciezka, sizeof sciezka, DEV "/snd/controlC%d", karta);
     wyslij_wezel(K1_DZW_WEZEL_KONTROLKI, karta, 0, sciezka, O_RDWR); /* without it the card plays at its own volume */
     k1_log(TAG, "dźwięk: karta %d, urządzenie %d dla usługi dźwięku", karta, urz);
-    if (znajdz('c', &karta, &urz) == 0) { /* 0.13.5: the microphone of the same card — the service records only on request */
+    if (znajdz_nagrywanie(karta, &urz) == 0) { /* 0.13.5: the microphone of the same card — the service records only on request */
         snprintf(sciezka, sizeof sciezka, DEV "/snd/pcmC%dD%dc", karta, urz);
         if (wyslij_wezel(K1_DZW_WEZEL_NAGRYWANIE, karta, urz, sciezka, O_RDONLY | O_NONBLOCK) == 0)
             k1_log(TAG, "dźwięk: mikrofon — karta %d, urządzenie %d", karta, urz);

@@ -187,8 +187,9 @@ PY
 echo "[k1] test wydania: ekran awarii (linia poleceń wydania, zły skrót rdzenia)"
 ZERA=0000000000000000000000000000000000000000000000000000000000000000
 LINIA="$(sed 's|k1\.rdzen=wbudowany|k1.rdzen=/dev/vda|' "$K1_REPO/jadro/cmdline-wydanie") k1.rdzen_skrot=$(echo $ZERA | tr 0 a)"
-# through UEFI with the firmware's picture (simpledrm): the screen the kernel's panic draws on before ekran sets a mode
-uruchom awaria --uefi --vga virtio --obraz "$K1_WYNIK/rdzen.squashfs" --cmdline "$LINIA"
+# through UEFI with the firmware's picture (simpledrm): the screen the kernel's panic draws on before ekran sets a mode;
+# 512 MiB: since 0.14.8 step 3 (ADR 0077, the AMD card files) OVMF cannot place the kernel in 256 MiB (it stops in its shell)
+uruchom awaria --uefi --vga virtio --pamiec 512 --obraz "$K1_WYNIK/rdzen.squashfs" --cmdline "$LINIA"
 
 echo "[k1] test wydania: obraz USB wydania — pulpit, tryb ratunkowy z raportem"
 cp --sparse=always "$USBIMG" "$DYSK"

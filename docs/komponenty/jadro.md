@@ -94,8 +94,8 @@ Wymuszone przez architekturę mimo naszego wyboru: `PERF_EVENTS` (x86 `select PE
   opcji próba kończyłaby się na nieistniejącym programie pomocniczym). Do 0.8.5 nie było żadnej z nich (skutek
   `allnoconfig`): procesor spał tylko w `HLT` i nie zmieniał częstotliwości. Sterowniki nie mają interfejsu dla
   usług (sysfs tylko do odczytu, klatki bez ścieżek); w QEMU (TCG) ich nie widać — efekt sprawdza się na sprzęcie
-  (X230: Zasoby → pobór mocy na baterii). Bez `CONFIG_PM` (usypianie urządzeń, np. autosuspend USB) i bez
-  usypiania komputera — RYZYKA R63.
+  (X230: Zasoby → pobór mocy na baterii). Bez usypiania komputera — RYZYKA R63; usypianie urządzeń (`CONFIG_PM`) od
+  0.14.8 krok 3 — „Karty graficzne i procesory AMD”.
   Od 0.9.0 (ADR 0039): **sieć** — `INET` (tylko IPv4; bez IPv6, zapory netfilter, multicastu, routingu
   zaawansowanego, IPsec, `IP_PNP`, `INET_DIAG`), `SYN_COOKIES`, `PACKET` (gniazdo pakietowe dla DHCP — otwiera je tylko
   nadzorca), sterowniki kart przewodowych szeroko (decyzje D0, T6): Intel (`E1000E`, `E1000`, `IGB`, `IGC`, `E100`),
@@ -153,6 +153,49 @@ i Mesy 26.2.6 oraz testy na hoście i w CI.
   bufor najpierw `TEST_ONLY` — nic nie zakłada Skylake; na nowszych kartach kompresji i kafelków (CCS) nie używa.
 0.10.10 krok 2: `POWERCAP` i `INTEL_RAPL` — licznik energii procesora (domena „uncore”: karta graficzna) dla Zasobów
 (`aplikacje.md`); czyta tylko nadzorca, K1 nie ustawia ograniczeń mocy. `IOSF_MBI` był już włączony.
+
+### Karty graficzne i procesory AMD (0.14.8 krok 3, ADR 0077)
+`DRM_AMDGPU` z Display Core (`DRM_AMD_DC`, `DRM_AMD_DC_DCE` — wprost, „domyślnie tak”): przejmuje obraz od simpledrm jak
+i915. Wyłączone wprost: `DRM_AMDGPU_SI`, `_CIK` (GCN 1 i 2 — w jądrze domyślnie sterownik radeon, którego K1 nie ma: obraz
+z firmware), `DRM_AMDGPU_USERPTR` (jak w i915), `HSA_AMD` (obliczenia, `/dev/kfd`), `DRM_AMD_ISP` (kamera w procesorze).
+Węzeł card dostaje tylko ekran (karta ekranu — niżej), węzła render karty AMD nikt (szybka grafika na Radeonie — krok 5
+planu 0.14.8). Pliki od producenta: wiersze w `jadro/oprogramowanie-kart.txt` (361 plików, 57,3 MiB; bzImage 15,5 →
+23,9 MB, `k1.efi` 23,2 → 32,2 MB). Pliki leżą w pamięci jądra przez cały czas pracy — na każdym komputerze: jądro zajmuje o ok. 70 MiB więcej pamięci (CI,
+QEMU 1 GiB: kod +8 MiB, `.rodata` +62 MiB; RYZYKA R125).
+
+**Reguła z kodu sterownika:** od Vegi / Ravena (gfx9) amdgpu prosi o pliki w `amdgpu_device_ip_early_init`, przed
+przejęciem obrazu (`aperture_remove_conflicting_pci_devices`) — karta bez swoich plików zostaje na obrazie z firmware.
+GCN 3 i 4 (VI) proszą o część plików dopiero po przejęciu — brak pliku gasi ekran, więc dla nich w tabeli jest wszystko,
+także rzadkie odmiany („kicker”, `_k_`, `_2`). **Niesprawdzone na sprzęcie** — QEMU nie udaje kart AMD.
+
+| Generacja (lata) | Przykłady | Rodzina | Pliki |
+|---|---|---|---|
+| GCN 1 i 2 — Southern / Sea Islands (2012–2015) | Radeon HD 7000, R7/R9 200, Kaveri, Kabini | radeon | brak — obraz z firmware |
+| Carrizo, Bristol Ridge, Stoney Ridge (2015–2019) | A4–FX z kartą | GCN 3 (VI) | `carrizo_*`, `stoney_*` (wszystkie) |
+| Tonga, Fiji, Polaris 10/11/12, VegaM (2014–2018) | R9 285/380, Fury, RX 460–580, 530/540, Pro 455 w MacBooku | GCN 3–4 (VI) | `tonga_*`, `fiji_*`, `polaris1x_*`, `vegam_*` (wszystkie, z odmianami) |
+| Raven Ridge, Picasso, Raven2 (2018–2020) | Ryzen 2000, 3000 z kartą Vega, Athlon 3000 | gfx9 | `raven_*`, `picasso_*`, `raven2_*` |
+| Renoir, Lucienne, Cezanne, Barcelo (2020–2023) | Ryzen 4000, 5000, 7x30 | gfx9 | `renoir_*`, `green_sardine_*` |
+| Navi 10, 14 (2019–2020) | RX 5500M–5700M, Pro 5300M/5500M | RDNA 1 | `navi10_*`, `navi14_*` |
+| Navi 22, 23, 24 (2021–2022) | RX 6300M–6850M XT, **6700S (Zephyrus G14 2022)** | RDNA 2 | `navy_flounder_*`, `dimgrey_cavefish_*`, `beige_goby_*` |
+| Rembrandt (2022) | Ryzen 6000, 7x35, **6800HS (Zephyrus G14 2022)** | RDNA 2 | `yellow_carp_*` |
+| Raphael, Dragon Range, Mendocino (2022–2023) | Ryzen 7000/9000 (AM5), 7x45HX, 7x20 | RDNA 2 | bloki IP (`dcn_3_1_x`, `gc_10_3_x`, `psp_13_0_x`…) |
+| Navi 33 (2023) | RX 7600M, 7700S | RDNA 3 | bloki IP (`gc_11_0_2`…) |
+| Phoenix, Hawk Point (2023–2024) | Ryzen 7x40, 8x40 | RDNA 3 | bloki IP (`gc_11_0_1`, `gc_11_0_4`…) |
+| Strix Point, Strix Halo, Krackan Point (2024–2025) | Ryzen AI 300, AI Max 300 | RDNA 3.5 | bloki IP (`gc_11_5_x`…) |
+| Karty tylko do komputerów stacjonarnych: Vega 10/12/20, Navi 21, 31, 32, RX 9000; Van Gogh (Steam Deck) | — | — | brak — obraz z firmware |
+
+**Procesor AMD:** `CPU_SUP_AMD` wprost (x86 włączał go sam), `X86_AMD_PSTATE` — częstotliwość i turbo Zen 2 i nowszych
+(ACPI CPPC; tryb „active” z EPP, domyślny sterownika; wybiera `ACPI_CPPC_LIB` i `ACPI_PLATFORM_PROFILE`). Poprawki
+procesorów AMD (`MITIGATION_UNRET_ENTRY`, `_IBPB_ENTRY`, `_SRSO`, `_TSA`, `_RETBLEED`) były włączone. Bez `SENSORS_K10TEMP`
+(Zasoby nie pokazują temperatury). **Mikrokod** procesorów AMD wbudowany: `amd-ucode/microcode_amd_fam{15h,16h,17h,19h,1ah}.bin`
+w tej samej tabeli (0,3 MiB) — jądro wgrywa go przy starcie (`get_builtin_microcode`). Mikrokod Intela — „Później”, z robotem
+(nie ma go w linux-firmware).
+
+**Usypianie urządzeń (`PM`, decyzja właściciela D5 „A” z 2026-12-03 — zdjęte z `jadro/k1-odrzucone.txt`).** Tylko usypianie
+urządzeń w czasie pracy (runtime PM); `SUSPEND` wprost wyłączony, `HIBERNATION` wymaga `SWAP` — usypiania i hibernacji
+komputera nie ma. sysfs jest tylko do odczytu, więc działają same ustawienia domyślne sterowników: amdgpu usypia nieużywaną
+drugą kartę (BOCO / BACO), i915 — kartę zintegrowaną, USB — koncentratory bez urządzeń. `VGA_SWITCHEROO` (usypianie starszych
+laptopów z ATPX) wymaga `FB` — nie ma go; nowsze laptopy go nie potrzebują.
 
 ### Strefy (0.10.0, ADR 0042)
 `VIRTUALIZATION`, `KVM` (wbudowany), `KVM_INTEL`, `KVM_AMD`, `KVM_IOAPIC` (kontroler przerwań i PIT w jądrze — „default y”,
@@ -216,8 +259,14 @@ Point, kodek Realtek albo Conexant — do potwierdzenia; QEMU: `ich9-intel-hda` 
 i nowszych zasila łącze kodeka HDMI — analogowy działa i bez niego). Kodeki Realteka i Conexanta wybierają klasę LED
 (dioda wyciszenia), więc `INPUT_LEDS` wprost wyłączone. Wprost wyłączone opcje „default y” (żeby robot nie miał pytań —
 `scripts/porownaj-jadro.sh`: 0): OSS, timery ALSA, `/proc/asound`, stare ioctl, karty z `sound/drivers`, USB, FireWire,
-`sound/x86`, ASoC (SOF/AVS/SST), sekwencer, hwdep, „beep”, łatki kodeka, HDMI, pozostałe rodziny Realteka. Bez `PM`
-nie ma usypiania kodeka (`power_save`) — kartę zatrzymuje usługa dźwięku po 5 s ciszy; PM — decyzja kroku 2 z pomiarem.
+`sound/x86`, ASoC (SOF/AVS/SST), sekwencer, hwdep, „beep”, łatki kodeka, pozostałe rodziny Realteka. Kodek analogowy nie
+zasypia sam (`SND_HDA_POWER_SAVE_DEFAULT=0`, od 0.14.8 krok 3 jest `PM`) — kartę zatrzymuje usługa dźwięku po 5 s ciszy.
+Od 0.14.8 krok 3 (ADR 0077) **kodek HDMI kart AMD** (`SND_HDA_CODEC_HDMI` + `_HDMI_ATI`) — tylko po to, żeby Radeon mógł
+zasnąć: wyjście dźwięku HDMI karty to osobna funkcja PCI, od której karta zależy (`quirk_gpu_hda`), a dopiero sterownik
+kodeka HDMI AMD pozwala jej zasnąć (`auto_runtime_pm`). Dźwięku przez HDMI K1 nie wybiera. Kodeki HDMI Intela, NVIDII,
+Tegry, „simple” — wprost wyłączone (kodek HDMI Intela na X230 i IdeaPadzie obsługuje część ogólna HDMI). Laptopy AMD:
+kontroler HD Audio AMD zna `SND_HDA_INTEL`, kodeki Realtek ALC2xx z laptopów ASUS (Zephyrus G14 2022: ALC289) — rodzina
+`ALC269`; wzmacniacze Cirrus CS35L41 i mikrofon cyfrowy przez ACP AMD (`SND_SOC`) — „Później”.
 Węzły `/dev/snd` otwiera tylko nadzorca i daje tylko usłudze dźwięku (`docs/komponenty/dzwiek.md`).
 
 DMI (0.14.8 krok 1, ADR 0072): `DMI` i `DMIID` — model komputera z firmware w `/sys/class/dmi/id` (producent, model, płyta,

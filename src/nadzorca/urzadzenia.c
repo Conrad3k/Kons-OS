@@ -2,17 +2,71 @@
  * Part of nadzorca (see main.c). */
 #include "nadzorca.h"
 
+#include "k1_karty.h"
+
+int karta_ekranu_nr = -1; /* N of drm/cardN given to ekran (Zasoby measure it: karta_pomiar.c), -1 none */
+
+/* The graphics cards of sysfs class drm: each cardN and its connectors cardN-<type>-<i> with their status (cached by
+ * the driver — reading it wakes no card). The number of cards (at most `maks`). */
+static int zbierz_karty(struct k1_karta_obrazu *k, int maks)
+{
+    DIR *d = opendir(SYS "/class/drm");
+    struct dirent *e;
+    int n = 0;
+    while (d != NULL && (e = readdir(d)) != NULL) {
+        char s[320], st[16] = "";
+        const char *zl;
+        int nr, i;
+        if (strncmp(e->d_name, "card", 4) != 0 || e->d_name[4] < '0' || e->d_name[4] > '9')
+            continue;
+        nr = (int)strtol(e->d_name + 4, NULL, 10);
+        zl = strchr(e->d_name, '-');
+        for (i = 0; i < n && k[i].nr != nr; i++)
+            ;
+        if (i == n) {
+            if (n == maks || nr > 63)
+                continue;
+            memset(&k[n++], 0, sizeof k[0]);
+            k[i].nr = nr;
+        }
+        if (zl == NULL)
+            continue;
+        k[i].zlacza++;
+        snprintf(s, sizeof s, SYS "/class/drm/%s/status", e->d_name);
+        if (k1_czytaj_plik(AT_FDCWD, s, st, sizeof st - 1) > 0 && strncmp(st, "connected", 9) == 0) {
+            k[i].podlaczony = 1;
+            k[i].wbudowany |= k1_zlacze_wbudowane(zl + 1);
+        }
+    }
+    if (d != NULL)
+        closedir(d);
+    return n;
+}
+
+/* The card node for ekran (0.14.8 step 3, ADR 0077 T7): the card the laptop's own screen is on (k1_karta_ekranu) — with
+ * two cards the first is often the Radeon with nothing connected. Waits up to 5 s for any card. */
 int otworz_karte(void)
 {
-    int proba_nr, i;
-    for (proba_nr = 0; proba_nr < 50; proba_nr++) {
-        for (i = 0; i < 8; i++) {
-            char sciezka[64];
+    for (int proba_nr = 0; proba_nr < 50; proba_nr++) {
+        struct k1_karta_obrazu k[8];
+        int n = zbierz_karty(k, 8), j = k1_karta_ekranu(k, n);
+        if (j >= 0) {
+            char sciezka[64], cel[96] = "?";
+            const char *ster;
+            ssize_t m;
             int fd;
-            snprintf(sciezka, sizeof sciezka, DEV "/dri/card%d", i);
+            snprintf(sciezka, sizeof sciezka, SYS "/class/drm/card%d/device/driver", k[j].nr);
+            m = readlink(sciezka, cel, sizeof cel - 1);
+            cel[m > 0 ? m : 1] = '\0';
+            ster = strrchr(cel, '/') != NULL ? strrchr(cel, '/') + 1 : cel;
+            snprintf(sciezka, sizeof sciezka, DEV "/dri/card%d", k[j].nr);
             fd = open(sciezka, O_RDWR | O_CLOEXEC | O_NOFOLLOW);
-            if (fd >= 0)
+            if (fd >= 0) {
+                karta_ekranu_nr = k[j].nr;
+                k1_log(TAG, "karta ekranu: card%d (%s)%s; kart graficznych: %d", k[j].nr, ster,
+                       k[j].wbudowany ? ", z ekranem laptopa" : k[j].podlaczony ? ", z ekranem" : "", n);
                 return fd;
+            }
         }
         struct timespec t = { 0, 100 * 1000 * 1000 };
         nanosleep(&t, NULL);

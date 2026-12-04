@@ -1,12 +1,16 @@
 /* K1 nadzorca — the graphics card in Zasoby (0.10.10 step 2; the owner's choice of 2026-11-20: a tab "Karta graficzna"
  * with how busy the card is, its clock, the power draw of the card and of the whole laptop). Once a second while Zasoby
- * runs (raport_zasobow), from sysfs:
- *   - the i915 card (drm/cardN whose device's driver is i915): the time the card slept (RC6) — busy = the rest of the
- *     time; its clock now and its highest — each from gt/gt0/ or the card's own file (k1_karta_pomiar.c, K1_KARTA_PLIKI:
- *     Meteor Lake has two parts of the card, 0.10.11 step 3);
+ * runs (raport_zasobow), from sysfs, for the card of the screen (karta_ekranu_nr — 0.14.8 step 3: with two cards the one
+ * ekran got, not the first i915):
+ *   - an i915 card: the time the card slept (RC6) — busy = the rest of the time; its clock now and its highest — each
+ *     from gt/gt0/ or the card's own file (k1_karta_pomiar.c, K1_KARTA_PLIKI: Meteor Lake has two parts of the card,
+ *     0.10.11 step 3);
+ *   - an amdgpu card (0.14.8 step 3, ADR 0077): device/gpu_busy_percent, the clocks from device/pp_dpm_sclk
+ *     (k1_karta_amd_takt); the files of a sleeping card give an error (amdgpu does not wake it) — then unknown;
  *   - RAPL (powercap, CONFIG_INTEL_RAPL): the domain "uncore" of the processor (the card of Intel's laptop processors) —
  *     energy_uj, which wraps at max_energy_range_uj; only root reads it (the kernel: 0400), nadzorca sends 1 s averages.
- * Without an i915 card (QEMU, another card) or without RAPL: -1, Zasoby say "unknown". Part of nadzorca. */
+ *     AMD processors have no "uncore" domain: the card's power is unknown there.
+ * Another card (QEMU's, simpledrm) or no RAPL: -1, Zasoby say "unknown". Part of nadzorca. */
 #include "nadzorca.h"
 
 #include <inttypes.h>
@@ -14,8 +18,9 @@
 
 #include "k1_karta_pomiar.h"
 
-static char karta[64]; /* SYS "/class/drm/cardN" of the i915 card, "" none */
+static char karta[64]; /* SYS "/class/drm/cardN" of the card of the screen (i915 or amdgpu), "" none */
 static int karta_fd = -1; /* that directory, open */
+static int amd;           /* it is an amdgpu card */
 static char rapl[96];  /* SYS "/class/powercap/intel-rapl:0:K" whose name is "uncore", "" none */
 static uint64_t rapl_zakres;
 static int szukano;
@@ -38,16 +43,15 @@ static int liczba(const char *dir, const char *plik, uint64_t *v)
 static void znajdz(void)
 {
     char s[128], cel[128];
+    ssize_t d;
     szukano = 1;
-    for (int i = 0; i < 8 && !karta[0]; i++) {
-        ssize_t n;
-        snprintf(s, sizeof s, SYS "/class/drm/card%d/device/driver", i);
-        n = readlink(s, cel, sizeof cel - 1);
-        if (n <= 0)
-            continue;
-        cel[n] = '\0';
-        if (strcmp(basename(cel), "i915") == 0)
-            snprintf(karta, sizeof karta, SYS "/class/drm/card%d", i);
+    snprintf(s, sizeof s, SYS "/class/drm/card%d/device/driver", karta_ekranu_nr);
+    d = karta_ekranu_nr >= 0 ? readlink(s, cel, sizeof cel - 1) : -1;
+    if (d > 0) {
+        cel[d] = '\0';
+        amd = strcmp(basename(cel), "amdgpu") == 0;
+        if (amd || strcmp(basename(cel), "i915") == 0)
+            snprintf(karta, sizeof karta, SYS "/class/drm/card%d", karta_ekranu_nr);
     }
     if (karta[0])
         karta_fd = open(karta, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
@@ -61,8 +65,26 @@ static void znajdz(void)
     }
     if (rapl[0] && liczba(rapl, "max_energy_range_uj", &rapl_zakres) != 0)
         rapl_zakres = 0;
-    k1_log(TAG, "zasoby: karta graficzna — %s; pobór mocy karty: %s", karta[0] ? basename(karta) : "brak karty i915",
+    k1_log(TAG, "zasoby: karta graficzna — %s%s; pobór mocy karty: %s",
+           karta[0] ? basename(karta) : "brak karty i915 ani amdgpu", karta[0] ? (amd ? " (amdgpu)" : " (i915)") : "",
            rapl[0] ? "RAPL uncore" : "nieznany (brak RAPL)");
+}
+
+/* An amdgpu card: how busy (‰) and its clocks; -1 / UINT64_MAX each that is unknown (a sleeping card: the read fails). */
+static void karta_amd(int32_t *obciazenie, uint64_t *akt, uint64_t *rp0)
+{
+    char b[512];
+    uint64_t proc;
+    ssize_t n;
+    *akt = *rp0 = UINT64_MAX;
+    if (liczba(karta, "device/gpu_busy_percent", &proc) == 0 && proc <= 100)
+        *obciazenie = (int32_t)proc * 10;
+    n = karta_fd >= 0 ? k1_czytaj_plik(karta_fd, "device/pp_dpm_sclk", b, sizeof b - 1) : -1;
+    if (n > 0) {
+        b[n] = '\0';
+        if (k1_karta_amd_takt(b, akt, rp0) != 0)
+            *akt = *rp0 = UINT64_MAX;
+    }
 }
 
 /* ZASOBY_KARTA to Zasoby (its channel `kanal`). */
@@ -77,15 +99,20 @@ void raport_karty(int kanal)
     int ma_rc6, ma_e;
     if (!szukano)
         znajdz();
-    ma_rc6 = k1_karta_czytaj(karta_fd, K1_KARTA_SEN, &rc6) == 0;
+    if (amd) {
+        karta_amd(&obciazenie, &akt, &rp0);
+        ma_rc6 = 0;
+    } else {
+        ma_rc6 = k1_karta_czytaj(karta_fd, K1_KARTA_SEN, &rc6) == 0;
+    }
     ma_e = liczba(rapl, "energy_uj", &e) == 0;
     if (ma_rc6 && jest_rc6)
         obciazenie = k1_karta_obciazenie(rc6_0, rc6, t - t0);
     if (ma_e && jest_e)
         moc = k1_karta_moc_mw(e_0, e, rapl_zakres, t - t0);
-    if (k1_karta_czytaj(karta_fd, K1_KARTA_TAKT, &akt) != 0 || akt > K1_KARTA_MHZ_MAKS)
+    if (!amd && (k1_karta_czytaj(karta_fd, K1_KARTA_TAKT, &akt) != 0 || akt > K1_KARTA_MHZ_MAKS))
         akt = UINT64_MAX;
-    if (k1_karta_czytaj(karta_fd, K1_KARTA_TAKT_NAJW, &rp0) != 0 || rp0 > K1_KARTA_MHZ_MAKS)
+    if (!amd && (k1_karta_czytaj(karta_fd, K1_KARTA_TAKT_NAJW, &rp0) != 0 || rp0 > K1_KARTA_MHZ_MAKS))
         rp0 = UINT64_MAX;
     for (int nr = 1; nr <= K1_STREFY_MAKS; nr++)
         if (posrednik_dziala(nr))

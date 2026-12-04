@@ -1,7 +1,7 @@
 /* K1 — the numbers of the graphics card in Zasoby (0.10.10 step 2): pure arithmetic on what nadzorca reads in sysfs —
  * the time the card spent idle (i915: rc6_residency_ms, RC6 = the card asleep) and the energy counter of RAPL's
  * "uncore" domain (powercap: energy_uj, wraps at max_energy_range_uj) — and (0.10.11 step 3) which file of the card each
- * reading comes from. Host test: test_karta_pomiar. */
+ * reading comes from; (0.14.8 step 3) the clocks of an amdgpu card. Host test: test_karta_pomiar. */
 #ifndef K1_KARTA_POMIAR_H
 #define K1_KARTA_POMIAR_H
 
@@ -30,5 +30,11 @@ enum k1_karta_odczyt {
 
 /* The reading `co` of the card whose directory is open as `katalog`: 0 and *v, -1 (no such file, not a number). */
 int k1_karta_czytaj(int katalog, enum k1_karta_odczyt co, uint64_t *v);
+
+/* An amdgpu card (0.14.8 step 3, ADR 0077): its clocks from the text of device/pp_dpm_sclk — one level a line,
+ * "<n>: <MHz>Mhz", the current one marked " *" (amdgpu_pm.c). *akt the marked level, *najw the highest. 0, or -1 (no
+ * marked level, a line not in this form, a clock above K1_KARTA_MHZ_MAKS). How busy it is the driver says itself:
+ * device/gpu_busy_percent (0..100). */
+int k1_karta_amd_takt(const char *tekst, uint64_t *akt, uint64_t *najw);
 
 #endif
