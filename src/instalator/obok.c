@@ -6,8 +6,12 @@
  * against it before pwrite (main.c pisz_cel) — two layers. Someone else's partitions are never read nor written; their
  * entries in the table stay byte for byte (gpt_obok.c). Order: K1's partitions first, the table last — the copy, then
  * the main one; an interruption before the main table leaves the disk as it was (K1 not on it, the other system whole).
+ * The table is read and written with O_DIRECT, sector by sector: through the page cache a read of LBA 1 would read the
+ * whole page with LBA 0 (outside the window — an I/O error), and at the end of the disk the page of the copy may hold
+ * the last sectors of someone else's partition. K1's own space begins and ends on a MiB: it goes through the cache.
  * The log has only numbers — never a name from the disk. */
 #include <errno.h>
+#include <fcntl.h>
 #include <string.h>
 #include <sys/random.h>
 #include <unistd.h>
@@ -26,11 +30,46 @@
 static struct k1_mapa_dysk mapa;
 static struct k1_gpt_tablica tablica;
 static struct k1_okno okno;
+static uint8_t odbicie[K1_GPT_WPISY_MAKS_BAJTY + 4096] __attribute__((aligned(4096))); /* whole sectors, O_DIRECT */
+
+/* O_DIRECT on the window (1) or off (0): 0 or -1. */
+static int bezposrednio(int tak)
+{
+    int f = fcntl(FD_CEL, F_GETFL);
+    return f < 0 ? -1 : fcntl(FD_CEL, F_SETFL, tak ? f | O_DIRECT : f & ~O_DIRECT);
+}
+
+/* The whole sectors around [bajt, bajt + n) into `odbicie`; *od = the first one's byte. 0 or -1. */
+static int czytaj_sektory(uint64_t bajt, uint32_t n, uint64_t *od, uint64_t *dl)
+{
+    uint64_t s = mapa.sektor;
+    *od = bajt / s * s;
+    *dl = (bajt + n + s - 1) / s * s - *od;
+    if (*dl > sizeof odbicie) {
+        errno = EINVAL;
+        return -1;
+    }
+    return k1_czytaj_calosc(FD_CEL, odbicie, (size_t)*dl, *od);
+}
 
 static int czytaj_cel(void *ctx, uint64_t bajt, void *buf, uint32_t n)
 {
+    uint64_t od, dl;
     (void)ctx;
-    return k1_czytaj_calosc(FD_CEL, buf, n, bajt);
+    if (czytaj_sektory(bajt, n, &od, &dl) != 0)
+        return -1;
+    memcpy(buf, odbicie + (bajt - od), n);
+    return 0;
+}
+
+/* A part of the table (`n` bytes at sector-aligned `bajt`) in whole sectors: the rest of the last one as it was. */
+static int pisz_tablice(const void *b, uint32_t n, uint64_t bajt)
+{
+    uint64_t od, dl;
+    if (czytaj_sektory(bajt, n, &od, &dl) != 0 || od != bajt)
+        return -1;
+    memcpy(odbicie, b, n);
+    return pisz_cel(odbicie, (size_t)dl, od);
 }
 
 /* The map and the table of the disk behind the window (both read through it: someone else's partitions are I/O errors
@@ -45,8 +84,11 @@ static int wczytaj(int sektor)
     memset(&mapa, 0, sizeof mapa);
     mapa.sektor = (uint32_t)sektor;
     mapa.sektory = (uint64_t)r / (uint64_t)sektor;
-    if (k1_gpt_czytaj(&we, &mapa) != 0 || (t = k1_gpt_tablica_czytaj(&we, mapa.sektor, mapa.sektory, &tablica)) < 0)
+    if (bezposrednio(1) != 0 || k1_gpt_czytaj(&we, &mapa) != 0 ||
+        (t = k1_gpt_tablica_czytaj(&we, mapa.sektor, mapa.sektory, &tablica)) < 0 || bezposrednio(0) != 0) {
+        k1_log(TAG, "obok: odczyt tablicy partycji przez okno zapisu nieudany: %s", strerror(errno));
         return K1_INST_BLAD_ZAPIS;
+    }
     if (mapa.stan != K1_MAPA_GPT || mapa.flagi != 0 || t != 0) {
         k1_log(TAG, "obok: tablica partycji nie do zmiany (stan %d, flagi %d)", mapa.stan, mapa.flagi);
         return K1_INST_BLAD_TABLICA;
@@ -60,8 +102,9 @@ static int zapisz_tablice(void)
     const struct k1_gpt_tablica *t = &tablica;
     uint64_t s = t->sektor;
     etap(96, K1_INST_ETAP_PARTYCJE);
-    if (pisz_cel(t->wpisy, t->wpisy_dl, t->z.wpisy_lba * s) != 0 || pisz_cel(t->zapasowy, s, t->g.drugi * s) != 0 ||
-        fdatasync(FD_CEL) != 0 || pisz_cel(t->wpisy, t->wpisy_dl, t->g.wpisy_lba * s) != 0 || pisz_cel(t->glowny, s, s) != 0 ||
+    if (fdatasync(FD_CEL) != 0 || bezposrednio(1) != 0 || pisz_tablice(t->wpisy, t->wpisy_dl, t->z.wpisy_lba * s) != 0 ||
+        pisz_tablice(t->zapasowy, (uint32_t)s, t->g.drugi * s) != 0 || fdatasync(FD_CEL) != 0 ||
+        pisz_tablice(t->wpisy, t->wpisy_dl, t->g.wpisy_lba * s) != 0 || pisz_tablice(t->glowny, (uint32_t)s, s) != 0 ||
         fdatasync(FD_CEL) != 0) {
         k1_log(TAG, "zapis tablicy partycji nieudany: %s", strerror(errno));
         return K1_INST_BLAD_ZAPIS;

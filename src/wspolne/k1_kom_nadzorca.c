@@ -54,7 +54,7 @@ static int inst_c(const struct k1_komunikat *k)
            : k->a == K1_INST_MAPA ? w(k->c, 1, K1_INST_DYSKI_MAKS)
            : k->a == K1_INST_OBOK ? k->c >= 1 /* 0.14.8 step 2: where the free space begins, MiB (never at 0) */
                                   : k->a == K1_INST_SIEC_ZAINSTALUJ ? w(k->c, 0, K1_INST_SIEC_TEST | K1_INST_SIEC_TERAZ)
-                                                                    : w(k->c, 0, k->a >= K1_INST_SIEC_STAN);
+                                                                    : w(k->c, 0, k->a >= K1_INST_SIEC_STAN && k->a <= K1_INST_SIEC_SKLEP);
 }
 
 /* INST_START: a disk from the list; 0.13.0 step 4: the report — no disk; 0.14.8 step 2: OBOK — where (MiB) and the

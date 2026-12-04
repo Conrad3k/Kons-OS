@@ -343,7 +343,7 @@ int main(void)
         koniec(mapa_zadanie(test));
     if (tryb == K1_INST_USUN) /* 0.14.8 step 2 (ADR 0076): K1 away from a disk shared with another system — obok.c */
         koniec(obok_usun(sektor));
-    if (tryb >= K1_INST_SIEC_STAN) { /* 0.10.5 step 2 (ADR 0046): updates through the network — siec.c */
+    if (tryb >= K1_INST_SIEC_STAN && tryb <= K1_INST_SIEC_SKLEP) { /* 0.10.5 step 2 (ADR 0046): the network — siec.c */
         r = siec_zadanie(tryb, test, &nowy_slot);
         koniec(r);
     }

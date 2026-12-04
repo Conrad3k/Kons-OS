@@ -16,7 +16,8 @@
 #      dwa dyski z K1: firmware startuje K1 z wpisu „Kons K1”, skarbiec dostaje K1-DANE dysku, z którego K1 wystartował.
 #   3. „odtworzenie”: świeże zmienne UEFI (wpis zgubiony — jak po aktualizacji firmware): K1 odtwarza wpis na końcu
 #      BootOrder (kolejność właściciela zostaje).
-#   4. „usun”: z pendrive'a „Zainstaluj od nowa” przy dysku z K1 i Windowsem → „Usuń K1 z tego dysku” → USUŃ: nadzorca
+#   4. „usun”: z pendrive'a (wpis „Kons K1” na koniec BootOrder — jak wybór pendrive'a w menu F12) „Zainstaluj od nowa”
+#      przy dysku z K1 i Windowsem → „Usuń K1 z tego dysku” → USUŃ: nadzorca
 #      zamyka dane (skarbiec miał K1-DANE tego dysku), K1 znika; na hoście obie kopie tablicy partycji bajt w bajt takie
 #      jak przed instalacją, partycje Windowsa nietknięte, wpis „Kons K1” usunięty ze zmiennych i z BootOrder.
 # Zapis poza oknem zapisu odrzuca jądro — test w systemie t_okno (test-m1). Przerwany zapis tablicy: test_gpt_obok.
@@ -332,6 +333,24 @@ PY
 dysk() { echo "-drive if=none,id=$1,file=$2,format=raw -device ide-hd,bus=ide.$3,drive=$1"; }
 zmienne() { virt-fw-vars --input "$1" --print -v 2>/dev/null; }
 kolejnosc() { printf '%s\n' "$1" | sed -n 's/.*boot order: *//p' | tr 'a-f' 'A-F'; }
+# The owner picks the stick in the boot menu (F12): entry $2 (four hex digits) of the variables $1 moves to the end of
+# BootOrder — with it first, OVMF starts K1 from the disk and not from the stick of the bootindex
+na_koniec() {
+    virt-fw-vars --input "$1" --output-json "$TESTY/obok-zmienne.json" >/dev/null 2>&1 || return 1
+    python3 -I - "$TESTY/obok-zmienne.json" "$2" <<'PY' || return 1
+import json, sys
+p, nr = sys.argv[1], int(sys.argv[2], 16)
+d = json.load(open(p))
+v = [x for x in d["variables"] if x["name"] == "BootOrder"][0]
+b = bytes.fromhex(v["data"])
+k = [int.from_bytes(b[i:i + 2], "little") for i in range(0, len(b), 2)]
+k = [x for x in k if x != nr] + [nr]
+v["data"] = b"".join(x.to_bytes(2, "little") for x in k).hex()
+d["variables"] = [v]
+json.dump(d, open(p, "w"))
+PY
+    virt-fw-vars --input "$1" --output "$1.nowe" --set-json "$TESTY/obok-zmienne.json" >/dev/null 2>&1 && mv "$1.nowe" "$1"
+}
 nietkniete() { # $1 = when
     if [ "$(sumy "$WIN")" = "$WIN_SUMY" ]; then echo "  [OK]    $1: sektor 0 i partycje Windowsa bajt w bajt (sha256)"
     else echo "  [BŁĄD]  $1: zmieniona partycja Windowsa albo sektor 0"; r=1; fi
@@ -366,6 +385,7 @@ if printf '%s\n' "$ZMIENNE" | grep -A1 "name=Boot$NR2 " | grep -q 'title="Kons K
     echo "  [OK]    zmienne UEFI: odtworzony Boot$NR2 „Kons K1” na końcu BootOrder ($(kolejnosc "$ZMIENNE"))"
 else echo "  [BŁĄD]  zmienne UEFI: wpis nie odtworzony na końcu BootOrder"; r=1; fi
 
+na_koniec "$ZM" "$NR" || { echo "  [BŁĄD]  zmienne UEFI: wpis Boot$NR nie przeniesiony na koniec"; r=1; }
 uruchom usun 4-usun --pendrive "$PEN" --zmienne-uefi "$ZM" --qemu "$(dysk win "$WIN" 0)"
 nietkniete "po usunięciu K1"
 if [ "$(tablica "$WIN")" = "$WIN_TABLICA" ]; then echo "  [OK]    tablica partycji (obie kopie) bajt w bajt taka jak przed instalacją"
