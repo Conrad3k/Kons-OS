@@ -289,10 +289,11 @@ potem działa kolejka w ekranie.
 - Zmiana tapety: ponowne liczenie (ok. 2 s w emulacji TCG) i przerysowanie.
 - **Obraz bez kopii** (0.10.11 krok 2, ADR 0051; `strefa_bufor.c`, `warstwa.c`): okno strefy z szybką grafiką pokazuje bufor
   karty przeglądarki (`STREFA_BUFOR`, `STREFA_OBRAZ`). Gdy okno widać w całości (nic nad obrazem: okno z cieniem, panel,
-  menu, obrys zmiany rozmiaru, „Wyłączanie”; obraz cały na ekranie) i karta ma nakładkę (i915) — **warstwa karty**: nakładka
+  menu, obrys zmiany rozmiaru, „Wyłączanie”; obraz cały na ekranie) i karta ma nakładkę (i915, od 0.15.5 też amdgpu —
+  tabela `STEROWNIKI_WARSTWY`, ADR 0080) — **warstwa karty**: nakładka
   pokazuje bufor bez kopii, kursor na płaszczyźnie kursora, jedno zatwierdzenie atomowe na klatkę (bufor pulpitu, nakładka,
   kursor) ze zdarzeniem wymiany; nowy bufor najpierw próbą `TEST_ONLY`, odmowa = składanie. Inaczej (D4 „A”) ekran składa
-  okno z bufora sam, nieprzezroczyście, z `DMA_BUF_IOCTL_SYNC` przed odczytem i po nim. Log: „warstwa karty: płaszczyzna …”
+  okno z bufora sam, nieprzezroczyście, z `DMA_BUF_IOCTL_SYNC` przed odczytem i po nim. Log: „warstwa karty (<sterownik>): płaszczyzna …”
   przy starcie (albo „niedostępna”), „okno N: obraz strefy z bufora karty …”, „okno N na warstwie karty …”.
 - Pomiar (0.10.11 krok 1, `pomiar.c`): czas składania sceny, zapisu do bufora karty i wymiany na karcie (od `PAGE_FLIP`
   do `FLIP_COMPLETE`); co 10 s, gdy jest otwarte okno strefy: `pomiar ekranu (10 s, średnio/95%): klatki N, składanie

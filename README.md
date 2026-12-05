@@ -25,7 +25,7 @@ w osobnej „klatce”. System sprawdza przy starcie, czy nikt go nie podmienił
 Plan — co teraz, co dalej i czego potrzeba od właściciela: [`docs/DO_ZROBIENIA.txt`](docs/DO_ZROBIENIA.txt). Zasady:
 [`docs/SPEC.md`](docs/SPEC.md). Co się zmieniło: [`CHANGELOG.md`](CHANGELOG.md).
 
-**Co już jest (0.15.0):** K1 działa w maszynie wirtualnej i z pendrive'a na laptopach (ThinkPad X230, Lenovo IdeaPad
+**Co już jest (0.15.5):** K1 działa w maszynie wirtualnej i z pendrive'a na laptopach (ThinkPad X230, Lenovo IdeaPad
 110; ASUS ROG Zephyrus G14 z procesorem i kartą AMD — w trakcie sprawdzania), a Instalator zapisuje go na dysk: cały dysk
 albo **obok Windowsa** w wolnym miejscu (pokazuje mapę dysków; Windows zostaje, w menu startowym komputera pojawia się
 „Kons K1”). Pulpit jak w Windows 11, w stylu K1: ikony na pulpicie (aplikacje, Kosz, Twoje
@@ -44,7 +44,7 @@ z internetu, lista sieci, hasło wpisane raz; z zewnątrz nic w K1 nie odpowiada
 mikro-maszynie (strefie) w zaufanej ramce K1, sesje Ogólna / Bank / Prywatna, okno o dowolnym rozmiarze, **szybka
 grafika** (strony rysuje karta, obraz idzie z karty na ekran bez kopiowania, każdą prośbę strefy sprawdza K1; IdeaPad
 i nowsze karty zintegrowane Intela do Meteor / Arrow Lake i Radeony, które zna K1; laptop z dwiema kartami daje
-przeglądarce mocniejszą - na X230 karta nie oddziela pracy stref), **filmy
+przeglądarce kartę z ekranem - na X230 karta nie oddziela pracy stref), **filmy
 kartą** (w tej samej sesji film H.264 rozpakowuje karta Intela, nie procesor - przełącznik „Szybka grafika i filmy”; na
 Radeonie film gra procesorem), okno do krawędzi
 i pełny ekran. **Pliki ze stref**: pobrane pliki w Plikach → Pobrane (za Twoją zgodą, z pochodzeniem),

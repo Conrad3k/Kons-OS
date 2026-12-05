@@ -449,6 +449,7 @@ int karta_render(void); /* the render node of the i915 driver (read-write; the f
 /* 0.14.8 step 5 (ADR 0079): the card of the graphics broker — N of its renderD<N> and *rodzina (K1_POSR_RODZINA_*), -1:
  * none; karta_otworz: renderD<N> read-write, or -1. */
 int karta_grafiki(int *rodzina);
+int karta_nr_dla_render(int nr); /* 0.15.5: N of drm/cardN of the card of renderD<nr>, -1: none */
 int karta_otworz(int nr);
 /* Starts `u` (argument: the zone, 0 for the question at boot; test: the test engine, test image only) with fd 3 = a new
  * channel, fd 4 = the render node `karta_fd` or /dev/null. Returns our end of the channel (the client's), or -1.

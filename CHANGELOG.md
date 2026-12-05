@@ -3,6 +3,50 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.15.5] — 2026-12-05
+
+**Szybka grafika naprawdę na karcie** (Twój audyt „Raport Bug Hunting GPU Kons OS”; ADR 0080). Gra w przeglądarce
+miała ok. 40 klatek na sekundę na każdym laptopie, a Zasoby pokazywały 0 % pracy karty: Firefox w strefie nie mógł otworzyć
+karty i po cichu rysował procesorem. Teraz przeglądarka z włączoną „Szybką grafiką i filmami” rysuje kartą (IdeaPad,
+Zephyrus), Zasoby mierzą kartę, której używają strefy, a na Radeonie okno strefy trafia na ekran bez kopiowania
+procesorem. X230 (bez szybkiej grafiki) — bez zmian.
+
+Opis w K1: Przeglądarka naprawdę rysuje kartą graficzną, Zasoby pokazują jej pracę, szybsze okna stref na Radeonie.
+
+### Naprawione
+- **Firefox w strefie nie mógł otworzyć karty** (audyt #1): jądro strefy nie ma udev, więc `devtmpfs` dawał węzłowi
+  `/dev/dri/renderD128` właściciela root i prawa 0600 (`drivers/base/devtmpfs.c`; `drm_devnode()` podaje tylko nazwę).
+  Firefox, Mesa w nim i nasz sterownik VA (użytkownik 1000) dostawały odmowę i przechodziły na procesor, nic nie mówiąc.
+  Testy tego nie widziały — strefa próbna i kompozytor działają jako root. `gosc` przy szybkiej grafice daje teraz węzły
+  render użytkownikowi sesji (`sesja_karta_dla_uzytkownika`, `src/strefa/gosc/sesja.c` — jak węzły dźwięku od 0.12.0);
+  `card0` zostaje kompozytora. Test: tryb grafiki strefy próbnej otwiera węzeł jako użytkownik 1000 (`gosc/grafika.c`,
+  `test-strefa.sh` — „po: otwarty”).
+- **Zasoby → „Karta graficzna” mierzyły kartę ekranu, a nie kartę stref** (audyt #2): `karta_pomiar.c` mierzy teraz
+  kartę szybkiej grafiki (`karta_grafiki` → `cardN` tego samego urządzenia PCI, `karta_nr_dla_render`); bez niej — kartę
+  ekranu jak dotąd.
+
+### Zmienione
+- **Strefy rysują najpierw kartą ekranu** (korekta ADR 0079 pkt 2): z dwóch kart znanych rodzin `k1_karta_grafiki`
+  wybiera tę, do której podłączony jest ekran (`k1_wezel_grafiki.ekranu`), potem jak dotąd mocniejszą. Na Zephyrusie
+  strefy rysują Radeonem 680M zamiast RX 6700S: mniej mocy, ale bez kopiowania każdej ramki przez PCIe i z uśpioną kartą
+  osobną (bateria). Przełącznik „tylko karta osobna” w BIOS-ie daje ekran i strefy Radeonowi osobnemu. Karta osobna dla
+  gier przez PRIME — „Później”. Test: `test_karty` (Zephyrus z ekranem na 680M i z MUX, Intel + Radeon, ekran na nieznanej
+  karcie).
+- **Warstwa karty także na amdgpu** (audyt #4): okno strefy z buforem karty idzie na płaszczyznę ekranu bez kopii
+  procesorem — dotąd tylko na i915. Sterowniki z warstwą to tabela `STEROWNIKI_WARSTWY` (`src/ekran/warstwa.c`); bufor,
+  którego karta nie przyjmie, składa procesor jak dotąd, a odrzucone zatwierdzenie wyłącza warstwę na dobre.
+- **Firefox z szybką grafiką ma wymuszone WebRender, Canvas 2D i WebGL na karcie** (audyt #6): strefa nie ma szyny PCI,
+  więc lista blokad Firefoksa nie widziała karty; `user.js` (`gosc/przegladarka.c`) ustawia `gfx.webrender.all`,
+  `gfx.canvas.accelerated`, `gfx.canvas.accelerated.force-enabled`, `webgl.force-enabled` (bez szybkiej grafiki — wyłączone).
+- **Pośrednik grafiki kopiuje prośby jednym `memcpy`** (audyt #7, część): dotąd bajt po bajcie przez `volatile`; nadal
+  każdy bajt okna czytany raz, sprawdzana jest tylko kopia.
+
+### Porządki
+- Audyt #3 (`NO_CPU_ACCESS`) nie zachodzi — sprawdzone w Mesie 26.2.6 (bufory liniowe radeonsi są mapowalne); bez zmian.
+- #5 (odświeżanie 120/144 Hz w strefie, kompozytor strefy bez czekania na płot karty), #6c (bufory kafelkowe w
+  `linux-dmabuf`) i reszta #7 (test mostu amdgpu z prawdziwą Mesą) — „Później” w `docs/DO_ZROBIENIA.txt`, po pomiarze na
+  sprzęcie (punkt 4, „Nowe w 0.15.5”).
+
 ## [0.15.0] — 2026-12-04
 
 **Jednolity wygląd i rozmowy w Discordzie** (Twoja prośba z 2026-12-04; pierwsza wersja z 0.15–0.19 „Porządki

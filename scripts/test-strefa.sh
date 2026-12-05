@@ -545,6 +545,9 @@ sprawdz("NEGATYWNY (0.13.2 krok 3): szybka grafika bez filmów — VMM pyta o de
         "rozpakowuje), gość nie dostaje zbioru możliwości filmów",
         czekaj(r"K1-NADZORCA: strefa 1: dekoder filmów odmówiony \(bez szybkiej grafiki albo karta nie umie\)", czas=60) and
         czekaj(r"K1-STREFA: filmy kartą: K1 nie dał dekodera — filmy procesorem", czas=60))
+sprawdz("SZYBKA GRAFIKA (0.15.5, audyt #1): program sesji (użytkownik 1000, jak Firefox) otwiera węzeł render karty — "
+        "nie tylko root",
+        czekaj(r"K1-GOSC: grafika: węzeł render dla programu sesji — przed: [^,]*, po: otwarty", czas=240))
 sprawdz("SZYBKA GRAFIKA: gość widzi zbiór możliwości DRM karty (i915, 0x1916) i mapuje pamięć wspólną mostu",
         czekaj(r"K1-GOSC: grafika: zbiór możliwości DRM — kontekst 3, karta 0x1916", czas=240) and
         czekaj(r"K1-GOSC: grafika: pamięć wspólna zmapowana, odpowiedzi od 16", czas=60))

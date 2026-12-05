@@ -5,8 +5,10 @@
  *  - The sound card of the sound service: the one with the analog codec (speakers, headphones) — on AMD the HDMI outputs
  *    of the graphics cards are sound cards of their own, often with lower numbers. HD Audio numbers the analog playback
  *    device 0 (sound/hda/common/codec.c: audio_idx — HDMI 3, 7, 8, 9, S/PDIF 1, modem 6).
- *  - The card of fast graphics (0.14.8 step 5, ADR 0079): of the render nodes whose driver the graphics broker knows
- *    (K1_RODZINY_KART), the stronger one — a laptop with two cards gives the zones the Radeon, not the integrated one.
+ *  - The card of fast graphics (0.14.8 step 5, ADR 0079; 0.15.5, ADR 0080): of the render nodes whose driver the
+ *    graphics broker knows (K1_RODZINY_KART), the card of the screen first — its buffers go to the screen's layer as they
+ *    are; a buffer of the other card had to be read by the processor across PCIe every frame (the audit of fast graphics,
+ *    #4) — then the stronger one.
  * Host test: test_karty. */
 #ifndef K1_KARTY_H
 #define K1_KARTY_H
@@ -50,10 +52,12 @@ struct k1_wezel_grafiki {
     int nr;                   /* N of renderD<N> */
     int rodzina;              /* k1_rodzina_sterownika of its driver */
     unsigned long long vram;  /* the card's own memory, bytes (amdgpu: device/mem_info_vram_total; else 0) */
+    int ekranu;               /* 1: the same device as the card of the screen (k1_karta_ekranu) */
 };
 
-/* The card for the graphics broker: a known family only; the stronger family, then more memory of its own (a Radeon of
- * its own before the processor's: a carve-out of the RAM is smaller), then the lowest number. Index into `w`, -1: none. */
+/* The card for the graphics broker: a known family only; the card of the screen first (0.15.5, ADR 0080), then the
+ * stronger family, then more memory of its own (a Radeon of its own before the processor's: a carve-out of the RAM is
+ * smaller), then the lowest number. Index into `w`, -1: none. */
 int k1_karta_grafiki(const struct k1_wezel_grafiki *w, int n);
 
 #endif

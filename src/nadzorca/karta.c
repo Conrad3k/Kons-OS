@@ -2,7 +2,8 @@
  * the graphics broker (posrednik.c, step 5) share. The render node of the card is opened here and given only to them —
  * never to ekran (it keeps the card node, DRM master), an application or a VMM — and only a render node of the i915
  * driver for the film decoder (another card, a virtual machine: "no card", nothing starts). The graphics broker gets the
- * render node of the stronger card whose family it knows (0.14.8 step 5, ADR 0079: i915 or amdgpu — k1_karta_grafiki):
+ * render node of a card whose family it knows (0.14.8 step 5, ADR 0079: i915 or amdgpu — k1_karta_grafiki; 0.15.5,
+ * ADR 0080: the card of the screen first, then the stronger one):
  * on amdgpu once more for each guest context. Each of them runs once at boot (the question: what the card can do) and
  * once per zone (its own profile, UID and cgroup: the zone's row + the service's base profile), with fd 3 = a new
  * channel to its client, fd 4 (and on) = the render node(s) or /dev/null. */
@@ -39,6 +40,44 @@ static unsigned long long pamiec(int nr)
     return b > 0 ? (unsigned long long)b : 0;
 }
 
+/* The PCI address of a drm node's device (the last part of its "device" link: "0000:03:00.0") into s; 0, or -1. A card
+ * node (cardN) and a render node (renderD<N>) of one card share it. */
+static int urzadzenie(const char *wezel, char *s, size_t dl)
+{
+    char sc[96], cel[160];
+    ssize_t n;
+    snprintf(sc, sizeof sc, SYS "/class/drm/%s/device", wezel);
+    n = readlink(sc, cel, sizeof cel - 1);
+    if (n <= 0)
+        return -1;
+    cel[n] = '\0';
+    snprintf(s, dl, "%s", basename(cel));
+    return 0;
+}
+
+/* 1: renderD<nr> is a node of the card of the screen (karta_ekranu_nr; 0.15.5, ADR 0080). */
+static int ekranu(int nr)
+{
+    char r[32], k[32], a[64], b[64];
+    snprintf(r, sizeof r, "renderD%d", nr);
+    snprintf(k, sizeof k, "card%d", karta_ekranu_nr);
+    return karta_ekranu_nr >= 0 && urzadzenie(r, a, sizeof a) == 0 && urzadzenie(k, b, sizeof b) == 0 && strcmp(a, b) == 0;
+}
+
+int karta_nr_dla_render(int nr)
+{
+    char r[32], k[32], a[64], b[64];
+    snprintf(r, sizeof r, "renderD%d", nr);
+    if (urzadzenie(r, a, sizeof a) != 0)
+        return -1;
+    for (int i = 0; i < 16; i++) {
+        snprintf(k, sizeof k, "card%d", i);
+        if (urzadzenie(k, b, sizeof b) == 0 && strcmp(a, b) == 0)
+            return i;
+    }
+    return -1;
+}
+
 int karta_otworz(int nr)
 {
     char s[64];
@@ -62,7 +101,7 @@ int karta_grafiki(int *rodzina)
     int n = 0, j;
     for (int i = WEZEL_PIERWSZY; i < WEZEL_PIERWSZY + WEZLY; i++)
         if (sterownik(i, s, sizeof s) == 0) {
-            w[n].nr = i, w[n].rodzina = k1_rodzina_sterownika(s), w[n].vram = pamiec(i);
+            w[n].nr = i, w[n].rodzina = k1_rodzina_sterownika(s), w[n].vram = pamiec(i), w[n].ekranu = ekranu(i);
             n++;
         }
     j = k1_karta_grafiki(w, n);

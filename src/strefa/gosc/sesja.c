@@ -71,6 +71,29 @@ static void dzwiek_dla_uzytkownika(void)
     loguj("dźwięk: %d węzłów karty dla programu sesji", n);
 }
 
+/* 0.15.5 (audit of fast graphics, #1): the card's render nodes for the program's user. devtmpfs makes every node
+ * root's with 0600 unless the subsystem's devnode() says otherwise (drivers/base/devtmpfs.c), and drm_devnode()
+ * (drivers/gpu/drm/drm_sysfs.c) gives only the name — without udev the browser (user 1000) got EACCES on
+ * /dev/dri/renderD128, and Firefox, Mesa and our VA driver quietly drew and decoded with the processor. Only the render
+ * nodes: card0 (the display, DRM master) stays the compositor's. The number of nodes given. */
+int sesja_karta_dla_uzytkownika(void)
+{
+    DIR *d = opendir("/dev/dri");
+    struct dirent *e;
+    int n = 0;
+    while (d != NULL && (e = readdir(d)) != NULL) {
+        char p[300];
+        if (strncmp(e->d_name, "renderD", 7) != 0)
+            continue;
+        snprintf(p, sizeof p, "/dev/dri/%s", e->d_name);
+        n += chown(p, SESJA_UZYTKOWNIK, SESJA_UZYTKOWNIK) == 0;
+    }
+    if (d != NULL)
+        closedir(d);
+    loguj("szybka grafika: %d węzłów render karty dla programu sesji", n);
+    return n;
+}
+
 /* The loopback: the program reaches the relay on 127.0.0.1 (the zone has no other interface). */
 void petla_zwrotna(void)
 {
@@ -168,6 +191,8 @@ void sesja_przygotuj(struct sesja *s, int ster, int wykonywalny)
     petla_zwrotna();
     dzwiek_dla_uzytkownika();
     s->grafika = sesja_z_linii(" k1.grafika=1");
+    if (s->grafika) /* without fast graphics the node stays root's: the program draws with the processor anyway */
+        sesja_karta_dla_uzytkownika();
 }
 
 static void czekaj_na_gniazdo(void)
