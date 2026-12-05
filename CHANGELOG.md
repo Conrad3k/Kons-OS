@@ -27,6 +27,14 @@ Opis w K1: Przeglądarka z szybką grafiką znów się otwiera (poprawka 0.15.5)
 - Testy: `test_posrednik` — prośby z „śmieciami” tam, gdzie Mesa ich nie ustawia; `t_posrednik` i `test-strefa` (złośliwy
   gość) — odrzucona prośba dostaje `EINVAL` i swój numer.
 
+## [0.15.6] — 2026-12-05
+
+<!-- k1: poprawki -->
+**Poprawki** (robot, ADR 0047): nowe wersje tego, co K1 bierze z zewnątrz — bez zmian w kodzie K1.
+
+### Zmienione
+- **Przeglądarka:** biblioteki z Debiana 13 — poprawki bezpieczeństwa (pakietów zmienionych: 2).
+
 ## [0.15.5] — 2026-12-05
 
 **Szybka grafika naprawdę na karcie** (Twój audyt „Raport Bug Hunting GPU Kons OS”; ADR 0080). Gra w przeglądarce

@@ -5,7 +5,8 @@ Jedno miejsce na plan (ADR 0035): tu jest mapa drogi, co teraz, co w kolejnych w
 testy na laptopach, rozwiązania tymczasowe i otwarte decyzje techniczne. Kroki bieżącej wersji — w jej planie (punkt 1).
 Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamknięte plany — docs/archiwum/.
 Stan: 0.15.7 (poprawka 0.15.5 po Twoim zgłoszeniu z IdeaPada: przeglądarka z szybką grafiką wisiała na „Uruchamiam…” —
-pośrednik odrzucał pierwsze pytanie Firefoksa o kartę i nie odpowiadał; ADR 0080, korekta); przed nią 0.15.5 (Twój audyt
+pośrednik odrzucał pierwsze pytanie Firefoksa o kartę i nie odpowiadał; ADR 0080, korekta); przed nią 0.15.6 (robot:
+poprawki bezpieczeństwa bibliotek przeglądarki) i 0.15.5 (Twój audyt
 szybkiej grafiki z 2026-12-05: przeglądarka naprawdę rysuje kartą — dotąd po cichu procesorem; Zasoby mierzą kartę stref;
 na Radeonie okno strefy bez kopii procesorem; ADR 0080); przed nią 0.15.0 (Twoja prośba z 2026-12-04: bez napisu „osobna maszyna” w oknach i aplikacjach — został w Ustawieniach →
 Informacje i w dokumentacji; Discord bez własnego paska z przyciskami; rozmowy Discorda — port UDP wraca sam, bez szukania

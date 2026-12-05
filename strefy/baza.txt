@@ -1,6 +1,6 @@
 # Pakiety Debiana 13 obrazu bazowego stref (0.14.0 krok 1, ADR 0066). Nie edytuj ręcznie:
 # python3 -I scripts/odswiez-strefe.py. Budowa: scripts/zbuduj-strefe.sh (suma każdego pliku).
-# migawka 20261128T230217Z (zapasowe źródło: snapshot.debian.org/archive/<archiwum>/20261128T230217Z/)
+# migawka 20261205T110934Z (zapasowe źródło: snapshot.debian.org/archive/<archiwum>/20261205T110934Z/)
 # pakiet wersja archiwum sha256 plik
 adwaita-icon-theme 48.1-1 debian f60b0577aee314d43d6908ca7f0b8f07dc48e2bb766e7e25035330817e0e827c pool/main/a/adwaita-icon-theme/adwaita-icon-theme_48.1-1_all.deb
 at-spi2-common 2.56.2-1+deb13u2 debian a2a7b53c9925ec33a471d56dd60f5effe35cece109ec4296cc8d98a1250213b4 pool/main/a/at-spi2-core/at-spi2-common_2.56.2-1+deb13u2_all.deb
@@ -92,7 +92,7 @@ libsasl2-modules-db 2.1.28+dfsg1-9 debian a5c38659fbd62c33c6d9bfa2be43e75a572d18
 libselinux1 3.8.1-1 debian 68bb8d32bd8d6d7d2f5952a169db03d1484b46ae1e52abccdec42a19dccea5d5 pool/main/libs/libselinux/libselinux1_3.8.1-1_amd64.deb
 libsharpyuv0 1.5.0-0.1 debian 51934833d909588f7761fd84362114e90d8d2d38af57edf5df5c4a705e037547 pool/main/libw/libwebp/libsharpyuv0_1.5.0-0.1_amd64.deb
 libssh2-1t64 1.11.1-1+deb13u1 debian-security 915c4ec450a369d430e0151f9e10e25044ea2f0d6e41901e00a9317e232e5683 pool/updates/main/libs/libssh2/libssh2-1t64_1.11.1-1+deb13u1_amd64.deb
-libssl3t64 3.5.7-1~deb13u3 debian-security ff16bc048bcd7d1b256094450b79c77947d8e76fe2a24bd99b91021d591fa074 pool/updates/main/o/openssl/libssl3t64_3.5.7-1~deb13u3_amd64.deb
+libssl3t64 3.5.10-1~deb13u1 debian-security 0637cf06d62cb22ef7b285b2e9b43a2ad6c27efcd6cc477e4b17115ded573031 pool/updates/main/o/openssl/libssl3t64_3.5.10-1~deb13u1_amd64.deb
 libstdc++6 14.2.0-19 debian ab1fa05837aa7a92aae748fd07a18a35f7d18bb4a71c4724fe2bbf0e32089de0 pool/main/g/gcc-14/libstdc++6_14.2.0-19_amd64.deb
 libsystemd0 257.13-1~deb13u1 debian ab0d4127b5e46e6f8c015a1db15a62ba9ae274cdefa150083adf90ada0600ea1 pool/main/s/systemd/libsystemd0_257.13-1~deb13u1_amd64.deb
 libtasn1-6 4.20.0-2+deb13u1 debian 23fec6e06583ce2bad9b2c04c9b485e90440e259b1abf8677cd80d3ce60831ad pool/main/libt/libtasn1-6/libtasn1-6_4.20.0-2+deb13u1_amd64.deb
@@ -127,7 +127,7 @@ libxml2 2.12.7+dfsg+really2.9.14-2.1+deb13u1 debian-security b4743a0fd8e86379ec2
 libxrandr2 2:1.5.4-1+b3 debian 11e3490de93a8bbee3daba719cb8e1325a26fb3c125525c34bdcb7deb05eb9b2 pool/main/libx/libxrandr/libxrandr2_1.5.4-1+b3_amd64.deb
 libxrender1 1:0.9.12-1 debian 9d042dfd5e613be1e02e6ddd0c5c4adef19c5eb08f6db838c2eba672c496dca4 pool/main/libx/libxrender/libxrender1_0.9.12-1_amd64.deb
 libzstd1 1.5.7+dfsg-1+deb13u1 debian-security 23a6f8a774d5dceda5f759b4ecdcdd652dfbefbf8271912e6a7ab0ee3250dc75 pool/updates/main/libz/libzstd/libzstd1_1.5.7+dfsg-1+deb13u1_amd64.deb
-openssl-provider-legacy 3.5.7-1~deb13u3 debian-security c12e0266c4780749a4702b8959ac979689f4182e18eed85a8a5eb90ed0e16eab pool/updates/main/o/openssl/openssl-provider-legacy_3.5.7-1~deb13u3_amd64.deb
+openssl-provider-legacy 3.5.10-1~deb13u1 debian-security 15c713d20c7a6793d71cd1fc701410d4dd263ca4dd993361387dce1d48bb0bda pool/updates/main/o/openssl/openssl-provider-legacy_3.5.10-1~deb13u1_amd64.deb
 shared-mime-info 2.4-5+b2 debian d7d061df29326b0ca6b273ac9332168659ff1562659f0a33609657a143dd7881 pool/main/s/shared-mime-info/shared-mime-info_2.4-5+b2_amd64.deb
 xkb-data 2.42-1 debian 196ff18533382f64e057ea49df2bb486bd4275a4cc0917361edb560b8756dada pool/main/x/xkeyboard-config/xkb-data_2.42-1_all.deb
 zlib1g 1:1.3.dfsg+really1.3.1-1+deb13u1 debian-security 8c27c342230503b73dfde629642c3b352e87b554e06d60cf58772f236a305ceb pool/updates/main/z/zlib/zlib1g_1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb
