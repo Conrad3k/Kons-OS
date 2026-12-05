@@ -49,12 +49,6 @@ static uid_t klient;
 static volatile uint8_t *okno;
 static unsigned long odrzucone;
 
-void wyslij(struct k1_komunikat k, int fd)
-{
-    if (k1_kanal_wyslij(FD_KLIENT, &k, sizeof k, fd) != 0)
-        k1_log(TAG, "wysłanie do klienta nieudane: %s", strerror(errno));
-}
-
 /* A memfd of exactly `rozmiar` bytes that cannot shrink or grow (shrunk under us it would end us with SIGBUS). */
 static volatile uint8_t *mapuj(int fd, uint32_t rozmiar)
 {
@@ -149,11 +143,8 @@ static void obsluz(const struct k1_komunikat *k, int fd)
         r = zwolnij(k->obiekt);
         break;
     default: /* POSR_PLOT (the checks let no other type of K1_KIER_DO_POSREDNIKA through): answered when done */
-        r = plot_czekaj((uint32_t)k->c, k->obiekt, k1_kom_u64(k->a, k->b));
-        if (r == 0)
-            return;
-        k1_log(TAG, "za dużo płotów naraz — koniec");
-        exit(1);
+        plot_czekaj((uint32_t)k->c, k->obiekt, k1_kom_u64(k->a, k->b));
+        return;
     }
     if (r != 0 && odrzucone++ % 100 == 0) /* numbers only, at most a line per 100 */
         k1_log(TAG, "prośba %d (zasób %u, polecenie %u) odrzucona: %d, zrobione %d (odrzuconych: %lu)", k->typ, k->obiekt,
@@ -161,34 +152,48 @@ static void obsluz(const struct k1_komunikat *k, int fd)
     wyslij(k1_komunikat_nowy(K1_KOM_POSR_WYNIK, k->obiekt, k->typ, r, zrobione, 0, 0), -1);
 }
 
-static void petla(void)
+/* At most NA_RAZ messages of the client per turn of the loop (0.16.5, W2): a stream of fences does not wait a whole
+ * poll() each, and the fences that are done still get their turn. 1: the client closed the channel. */
+#define NA_RAZ 16
+static int odbierz(void)
 {
-    struct pollfd p[1 + K1_POSR_PLOTY_MAKS];
-    while (!zawieszona) {
+    for (int i = 0; i < NA_RAZ && !zawieszona; i++) {
         struct k1_komunikat k;
-        enum k1_odbior_wynik w;
-        int fd = -1, n;
-        p[0] = (struct pollfd){ FD_KLIENT, POLLIN, 0 };
-        n = plot_deskryptory(p + 1, K1_POSR_PLOTY_MAKS);
-        if (poll(p, (nfds_t)(1 + n), -1) < 0) {
-            if (errno != EINTR)
-                k1_koniec(TAG, "poll: %s", strerror(errno));
-            continue;
-        }
-        plot_gotowe(p + 1, n);
-        if (!(p[0].revents & (POLLIN | POLLHUP | POLLERR)))
-            continue;
-        w = k1_odbierz_komunikat(FD_KLIENT, klient, K1_KIER_DO_POSREDNIKA, &k, &fd);
-        if (w == K1_ODB_KONIEC) {
-            k1_log(TAG, "klient zamknął kanał — koniec");
-            return;
-        }
+        int fd = -1;
+        enum k1_odbior_wynik w = k1_odbierz_komunikat(FD_KLIENT, klient, K1_KIER_DO_POSREDNIKA, &k, &fd);
+        if (w == K1_ODB_KONIEC)
+            return 1;
         if (w == K1_ODB_JEST)
             obsluz(&k, fd);
         else if (w != K1_ODB_PUSTO && odrzucone++ % 100 == 0)
             k1_log(TAG, "odrzucono komunikat od klienta (odrzuconych: %lu)", odrzucone);
         if (fd >= 0)
             close(fd); /* the window and the shared memory stay mapped */
+        if (w == K1_ODB_PUSTO)
+            break;
+    }
+    return 0;
+}
+
+static void petla(void)
+{
+    struct pollfd p[1 + K1_POSR_PLOTY_MAKS];
+    while (!zawieszona) {
+        int n;
+        p[0] = (struct pollfd){ FD_KLIENT, (short)(POLLIN | (wysylka_czeka() ? POLLOUT : 0)), 0 };
+        n = plot_deskryptory(p + 1, K1_POSR_PLOTY_MAKS);
+        if (poll(p, (nfds_t)(1 + n), -1) < 0) {
+            if (errno != EINTR)
+                k1_koniec(TAG, "poll: %s", strerror(errno));
+            continue;
+        }
+        if (p[0].revents & POLLOUT)
+            wysylka_pchnij(0);
+        plot_gotowe(p + 1, n);
+        if ((p[0].revents & (POLLIN | POLLHUP | POLLERR)) && odbierz()) {
+            k1_log(TAG, "klient zamknął kanał — koniec");
+            return;
+        }
     }
 }
 
@@ -222,6 +227,9 @@ int main(int argc, char **argv)
     if (strefa == 0 || stan != K1_POSR_KARTA_UMIE)
         return 0; /* nadzorca's question answered, or a card that cannot keep the zones apart */
     petla();
+    wysylka_pchnij(1); /* the answers of the last fences (the client reads them until it ends) */
+    k1_log(TAG, "strefa %d: koniec (czekania na miejsce w kanale: %lu, najwięcej w kolejce: %lu, płoty bez miejsca: %lu)",
+           strefa, wysylka_czekala, wysylka_najwiecej, plot_pelno);
     if (zawieszona) {
         k1_log(TAG, "strefa %d: kontekst zawiesił kartę — koniec szybkiej grafiki tej strefy", strefa);
         return K1_POSR_KONIEC_ZAWIESZENIE;

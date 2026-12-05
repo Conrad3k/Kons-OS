@@ -28,7 +28,7 @@
 #include <linux/virtio_gpu.h>
 
 #include "filmy_lacze.h"
-#include "gpu_most.h"
+#include "gpu_mapy.h"
 #include "k1_kanal.h"
 #include "k1_log.h"
 #include "k1_memfd.h"
@@ -63,8 +63,7 @@ static struct {
     struct most m;
     struct most_lacze l;
     struct czeka czeka[CZEKAJACE];
-    void *mapy[MOST_MAPY_MAKS];
-    unsigned long plotki, mapowania, odrzucone;
+    unsigned long plotki, odrzucone, pelny; /* pelny: the broker's socket was full (do_posrednika waited) */
 } gl = { .budzik = -1 };
 
 static uint8_t polecenie[MOST_POLECENIE_MAKS];
@@ -98,12 +97,36 @@ static int odbierz(struct k1_komunikat *k, int *fd, int ms)
     return 1;
 }
 
+/* Sends k (with fd) to the broker (0.16.5, the GPU report K1): a full socket is not the broker's end — the VMM waits for
+ * room and reads the broker meanwhile (a fence done is answered at once; the broker may wait for us to read before it
+ * reads again). 0, or -1: the broker is gone, or took nothing for CZEKAJ_S. */
+static int do_posrednika(const struct k1_komunikat *k, int fd)
+{
+    double do_kiedy = 0;
+    while (k1_kanal_wyslij(FD_POSREDNIK, k, sizeof *k, fd) != 0) {
+        struct pollfd p = { FD_POSREDNIK, POLLOUT | POLLIN, 0 };
+        struct k1_komunikat o;
+        int f = -1;
+        if (errno != EAGAIN && errno != EWOULDBLOCK && errno != ENOBUFS)
+            return -1;
+        if (do_kiedy == 0)
+            do_kiedy = k1_teraz() + CZEKAJ_S, gl.pelny++;
+        else if (k1_teraz() > do_kiedy)
+            return -1;
+        if (poll(&p, 1, 100) > 0 && (p.revents & (POLLIN | POLLHUP | POLLERR)) && odbierz(&o, &f, 0) < 0)
+            return -1;
+        if (f >= 0) /* nothing else is awaited before this message went (pytaj sends first) */
+            close(f);
+    }
+    return 0;
+}
+
 /* Sends k (with fd) and waits for the answer of type `typ` (POSR_WYNIK of this request, or POSR_DMABUF): its b, the
  * descriptor in *fd; MOST_PADL when the broker is gone or silent. */
 static int pytaj(struct k1_komunikat k, int fd_wyslij, int typ, struct k1_komunikat *odp, int *fd)
 {
     double do_kiedy = k1_teraz() + CZEKAJ_S;
-    if (gl.m.padl || k1_kanal_wyslij(FD_POSREDNIK, &k, sizeof k, fd_wyslij) != 0)
+    if (gl.m.padl || do_posrednika(&k, fd_wyslij) != 0)
         return MOST_PADL;
     while (k1_teraz() < do_kiedy) {
         int r = odbierz(odp, fd, 100);
@@ -199,7 +222,7 @@ static void l_plot(void *ja, uint32_t g, uint32_t pierscien, uint64_t nr)
         k1_komunikat_nowy(K1_KOM_POSR_PLOT, pierscien, k1_kom_niskie(nr), k1_kom_wysokie(nr), (int32_t)g, 0, 0);
     (void)ja;
     gl.plotki++;
-    if (k1_kanal_wyslij(FD_POSREDNIK, &k, sizeof k, -1) != 0)
+    if (do_posrednika(&k, -1) != 0)
         most_padl(&gl.m);
 }
 
@@ -213,74 +236,6 @@ static void l_zamknij(void *ja, int fd)
 {
     (void)ja;
     close(fd);
-}
-
-/* The buffer at guest address gpa: mapped read-write (never PROT_EXEC — the sandbox forbids it anyway), a KVM slot. */
-static int l_mapuj(void *ja, uint32_t slot, uint64_t gpa, int fd, uint64_t rozmiar)
-{
-    struct kvm_userspace_memory_region r = { .slot = slot, .guest_phys_addr = gpa, .memory_size = rozmiar };
-    void *p = mmap(NULL, rozmiar, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-    (void)ja;
-    if (p == MAP_FAILED)
-        return -1;
-    r.userspace_addr = (uint64_t)(uintptr_t)p;
-    if (ioctl(mz.vm, (int)KVM_SET_USER_MEMORY_REGION, &r) != 0) {
-        munmap(p, rozmiar);
-        return -1;
-    }
-    gl.mapy[slot - MOST_SLOT_PIERWSZY] = p;
-    gl.mapowania++;
-    return 0;
-}
-
-/* 0.10.11 step 2: the guest's display is a buffer of the card — the window hands it to ekran (okno_bufor.c) */
-static int l_obraz(void *ja, const struct most_obraz *o, int fd)
-{
-    uint32_t w, h;
-    int r;
-    (void)ja;
-    zamek_wez("szybka grafika: obraz");
-    okno_rozmiar(&w, &h);
-    r = okno_bufor_obraz(o, fd, w, h);
-    zamek_oddaj();
-    return r;
-}
-
-static void l_obraz_koniec(void *ja, uint32_t res)
-{
-    (void)ja;
-    zamek_wez("szybka grafika: obraz koniec");
-    okno_bufor_koniec(res);
-    zamek_oddaj();
-}
-
-/* 0.13.2 step 3: the film contexts (filmy_lacze.c) */
-static int l_filmy_wspolna(void *ja, uint32_t k, uint64_t rozmiar, int *fd)
-{
-    (void)ja;
-    return filmy_lacze_wspolna(k, rozmiar, fd);
-}
-
-static void l_filmy(void *ja, uint32_t k, const struct k1_kf_polecenie *p, int fd, int blad)
-{
-    (void)ja;
-    filmy_lacze_polecenie(k, p, fd, blad);
-}
-
-static void l_filmy_koniec(void *ja, uint32_t k)
-{
-    (void)ja;
-    filmy_lacze_koniec(k);
-}
-
-static void l_odmapuj(void *ja, uint32_t slot, uint64_t gpa, uint64_t rozmiar)
-{
-    struct kvm_userspace_memory_region r = { .slot = slot, .guest_phys_addr = gpa, .memory_size = 0 };
-    (void)ja;
-    if (ioctl(mz.vm, (int)KVM_SET_USER_MEMORY_REGION, &r) != 0)
-        koniec("szybka grafika: KVM nie oddał miejsca pamięci");
-    munmap(gl.mapy[slot - MOST_SLOT_PIERWSZY], rozmiar);
-    gl.mapy[slot - MOST_SLOT_PIERWSZY] = NULL;
 }
 
 /* --- the queue ---------------------------------------------------------------------------------------------------- */
@@ -516,8 +471,8 @@ int gpu_lacze_start(void)
     int fd = -1, r = 0, okno;
     double do_kiedy = k1_teraz() + CZEKAJ_S;
     static const struct most_lacze l = { NULL, NULL, l_prosby, l_wspolna, l_blob, l_bufor, l_zwolnij, l_plot,
-                                         l_gosc_koniec, l_zamknij, l_mapuj, l_odmapuj, l_obraz,
-                                         l_obraz_koniec, l_filmy_wspolna, l_filmy, l_filmy_koniec };
+                                         l_gosc_koniec, l_zamknij, gpu_mapuj, gpu_odmapuj, gpu_wyswietlacz,
+                                         gpu_wyswietlacz_koniec, gpu_filmy_wspolna, gpu_filmy, gpu_filmy_koniec };
     struct k1_filmy_zbior filmy;
     struct stat st;
     uint32_t adres32 = 0;
@@ -571,7 +526,8 @@ void gpu_lacze_koniec(void)
     gl.koniec = 1;
     gpu_lacze_obudz(gl.u);
     pthread_join(gl.watek, NULL);
-    k1_log(TAG, "szybka grafika: polecenia 3D %lu (błędy %lu), płoty %lu, mapowania %lu, odrzucone komunikaty %lu%s",
-           gl.m.polecenia, gl.m.bledy, gl.plotki, gl.mapowania, gl.odrzucone, gl.m.padl ? ", pośrednik zakończony" : "");
+    k1_log(TAG, "szybka grafika: polecenia 3D %lu (błędy %lu), płoty %lu, mapowania %lu, odrzucone komunikaty %lu, "
+           "czekania na miejsce w kanale %lu%s", gl.m.polecenia, gl.m.bledy, gl.plotki, gpu_mapowania, gl.odrzucone,
+           gl.pelny, gl.m.padl ? ", pośrednik zakończony" : "");
     filmy_lacze_podsumowanie();
 }

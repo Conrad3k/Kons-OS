@@ -785,9 +785,10 @@ enum { K1_POW_OKNO = 1, K1_POW_PANEL = 2, K1_POW_PULPIT = 3,
        K1_POW_ZABEZPIECZENIA = 4 }; /* 0.13.0 step 6 (ADR 0061): the shell's security screen — a panel above everything */
 /* ROZMIAR c: how the zone's window shows (0.10.5 step 4; 0.11.0 step 1: full screen — the whole screen, no K1 frame) */
 enum { K1_ROZMIAR_ZWYKLY = 0, K1_ROZMIAR_ZMAKSYMALIZOWANY = 1, K1_ROZMIAR_PELNY = 2 };
-/* A zone's window shown from buffers of the card (0.10.11 step 2, ADR 0051 T4): at most this many per window (double or
- * triple buffering of the browser), a row and the start inside a buffer within these limits. */
-#define K1_STREFA_BUFORY 4
+/* A zone's window shown from buffers of the card (0.10.11 step 2, ADR 0051 T4): at most this many per window (the
+ * browser's 4 of Mesa's EGL and the zone compositor's own — 0.16.5: 6, with 4 a fifth buffer pushed one out and every
+ * frame was sent to ekran again), a row and the start inside a buffer within these limits. */
+#define K1_STREFA_BUFORY 6
 #define K1_STREFA_KROK_MAKS (4 * K1_POW_MAKS_BOK * 2)
 #define K1_STREFA_PRZES_MAKS (1 << 29)
 /* 0.11.0 step 2 (ADR 0052): nadzorca's answers to a zone's VMM about a file (STREFA_PLIK_ODP a) */

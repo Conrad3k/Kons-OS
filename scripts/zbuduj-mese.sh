@@ -15,14 +15,16 @@
 #      i libelf1t64 — radeonsi czyta nią swoje shadery — z tabeli strefy).
 # Źródła i sumy: src/zewnetrzne/mesa/zrodla.txt. Wynik: build/mesa/inst/usr/lib/x86_64-linux-gnu/ (okrojone),
 # scripts/zbuduj-strefe.sh kopiuje je do obrazu strefy. Pomija budowę, gdy build/mesa/gotowe ma ten sam znak (skrót
-# tabeli i tego skryptu) — CI na PR-ze przywraca build/mesa z pamięci podręcznej (.github/workflows/k1.yml).
+# tabeli, tego skryptu i łatek w src/zewnetrzne/mesa/latki/) — CI na PR-ze przywraca build/mesa z pamięci podręcznej
+# (.github/workflows/k1.yml).
 # Kod obcy: jego własne flagi i ostrzeżenia (jak Wuffs, libva); powtarzalnie: SOURCE_DATE_EPOCH, build-id z treści.
 . "$(dirname "$0")/wspolne.sh"
 
 B=$K1_BUDOWA/mesa
 POB=$K1_BUDOWA/pobrane/mesa
 TABELA=$K1_REPO/src/zewnetrzne/mesa/zrodla.txt
-ZNAK=$(cat "$TABELA" "$0" | sha256sum | cut -d' ' -f1)
+LATKI=$K1_REPO/src/zewnetrzne/mesa/latki
+ZNAK=$(cat "$TABELA" "$0" "$LATKI"/*.patch | sha256sum | cut -d' ' -f1)
 if [ -f "$B/gotowe" ] && [ "$(cat "$B/gotowe")" = "$ZNAK" ]; then
     info "mesa: gotowa (bez zmian w tabeli i skrypcie)"
     exit 0
@@ -48,6 +50,10 @@ done <"$TABELA"
 
 ZR=$(find "$B/zr" -mindepth 1 -maxdepth 1 -type d -name 'mesa-*')
 [ -d "$ZR" ] || blad "brak źródeł Mesy"
+# our patches of Mesa (0.16.5): each a small fix of the bridge, described in its own header and in docs/ZALEZNOSCI.md
+for latka in "$LATKI"/*.patch; do
+    patch -p1 -s -N -d "$ZR" <"$latka" || blad "łatka $(basename "$latka") nie pasuje do Mesy"
+done
 DRM=$(find "$B/zr" -mindepth 1 -maxdepth 1 -type d -name 'libdrm-*')
 [ -d "$DRM" ] || blad "brak źródeł libdrm"
 # meson from the wheel, run by the system's Python 3 (python3-mako, -packaging, -yaml from apt); ninja from apt

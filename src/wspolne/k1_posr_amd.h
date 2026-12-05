@@ -151,7 +151,7 @@ enum {
     K1_POSR_AMD_VA_RZADKI = 1,        /* flags2: AMDGPU_CCMD_BO_VA_OP_SPARSE_BO — no buffer (res_id 0), only PRT */
     K1_POSR_AMD_STRONA = 4096,        /* va, offset, size: whole pages of the card (AMDGPU_GPU_PAGE_SIZE) */
 
-    K1_POSR_AMD_KAWALKI_MAKS = 32,    /* chunks of one submission (virglrenderer: 128; radeonsi sends ≤ 8) */
+    K1_POSR_AMD_KAWALKI_MAKS = 128,   /* chunks of one submission (0.16.5: as virglrenderer's MAX_NUM_CHUNKS) */
     K1_POSR_AMD_CHUNK_IB = 0x01, K1_POSR_AMD_CHUNK_FENCE = 0x02, K1_POSR_AMD_CHUNK_ZALEZNOSCI = 0x03,
     K1_POSR_AMD_CHUNK_BO = 0x06,
     K1_POSR_AMD_IB_MAKS = 16,         /* IB chunks of one submission (the kernel: AMDGPU_INFO_MAX_IBS per ring type) */

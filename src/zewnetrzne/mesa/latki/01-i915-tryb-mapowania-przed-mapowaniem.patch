@@ -1,0 +1,15 @@
+--- a/src/intel/dev/virtio/i915_virtio_ccmd.c
++++ b/src/intel/dev/virtio/i915_virtio_ccmd.c
+@@ -514,6 +514,12 @@
+    if (err)
+       return errno;
+ 
++   /* Kons K1: the mode must reach the host before the buffer is mapped (VIRTGPU_MAP right after this) — buffered,
++    * it came after the map and the host mapped with its default caching mode. */
++   err = vdrm_flush(dev->vdrm);
++   if (err)
++      return errno;
++
+    return 0;
+ }
+ 

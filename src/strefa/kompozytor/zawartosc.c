@@ -103,7 +103,8 @@ static void pusc(struct obiekt **bo, struct pula **pula, int zwolnij)
 
 static void pusc_trzymany(struct powierzchnia *p, int zwolnij)
 {
-    pusc(&p->poprzedni, &p->pula_poprz, zwolnij);
+    for (int i = 0; i < POPRZEDNIE; i++)
+        pusc(&p->poprzedni[i], &p->pula_poprz[i], zwolnij);
     pusc(&p->trzymany, &p->pula, zwolnij);
 }
 
@@ -124,8 +125,9 @@ void zawartosc_bufor_znika(struct obiekt *bo)
         struct powierzchnia *p = x->typ == IF_SURFACE ? x->dane : NULL;
         if (p != NULL && p->trzymany == bo)
             p->trzymany = NULL; /* nothing to release; the mapping (p->pula) stays until another buffer */
-        if (p != NULL && p->poprzedni == bo)
-            p->poprzedni = NULL;
+        for (int i = 0; p != NULL && i < POPRZEDNIE; i++)
+            if (p->poprzedni[i] == bo)
+                p->poprzedni[i] = NULL;
     }
 }
 
@@ -137,9 +139,11 @@ static void trzymaj(struct powierzchnia *p, struct obiekt *bo, const struct bufo
     int caly = p->obraz == NULL || p->szer != b->szer || p->wys != b->wys;
     if (caly)
         scena_zmiana_powierzchni(p); /* the old size */
-    if (p->trzymany != bo || p->pula != b->pula) { /* 0.10.11 step 2: the one before stays one frame more */
-        pusc(&p->poprzedni, &p->pula_poprz, 1);
-        p->poprzedni = p->trzymany, p->pula_poprz = p->pula;
+    if (p->trzymany != bo || p->pula != b->pula) { /* the ones before stay POPRZEDNIE frames more (the oldest goes) */
+        pusc(&p->poprzedni[POPRZEDNIE - 1], &p->pula_poprz[POPRZEDNIE - 1], 1);
+        for (int i = POPRZEDNIE - 1; i > 0; i--)
+            p->poprzedni[i] = p->poprzedni[i - 1], p->pula_poprz[i] = p->pula_poprz[i - 1];
+        p->poprzedni[0] = p->trzymany, p->pula_poprz[0] = p->pula;
         p->trzymany = bo;
         p->pula = b->pula;
         b->pula->odwolania++;

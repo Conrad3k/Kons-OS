@@ -62,8 +62,14 @@ int amd_karta(int *powod, int *pci, int *rewizja);
 uint32_t amd_adres32(void);
 int amd_pliki(void);
 
+/* wysylka.c (0.16.5): what goes to the client — what its full socket does not take waits in order (never dropped). */
+void wyslij(struct k1_komunikat k, int fd); /* fd: copied when it has to wait (the caller keeps its own) */
+void wysylka_pchnij(int czekaj);            /* send what waits; czekaj: until all of it went */
+int wysylka_czeka(void);                    /* something waits for room (main.c polls POLLOUT) */
+extern unsigned long wysylka_czekala, wysylka_najwiecej; /* for the log at the end */
+extern unsigned long plot_pelno;                         /* plot.c: waits for room among the fences */
+
 /* main.c */
-void wyslij(struct k1_komunikat k, int fd);
 extern struct k1_posr_obiekty obiekty;
 /* The shared memory of each guest context's bridge (step 6: one per process of the zone with the card open); [0] unused,
  * NULL: not yet. */
@@ -79,6 +85,7 @@ extern uint32_t posr_odrzucona;   /* the request (cmd) of the last stream's firs
 extern uint8_t posr_odp[];        /* the reply being built (its length: ok->odp) */
 void posr_odpowiedz(const struct k1_posr_prosba_ok *ok); /* posr_odp → the shared memory at the reply's place */
 void posr_zapisz32(volatile uint8_t *gdzie, uint32_t v);
+void posr_zapisz32_naraz(volatile uint8_t *gdzie, uint32_t v); /* aligned, one store: a word the guest reads now */
 uint32_t posr_czytaj32(const volatile uint8_t *skad);
 /* Guest context `gosc` ended: the family's part, then its unnamed buffers closed. */
 void posr_gosc_koniec(uint32_t gosc);
@@ -93,7 +100,7 @@ void amd_blad_asynchroniczny(uint32_t g); /* amdvgpu_shmem.async_error + 1: the 
 
 /* plot.c: the fences (each guest context has its own timelines). */
 void plot_nowy(uint32_t gosc, uint32_t pierscien, int fd, uint32_t ctx); /* a batch's out-fence (fd: ours from now on) */
-int plot_czekaj(uint32_t gosc, uint32_t pierscien, uint64_t nr);         /* POSR_PLOT: 0 or K1_POSR_BLAD_LIMIT */
+void plot_czekaj(uint32_t gosc, uint32_t pierscien, uint64_t nr);        /* POSR_PLOT: answered when done, in order */
 void plot_gosc_koniec(uint32_t gosc);                                    /* its last fences go (waiting ones answered) */
 int plot_deskryptory(struct pollfd *p, int maks);         /* the waiting fences for poll() */
 void plot_gotowe(const struct pollfd *p, int n);          /* after poll(): the done ones answered */

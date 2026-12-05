@@ -92,9 +92,10 @@ static const struct k1_warunek wa_strefa[] = { { SYS_ioctl, 1, 0xff00u, 0xae00u 
  * limits, with the reason; the name and the UID come from the row. A row without its KLATKA_ does not build. */
 #define KLATKA_WEJSCIE .wywolania = sc_wejscie, .warunki = wa_wejscie, .n_warunkow = N(wa_wejscie), .pamiec = 8u << 20, \
                        .pliki = 48
-/* ekran: + the wallpaper photo (0.8.0: up to 16 MiB, saved in skarbiec in memfd of 1 MiB) */
+/* ekran: + the wallpaper photo (0.8.0: up to 16 MiB, saved in skarbiec in memfd of 1 MiB); files: 0.16.5 — 128, as each
+ * zone's window keeps up to K1_STREFA_BUFORY dma-bufs of the card open */
 #define KLATKA_EKRAN .wywolania = sc_ekran, .n_wywolan = N(sc_ekran), .warunki = wa_ekranu, .n_warunkow = N(wa_ekranu), \
-                     .pamiec = 176u << 20, .pliki = 64, .rozmiar_pliku = 2u << 20
+                     .pamiec = 176u << 20, .pliki = 128, .rozmiar_pliku = 2u << 20
 /* the boot password screen: like the shell, no files; password → skarbiec on fd 6. One full-screen
  * panel: RLIMIT_FSIZE (it limits memfd_create+ftruncate too) fits two halves of 4096×2160 (0.7.5). */
 #define KLATKA_LOGOWANIE .wywolania = sc_okna, .n_wywolan = N(sc_okna), .pamiec = 96u << 20, .pliki = 32, \
@@ -151,10 +152,12 @@ static const struct k1_warunek wa_strefa[] = { { SYS_ioctl, 1, 0xff00u, 0xae00u 
 /* the graphics broker (k1_posrednik.h, T14): the card's buffers up to K1_POSR_PAMIEC (charged to the cgroup of the
  * process that fills them — the broker when the card binds them, the VMM when the guest touches them through its mapping:
  * S26, plan T14) + 32 MiB: the code, its copy of a stream (1 MiB), the window and the shared memory (2 MiB), the table of
- * buffers. RLIMIT_FSIZE 0: it grows no file. 16 descriptors + K1_POSR_GOSCIE render nodes of the guest contexts (amdgpu,
- * 0.14.8 step 5) + K1_POSR_PLOTY_MAKS copies of fences. */
+ * buffers. RLIMIT_FSIZE 0: it grows no file. Files (0.16.5, the GPU report S3): 1024 — K1_POSR_GOSCIE render nodes of
+ * the guest contexts (amdgpu, 0.14.8 step 5), the last fence of each timeline (K1_POSR_GOSCIE × K1_POSR_PIERSCIENIE at
+ * most), K1_POSR_PLOTY_MAKS fences waited for and the dma-bufs waiting in its queue to the VMM; without a fd left an
+ * amdgpu batch is waited for in place (amd_cs.c), i915 refuses the batch. */
 #define KLATKA_POSREDNIK .wywolania = sc_posrednik, .warunki = wa_ekran, .n_warunkow = N(wa_ekran), \
-                         .pamiec = K1_POSR_PAMIEC + (32u << 20), .pliki = 16 + K1_POSR_GOSCIE + K1_POSR_PLOTY_MAKS,    \
+                         .pamiec = K1_POSR_PAMIEC + (32u << 20), .pliki = 1024,                                        \
                          .rozmiar_pliku = 0
 
 const struct k1_profil profile[K1_PROFIL_MAKS + 1] = {

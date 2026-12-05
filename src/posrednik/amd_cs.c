@@ -100,8 +100,15 @@ static int32_t zglos(uint32_t g, const struct k1_posr_amd_cs_submit *s, struct d
     ret = -karta_ioctl_fd(plik(g), DRM_IOCTL_AMDGPU_CS, &cs);
     if (ret == 0) {
         sf.handle = so.handle, sf.flags = DRM_SYNCOBJ_HANDLE_TO_FD_FLAGS_EXPORT_SYNC_FILE, sf.fd = -1;
-        if (karta_ioctl_fd(plik(g), DRM_IOCTL_SYNCOBJ_HANDLE_TO_FD, &sf) == 0 && sf.fd >= 0)
+        if (karta_ioctl_fd(plik(g), DRM_IOCTL_SYNCOBJ_HANDLE_TO_FD, &sf) == 0 && sf.fd >= 0) {
             plot_nowy(g, s->ring_idx, sf.fd, s->ctx_id);
+        } else { /* 0.16.5 (the GPU report): no sync_file (no fd left) — the batch is waited for here, so that its
+                  * fence is never answered before the card finished it (an older fence of the timeline would be) */
+            struct drm_syncobj_wait w = { .handles = (uintptr_t)&so.handle, .timeout_nsec = INT64_MAX,
+                                          .count_handles = 1 };
+            karta_ioctl_fd(plik(g), DRM_IOCTL_SYNCOBJ_WAIT, &w);
+            plot_nowy(g, s->ring_idx, -1, s->ctx_id); /* -1: the timeline has nothing left to wait for */
+        }
     }
     sd.handle = so.handle;
     karta_ioctl_fd(plik(g), DRM_IOCTL_SYNCOBJ_DESTROY, &sd);

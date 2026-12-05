@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | ZAIMPLEMENTOWANE (0.10.9 krok 5: usługa, format próśb mostu, pytanie przy starcie, linia w Ustawieniach; krok 6: konteksty gościa, pośrednik strefy uruchamiany z jej VMM-em przy włączonym przełączniku, strona strefy — `docs/komponenty/strefa.md`, „Szybka grafika”); PRZETESTOWANE na hoście (`test_posrednik`, `fuzz_posrednik`, `test_gpu_most`, `fuzz_gpu_most`), w systemie w QEMU (`t_posrednik`: silnik testowy, prośby i odpowiedzi, złośliwe prośby, drugi kontekst gościa, pamięć, zawieszenie) i z wnętrza strefy próbnej (`test-strefa.sh`, tryby 16 i 17). Praca na prawdziwej karcie Intela (Firefox rysuje kartą) — do sprawdzenia przez właściciela na IdeaPadzie (QEMU nie udaje karty Intela). 0.14.8 krok 5: karty AMD (rodzina amdgpu) — ZAIMPLEMENTOWANE, PRZETESTOWANE na hoście (`test_posrednik_amd`, `fuzz_posrednik_amd`, `test_karty`, `test_gpu_most`); na Radeonie sprawdza właściciel (Zephyrus) |
-| **Pliki** | `src/posrednik/main.c` (kanał, okno, pamięć wspólna, udostępnianie i zwalnianie buforów), `prosby.c` (prośby mostu: kopia, sprawdzenie, wykonanie, odpowiedzi), `plot.c` (płoty: kiedy karta skończyła paczkę pracy, zawieszenie), `karta.c` (karta przez węzeł render; co umie karta), `testowy.c` (silnik testowy: karty nie ma), `amd.c` + `amd_cs.c` (rodzina amdgpu, 0.14.8), `posrednik.h` (tabela rodzin: `struct rodzina`); `src/wspolne/k1_posrednik.{h,c}` (format próśb, tabele `K1_POSR_PROSBY` i `K1_POSR_IOCTLE`, sprawdzanie pole po polu, tabela buforów), `k1_posr_amd.{h,c}` (prośby amdgpu, sprawdzanie pole po polu), `k1_karty.{h,c}` (`K1_RODZINY_KART`, `k1_karta_grafiki`), `k1_kom_posrednik.c` (komunikaty); `src/nadzorca/posrednik.c` (pytanie przy starcie, pośrednik strefy), `karta.c` (węzeł render — wspólne z dekoderem filmów), `profile.c` (`KLATKA_POSREDNIK`); Ustawienia `przegladarka.c` (linia o szybkiej grafice) |
+| **Pliki** | `src/posrednik/main.c` (kanał, okno, pamięć wspólna, udostępnianie i zwalnianie buforów), `wysylka.c` (kolejka do klienta, 0.16.5), `prosby.c` (prośby mostu: kopia, sprawdzenie, wykonanie, odpowiedzi), `plot.c` (płoty: kiedy karta skończyła paczkę pracy, zawieszenie), `karta.c` (karta przez węzeł render; co umie karta), `testowy.c` (silnik testowy: karty nie ma), `amd.c` + `amd_cs.c` (rodzina amdgpu, 0.14.8), `posrednik.h` (tabela rodzin: `struct rodzina`); `src/wspolne/k1_posrednik.{h,c}` (format próśb, tabele `K1_POSR_PROSBY` i `K1_POSR_IOCTLE`, sprawdzanie pole po polu, tabela buforów), `k1_posr_amd.{h,c}` (prośby amdgpu, sprawdzanie pole po polu), `k1_karty.{h,c}` (`K1_RODZINY_KART`, `k1_karta_grafiki`), `k1_kom_posrednik.c` (komunikaty); `src/nadzorca/posrednik.c` (pytanie przy starcie, pośrednik strefy), `karta.c` (węzeł render — wspólne z dekoderem filmów), `profile.c` (`KLATKA_POSREDNIK`); Ustawienia `przegladarka.c` (linia o szybkiej grafice) |
 | **Decyzje** | ADR 0049 (pkt 2, 7; plan 0.10.9 T10–T15, S36–S41, S44), ADR 0079 (karty AMD; plan 0.14.8 T12, T13) |
 
 ## Cel
@@ -44,11 +44,11 @@ nie ma (do następnego otwarcia sesji — T15).
 ## Uprawnienia
 | Proces | UID | seccomp (poza bazą) | Landlock | cgroup i limity | deskryptory |
 |---|---|---|---|---|---|
-| pytanie przy starcie (wiersz `POSREDNIK`) | 110 | nic; `ioctl` tylko typu DRM (`'d'`) | brak ścieżek | `posrednik`: `K1_POSR_PAMIEC` (768 MiB) + 32 MiB, 1 proces, `RLIMIT_FSIZE` 0, 16 + 8 + 256 deskryptorów | fd 3: kanał do nadzorcy, fd 4: węzeł render karty |
-| pośrednik strefy *nr* | 410 + *nr* | jak wyżej | brak ścieżek | `posrednik-<nr>`, jak wyżej | fd 3: kanał do klienta, fd 4: węzeł render (silnik testowy: `/dev/null`), amdgpu: fd 5–12 — węzeł render jeszcze raz dla każdego kontekstu gościa; potem okno, pamięć wspólna (zmapowane), kopie płotów |
+| pytanie przy starcie (wiersz `POSREDNIK`) | 110 | nic; `ioctl` tylko typu DRM (`'d'`) | brak ścieżek | `posrednik`: `K1_POSR_PAMIEC` (768 MiB) + 32 MiB, 1 proces, `RLIMIT_FSIZE` 0, 1024 deskryptory (0.16.5) | fd 3: kanał do nadzorcy, fd 4: węzeł render karty |
+| pośrednik strefy *nr* | 410 + *nr* | jak wyżej | brak ścieżek | `posrednik-<nr>`, jak wyżej | fd 3: kanał do klienta, fd 4: węzeł render (silnik testowy: `/dev/null`), amdgpu: fd 5–12 — węzeł render jeszcze raz dla każdego kontekstu gościa; potem okno, pamięć wspólna (zmapowane), płoty partii |
 
 Pośrednik nie ma `open`, `memfd_create` ani `socket`: okno i pamięć wspólną daje mu klient, bufor dla VMM-a to dma-buf
-z karty (`PRIME_HANDLE_TO_FD`, ioctl DRM), kopie płotów — `fcntl(F_DUPFD_CLOEXEC)` (baza). Węzeł render otwiera tylko
+z karty (`PRIME_HANDLE_TO_FD`, ioctl DRM), kopia dma-bufu w kolejce do klienta — `fcntl(F_DUPFD_CLOEXEC)` (baza). Węzeł render otwiera tylko
 nadzorca (`karta.c`, wspólne z dekoderem filmów): dekoder filmów — tylko karty **i915**, pośrednik — karty ze znanych
 rodzin (**i915** albo **amdgpu**, 0.14.8): od 0.15.5 najpierw karty ekranu (jej bufor idzie na warstwę karty bez kopii
 przez PCIe — ADR 0080), potem mocniejszej; dostają go wyłącznie dekoder filmów
@@ -101,12 +101,28 @@ nieprzypięte (do `K1_POSR_CZEKAJACE_MAKS` = 512), żyją do końca pośrednika 
 ## Płoty i zawieszenie (T15, S39)
 Każda paczka pracy daje płot wyjścia (sync_file jądra); pośrednik trzyma ostatni każdej osi (1 + silnik paczki, jak
 `drm_timeline` virglrenderera). `POSR_PLOT` (oś, numer) — odpowiedź `POSR_PLOT_GOTOWY`, gdy ostatnia paczka tej osi się
-skończy (pusta oś: od razu). Gdy płot się skończy, pośrednik pyta kartę, czy kontekst tej paczki był winny resetu
+skończy (pusta oś: od razu). Od 0.16.5 (raport GPU K2, S3) płot jest **przenoszony** do czekających (jak
+`drm_timeline` — nie kopiowany), a odpowiedzi jednej osi idą **w kolejności pytań**: jądro gościa bierze odpowiedź za
+wszystkie wcześniejsze płoty tej osi, więc pytanie bez nowej paczki czeka za poprzednimi (kolejka osi; `poll` tylko na
+pierwszym płocie każdej osi). Więcej niż `K1_POSR_PLOTY_MAKS` (256) pytań naraz: pośrednik czeka na najstarszy płot (gość
+i tak na niego czeka) — dawniej kończył się. amdgpu: gdy syncobja nie da się wydać jako sync_file (brak deskryptora),
+pośrednik czeka na paczkę na miejscu (`SYNCOBJ_WAIT`), żeby jej płot nie przyszedł za wcześnie. Gdy płot się skończy, pośrednik pyta kartę, czy kontekst tej paczki był winny resetu
 (`GET_RESET_STATS`: `batch_active`); i915 przy zawieszeniu resetuje sam silnik, oznacza winny kontekst i go blokuje
 (`gt/intel_reset.c`), więc następna paczka dostaje `EIO`. Jedno i drugie = **zawieszenie**: bit kontekstu w
 `banned_ctx_mask` pamięci wspólnej, pośrednik kończy się kodem `K1_POSR_KONIEC_ZAWIESZENIE` (3), nadzorca loguje powód
 „kontekst strefy zawiesił kartę — koniec szybkiej grafiki tej strefy”. Obrazu ekranu reset silnika nie dotyka (S39 —
 sprawdza właściciel na sprzęcie).
+
+## Kanał do klienta (0.16.5, raport GPU K1, W2)
+Gniazdo do VMM-a ma ograniczony bufor, a VMM nie zawsze czyta od razu. Komunikat, którego gniazdo nie przyjęło
+(`EAGAIN`), czeka w kolejce pośrednika (`wysylka.c`, 1024 miejsca, po kolei; dma-buf — kopia deskryptora) i idzie przy
+`POLLOUT`; pełna kolejka — pośrednik czeka na klienta. Nic nie ginie (dawniej: wpis w logu i komunikat wyrzucony — zgubione
+`POSR_PLOT_GOTOWY` zostawiało Mesę w strefie czekającą bez końca). Pośrednik czyta do 16 komunikatów na obrót pętli.
+VMM (`gpu_lacze.c`, `do_posrednika`) przy pełnym gnieździe czeka na miejsce do 10 s i w tym czasie czyta pośrednika
+(odpowiedzi płotów od razu oddaje gościowi) — dawniej uznawał to za koniec pośrednika. Słowa pamięci wspólnej, które gość
+czyta w trakcie (seqno, `banned_ctx_mask`, `async_error` amdgpu), pośrednik pisze jednym zapisem atomowym
+(`posr_zapisz32_naraz`, `release` — odpowiedź przed numerem). Na końcu log podaje liczby: czekania na miejsce, najwięcej
+w kolejce, płoty bez miejsca.
 
 ## Przebieg
 **Pytanie przy starcie** (nadzorca `posrednik.c`): bez węzła render i915 od razu „brak karty”. Z węzłem — 4 s po starcie
@@ -180,8 +196,8 @@ Warunki startu: amdgpu 3.40 lub nowszy, `ACCEL_WORKING`, `DEV_INFO`.
 |---|---|---|---|
 | `QUERY_INFO` | zapytanie o kartę | rodzaj z listy `K1_POSR_AMD_ZAPYTANIA` (20), argumenty zapytania (rejestry: 1…128, długość = 4 × liczba), odpowiedź 1 B…64 KiB | `ret`, dane |
 | `GEM_NEW` | bufor nazwany numerem blob | rozmiar 1 B…512 MiB, wyrównanie potęgą 2 do 1 GiB, domeny GTT/VRAM (albo sama OA ≤ 16 B), flagi z białej listy — bez `VM_ALWAYS_VALID`, `ENCRYPTED`, `CP_MQD`, `PREEMPTIBLE`, `COHERENT`, `UNCACHED`; pamięć strefy | — (błąd: `async_error` + 1) |
-| `BO_VA_OP` | mapowanie bufora w przestrzeni adresów kontekstu gościa | operacja 1…4, flagi z listy, adres, przesunięcie, długość w stronach 4 KiB; zakres rzadki (PRT) tylko bez zasobu | `ret` |
-| `CS_SUBMIT` | paczka pracy | kontekst tego kontekstu gościa, oś 1…64, do 32 kawałków w granicach prośby: IB (32 B, do 16; GFX, obliczenia, SDMA; instancja 0), lista buforów (jedna, do 4096, priorytet ≤ 32), płot użytkownika (zasób), zależności (wielokrotność 24 B, razem do 64); co najmniej jeden IB; kawałki składa pośrednik, płot wyjścia (syncobj → sync_file) — on sam | `ret` |
+| `BO_VA_OP` | mapowanie bufora w przestrzeni adresów kontekstu gościa | operacja 1…4, flagi z listy, adres, przesunięcie, długość w stronach 4 KiB; zakres rzadki (PRT) tylko bez zasobu; bufor już zwolniony przez strefę — `−EINVAL` bez `async_error` (0.16.5, jak virglrenderer) | `ret` |
+| `CS_SUBMIT` | paczka pracy | kontekst tego kontekstu gościa, oś 1…64, do 128 kawałków w granicach prośby (0.16.5; jak virglrenderer): IB (32 B, do 16; GFX, obliczenia, SDMA; instancja 0), lista buforów (jedna, do 4096 — także pusta, 0.16.5; priorytet ≤ 32), płot użytkownika (zasób), zależności (wielokrotność 24 B, razem do 64); co najmniej jeden IB; kawałki składa pośrednik, płot wyjścia (syncobj → sync_file) — on sam | `ret` |
 | `SET_METADATA` | metadane bufora (tiling) | zasób, metadane do 256 B (wielokrotność 4) | `ret` |
 | `BO_QUERY_INFO` | o buforze | zasób | `ret`, 312 B (rozmiar, domeny, flagi, metadane) |
 | `CREATE_CTX` | kontekst karty albo jego koniec | priorytet −1023…0; koniec — tylko kontekst tego kontekstu gościa | `ret`, numer kontekstu |
@@ -218,7 +234,8 @@ więcej.
 |---|---|
 | host `test_posrednik`: każda prośba, jak pisze ją Mesa, przechodzi; każde pole poza listą (relokacje, płoty gościa, wskaźniki w rozszerzeniach, ioctl i parametry spoza listy, inny rejestr, zapytania o wydajność, `BANNABLE` 0, nieznane klasy silników), złe długości, odpowiedź, która się nie mieści — odmowa; „PAT” po „regionach” przyjęty, „PAT” bez nich, z indeksem ponad 4, z polami zarezerwowanymi albo ucięty — odmowa; odczyt `PROTECTED_CONTENT` kontekstu przyjęty, ustawienie — odmowa; każdy ucięty kawałek prośby odrzucony bez czytania poza nim; prośby ze śmieciami tam, gdzie Mesa ich nie ustawia (`pad` mostu, wartość `GETPARAM`), przechodzą (0.15.7); tabela buforów (blob, zasób, rozmiar, pamięć strefy, limit czekających); komunikaty `POSR_*`, `TEST_POSREDNIK` | jednostkowy / negatywny |
 | `fuzz_posrednik` (strumień próśb + rozmiar miejsca na odpowiedzi) | fuzzing |
-| host `test_posrednik_amd` (0.14.8): każda prośba amdgpu, jak pisze ją Mesa (radeonsi), przechodzi; zapytania spoza listy, flagi bufora spoza listy (`VM_ALWAYS_VALID`, `ENCRYPTED`), domena OA z inną, adresy poza stronami, PRT z buforem, kawałki paczki poza prośbą, nieznane kawałki, za dużo IB i zależności (razem), metadane za długie, priorytet ponad normalny, kolejki użytkownika (8–10) — odmowa; każdy ucięty kawałek prośby odrzucony; `address32_hi` jak libdrm | jednostkowy / negatywny |
+| host `test_plot` (0.16.5): płoty prawdziwego `plot.c` (płot = rura): odpowiedzi jednej osi w kolejności pytań, choć późniejsza paczka skończyła pierwsza; pytanie bez paczki czeka za poprzednimi; osie gości osobno; płot przeniesiony, nie skopiowany, zamknięty po odpowiedzi; zastąpiony płot zamknięty; koniec gościa odpowiada wszystkim; zawieszenie; 257 pytań przy 256 miejscach — czeka na najstarszy, nie kończy się | jednostkowy / negatywny |
+| host `test_posrednik_amd` (0.14.8): każda prośba amdgpu, jak pisze ją Mesa (radeonsi), przechodzi; zapytania spoza listy, flagi bufora spoza listy (`VM_ALWAYS_VALID`, `ENCRYPTED`), domena OA z inną, adresy poza stronami, PRT z buforem, kawałki paczki poza prośbą, nieznane kawałki, za dużo IB i zależności (razem), metadane za długie, priorytet ponad normalny, kolejki użytkownika (8–10), druga lista buforów, pół wpisu listy — odmowa; pusta lista buforów przyjęta (0.16.5); każdy ucięty kawałek prośby odrzucony; `address32_hi` jak libdrm | jednostkowy / negatywny |
 | `fuzz_posrednik_amd` (strumień próśb amdgpu + rozmiar miejsca na odpowiedzi) | fuzzing |
 | host `test_karty` (0.14.8): karta szybkiej grafiki — Radeon przed kartą w procesorze i przed Intelem, nieznany sterownik nigdy | jednostkowy |
 | w systemie `t_posrednik` (QEMU): bez karty Intela nadzorca nie daje pośrednika z kartą; silnik testowy strefy próbnej: `POSR_UMIE`, klatka (UID 411, cgroup `posrednik-1`, seccomp, tylko przekazane deskryptory), okno złej wielkości odrzucone, strumień trzech próśb z odpowiedziami w pamięci wspólnej, bufor → zasób, paczka pracy, płot; relokacje, ioctl spoza listy, płot gościa, wskaźnik w rozszerzeniu, ucięty strumień — odrzucone; nieznany zasób w paczce → `EINVAL` dla gościa; komunikaty poza zakresem — odrzucone, pośrednik żyje; odrzucona prośba gościa dostaje odmowę (`EINVAL`), nie ciszę (0.15.7, `test-strefa`); bufory ponad limit — odmowa; „zawieszenie karty” kończy pośrednika, kontekst zablokowany, ekran i nadzorca żyją | funkcjonalny / negatywny |

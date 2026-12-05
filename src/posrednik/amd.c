@@ -93,9 +93,9 @@ uint32_t amd_uchwyt(uint32_t g, uint32_t res)
 void amd_blad_asynchroniczny(uint32_t g)
 {
     volatile uint8_t *w = wspolna[g];
-    if (w != NULL)
-        posr_zapisz32(w + offsetof(struct k1_posr_amd_wspolna, async_error),
-                      posr_czytaj32(w + offsetof(struct k1_posr_amd_wspolna, async_error)) + 1);
+    if (w != NULL) /* one store (0.16.5, S4) */
+        __atomic_fetch_add((volatile uint32_t *)(volatile void *)(w + offsetof(struct k1_posr_amd_wspolna, async_error)),
+                           1u, __ATOMIC_RELEASE);
 }
 
 /* --- What the card can do --------------------------------------------------------------------------------------- */
@@ -188,9 +188,12 @@ static int32_t mapowanie(uint32_t g, const uint8_t *p)
     int32_t ret;
     memcpy(&v, p, sizeof v);
     a.handle = v.flags2 ? 0 : amd_uchwyt(g, v.res_id); /* sparse: no buffer (the PRT pages) */
+    if (!v.flags2 && a.handle == 0) /* 0.16.5 (the GPU report P2): a buffer the zone already let go (radeonsi unmaps
+                                     * after it freed it) — refused, but not a lost context (virglrenderer: the same) */
+        return -EINVAL;
     a.operation = v.op, a.flags = (uint32_t)v.flags;
     a.va_address = v.va, a.offset_in_bo = v.offset, a.map_size = v.vm_map_size;
-    ret = v.flags2 || a.handle != 0 ? -amd_ioctl(g, DRM_IOCTL_AMDGPU_GEM_VA, &a) : -EINVAL;
+    ret = -amd_ioctl(g, DRM_IOCTL_AMDGPU_GEM_VA, &a);
     if (ret != 0)
         amd_blad_asynchroniczny(g);
     return ret;

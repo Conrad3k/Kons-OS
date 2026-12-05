@@ -3,6 +3,50 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.16.5] — 2026-12-05
+
+**Szybka grafika bez zawieszeń i zgubionych klatek** (Twój „Raport — analiza GPU Kons OS 0.15.7”). Przy dużym ruchu
+(gra, przewijanie ciężkiej strony) przeglądarka z „Szybką grafiką i filmami” mogła stanąć na zawsze albo nagle przejść na
+rysowanie procesorem: gdy kanał między pośrednikiem grafiki a strefą był chwilowo pełny, pośrednik gubił odpowiedź
+„karta skończyła”, a strefa traktowała to jak koniec pośrednika. Teraz nic nie ginie — obie strony czekają na miejsce.
+Do tego: płoty (sygnały „karta skończyła”) idą zawsze po kolei, pośrednik nie kończy się przy wielu naraz, na Radeonie
+przechodzą zgłoszenia bez listy buforów i zwolnienie zmapowanego bufora nie psuje kontekstu, na Intelu bufor dostaje
+właściwy tryb mapowania (poprawka w Mesie). Okno strefy trzyma więcej buforów karty naraz i wcześniej ich nie oddaje.
+Z raportu nie robimy tego, co nie jest błędem w K1 albo wymaga sprzętu do sprawdzenia — lista w `docs/DO_ZROBIENIA.txt`.
+
+Opis w K1: Szybka grafika w przeglądarce bez zawieszeń i nagłego przejścia na procesor przy dużym ruchu.
+
+### Naprawione
+- **Pełny kanał gubił odpowiedzi** (raport K1): pośrednik przy pełnym gnieździe (`EAGAIN`) wyrzucał komunikat — zgubione
+  `POSR_PLOT_GOTOWY` zostawiało Mesę w strefie czekającą na płot bez końca. Teraz to, czego gniazdo nie przyjęło, czeka
+  w kolejce pośrednika po kolei i idzie przy `POLLOUT` (`src/posrednik/wysylka.c`); pośrednik czyta do 16 komunikatów
+  naraz (W2). VMM przy pełnym gnieździe czeka na miejsce i w tym czasie czyta pośrednika (`do_posrednika`,
+  `gpu_lacze.c`) — dotąd uznawał to za koniec pośrednika i strefa rysowała procesorem do ponownego otwarcia.
+- **Płoty** (raport K2, S3; `plot.c` od nowa): płot partii jest przenoszony, nie kopiowany (jak `drm_timeline`
+  virglrenderera); odpowiedzi jednej osi idą w kolejności pytań — pytanie bez nowej partii czeka za poprzednimi (jądro
+  gościa bierze odpowiedź za wszystkie wcześniejsze płoty tej osi); sprawdzany jest tylko pierwszy płot każdej osi.
+  Za dużo pytań naraz: pośrednik czeka na najstarszy płot zamiast kończyć się („za dużo płotów naraz — koniec”). Klatka
+  pośrednika ma 1024 deskryptory. amdgpu: gdy płotu nie da się wydać jako sync_file, pośrednik czeka na partię na miejscu
+  (`SYNCOBJ_WAIT`) — dotąd płot tej partii przychodził za wcześnie.
+- **Słowa pamięci wspólnej jednym zapisem** (P1, S4): numer ostatniej prośby (seqno), maska zablokowanych kontekstów
+  i `async_error` amdgpu piszemy atomowo (`posr_zapisz32_naraz`, z `release`) — gość nie przeczyta połowy liczby.
+- **amdgpu** (P2): pusta lista buforów w zgłoszeniu (radeonsi tak wysyła, gdy wszystkie bufory są „zawsze ważne”) jest
+  przyjmowana — dotąd K1 odrzucał całe zgłoszenie; `BO_VA_OP` na buforze już zwolnionym przez strefę to odmowa bez
+  `async_error` (jak virglrenderer — dotąd Mesa uznawała kontekst za utracony); do 128 kawałków zgłoszenia (jak
+  virglrenderer).
+- **Intel — tryb mapowania bufora** (łatka Mesy `src/zewnetrzne/mesa/latki/01-…`): Mesa wysyłała `GEM_SET_MMAP_MODE`
+  w buforze próśb, więc docierał po mapowaniu i bufor dostawał domyślny tryb pamięci podręcznej; teraz wysyła go od razu
+  (`vdrm_flush`). `scripts/zbuduj-mese.sh` nakłada łatki z `src/zewnetrzne/mesa/latki/`.
+- **Okno strefy** (W3, S2 częściowo): do 6 buforów karty na okno (było 4 — piąty bufor wypychał jeden i każda klatka szła
+  do ekranu od nowa); kompozytor strefy oddaje bufor przeglądarce dwie klatki po zastąpieniu (było: jedną), więc Mesa nie
+  rysuje w buforze, który ekran K1 może jeszcze pokazywać. Klatka ekranu ma 128 deskryptorów.
+- Logi końca pośrednika i mostu podają liczniki: czekania na miejsce w kanale, najwięcej w kolejce, płoty bez miejsca.
+
+### Zmienione
+- `gpu_lacze.c` podzielony: miejsca pamięci KVM, okno i konteksty filmów w `gpu_mapy.c` (bez zmian działania).
+- Testy: `test_plot` (płoty: kolejność na osi, przeniesienie, koniec gościa, zawieszenie, więcej pytań niż miejsc),
+  `test_posrednik_amd` (pusta lista buforów, druga lista, pół wpisu).
+
 ## [0.16.0] — 2026-12-05
 
 **K1 w partycji przygotowanej dla niego i poprawki z audytu** (Twoje zgłoszenie „Nowy K” i Twój „Raport — audyt całego

@@ -4,7 +4,9 @@ K1 — PLAN I CO DO ZROBIENIA
 Jedno miejsce na plan (ADR 0035): tu jest mapa drogi, co teraz, co w kolejnych wersjach, Twoje otwarte decyzje,
 testy na laptopach, rozwiązania tymczasowe i otwarte decyzje techniczne. Kroki bieżącej wersji — w jej planie (punkt 1).
 Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamknięte plany — docs/archiwum/.
-Stan: 0.16.0 (Twoje zgłoszenie „Nowy K” i Twój audyt całego K1 z 2026-12-05: Instalator instaluje K1 w partycji
+Stan: 0.16.5 (Twój „Raport — analiza GPU Kons OS 0.15.7”: szybka grafika bez zawieszeń i nagłego przejścia na procesor
+przy dużym ruchu — pośrednik grafiki nie gubi już odpowiedzi „karta skończyła”, płoty po kolei, poprawki mostu amdgpu
+i łatka Mesy dla Intela); przed nią 0.16.0 (Twoje zgłoszenie „Nowy K” i Twój audyt całego K1 z 2026-12-05: Instalator instaluje K1 w partycji
 przygotowanej dla niego w Windowsie — ADR 0081; poprawione błędy krytyczne i wysokie z audytu: skarbiec, ekran
 zabezpieczeń, zgoda USB, mikrofon, UEFI, strefy, Wi-Fi, CI); przed nią 0.15.7 (poprawka 0.15.5 po Twoim zgłoszeniu z IdeaPada: przeglądarka z szybką grafiką wisiała na „Uruchamiam…” —
 pośrednik odrzucał pierwsze pytanie Firefoksa o kartę i nie odpowiadał; ADR 0080, korekta); przed nią 0.15.6 (robot:
@@ -20,7 +22,8 @@ Discorda — w punkcie 4, „Najpierw — Discord i Sklep”), 0.14.4 (poprawka 
 K1 — ADR 0073, nowe okno Sklepu; z nią krok 1 planu 0.14.8), 0.14.3 (poprawka szybkiej grafiki) i 0.14.2 — temat „Aplikacje” (Sklep w K1, aplikacje ze Sklepu we własnych
 strefach z dostępem zapisanym w K1, aktualizacje aplikacji w tle; pierwsza aplikacja — Discord z rozmowami głosowymi)
 i porządki przed dużymi planami.
-Najpierw — Twój test 0.16.0 (instalacja w „Nowym K” na Zephyrusie — punkt 4, „Nowe w 0.16.0”), potem 0.15.7 i 0.15.5: przeglądarka z szybką grafiką się otwiera, gra i about:support na IdeaPadzie
+Najpierw — Twój test 0.16.0 (instalacja w „Nowym K” na Zephyrusie — punkt 4, „Nowe w 0.16.0”) i 0.16.5 (gra i ciężka
+strona z szybką grafiką — punkt 4, „Nowe w 0.16.5”), potem 0.15.7 i 0.15.5: przeglądarka z szybką grafiką się otwiera, gra i about:support na IdeaPadzie
 i Zephyrusie (punkt 4, „Nowe w 0.15.7” i „Nowe w 0.15.5”),
 potem 0.15.0 (rozmowa głosowa w Discordzie) i 0.14.8 na Zephyrusie; dalej 0.15–0.19 (tematy ustalasz Ty).
 Data: 2026-12-05.
@@ -29,8 +32,19 @@ Oznaczenia:  [!] Twoja decyzja albo działanie   [ ] do zrobienia   [~] części
 Praca we dwóch (AGENTS.md): punkt, który ktoś zaczyna, dostaje „[w toku: Claude|Codex, gałąź …]”.
 
 
-1. TERAZ — po wydaniu 0.16.0: następne 0.16.x–0.19
+1. TERAZ — po wydaniu 0.16.5: następne 0.16.x–0.19
 --------------------------------------------------
+0.16.5 (2026-12-05, Twój „Raport — analiza GPU Kons OS 0.15.7”, bez planu): sprawdziłem każdy punkt z kodem K1, Mesy
+26.2.6 i virglrenderera 1.3.0 — raport miał sporo racji. Zrobione: K1 (pełny kanał gubił „karta skończyła” — kolejka
+w pośredniku, VMM czeka zamiast uznać pośrednika za martwego), K2 i S3 (płoty przenoszone, po kolei w każdej osi, bez
+końca pośrednika przy wielu naraz, 1024 deskryptory), W2 (do 16 komunikatów na obrót), P1 i S4 (słowa pamięci wspólnej
+jednym zapisem), P2 (amdgpu: pusta lista buforów, mapowanie zwolnionego bufora bez utraty kontekstu, 128 kawałków;
+Intel: łatka Mesy — tryb mapowania przed mapowaniem), W3 i część S2 (6 buforów okna, kompozytor oddaje bufor dwie klatki
+później). Nie zachodzi w K1 (sprawdzone): płot wejścia dla ekranu (jądro samo czeka na zapis bufora przed pokazaniem —
+niejawna synchronizacja amdgpu_dm i i915), pola „pad” amdgpu (Mesa je zeruje), kolejność rozszerzeń i915, `PAD_TO_SIZE`,
+płot wejścia od gościa i błąd `SUBMIT_3D` (jak virglrenderer), `POLLERR` płotu (sync_file go nie daje), priorytet
+kontekstu i915 (iris ignoruje wynik). „Później” (niżej, „Strefy i przeglądarka”): reszta z tego raportu.
+
 0.16.0 (2026-12-05, Twoje zgłoszenie i Twój „Raport — audyt całego Kons OS”, bez planu; ADR 0081): partycja zrobiona
 w Windowsie dla K1 („Nowy K”, 17 GB) była dla Instalatora „częścią Windowsa” — K1 brał tylko miejsce nieprzydzielone,
 więc zostawał „Cały dysk”. Teraz „Gdzie zainstalować K1?” ma „W partycji przygotowanej dla K1” (z wpisaniem USUŃ).
@@ -158,6 +172,12 @@ Później (bez wersji — wejdą do planu którejś wersji, gdy będą potrzebne
     [ ] z audytu szybkiej grafiki (ADR 0080, „Później”) — po Twoim pomiarze 0.15.5: karta osobna dla stref przez PRIME
         (pełna moc RX 6700S, wybór karty w Ustawieniach); odświeżanie ekranu (120/144 Hz) do strefy i kompozytor strefy
         bez czekania na kartę; bufory kafelkowe (DCC) w linux-dmabuf; test mostu amdgpu z prawdziwą Mesą i jego narzut
+    [ ] z raportu GPU 0.15.7 (0.16.5, „Później” — wymagają sprzętu do sprawdzenia albo większej przebudowy): stałe
+        miejsce pamięci KVM dla buforów karty (W1 — dziś osobne `KVM_SET_USER_MEMORY_REGION` na każdy bufor); tempo
+        klatek strefy od przełączenia obrazu na ekranie K1 (S2 w całości, `KLATKA_MS` 16 — drgania przy 60/120 Hz);
+        niejawna synchronizacja w strefie na Radeonie (łatka Mesy: uchwyty buforów w zgłoszeniu amdgpu); bufory
+        kafelkowe i DCC; `K1_POSR_PAMIEC` zależne od karty; więcej kontekstów gościa (8 → 16) i kolejka virtio 512;
+        bez czekania kompozytora strefy na bufor karty (`dmabuf_czekaj`); bez podwójnego PRIME przy nowym buforze amdgpu
     [ ] okno wyboru pliku K1 dla „Prześlij plik” na stronie (portal = D-Bus w strefie; ADR 0052 p. 14)
     [ ] obraz przeglądarki na ISO (ADR 0050): jądro K1 bez napędu CD, więc K1 z ISO nie ma przeglądarki
     [ ] z planu 0.10.11: karty Intela ze sterownikiem xe (Lunar Lake i nowsze), Arc, NVIDIA (AMD — od 0.14.8); ekran składający pulpit kartą; klatki na sekundę w Zasobach (docs/archiwum/PLAN-0.10.11.txt, punkt 6)
@@ -236,6 +256,17 @@ Najpierw — Discord i Sklep (0.14.2; X230 i IdeaPad):
         Cię nie słyszy); „Mikrofon” wyłączony w Ustawieniach i Discord otwarty od nowa — Discord nie widzi mikrofonu
     [ ] rozmowa kilka minut: dźwięk bez przerw; Zasoby — pamięć strefy Discorda w rozmowie (podaj liczbę); jeśli rozmowa
         się nie łączy — raport (Ustawienia → Informacje → „Zapisz raport na pendrive”: liczniki „rozmowy” VMM-a)
+Nowe w 0.16.5 (IdeaPad i Zephyrus, „Szybka grafika i filmy” włączona):
+    [ ] Zephyrus (Twoje zgłoszenie do 0.16.0: z szybką grafiką przeglądarka się zamyka — „Program w strefie uległ
+        awarii”): czy w 0.16.5 przeglądarka zostaje otwarta; jeśli dalej się zamyka — zaraz potem raport (Ustawienia →
+        Informacje → „Zapisz raport na pendrive”) i wyślij mi go: wiersze K1-POSREDNIK („prośba … odrzucona … polecenie
+        N”) i K1-STREFA („gość: kto …”) mówią, która prośba Mesy i który program
+    [ ] ta sama gra co w audycie przez 10 minut i ciężka strona (np. przewijanie długiej strony z obrazkami): obraz nie
+        staje na zawsze i nie przechodzi nagle na procesor (Zasoby → „Karta graficzna” dalej powyżej 0 %); ile klatek
+    [ ] obraz bez „szarpania” i bez fragmentów poprzedniej klatki w oknie przeglądarki (Zephyrus: Radeon, IdeaPad: Intel)
+    [ ] gdyby coś stanęło: raport (Ustawienia → Informacje → „Zapisz raport na pendrive”) — wiersze K1-POSREDNIK
+        („koniec (czekania na miejsce w kanale: …, płoty bez miejsca: …)”) i „szybka grafika: polecenia 3D …” mówią, co się
+        działo
 Nowe w 0.16.0 (Zephyrus z Windowsem i partycją „Nowy K”; zanim zaczniesz: kopia ważnych plików i klucz BitLockera):
     [ ] Instalator → dysk z Windowsem → „Gdzie zainstalować K1?”: jest „W partycji przygotowanej dla K1” z rodzajem
         i rozmiarem Twojej partycji (K1 liczy GB po 1000 MB: 17 GB z Windowsa to u K1 ok. 18 GB); „Obok” — wyszarzone
