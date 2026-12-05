@@ -30,7 +30,9 @@ PRZYCISK = r"K1-EKRAN: kursor \d+,\d+ przycisk "
 # ("K1: wyłączanie[   12.3] reboot: …\nzasilania", the CI failure of 0.6.1): cut out, the line joined again.
 # A kernel message printed in the middle of a line of K1 (the serial console has one stream) — removed from the bytes,
 # before decoding: it may split a character of UTF-8 in two (0.9.1: "sie\xc4[ 12.1] wlan0: …\n\x87 w zasięgu").
-WTRACENIE = re.compile(rb"(?<=[^\n])\[\s*\d+\.\d+\][^\n]*\n")
+# Several kernel messages in a row are removed together (0.15.5, CI of test-pliki: "Przeglądarka 142,82[ 1.52] tsc: …\n
+# [ 1.53] clocksource: … max_idle_ns: … ns\n" — only the first went, the icon's place became "ns").
+WTRACENIE = re.compile(rb"(?<=[^\n])(?:\[\s*\d+\.\d+\][^\n]*\n)+")
 # The machine stops or restarts: nothing more will come, waiting longer only wastes time.
 KONIEC_MASZYNY = r"Kernel panic|reboot: Power down|reboot: Restarting"
 ZACHETA = b"(qemu) "

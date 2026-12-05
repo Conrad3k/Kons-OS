@@ -42,6 +42,8 @@ Opis w K1: Przeglądarka naprawdę rysuje kartą graficzną, Zasoby pokazują je
   każdy bajt okna czytany raz, sprawdzana jest tylko kopia.
 
 ### Porządki
+- Testy QEMU: dwa komunikaty jądra z rzędu w środku linii K1 są usuwane razem (`WTRACENIE`, `testy/qemu/k1qemu.py`) —
+  dotąd zostawał drugi i `test-pliki` odczytał położenie ikony jako „ns” (CI tego PR-a).
 - Audyt #3 (`NO_CPU_ACCESS`) nie zachodzi — sprawdzone w Mesie 26.2.6 (bufory liniowe radeonsi są mapowalne); bez zmian.
 - #5 (odświeżanie 120/144 Hz w strefie, kompozytor strefy bez czekania na płot karty), #6c (bufory kafelkowe w
   `linux-dmabuf`) i reszta #7 (test mostu amdgpu z prawdziwą Mesą) — „Później” w `docs/DO_ZROBIENIA.txt`, po pomiarze na
