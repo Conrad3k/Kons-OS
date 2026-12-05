@@ -4,7 +4,9 @@ K1 — PLAN I CO DO ZROBIENIA
 Jedno miejsce na plan (ADR 0035): tu jest mapa drogi, co teraz, co w kolejnych wersjach, Twoje otwarte decyzje,
 testy na laptopach, rozwiązania tymczasowe i otwarte decyzje techniczne. Kroki bieżącej wersji — w jej planie (punkt 1).
 Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamknięte plany — docs/archiwum/.
-Stan: 0.14.8 „Uniwersalizm” (instalacja obok Windowsa i na innych dyskach, mapa dysków w Instalatorze, wpis „Kons K1”
+Stan: 0.15.0 (Twoja prośba z 2026-12-04: bez napisu „osobna maszyna” w oknach i aplikacjach — został w Ustawieniach →
+Informacje i w dokumentacji; rozmowy Discorda — port UDP wraca sam, bez szukania
+sieci Wi-Fi w tle w czasie połączenia); przed nią 0.14.8 „Uniwersalizm” (instalacja obok Windowsa i na innych dyskach, mapa dysków w Instalatorze, wpis „Kons K1”
 w menu startowym komputera, procesory i karty AMD — też szybka grafika w przeglądarce na Radeonie, gładziki I2C, więcej kart
 Wi-Fi; ADR 0072, 0076–0079); przed nią 0.14.6 (aplikacje ze Sklepu bez czekania 20 minut, „Zainstaluj teraz” w Ustawieniach
 → Aktualizacje — ADR 0074), 0.14.5 (poprawka Discorda, część 1: logo, jedna ikona na pasku, raport mówi, który program w strefie padł; awaria
@@ -12,16 +14,31 @@ Discorda — w punkcie 4, „Najpierw — Discord i Sklep”), 0.14.4 (poprawka 
 K1 — ADR 0073, nowe okno Sklepu; z nią krok 1 planu 0.14.8), 0.14.3 (poprawka szybkiej grafiki) i 0.14.2 — temat „Aplikacje” (Sklep w K1, aplikacje ze Sklepu we własnych
 strefach z dostępem zapisanym w K1, aktualizacje aplikacji w tle; pierwsza aplikacja — Discord z rozmowami głosowymi)
 i porządki przed dużymi planami.
-Najpierw — Twój test 0.14.8 na Zephyrusie (punkt 4, „Nowe w 0.14.8”) i awaria Discorda (punkt 4; poprawka — następna
-wersja PATCH); potem 0.15–0.19 (tematy ustalasz Ty).
+Najpierw — Twój test 0.15.0: rozmowa głosowa w Discordzie (punkt 4, „Nowe w 0.15.0”), potem 0.14.8 na Zephyrusie
+(punkt 4, „Nowe w 0.14.8”); dalej 0.15–0.19 (tematy ustalasz Ty).
 Data: 2026-12-04.
 
 Oznaczenia:  [!] Twoja decyzja albo działanie   [ ] do zrobienia   [~] częściowo   [x] zrobione
 Praca we dwóch (AGENTS.md): punkt, który ktoś zaczyna, dostaje „[w toku: Claude|Codex, gałąź …]”.
 
 
-1. TERAZ — po wydaniu 0.14.8 „Uniwersalizm”: następne 0.15–0.19
----------------------------------------------------------------
+1. TERAZ — po wydaniu 0.15.0: następne 0.15.x–0.19
+--------------------------------------------------
+0.15.0 (2026-12-04, Twoja prośba, bez planu — trzy poprawki): napis „osobna maszyna” zniknął z ramki okien, menu Start,
+pulpitu i Sklepu (psuł jednolitość wyglądu) — jest tylko w Ustawieniach → Informacje (wiersz „Strefy”) i w dokumentacji;
+okna z ramką Electrona nie rysują już własnego paska z przyciskami (ramka tylko od K1); rozmowy Discorda — przyczyny
+„Rozłączono” nie udało się odtworzyć bez Discorda (strony Discorda są poza siecią środowiska Claude), poprawione dwa miejsca,
+które mogły ją dawać: port UDP strefy po jednym błędzie odmawiał rozmowom do końca strefy (teraz wraca po 1 s) i karta
+Wi-Fi co minutę szukała sieci także w czasie połączenia (teraz tylko na prośbę Ustawień). Jeśli rozmowa dalej się
+rozłącza — raport (punkt 4, „Nowe w 0.15.0”).
+[!] Przyciski w oknie Discorda (Twoja prośba z 2026-12-04 — niezrobiona): od wersji 0.0.117 (grudzień 2025) Discord na
+    Linuksie ma okno bez ramki i rysuje swój pasek z minimalizuj / maksymalizuj / zamknij sam, w treści strony, bez
+    wyłącznika w ustawieniach. K1 nie może go wyłączyć jak w Firefoksie. Do wyboru: A — zostawić (K1 nie zmienia
+    Discorda); B — K1 ucina górny pasek okna Discorda (zniknie też to, co Discord tam trzyma, np. skrzynka i pomoc;
+    wysokość paska trzeba zmierzyć na Twoim zrzucie, może się zmienić z aktualizacją Discorda); C — zmiana wyglądu
+    Discorda od środka (CSS) — odradzam: to modyfikacja klienta, wbrew zasadom Discorda, psuje się przy aktualizacjach.
+    Proszę o zrzut okna Discorda w K1 i wybór; moja rekomendacja — A.
+
 Plan 0.14.8 „Uniwersalizm” zamknięty (docs/archiwum/PLAN-0.14.8.txt; kroki 1–5: PR #292, #298, #299, #300 i #302 —
 ADR 0072, 0076, 0077, 0078, 0079; Twoje decyzje D1 „A”, D2 „B”, D3 „A”, D4 „A”, D5 „A”). Wydany przed Twoim testem na
 Zephyrusie — lista w punkcie 4, „Nowe w 0.14.8” (zanim zainstalujesz obok Windowsa: kopia ważnych plików i klucz
@@ -60,6 +77,7 @@ i podziału na kroki. Dawne plany 0.16–0.18 (Audyt, Rozdzielczość, Muzyka i 
              0.14.8 Uniwersalizm — gotowe: Instalator obok innych systemów i na innych dyskach, AMD (procesor, Radeon,
              szybka grafika), gładziki I2C, karty Wi-Fi; laptop testowy ASUS ROG Zephyrus G14 (ADR 0072, 0076–0079)
     0.15–0.19 Porządki i usprawnienia przed przeprowadzką — tematy i plany ustalasz Ty (ADR 0075)
+             0.15.0 — gotowe: bez „osobna maszyna” w oknach, ramka tylko od K1 dla okien Electrona, rozmowy Discorda
     0.20     Nowe repozytorium — szkic: docs/PLAN-0.20.0.txt (do doprecyzowania i podziału na kroki; ADR 0075)
     potem    do ustalenia (audyty, rozdzielczość, muzyka i PDF — dawne plany 0.16–0.18 w historii git) → 1.0
     Laptop   małe kroki po Twoich zgłoszeniach, w dowolnej wersji jako PATCH
@@ -187,6 +205,16 @@ Najpierw — Discord i Sklep (0.14.2; X230 i IdeaPad):
         Cię nie słyszy); „Mikrofon” wyłączony w Ustawieniach i Discord otwarty od nowa — Discord nie widzi mikrofonu
     [ ] rozmowa kilka minut: dźwięk bez przerw; Zasoby — pamięć strefy Discorda w rozmowie (podaj liczbę); jeśli rozmowa
         się nie łączy — raport (Ustawienia → Informacje → „Zapisz raport na pendrive”: liczniki „rozmowy” VMM-a)
+Nowe w 0.15.0 (dowolny laptop z Discordem):
+    [ ] ramka okna przeglądarki i Discorda: „Przeglądarka · ● Ogólna”, „Discord ●” — bez „osobna maszyna”; menu Start:
+        „Strony internetowe”, „Czat i serwery”, Sklep „Aplikacje do zainstalowania”; Ustawienia → Informacje — wiersz
+        „Strefy: Przeglądarka i aplikacje ze Sklepu: osobne maszyny”
+    [ ] Discord: przyciski ramki K1 działają (minimalizuj, maksymalizuj, zamknij — Discord otwiera się dalej zalogowany);
+        zrób zrzut okna Discorda (do decyzji o jego własnym pasku, punkt 1)
+    [ ] rozmowa głosowa w Discordzie przez Wi-Fi i przez kabel, najlepiej 10 minut: „Połączono z głosem” i bez
+        „Rozłączono”; jeśli dalej się rozłącza — od razu raport (Ustawienia → Informacje → „Zapisz raport na pendrive”;
+        w nim wiersze „rozmowy co minutę” — liczniki rozmów i ile razy port UDP łączył się od nowa) i napisz, po ilu
+        minutach i czy przez Wi-Fi
 Nowe w 0.14.8 (Zephyrus G14; X230 i IdeaPad — ostatnie punkty):
     [!] ZANIM zainstalujesz K1 obok Windowsa: kopia ważnych plików na zewnętrzny dysk albo w chmurę i **klucz odzyskiwania
         BitLockera** zapisany poza laptopem (konto Microsoft → Urządzenia → klucze odzyskiwania BitLockera) — zmiana

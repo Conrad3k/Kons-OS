@@ -198,7 +198,8 @@ kafelek ją przywraca). Każda zmiana idzie od razu do usługi (`DZWIEK_SCENA`);
 pasmo Góra”. Opis ekranu: przełącznik „Kons Spatial Audio” (przycisk; wybrany — włączony), kafelki po nazwach scen
 (wybrany — ta gra), punkty pasm po nazwach pasm („Bas” — pierścień, „Środek”…), wiersze listy „pasmo Bas”…, „Posłuchaj”.
 `USTAWIENIA_MIEJSCE` a = PRZESTRZEN (wiersz „Kons Spatial Audio” okienka „Dźwięk”) otwiera tę zakładkę.
-Informacje (`informacje.c`): wersja, ekran, jądro, gdzie są dane; od 0.13.0 krok 4 (ADR 0059, D4: A) przycisk „Zapisz raport
+Informacje (`informacje.c`): wersja, ekran, jądro, gdzie są dane, od 0.15.0 wiersz „Strefy” („Przeglądarka i aplikacje ze
+Sklepu: osobne maszyny” — decyzja właściciela: ta informacja jest w Ustawieniach i dokumentacji, nie na oknach); od 0.13.0 krok 4 (ADR 0059, D4: A) przycisk „Zapisz raport
 na pendrive” — ten sam raport co w trybie ratunkowym (wersja, nośniki, dyski, ostatnie wpisy logu; bez plików i haseł)
 na pierwszy pendrive bez K1 (FAT32/FAT16): `INST_START` obiekt = 0, a = `K1_INST_RAPORT` kanałem aktualizacji (fd 7),
 wynik `INST_WYNIK` b = `K1_INST_RAPORT` (`aktualizacje.c` przekazuje go `informacje_wynik`); pod przyciskiem stan słowami

@@ -250,12 +250,11 @@ static void szczegoly(struct k1_obraz *o, const struct k1_motyw *m)
 static void pusto(struct k1_obraz *o, const struct k1_motyw *m)
 {
     int32_t w = apl.szer - PRAWA_X - 24; /* as the reference screenshots (testy/wzorce/sklep-*) */
-    k1_tekst(o, K1_CZ_TYTUL, PRAWA_X, 90, "Aplikacje w osobnych maszynach", k1_kolor(m->tekst, 255), w);
+    k1_tekst(o, K1_CZ_TYTUL, PRAWA_X, 90, "Aplikacje do zainstalowania", k1_kolor(m->tekst, 255), w);
     k1_tekst(o, K1_CZ_MALA, PRAWA_X, 124, "Aplikacje pojawią się tutaj, gdy K1 sprawdzi Sklep", k1_kolor(m->tekst2, 255), w);
     k1_tekst(o, K1_CZ_MALA, PRAWA_X, 144, "(potrzebny internet).", k1_kolor(m->tekst2, 255), w);
-    k1_tekst(o, K1_CZ_MALA, PRAWA_X, 166, "Każda aplikacja działa w osobnej maszynie i ma dostęp tylko do tego,",
+    k1_tekst(o, K1_CZ_MALA, PRAWA_X, 166, "Każda aplikacja ma dostęp tylko do tego, co pokazuje Sklep.",
              k1_kolor(m->tekst3, 255), w);
-    k1_tekst(o, K1_CZ_MALA, PRAWA_X, 186, "co pokazuje Sklep.", k1_kolor(m->tekst3, 255), w);
 }
 
 static void okienko_pytania(struct k1_obraz *o, const struct k1_motyw *m)

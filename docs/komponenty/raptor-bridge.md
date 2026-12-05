@@ -71,6 +71,13 @@ wiersz ma zgodę **`ROZMOWY`** (Discord; strefa próbna w testach), dostaje jedn
 5. Limity VMM-a: 32 przepływy (nowy bierze miejsce najdłużej bezczynnego ≥ 5 s, inaczej odmowa), 4000 datagramów/s
    w każdą stronę, datagram z sieci > 1472 B — odrzucony, przepływ bezczynny 120 s — koniec. Ramka wbrew zasadom zamyka
    połączenie UDP (RST), maszyna działa dalej. Datagramy wolno zgubić (liczone), nie przestawić.
+6. **Port wraca sam (0.15.0).** Do 0.14.8 przekaźnik po końcu portu 4 (zła ramka, RST od K1) odmawiał każdemu datagramowi
+   aż do końca strefy — rozmowa Discorda kończyła się „Rozłączono” i nie wracała. Teraz łączy się znowu po 1 s (przerwa
+   rośnie dwukrotnie do 30 s, gdy port kończy się w ciągu 30 s od gotowości); w przerwie datagramy giną jak w zatłoczonej
+   sieci, więc rozmowa wraca po chwili. ICMP dla każdego datagramu tylko wtedy, gdy K1 nie przyjął samego połączenia.
+   Zła ramka trafia do logu z typem i długością (bez adresu i portów); VMM wypisuje liczniki rozmów co minutę, póki płyną
+   datagramy („rozmowy co minutę: …”, z liczbą połączeń portu — więcej niż 1 to powroty portu; widać je w raporcie
+   z Ustawień → Informacje — wiersze przekaźnika w strefie Discorda do logu nie trafiają).
 
 ## Granice zaufania i kto co sprawdza
 | Granica | Kto sprawdza | Co |

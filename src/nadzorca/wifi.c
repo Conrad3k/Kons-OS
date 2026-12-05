@@ -4,7 +4,8 @@
  * The card: the first Wi-Fi card (sysfs class/net/<card>/phy80211) that joins networks (nl80211: a station) — one card at
  * a time; switched on unless its radio is off. The radio (rfkill of its phy): off by the switch in the computer (hard,
  * only read) or in Ustawienia (soft — set here through /dev/rfkill on WIFI_WLACZ). Every minute, and when Ustawienia asks (WIFI_SZUKAJ),
- * the card looks for networks (wifi_nl.c); what it heard goes to siec as records in a sealed memfd (SIEC_WIFI_WYNIKI);
+ * the card looks for networks (wifi_nl.c) — 0.15.0: every minute only while not connected; a connected card looks only
+ * when Ustawienia asks (a look leaves the network's channel for a while: a call — Discord — stalled every minute); what it heard goes to siec as records in a sealed memfd (SIEC_WIFI_WYNIKI);
  * siec answers with the list (SIEC_WIFI_SIEC, SIEC_WIFI_NAZWA, SIEC_WIFI_LISTA), checked here whole before it is taken;
  * Ustawienia gets it (WIFI_STAN, WIFI_SIEC, WIFI_NAZWA). No name of a network ever goes to the log. */
 #include "nadzorca.h"
@@ -30,6 +31,7 @@ static struct {
     char rfkill[24]; /* "rfkill3" under phy80211, "" none */
 } karta;
 static int szukam;                 /* a look in progress */
+static int na_prosbe;              /* 0.15.0: the next look was asked by Ustawienia (also while connected) */
 static double szukam_od, nastepne, ostatnia_prosba;
 static struct k1_wifi_siec lista[K1_WIFI_LISTA_MAKS], nowa[K1_WIFI_LISTA_MAKS];
 static int n_listy, nowa_ma[K1_WIFI_LISTA_MAKS]; /* bits: 1 the network, 2 name part 0, 4 name part 1 */
@@ -229,6 +231,11 @@ void wifi_czas(double t)
         wyniki_do_sieci();
     if (szukam || t < nastepne)
         return;
+    if (wifi_lacze() != 0 && !na_prosbe) { /* 0.15.0: connected — no look in the background */
+        nastepne = t + SZUKAJ_CO;
+        return;
+    }
+    na_prosbe = 0;
     r = wifi_nl_szukaj(karta.nr);
     nastepne = t + (r == 0 ? SZUKAJ_CO : 5.0);
     if (r == 0) {
@@ -405,6 +412,7 @@ void obsluz_ustawienia(void)
         } else if (!szukam && t - ostatnia_prosba >= SZUKAJ_NA_PROSBE) { /* one in progress is new enough */
             ostatnia_prosba = t;
             nastepne = 0;
+            na_prosbe = 1;
             wifi_czas(t);
         }
     }

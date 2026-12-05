@@ -255,11 +255,11 @@ int main(int argc, char **argv)
     loguj("gotowy%s%s", h < 0 ? " (bez HTTP CONNECT)" : "", udp ? ", z UDP" : "");
     for (;;) {
         struct pollfd p[2 + UDP_DESKRYPTORY + 2 * POLACZENIA_MAKS];
-        int idx[POLACZENIA_MAKS] = { 0 }, n = 2 + UDP_DESKRYPTORY;
+        int idx[POLACZENIA_MAKS] = { 0 }, n = 2 + UDP_DESKRYPTORY, czekaj = -1;
         p[0] = (struct pollfd){ g, POLLIN, 0 };
         p[1] = (struct pollfd){ h, POLLIN, 0 }; /* negative: ignored */
         if (udp)
-            udp_deskryptory(p + 2);
+            czekaj = udp_deskryptory(p + 2);
         else
             p[2] = p[3] = (struct pollfd){ -1, 0, 0 };
         for (i = 0; i < POLACZENIA_MAKS; i++) {
@@ -282,7 +282,7 @@ int main(int argc, char **argv)
             p[n++] = (struct pollfd){ c->k[1].z, (short)((c->k[1].n == 0 && !c->k[1].koniec ? POLLIN : 0) |
                                                          (c->k[0].n > 0 ? POLLOUT : 0)), 0 };
         }
-        if (poll(p, (nfds_t)n, -1) < 0 && errno != EINTR)
+        if (poll(p, (nfds_t)n, czekaj) < 0 && errno != EINTR)
             return 1;
         if (p[0].revents & POLLIN)
             przyjmij(g, 0);

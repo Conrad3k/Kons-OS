@@ -179,7 +179,7 @@ Definicje mówią, jak jest dziś — bez wersji, w której coś weszło, i bez 
 | **stała / jednorazowa** | Strefa pamięta dane między uruchomieniami albo zaczyna zawsze od czysta i wszystko zapomina po zamknięciu. |
 | **pełna izolacja / szybka grafika** | Strefa rysuje procesorem albo dostaje kartę graficzną przez pośrednika (słabsza izolacja). |
 | **ramka** | Pasek tytułu i obwódka rysowane przez ekran K1 wokół okien strefy; aplikacja nie może ich podrobić: **pasek tytułu strefy** 40 px nad obrazem strefy i obwódka, w kolorach okna K1; kolor strefy dyskretnie — kropka przed nazwą sesji i linia pod paskiem (ADR 0048). |
-| **pasek tytułu strefy** | Pasek nad obrazem strefy: ikona, „<tytuł> · <sesja> · osobna maszyna”, minimalizuj, maksymalizuj, zamknij — rysowany przez K1, nie przez strefę; za niego przesuwa się okno. |
+| **pasek tytułu strefy** | Pasek nad obrazem strefy: ikona, „<tytuł> · ● <sesja>” (od 0.15.0 bez „osobna maszyna”), minimalizuj, maksymalizuj, zamknij — rysowany przez K1, nie przez strefę; za niego przesuwa się okno. |
 | **zmiana rozmiaru** | Okno strefy rozciągnięte albo zmniejszone za brzeg lub róg ramki K1 (chwyt); strefa dostaje tylko rozmiar końcowy i nigdy nie zmienia go sama. |
 | **maksymalizacja** | Okno strefy na cały obszar roboczy — przycisk „maksymalizuj” albo podwójne kliknięcie paska tytułu; „przywróć” wraca do poprzedniego rozmiaru i miejsca. |
 | **obszar roboczy** | Ekran bez górnego i dolnego paska K1 — tyle może zająć okno; ekran liczy go z paneli powłoki, które sam składa (do widocznej krawędzi dolnego paska, co do piksela). |

@@ -117,7 +117,9 @@ przyszło z powietrza.
    8086:0085)”. Radio: przełącznik rfkill jej `phy` — twardy (przełącznik w obudowie, tylko odczyt) i miękki (Ustawienia,
    `WIFI_WLACZ`; zapis przez `/dev/rfkill`, bo sysfs jest w K1 tylko do odczytu). Radio włączone → karta włączona
    (`RTM_NEWLINK`) i od razu szukanie.
-2. Szukanie: co minutę i na prośbę Ustawień (`WIFI_SZUKAJ`, najwyżej co 10 s) nl80211 `TRIGGER_SCAN` (aktywne: jedna pusta
+2. Szukanie: co minutę, póki karta nie jest połączona, i na prośbę Ustawień (`WIFI_SZUKAJ`, najwyżej co 10 s; od 0.15.0
+   połączona karta szuka **tylko** na prośbę Ustawień — szukanie zjeżdża na chwilę z kanału sieci, a rozmowa Discorda
+   gubiła wtedy dźwięk co minutę; kreski sygnału są z ostatniego szukania) nl80211 `TRIGGER_SCAN` (aktywne: jedna pusta
    nazwa — odpowiada każda sieć); koniec ogłasza jądro w grupie „scan” (`NEW_SCAN_RESULTS`/`SCAN_ABORTED`; bez ogłoszenia —
    po 15 s). Wyniki (`GET_SCAN`, zrzut): dla każdego punktu dostępu nadzorca kopiuje liczby jądra (BSSID, częstotliwość,
    sygnał, pole możliwości) i **opis z powietrza bez czytania** (elementy informacyjne, ≤ 2048 B) do rekordu

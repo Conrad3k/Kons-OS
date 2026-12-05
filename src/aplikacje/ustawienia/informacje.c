@@ -4,7 +4,8 @@
  * (Miejsce, miejsce.c). 0.13.0 step 4 (ADR 0059, the owner's D4 "A"): "Zapisz raport na pendrive" — the release writes
  * nothing on the serial port, so the report (nadzorca raport.c: the version, the disks, the last lines of the log) is the
  * way to send a problem; INST_START a=K1_INST_RAPORT on fd 7 (aktualizacje.c's channel), INST_WYNIK b=K1_INST_RAPORT back.
- * Part of Ustawienia (ustawienia.h). */
+ * 0.15.0 (the owner's decision): the row "Strefy" — that the browser and the Sklep's applications run in separate
+ * machines is said here (and in the documents), not on the windows. Part of Ustawienia (ustawienia.h). */
 #include <stdio.h>
 
 #include "k1_log.h"
@@ -15,6 +16,7 @@
 #define ETYKIETA_W 96 /* the column of the labels */
 #define DANE_KROK 28  /* one line of the data */
 #define PRZ_H 36
+#define WIERSZE 4     /* Ekran, Jądro, Dane, Strefy */
 
 static int raport = K1_RAP_NIC, raport_e, najechany;
 
@@ -25,7 +27,8 @@ static int32_t dane_y(void)
 
 static struct k1_przycisk przycisk(void)
 {
-    struct k1_przycisk p = { TRESC_X, dane_y() + 3 * DANE_KROK + 8, 0, PRZ_H, "Zapisz raport na pendrive", K1_PRZ_ZWYKLY };
+    struct k1_przycisk p = { TRESC_X, dane_y() + WIERSZE * DANE_KROK + 8, 0, PRZ_H, "Zapisz raport na pendrive",
+                             K1_PRZ_ZWYKLY };
     p.w = k1_tekst_szer(K1_CZ_TEKST_MOCNA, p.etykieta) + 40;
     return p;
 }
@@ -33,7 +36,9 @@ static struct k1_przycisk przycisk(void)
 void informacje_rysuj(struct k1_obraz *o, const struct k1_motyw *m)
 {
     char ekran[32], wersja[48];
-    const char *etykiety[] = { "Ekran", "Jądro", "Dane" }, *wartosci[] = { ekran, "Linux " K1_JADRO, haslo_gdzie_dane() };
+    const char *etykiety[WIERSZE] = { "Ekran", "Jądro", "Dane", "Strefy" };
+    const char *wartosci[WIERSZE] = { ekran, "Linux " K1_JADRO, haslo_gdzie_dane(),
+                                      "Przeglądarka i aplikacje ze Sklepu: osobne maszyny" };
     char b[96];
     const char *t = k1_raport_opis(raport, raport_e, b, sizeof b);
     struct k1_przycisk p = przycisk();
@@ -45,7 +50,7 @@ void informacje_rysuj(struct k1_obraz *o, const struct k1_motyw *m)
     k1_tekst(o, K1_CZ_TEKST, TRESC_X, y + ZNAK + 66, wersja, k1_kolor(m->tekst2, 255), 0);
     zmienne("Wersja systemu", y + ZNAK + 48, 26); /* a new version every release */
     snprintf(ekran, sizeof ekran, "%d × %d", (int)apl.k.szer_ekranu, (int)apl.k.wys_ekranu);
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < WIERSZE; i++) {
         k1_tekst(o, K1_CZ_TEKST, TRESC_X, dane + i * DANE_KROK, etykiety[i], k1_kolor(m->tekst2, 255), 0);
         k1_tekst(o, K1_CZ_TEKST, TRESC_X + ETYKIETA_W, dane + i * DANE_KROK, wartosci[i], k1_kolor(m->tekst, 255),
                  apl.szer - TRESC_X - ETYKIETA_W - 24);

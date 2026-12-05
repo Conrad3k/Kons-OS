@@ -115,7 +115,9 @@ enum { R_BRAK = 0, K1_REGULY(X_R) R_LICZBA };
     X(DMABUF, dmabuf, "zwp_linux_dmabuf_v1", 4, 1)                        \
     X(DMABUF_PARAMS, dmabuf_params, "zwp_linux_buffer_params_v1", 4, 0)   \
     X(DMABUF_FEEDBACK, dmabuf_feedback, "zwp_linux_dmabuf_feedback_v1", 4, 0) \
-    X(DATA_OFFER, data_offer, "wl_data_offer", 3, 0)
+    X(DATA_OFFER, data_offer, "wl_data_offer", 3, 0)                      \
+    X(DEKORACJE, dekoracje, "zxdg_decoration_manager_v1", 1, 1)           \
+    X(DEKORACJA, dekoracja, "zxdg_toplevel_decoration_v1", 1, 0)
 #define X_IF(n, ...) IF_##n,
 enum { IF_BRAK = 0, K1_INTERFEJSY(X_IF) IF_LICZBA };
 #undef X_IF
