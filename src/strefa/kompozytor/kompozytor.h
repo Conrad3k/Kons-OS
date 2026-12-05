@@ -307,6 +307,7 @@ struct xdg_pow *xdg_fokus(void);              /* the window that gets the keys: 
                                                * toplevel; NULL: none */
 void xdg_zapomnij(struct powierzchnia *p);    /* the surface is destroyed */
 void xdg_po_zatwierdzeniu(struct powierzchnia *p); /* its state was applied: the first configure, mapping */
+extern int32_t xdg_pasek;                     /* 0.15.0: the application's own top bar K1 hides, px (0: none) */
 void xdg_nowy_rozmiar(void);                  /* 0.10.5 step 4: the display's new size — every main window again */
 
 /* wejscie.c */

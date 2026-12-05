@@ -303,7 +303,15 @@ także mikrofon i rozmowy — niżej), pamięta,
   odpowiada „ramka po stronie serwera” — okno Electrona z ramką (`frame: true`) nie rysuje wtedy własnego paska
   z minimalizuj, maksymalizuj, zamknij; ramkę rysuje tylko ekran K1 (stanowisko z Electronem 37: `set_mode(2)`,
   `configure(2)`). Główne okno Discorda (od 0.0.117) jest bez ramki i rysuje swój pasek z przyciskami w treści strony —
-  tego protokół nie zmienia (prośba właściciela z 2026-12-04 czeka na decyzję, DO_ZROBIENIA punkt 1).
+  tego protokół nie zmienia.
+- **Ukryty pasek aplikacji (0.15.0, decyzja właściciela B z 2026-12-04):** wiersz aplikacji w `K1_APL_STREFY`
+  (`gosc/aplikacja.h`) ma kolumnę „pasek” — wysokość własnego paska aplikacji w px (Discord: 32, przy domyślnej gęstości
+  interfejsu; Discord jej nie publikuje). gosc daje ją kompozytorowi w środowisku (`K1_UKRYJ_PASEK`, najwyżej 96),
+  a kompozytor (`kompozytor/xdg.c`, `ukryj`) daje głównemu oknu (toplevel bez rodzica, nie w pełnym ekranie) `configure`
+  o tyle wyższy niż ekran strefy i stawia je tyle nad górną krawędzią: scena rysuje tylko to, co na ekranie, a kursor
+  nigdy nie trafia w pasek. Okna dialogowe i wyskakujące bez zmian (wyskakujące nadal trzymane na ekranie); bezpośredni
+  obraz z bufora karty (`bezposredni.c`) wtedy nie działa — okno nie pokrywa ekranu w punkcie 0,0 — scena kopiuje.
+  Stanowisko: `testy/stanowisko/pasek.py` (`K1_UKRYJ_PASEK=32 K1_ELECTRON=…`).
 - Zamknięcie: jak przeglądarka (okna zamknięte przez kompozytor), SIGTERM po 5 s (Chromium zapisuje dane przy SIGTERM).
 - Pomiar (stanowisko, PSS procesów Discorda): instalator ok. 400 MiB, ekran logowania ok. 530 MiB.
 

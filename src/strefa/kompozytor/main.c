@@ -2,7 +2,8 @@
  * /run/k1/wayland-0 (gosc gives the browser XDG_RUNTIME_DIR=/run/k1, WAYLAND_DISPLAY=wayland-0) and the keymap of
  * the zone image. Draws at most every 16 ms, only when something changed. SIGUSR1 (from gosc, when the zone closes):
  * every window gets xdg_toplevel.close, so the browser quits by itself and saves its profile (0.10.0 step 5). SIGUSR2
- * (from gosc, 0.11.0 step 1): K1 ended the full screen — the windows leave it. */
+ * (from gosc, 0.11.0 step 1): K1 ended the full screen — the windows leave it. K1_UKRYJ_PASEK=N (0.15.0, gosc: the
+ * application's row) — the main window's top N rows are above the display (xdg.c). */
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
@@ -22,6 +23,7 @@
 
 #define KLATKA_MS 16
 #define FD_ZGLOSZEN 3 /* from gosc */
+#define PASEK_MAKS 96 /* K1_UKRYJ_PASEK: at most this many rows of the window are hidden */
 
 void kloguj(const char *fmt, ...)
 {
@@ -189,6 +191,11 @@ int main(int argc, char **argv)
     if (argc > 2)
         mapa_klawiatury = argv[2];
     dmabuf_wlaczony = getenv("K1_GRAFIKA") != NULL && strcmp(getenv("K1_GRAFIKA"), "1") == 0; /* 0.10.9 step 6 */
+    if (getenv("K1_UKRYJ_PASEK") != NULL) { /* 0.15.0: gosc, from the application's row (aplikacja.h) */
+        long n = strtol(getenv("K1_UKRYJ_PASEK"), NULL, 10);
+        xdg_pasek = n > 0 && n <= PASEK_MAKS ? (int32_t)n : 0;
+        kloguj("własny pasek aplikacji ukryty: %d px", xdg_pasek);
+    }
     if (dmabuf_wlaczony)
         kloguj("szybka grafika: bufory karty (linux-dmabuf) %s", dmabuf_dostepny() ? "przyjmowane" : "NIEDOSTĘPNE");
     if (ekran_start() != 0)

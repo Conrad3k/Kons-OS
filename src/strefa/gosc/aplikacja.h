@@ -10,20 +10,25 @@
  * package (it answers with redirections to the package itself), the hosts the answers may lead to (the host or a
  * subdomain of it), the package's file name at the end of the last address, its top folder, the program in it, the
  * settings file written once under the home (its content: what K1 needs of the application — "" none), the time the
- * application has to quit after its windows were closed, ms).
+ * application has to quit after its windows were closed, ms, the height of the application's own top bar that K1 hides —
+ * px, 0: none; 0.15.0, the owner's decision B: K1's frame has minimise, maximise and close, the application's copies are
+ * never shown — kompozytor/xdg.c).
  * Discord (2026-12, Linux 1.0.x): discord.com/api/download?platform=linux&format=tar.gz → discord.com/api/downloads/
  * distributions/app/installers/latest?… → https://stable.dl2.discordapp.net/distro/app/stable/linux/x64/<wersja>/
  * Discord.tar.gz — a small package (the launcher `discord` and Discord's own updater, which installs the application
  * itself into ~/.config/discord from updates.discord.com and keeps it up to date). MINIMIZE_TO_TRAY: without it closing
- * the window would leave Discord running with no window (the zone has no tray). */
+ * the window would leave Discord running with no window (the zone has no tray). Its window has no frame: the top bar
+ * (the title, inbox, help and the three buttons) is part of its page — since the 2025 redesign about 32 px at the default
+ * UI density (not published by Discord: the owner checks it on the laptop; a wrong number shows a strip of the bar or
+ * hides a strip of the page — then only this number changes). */
 #define K1_APL_STREFY(X)                                                                                                \
     X("discord", "https://discord.com/api/download?platform=linux&format=tar.gz", "discord.com discordapp.net",         \
       "Discord.tar.gz", "Discord", "discord", ".config/discord/settings.json",                                           \
-      "{\n  \"MINIMIZE_TO_TRAY\": false,\n  \"OPEN_ON_STARTUP\": false\n}\n", 5000)
+      "{\n  \"MINIMIZE_TO_TRAY\": false,\n  \"OPEN_ON_STARTUP\": false\n}\n", 5000, 32)
 
 struct apl_strefy {
     const char *obraz, *adres, *hosty, *plik, *katalog, *program, *ustawienia, *ustawienia_tresc;
-    int zamknij_ms;
+    int zamknij_ms, pasek;
 };
 
 #define APL_WERSJA_MAKS 24 /* digits and dots */

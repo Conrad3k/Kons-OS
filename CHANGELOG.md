@@ -9,10 +9,9 @@ Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wers
 i usprawnienia”, ADR 0075 — bez planu, trzy poprawki). Napis „osobna maszyna” zniknął z okien i aplikacji — psuł
 jednolitość wyglądu; że przeglądarka i aplikacje ze Sklepu działają w osobnych maszynach, mówią Ustawienia → Informacje
 i dokumentacja. Rozmowy głosowe w Discordzie: port UDP strefy po błędzie wraca sam, a połączona karta Wi-Fi nie szuka już
-sieci w tle co minutę. Okna z ramką rysowaną przez Electrona dostają ramkę tylko od K1; własnego paska Discorda (rysuje
-go Discord w treści okna) K1 nie wyłączy — decyzja w DO_ZROBIENIA, punkt 1.
+sieci w tle co minutę. Okno Discorda nie pokazuje już własnego paska z przyciskami — przyciski okna ma tylko ramka K1.
 
-Opis w K1: Bez napisu „osobna maszyna” w oknach, stabilniejsze rozmowy w Discordzie.
+Opis w K1: Bez napisu „osobna maszyna” w oknach, Discord bez drugiego paska, stabilniejsze rozmowy w Discordzie.
 
 ### Zmienione
 - **Bez „osobna maszyna” w oknach i aplikacjach** (Twoja decyzja): pasek tytułu okna strefy — „<tytuł> · ● <sesja>”
@@ -24,11 +23,18 @@ Opis w K1: Bez napisu „osobna maszyna” w oknach, stabilniejsze rozmowy w Dis
 - **Ramka tylko od K1 dla okien z ramką Electrona** (Twoja prośba o Discorda bez własnych przycisków): kompozytor strefy
   podaje protokół `zxdg_decoration_manager_v1` (`src/strefa/kompozytor/dekoracje.c`, dwa wiersze `K1_INTERFEJSY`)
   i na każdą prośbę odpowiada „ramka po stronie serwera” — okno Electrona z ramką nie rysuje już szarego paska
-  z minimalizuj, maksymalizuj, zamknij (sprawdzone na stanowisku z Electronem 37: prosi o tryb 2 i dostaje go). **Nie
-  zmienia to głównego okna Discorda:** od wersji 0.0.117 (grudzień 2025) Discord na Linuksie ma okno bez ramki i rysuje
-  swój pasek z przyciskami sam, w treści strony, bez wyłącznika w ustawieniach. Usunięcie go wymagałoby zmieniania
-  Discorda (modyfikacje klienta są wbrew zasadom Discorda i psują się przy jego aktualizacjach) albo ucinania paska przez
-  K1 (zniknęłyby też jego ikony) — to Twoja decyzja (DO_ZROBIENIA, punkt 1). Firefox bez zmian.
+  z minimalizuj, maksymalizuj, zamknij (sprawdzone na stanowisku z Electronem 37: prosi o tryb 2 i dostaje go). Firefox
+  bez zmian.
+- **Discord bez własnego paska z przyciskami** (Twoja decyzja B z 2026-12-04): od wersji 0.0.117 (grudzień 2025) Discord
+  na Linuksie ma okno bez ramki i rysuje swój pasek (tytuł, skrzynka, pomoc, minimalizuj, maksymalizuj, zamknij) w treści
+  strony, bez wyłącznika w ustawieniach. Teraz K1 go chowa: kompozytor strefy daje głównemu oknu Discorda wysokość ekranu
+  strefy + 32 px i stawia je 32 px nad górną krawędzią — paska nie widać i nie da się go kliknąć, reszta okna jest tam,
+  gdzie była; w pełnym ekranie (film, udostępniony ekran) okno jest zwykłe. Wysokość paska to nowa kolumna wiersza
+  aplikacji (`K1_APL_STREFY`, `src/strefa/gosc/aplikacja.h`; gosc → `K1_UKRYJ_PASEK` → `kompozytor/xdg.c`), Discord nie
+  podaje jej nigdzie — 32 px to wysokość przy domyślnej gęstości interfejsu; jeśli na Twoim zrzucie zostaje pasek albo
+  brakuje kawałka okna, zmienia się jedną liczbę. Skrzynka i pomoc Discorda znikają razem z paskiem (Twoja zgoda).
+  Sprawdzone na stanowisku (Electron bez ramki z paskiem 32 px, `testy/stanowisko/pasek.py`: okno 1024 × 732 na ekranie
+  700, u góry strona, kliknięcie w pole trafia).
 - **Karta Wi-Fi nie szuka sieci w tle, gdy jest połączona** (`src/nadzorca/wifi.c`): szukanie zjeżdża na chwilę z kanału
   sieci — rozmowa mogła tracić dźwięk co minutę. Połączona karta szuka tylko na prośbę Ustawień → Sieć; kreski sygnału
   na pasku są z ostatniego szukania.

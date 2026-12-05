@@ -557,6 +557,9 @@ pasku** („da się ją odpiąć — jak każdą”), usuwanie z **pytaniem o da
   na tym samym środku (`ikona_pozycji` w gui). Ramka okna strefy bez zmian. Szkice A–C z 2026-12-02 (liniowe: pad, dymek,
   słuchawki) i szkic B z 2026-12-03 (znak w kolorze tekstu w menu i na pasku) odrzucone.
 - **Kolor strefy:** #5865F2 (niebieski Discorda) — kropka i linia ramki, kafelek w Sklepie.
+- **Bez własnego paska Discorda (0.15.0, decyzja właściciela B z 2026-12-04):** przyciski okna (minimalizuj, maksymalizuj,
+  zamknij) są tylko na ramce K1 — pasek, który Discord rysuje u góry swojej strony (tytuł, skrzynka, pomoc, trzy przyciski),
+  K1 chowa nad górną krawędzią okna (32 px); skrzynka i pomoc Discorda znikają razem z nim. W pełnym ekranie okno całe.
 - **Ekran startu strefy** przy pobieraniu paczki producenta: „Pobieram: Discord… N %” (Sans 13, `tekst`), pod nim pasek
   160 × 4 z pobraną częścią w kolorze strefy (zamiast przesuwającego się odcinka); pierwszy start bez sieci: „Discord
   potrzebuje internetu przy pierwszym uruchomieniu”, sam pusty pasek.
