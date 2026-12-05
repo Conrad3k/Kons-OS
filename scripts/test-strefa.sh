@@ -589,9 +589,11 @@ sprawdz("SZYBKA GRAFIKA: koniec strefy — VMM liczy polecenia 3D i mapowania, p
         czekaj(r"K1-TEST: strefy: strefa skończyła się \(tryb 16\)", czas=300) and
         czekaj(r"K1-STREFA: szybka grafika: polecenia 3D \d+ \(błędy \d+\), płoty [1-9]\d*, mapowania [1-9]", czas=30)
         and czekaj(r"K1-NADZORCA: pośrednik grafiki strefy 1 zakończył się", czas=60))
-sprawdz("NEGATYWNY: złośliwy gość mostu — nieznana prośba odrzucona (pośrednik żyje, następna działa)",
+sprawdz("NEGATYWNY: złośliwy gość mostu — nieznana prośba odrzucona (pośrednik żyje, następna działa), odrzucona "
+        "prośba dostaje odmowę, nie ciszę (0.15.6)",
         czekaj(r"K1-TEST: strefy: strefa próbna uruchomiona \(tryb 17\)", czas=300) and
-        czekaj(r"K1-GOSC: grafika \(zła\): nieznana prośba odrzucona, następna działa: tak", czas=240))
+        czekaj(r"K1-GOSC: grafika \(zła\): nieznana prośba odrzucona, następna działa: tak", czas=240) and
+        czekaj(r"K1-GOSC: grafika \(zła\): odrzucona prośba dostaje odmowę: tak", czas=60))
 sprawdz("NEGATYWNY: złośliwy gość mostu — zalew prośbami (wszystkie z odpowiedzią), bufory ponad limit odrzucone",
         czekaj(r"K1-GOSC: grafika \(zła\): zalew 500 prośbami — odpowiedzi wszystkie", czas=600) and
         czekaj(r"K1-GOSC: grafika \(zła\): bufory ponad limit — pierwszy przyjęty, drugi odrzucony", czas=60),

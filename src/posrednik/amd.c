@@ -320,6 +320,16 @@ static int wykonaj(const struct k1_posr_prosba_ok *ok, const uint8_t *p)
     return 0;
 }
 
+/* A refusal in the reply (amdgpu_ccmd_rsp {len, ret}): −EINVAL, the guest's libdrm convention (as the kernel's refusals). */
+static uint32_t odmowa(uint32_t cmd)
+{
+    int32_t ret = -EINVAL;
+    (void)cmd;
+    memset(posr_odp, 0, 8);
+    memcpy(posr_odp + 4, &ret, 4);
+    return 8;
+}
+
 /* Guest context g ended: its contexts and its handles in its file go (their mappings in its address space with them). */
 static void gosc_koniec(uint32_t g)
 {
@@ -345,4 +355,4 @@ static void zawieszony(uint32_t g, uint32_t ctx)
 }
 
 const struct rodzina rodzina_amd = { "amdgpu", sizeof(struct k1_posr_amd_wspolna), k1_posr_amd_sprawdz, wykonaj,
-                                     gosc_koniec, zwolnij, amd_winny, zawieszony };
+                                     odmowa, gosc_koniec, zwolnij, amd_winny, zawieszony };

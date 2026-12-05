@@ -3,6 +3,30 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.15.6] — 2026-12-05
+
+**Przeglądarka z szybką grafiką znów się otwiera** (Twoje zgłoszenie z IdeaPada i raport). W 0.15.5 okno przeglądarki
+z włączoną „Szybką grafiką i filmami” zostawało na zawsze na „Uruchamiam… Przeglądarka”. To nie wykrywanie startu: Firefox
+pierwszy raz naprawdę zapytał kartę (przez pośrednika grafiki), K1 odrzucił to pierwsze pytanie i nie dał żadnej
+odpowiedzi — a Firefox czekał na nią bez końca. Teraz pytanie przechodzi, a gdyby K1 kiedyś coś odrzucił, program w strefie
+dostaje odmowę i rysuje dalej (najwyżej procesorem), zamiast czekać.
+
+Opis w K1: Przeglądarka z szybką grafiką znów się otwiera (poprawka 0.15.5).
+
+### Naprawione
+- **Pośrednik grafiki odrzucał prośby prawdziwej Mesy** (ADR 0080, korekta): Mesa 26.2.6 buduje prośby mostu na stosie
+  i nie ustawia w nich pola `pad` (`QUERY`, `IOCTL`, `GEM_CREATE_EXT`, `BUSY` — `i915_virtio_ccmd.c`), a K1 żądał tam
+  zera. Raport z IdeaPada: `prośba 208 (zasób 1) odrzucona: -3 po 0` — pierwsze zapytanie o kartę. `pad` próśb mostu nie
+  jest już czytany (`K1_POSR_PAD`, `k1_posrednik.c`; jak w virglrendererze — nigdzie nie trafia do jądra); pola struktur
+  jądra w prośbach sprawdzane jak dotąd. Program testowy strefy pisał prośby „jak Mesa”, ale zerował wszystko, a prawdziwa
+  Mesa przed 0.15.5 nigdy nie dotarła do pośrednika — dlatego CI tego nie widziało.
+- **Odmowa pośrednika była ciszą:** prośba odrzucona przez K1 dostaje teraz odmowę jak od jądra (i915 `EINVAL`, amdgpu
+  `−EINVAL`) i swój numer w pamięci wspólnej, strumień idzie dalej (`posr_prosby`, `odmowa`, rodziny `odmowa_i915` i amdgpu).
+  Mesa czeka na każdą prośbę z odpowiedzią — dotąd jedna odmowa zatrzymywała program strefy na zawsze. Log pośrednika
+  podaje numer odrzuconego polecenia (liczby).
+- Testy: `test_posrednik` — prośby z „śmieciami” tam, gdzie Mesa ich nie ustawia; `t_posrednik` i `test-strefa` (złośliwy
+  gość) — odrzucona prośba dostaje `EINVAL` i swój numer.
+
 ## [0.15.5] — 2026-12-05
 
 **Szybka grafika naprawdę na karcie** (Twój audyt „Raport Bug Hunting GPU Kons OS”; ADR 0080). Gra w przeglądarce

@@ -145,8 +145,8 @@ static int sprawdz_ioctl(const uint8_t *p, uint32_t len, struct k1_posr_prosba_o
     i = ioctl_wiersz(r.ioctl);
     if (i < 0)
         return K1_POSR_BLAD_PROSBA;
-    if (r.pad != 0 || len != sizeof r + ioctle[i].rozmiar)
-        return r.pad != 0 ? K1_POSR_BLAD_POLE : K1_POSR_BLAD_FORMAT;
+    if (len != sizeof r + ioctle[i].rozmiar) /* r.pad: not read (Mesa leaves it unset — see K1_POSR_PAD) */
+        return K1_POSR_BLAD_FORMAT;
     if (ioctle[i].uchwyt && !res_dobry(u32(p, sizeof r)))
         return K1_POSR_BLAD_ZASOB;
     ok->ioctl = r.ioctl;
@@ -160,7 +160,7 @@ static int sprawdz_query(const uint8_t *p, struct k1_posr_prosba_ok *ok)
 {
     struct k1_posr_query q;
     memcpy(&q, p, sizeof q);
-    if (q.pad != 0 || q.length > K1_POSR_QUERY_MAKS)
+    if (q.length > K1_POSR_QUERY_MAKS) /* q.pad: not read (K1_POSR_PAD) */
         return K1_POSR_BLAD_POLE;
     switch (q.query_id) {
     case 1: case 2: case 4: case 5: case 7: /* topology, engines, memory regions, hwconfig, GuC version */
@@ -182,7 +182,7 @@ static int sprawdz_create(const uint8_t *p)
 {
     struct k1_posr_gem_create c;
     memcpy(&c, p, sizeof c);
-    return OK(c.size >= 1 && c.size <= K1_POSR_BUFOR_MAKS && c.blob_id >= 1 && c.pad == 0);
+    return OK(c.size >= 1 && c.size <= K1_POSR_BUFOR_MAKS && c.blob_id >= 1); /* c.pad: not read (K1_POSR_PAD) */
 }
 
 static int rozszerzenie_puste(const struct k1_posr_rozszerzenie *b)
@@ -200,7 +200,7 @@ static int sprawdz_create_ext(const uint8_t *p, uint32_t len)
     struct k1_posr_pat t;
     uint32_t reg;
     memcpy(&c, p, sizeof c);
-    if (c.size < 1 || c.size > K1_POSR_BUFOR_MAKS || c.blob_id < 1 || c.pad != 0 ||
+    if (c.size < 1 || c.size > K1_POSR_BUFOR_MAKS || c.blob_id < 1 || /* c.pad: not read (K1_POSR_PAD) */
         (c.gem_flags & ~(uint32_t)K1_POSR_GEM_POTRZEBA_CPU) != 0)
         return K1_POSR_BLAD_POLE;
     if (c.ext_size != len - sizeof c)
@@ -314,8 +314,8 @@ static int sprawdz_pola(uint32_t cmd, const uint8_t *p, uint32_t len, struct k1_
         return sprawdz_exec(p, len);
     case K1_POSR_MMAP_MODE:
         return !res_dobry(u32(p, 16)) ? K1_POSR_BLAD_ZASOB : OK(u32(p, 20) <= K1_POSR_MMAP_MAKS);
-    default: /* BUSY */
-        return !res_dobry(u32(p, 16)) ? K1_POSR_BLAD_ZASOB : OK(u32(p, 20) == 0);
+    default: /* BUSY (its pad: not read — K1_POSR_PAD) */
+        return !res_dobry(u32(p, 16)) ? K1_POSR_BLAD_ZASOB : 0;
     }
 }
 

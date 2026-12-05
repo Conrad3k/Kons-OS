@@ -43,6 +43,7 @@ struct rodzina {
     uint32_t naglowek;
     int (*sprawdz)(const uint8_t *p, size_t n, uint32_t odp_miejsce, struct k1_posr_prosba_ok *ok);
     int (*wykonaj)(const struct k1_posr_prosba_ok *ok, const uint8_t *p);
+    uint32_t (*odmowa)(uint32_t cmd); /* a refusal in posr_odp (the reply's fixed part): its length */
     void (*gosc_koniec)(uint32_t g);
     void (*zwolnij)(uint32_t res);
     int (*winny)(uint32_t g, uint32_t ctx);
@@ -74,6 +75,7 @@ extern int zawieszona;            /* a context of ours hung the card: the broker
  * request by request. Returns 0 or the K1_POSR_BLAD_* of the first request that failed; *zrobione: how many were done. */
 int posr_prosby(const volatile uint8_t *okno, uint32_t dl, uint32_t gosc, int32_t *zrobione);
 extern uint32_t posr_biezacy;     /* the guest context of the stream being done */
+extern uint32_t posr_odrzucona;   /* the request (cmd) of the last stream's first refusal (prosby.c; for the log) */
 extern uint8_t posr_odp[];        /* the reply being built (its length: ok->odp) */
 void posr_odpowiedz(const struct k1_posr_prosba_ok *ok); /* posr_odp → the shared memory at the reply's place */
 void posr_zapisz32(volatile uint8_t *gdzie, uint32_t v);

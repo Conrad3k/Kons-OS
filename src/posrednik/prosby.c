@@ -36,6 +36,7 @@ uint8_t posr_odp[16 + K1_POSR_QUERY_MAKS];    /* the reply being built */
 static struct drm_i915_gem_exec_object2 bufory[K1_POSR_EXEC_BUFORY_MAKS];
 static uint32_t konteksty, przestrzenie;      /* T15: a zone's contexts and address spaces are limited */
 uint32_t posr_biezacy;                        /* the guest context of the stream being done (step 6) */
+uint32_t posr_odrzucona;                      /* the request (cmd) of the last stream's first refusal (for the log) */
 /* whose (the guest context) is each context and address space of the card: destroyed when it ends */
 static uint8_t wlasciciel_ctx[K1_POSR_ID_MAKS], wlasciciel_vm[K1_POSR_ID_MAKS];
 
@@ -338,6 +339,22 @@ static int winny(uint32_t g, uint32_t ctx)
     return silnik->ioctl(DRM_IOCTL_I915_GET_RESET_STATS, &s) == 0 && s.batch_active > 0;
 }
 
+/* Where `ret` is in a reply: after the header (4 bytes) — at 4 for IOCTL and EXECBUFFER, after a pad at 8 for the others. */
+static uint32_t miejsce_ret(uint32_t cmd)
+{
+    return cmd == K1_POSR_IOCTL || cmd == K1_POSR_EXECBUFFER ? 4 : 8;
+}
+
+/* A refusal in the reply (its fixed part up to `ret`): EINVAL, as the kernel refuses an ioctl (i915: ret = errno). */
+static uint32_t odmowa_i915(uint32_t cmd)
+{
+    int32_t ret = EINVAL;
+    uint32_t m = miejsce_ret(cmd);
+    memset(posr_odp, 0, m + 4);
+    memcpy(posr_odp + m, &ret, 4);
+    return m + 4;
+}
+
 /* One checked request: 0 (its reply, if any, written) or K1_POSR_BLAD_*. */
 static int wykonaj(const struct k1_posr_prosba_ok *ok, const uint8_t *p)
 {
@@ -369,8 +386,7 @@ static int wykonaj(const struct k1_posr_prosba_ok *ok, const uint8_t *p)
         ret = busy(p);
         break;
     }
-    /* ret: after the header (4 bytes) — at 4 for IOCTL and EXECBUFFER, after a pad at 8 for the others */
-    memcpy(posr_odp + (ok->cmd == K1_POSR_IOCTL || ok->cmd == K1_POSR_EXECBUFFER ? 4 : 8), &ret, 4);
+    memcpy(posr_odp + miejsce_ret(ok->cmd), &ret, 4);
     posr_odpowiedz(ok);
     return 0;
 }
@@ -380,8 +396,8 @@ static void zwolnij(uint32_t res)
     (void)res; /* the handle in fd 4 is all there is */
 }
 
-const struct rodzina rodzina_i915 = { "i915", sizeof(struct k1_posr_wspolna), k1_posr_sprawdz, wykonaj, i915_gosc_koniec,
-                                      zwolnij, winny, ban };
+const struct rodzina rodzina_i915 = { "i915", sizeof(struct k1_posr_wspolna), k1_posr_sprawdz, wykonaj, odmowa_i915,
+                                      i915_gosc_koniec, zwolnij, winny, ban };
 
 void posr_gosc_koniec(uint32_t g)
 {
@@ -393,9 +409,24 @@ void posr_gosc_koniec(uint32_t g)
     }
 }
 
+/* A refused request whose header is sound (nothing of it was done): the guest gets the kernel's kind of answer — the
+ * family's refusal (EINVAL) in the fixed part of the reply, if the request has one and it fits — and the caller writes
+ * its seqno and goes on with the next request. 0.15.5 left a refusal unanswered: Mesa waits for every request with a
+ * reply, so the zone's program (Firefox) waited for ever. */
+static void odmowa(const struct k1_posr_prosba_ok *ok, uint32_t gosc, uint32_t miejsce)
+{
+    struct k1_posr_prosba_ok o = *ok;
+    if (ok->odp == 0 || wspolna[gosc] == NULL)
+        return;
+    o.odp = rodzina->odmowa(ok->cmd);
+    if (ok->rsp_off <= miejsce && o.odp <= miejsce - ok->rsp_off)
+        posr_odpowiedz(&o);
+}
+
 int posr_prosby(const volatile uint8_t *okno, uint32_t dl, uint32_t gosc, int32_t *zrobione)
 {
     uint32_t o = 0;
+    int pierwszy = 0; /* the first refusal: the answer to the whole stream */
     posr_biezacy = gosc; /* checked: 1..K1_POSR_GOSCIE */
     if (strumien == NULL && (strumien = malloc(K1_POSR_PROSBY_BAJTY)) == NULL)
         return K1_POSR_BLAD_PAMIEC;
@@ -409,14 +440,18 @@ int posr_prosby(const volatile uint8_t *okno, uint32_t dl, uint32_t gosc, int32_
         int r = rodzina->sprawdz(strumien + o, dl - o, miejsce, &ok);
         if (r == 0)
             r = rodzina->wykonaj(&ok, strumien + o);
+        if (r != 0 && ok.len == 0)
+            return r; /* the header itself is wrong: where the next request starts is not known */
         if (r != 0)
-            return r;
+            odmowa(&ok, gosc, miejsce);
+        if (r != 0 && pierwszy == 0)
+            pierwszy = r, posr_odrzucona = ok.cmd;
         if (wspolna[gosc] != NULL)
-            posr_zapisz32(wspolna[gosc], ok.seqno); /* the last request done */
+            posr_zapisz32(wspolna[gosc], ok.seqno); /* the last request done (or answered with a refusal) */
         o += ok.len;
-        (*zrobione)++;
+        *zrobione += r == 0;
         if (zawieszona)
             break;
     }
-    return 0;
+    return pierwszy;
 }

@@ -1,6 +1,6 @@
 # 0080. Szybka grafika naprawdę na karcie: węzeł render dla programu sesji, karta ekranu dla stref, warstwa na amdgpu
 
-- Status: Przyjęty; wdrożony w 0.15.5
+- Status: Przyjęty; wdrożony w 0.15.5, korekta w 0.15.6 (niżej)
 - Data: 2026-12-05
 - Dotyczy: ADR 0049 pkt 7 (szybka grafika), ADR 0051 (bufory karty jako obraz okna, warstwa karty — dotąd tylko i915:
   **korekta**), ADR 0079 pkt 2 (karta szybkiej grafiki — „mocniejsza”: **korekta**); audyt właściciela „Raport Bug
@@ -67,7 +67,25 @@ pracy karty. Audyt znalazł przyczyny; sprawdzone tu ze źródeł:
 - `k1_wezel_grafiki` ma nowe pole; test `test_karty` (Zephyrus z ekranem na 680M i z MUX, Intel + Radeon, ekran na
   nieznanej karcie).
 
+## Korekta 0.15.6 — pierwsze prawdziwe prośby Mesy (IdeaPad)
+Na IdeaPadzie z 0.15.5 okno przeglądarki zostawało na zawsze na „Uruchamiam…”. Raport: `K1-POSREDNIK: prośba 208
+(zasób 1) odrzucona: -3 po 0` — pierwsza prośba Firefoksa wymagająca odpowiedzi (zapytanie o kartę) odrzucona, a odmowa
+była ciszą: Mesa czeka na każdą prośbę z odpowiedzią (`vdrm_send_req(…, sync)`), więc Firefox nie narysował pierwszego
+obrazu. Przyczyna: pole `pad` próśb mostu, którego Mesa nie ustawia (buduje prośbę na stosie), a K1 żądał tam zera.
+Program testowy strefy pisał prośby „jak Mesa”, ale zerował wszystko — prawdziwa Mesa nie rozmawiała z pośrednikiem
+nigdy przed 0.15.5 (Firefox nie miał dostępu do karty).
+1. **`pad` próśb mostu nieczytany** (`K1_POSR_PAD`: `IOCTL`, `QUERY`, `GEM_CREATE`, `GEM_CREATE_EXT`, `BUSY`) — tak jak
+   w virglrendererze; nigdzie nie trafia do jądra. Pola struktur jądra w prośbach (Mesa je zeruje) sprawdzane jak dotąd.
+2. **Odmowa K1 z odpowiedzią:** prośba odrzucona przez sprawdzenie albo przez pośrednika (nic z niej nie zrobiono) dostaje
+   odmowę jak od jądra (i915 `ret` = `EINVAL`, amdgpu `−EINVAL`) i swój `seqno`; strumień idzie dalej. Zły nagłówek dalej
+   zatrzymuje strumień. Każda przyszła niezgodność z Mesą da błąd w programie strefy (zwykle powrót do rysowania
+   procesorem), nie wieczne czekanie; log pośrednika podaje numer polecenia.
+3. Testy: `test_posrednik` — prośby z „śmieciami” tam, gdzie Mesa ich nie ustawia; `t_posrednik` i `test-strefa` —
+   odrzucona prośba dostaje odmowę i swój numer.
+
 ## Później
+- Test mostu i915 z prawdziwą Mesą (iris + intel-virtio) przeciw pośrednikowi na hoście albo w strefie próbnej — żeby
+  różnicę między programem testowym a Mesą widział test, nie właściciel (0.15.6, ta sama luka co #7 dla amdgpu).
 - Karta osobna dla stref przez PRIME: bufor Radeona osobnego w pamięci wspólnej (GTT), warstwa na karcie ekranu — dla
   gier, które potrzebują pełnej mocy; wybór karty w Ustawieniach.
 - #5: odświeżanie ekranu K1 (120/144 Hz) do strefy (EDID, `wl_output`, `KLATKA_MS`), czekanie na płot karty bez

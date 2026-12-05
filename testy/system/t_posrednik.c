@@ -158,6 +158,7 @@ static void droga(void)
 static void wrogie(void)
 {
     int n = -1, r;
+    uint32_t seqno;
     if (okno == NULL)
         return;
     /* relocations (K1 lets none through) */
@@ -165,12 +166,15 @@ static void wrogie(void)
     memcpy(okno + 44, &(uint32_t){ 1 }, 4);
     r = strumien(&n);
     check(r == K1_POSR_BLAD_POLE && n == 0, "NEGATYWNY: paczka z relokacjami — odrzucona", "wynik %d", r);
-    /* a good request, then an ioctl not in the list: the first is done, the stream stops */
+    /* a good request, then an ioctl not in the list: the first is done, the second answered with a refusal (0.15.6:
+     * EINVAL in its reply and its seqno — not silence, for which Mesa would wait for ever) */
     prosba(K1_POSR_GETPARAM, 24, 0), pole32(16, 4), dalej();
     prosba(K1_POSR_IOCTL, 24 + 16, 0), pole32(16, 0xc0106440u), dalej();
     r = strumien(&n);
-    check(r == K1_POSR_BLAD_PROSBA && n == 1, "NEGATYWNY: ioctl spoza listy — odrzucony (poprzednia prośba wykonana)",
-          "wynik %d, zrobione %d", r, n);
+    memcpy(&seqno, wsp, 4);
+    check(r == K1_POSR_BLAD_PROSBA && n == 1 && odp32(4) == 22 && seqno == seq,
+          "NEGATYWNY: ioctl spoza listy — odrzucony z odmową dla gościa (EINVAL), poprzednia prośba wykonana",
+          "wynik %d, zrobione %d, ret %u, numer %u/%u", r, n, odp32(4), seqno, seq);
     /* the guest's out-fence flag and a pointer in an address space's extensions */
     exec(5, 4096, 32);
     memcpy(okno + 16, &(uint64_t){ 1u << 16 | 1 }, 8);
