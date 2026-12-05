@@ -51,6 +51,7 @@ void sesja_kompozytor(struct sesja *s); /* the relay, the agent, the compositor 
 pid_t sesja_uruchom(const char *program, char *const argv[], char *const env[], uid_t uid, int fd3); /* fd3 -1: none */
 int sesja_katalog(const char *sciezka); /* a folder of the user (0700): 0, -1 (logged) */
 int sesja_z_linii(const char *opcja);   /* 1: `opcja` (" k1.grafika=1") is on the kernel's command line */
+int sesja_karta_dla_uzytkownika(void);  /* 0.15.5: /dev/dri/renderD* for SESJA_UZYTKOWNIK; how many nodes */
 void sesja_petla(struct sesja *s, pid_t glowny, int zamknij_okna_ms); /* until the program ends or the VMM closes */
 void sesja_koniec(struct sesja *s);     /* every process killed, the session's disk unmounted */
 void katalog_tmpfs(const char *gdzie, const char *opcje, uid_t wlasciciel); /* a tmpfs mounted there */

@@ -76,6 +76,8 @@ static int sila(int rodzina)
 
 static int lepsza(const struct k1_wezel_grafiki *a, const struct k1_wezel_grafiki *b)
 {
+    if ((a->ekranu != 0) != (b->ekranu != 0))
+        return a->ekranu != 0;
     if (sila(a->rodzina) != sila(b->rodzina))
         return sila(a->rodzina) > sila(b->rodzina);
     if (a->vram != b->vram)

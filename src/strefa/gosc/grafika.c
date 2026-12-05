@@ -12,11 +12,13 @@
  * Lines "grafika: …" go to K1's log (the test zone's console); test-strefa.sh reads them. */
 #include <errno.h>
 #include <fcntl.h>
+#include <grp.h>
 #include <poll.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #include <drm/drm.h>
@@ -307,8 +309,34 @@ static void wrogo(void)
     loguj("grafika (zła): po zawieszeniu karty most %s, strefa żyje", r < 0 ? "nieczynny" : "DZIAŁA");
 }
 
+/* 0.15.5 (audit of fast graphics, #1): can the program of a session — user 1000, as Firefox — open the render node?
+ * 0: yes, else its errno (-1: no answer). Until 0.15.5 only root could (devtmpfs, no udev), and this test, run as PID 1,
+ * never saw it. */
+static int dla_uzytkownika(void)
+{
+    int st = 0;
+    pid_t p = fork();
+    if (p == 0) {
+        int f;
+        if (setgroups(0, NULL) != 0 || setgid(SESJA_UZYTKOWNIK) != 0 || setuid(SESJA_UZYTKOWNIK) != 0)
+            _exit(127);
+        f = open("/dev/dri/renderD128", O_RDWR | O_CLOEXEC);
+        _exit(f >= 0 ? 0 : errno & 0x7f);
+    }
+    if (p < 0 || waitpid(p, &st, 0) != p || !WIFEXITED(st))
+        return -1;
+    return WEXITSTATUS(st);
+}
+
 void grafika(int zla)
 {
+    if (!zla) { /* the session's way (sesja_przygotuj): the node given to the program's user */
+        int przed = dla_uzytkownika(), po;
+        sesja_karta_dla_uzytkownika();
+        po = dla_uzytkownika();
+        loguj("grafika: węzeł render dla programu sesji — przed: %s (%d), po: %s", przed == EACCES ? "odmowa" : "inaczej",
+              przed, po == 0 ? "otwarty" : "ODMOWA");
+    }
     if (grafika_zacznij() != 0)
         return;
     if (zla)

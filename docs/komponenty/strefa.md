@@ -180,7 +180,11 @@ przeglądarka rysuje procesorem.
   wyświetlacz (okno przeglądarki bez menu i podpowiedzi nad nim), nie rysuje sceny — ten bufor jest wyświetlaczem gościa
   (`bezposredni.c`, `gosc/kms.c`: framebuffer z dma-bufa, `SETCRTC`; jądro strefy wysyła `SET_SCANOUT_BLOB`),
   a `gosc` pisze w profilu `user.js` z rysowaniem kartą (bez `gfx.webrender.software`) — przy każdym starcie, w obie
-  strony.
+  strony; od 0.15.5 (ADR 0080) też `gfx.webrender.all`, `gfx.canvas.accelerated` (z `.force-enabled`) i
+  `webgl.force-enabled` (strefa nie ma szyny PCI — GfxInfo Firefoksa nie widzi karty) i daje węzły `/dev/dri/renderD*`
+  użytkownikowi sesji (`sesja_karta_dla_uzytkownika`: devtmpfs bez udev daje je tylko rootowi — do 0.15.5 Firefox dostawał
+  EACCES i rysował procesorem; `card0` zostaje kompozytora). Test: strefa próbna w trybie grafiki otwiera węzeł jako
+  użytkownik 1000 (`gosc/grafika.c`, „węzeł render dla programu sesji — … po: otwarty”).
 - **Ramka**: ekran rysuje mały znak — układ scalony — tuż za nazwą sesji, póki strefa działa ze swoim pośrednikiem
   (`STREFY_GRAFIKA` b; D7 właściciela). Gdy pośrednik się skończy, znak znika.
 

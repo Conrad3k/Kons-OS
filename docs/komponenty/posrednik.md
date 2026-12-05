@@ -49,8 +49,9 @@ nie ma (do następnego otwarcia sesji — T15).
 
 Pośrednik nie ma `open`, `memfd_create` ani `socket`: okno i pamięć wspólną daje mu klient, bufor dla VMM-a to dma-buf
 z karty (`PRIME_HANDLE_TO_FD`, ioctl DRM), kopie płotów — `fcntl(F_DUPFD_CLOEXEC)` (baza). Węzeł render otwiera tylko
-nadzorca (`karta.c`, wspólne z dekoderem filmów): dekoder filmów — tylko karty **i915**, pośrednik — karty mocniejszej
-ze znanych rodzin (**i915** albo **amdgpu**, 0.14.8); dostają go wyłącznie dekoder filmów
+nadzorca (`karta.c`, wspólne z dekoderem filmów): dekoder filmów — tylko karty **i915**, pośrednik — karty ze znanych
+rodzin (**i915** albo **amdgpu**, 0.14.8): od 0.15.5 najpierw karty ekranu (jej bufor idzie na warstwę karty bez kopii
+przez PCIe — ADR 0080), potem mocniejszej; dostają go wyłącznie dekoder filmów
 i pośrednik grafiki — nigdy ekran, aplikacje ani VMM (skill kons-dev §4 p. 7, ADR 0049 pkt 2). Węższa lista numerów
 ioctl w seccomp (dziś: cały typ `'d'`, jak ekran i dekoder filmów) — „opakowanie” z T15 (RYZYKA R100).
 

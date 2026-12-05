@@ -39,18 +39,29 @@ int przegladarka_jest(void)
 }
 
 /* The profile's user.js: how Firefox draws in this session (Firefox ESR 153, modules/libpref/init/StaticPrefList.yaml:
- * gfx.webrender.software — the processor; widget.dmabuf.force-enabled — the card's buffers on Wayland).
+ * gfx.webrender.software — the processor; widget.dmabuf.force-enabled — the card's buffers on Wayland). 0.15.5 (audit
+ * of fast graphics, #6): the zone has no PCI bus, so Firefox's GfxInfo finds "no GPUs" and its list of blocked drivers may
+ * keep WebRender, Canvas 2D and WebGL on the processor — with fast graphics they are forced on (gfx.webrender.all,
+ * gfx.canvas.accelerated[.force-enabled], webgl.force-enabled; all four in libxul of 153.8.0esr), else forced off.
  * 0.13.2 step 4 (ADR 0063 pkt 7, plan D2): films by the card (k1.filmy=1 — only with fast graphics) — VA-API on (our VA
  * driver, gosc/va), force-enabled past Firefox's list of blocked drivers (it does not know ours; it never skips the
  * check for drawing with the card — L2), and the pages get no VP9 and AV1 to offer, so they send H.264 (the card decodes
  * nothing else). Without films: VA-API off and VP9/AV1 as Firefox has them. Both ways are written at every start. */
 static void prefy(int grafika, int filmy)
 {
-    const char *t = grafika ? "// K1: szybka grafika (0.10.9) — rysuje karta\n"
+    const char *t = grafika ? "// K1: szybka grafika (0.10.9) — rysuje karta; 0.15.5: też Canvas 2D i WebGL\n"
                               "user_pref(\"gfx.webrender.software\", false);\n"
+                              "user_pref(\"gfx.webrender.all\", true);\n"
+                              "user_pref(\"gfx.canvas.accelerated\", true);\n"
+                              "user_pref(\"gfx.canvas.accelerated.force-enabled\", true);\n"
+                              "user_pref(\"webgl.force-enabled\", true);\n"
                               "user_pref(\"widget.dmabuf.force-enabled\", true);\n"
                             : "// K1: rysuje procesor\n"
                               "user_pref(\"gfx.webrender.software\", true);\n"
+                              "user_pref(\"gfx.webrender.all\", false);\n"
+                              "user_pref(\"gfx.canvas.accelerated\", false);\n"
+                              "user_pref(\"gfx.canvas.accelerated.force-enabled\", false);\n"
+                              "user_pref(\"webgl.force-enabled\", false);\n"
                               "user_pref(\"widget.dmabuf.force-enabled\", false);\n";
     const char *f = filmy ? "// K1: filmy kartą (0.13.2) — H.264 rozpakowuje karta przez dekoder filmów K1\n"
                             "user_pref(\"media.hardware-video-decoding.enabled\", true);\n"

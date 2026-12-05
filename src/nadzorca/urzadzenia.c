@@ -4,7 +4,7 @@
 
 #include "k1_karty.h"
 
-int karta_ekranu_nr = -1; /* N of drm/cardN given to ekran (Zasoby measure it: karta_pomiar.c), -1 none */
+int karta_ekranu_nr = -1; /* N of drm/cardN given to ekran (fast graphics prefers it: karta.c, ADR 0080), -1 none */
 
 /* The graphics cards of sysfs class drm: each cardN and its connectors cardN-<type>-<i> with their status (cached by
  * the driver — reading it wakes no card). The number of cards (at most `maks`). */

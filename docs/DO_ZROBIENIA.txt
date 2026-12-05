@@ -4,7 +4,8 @@ K1 — PLAN I CO DO ZROBIENIA
 Jedno miejsce na plan (ADR 0035): tu jest mapa drogi, co teraz, co w kolejnych wersjach, Twoje otwarte decyzje,
 testy na laptopach, rozwiązania tymczasowe i otwarte decyzje techniczne. Kroki bieżącej wersji — w jej planie (punkt 1).
 Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamknięte plany — docs/archiwum/.
-Stan: 0.15.0 (Twoja prośba z 2026-12-04: bez napisu „osobna maszyna” w oknach i aplikacjach — został w Ustawieniach →
+Stan: 0.15.5 (Twój audyt szybkiej grafiki z 2026-12-05: przeglądarka naprawdę rysuje kartą — dotąd po cichu procesorem;
+Zasoby mierzą kartę stref; na Radeonie okno strefy bez kopii procesorem; ADR 0080); przed nią 0.15.0 (Twoja prośba z 2026-12-04: bez napisu „osobna maszyna” w oknach i aplikacjach — został w Ustawieniach →
 Informacje i w dokumentacji; Discord bez własnego paska z przyciskami; rozmowy Discorda — port UDP wraca sam, bez szukania
 sieci Wi-Fi w tle w czasie połączenia); przed nią 0.14.8 „Uniwersalizm” (instalacja obok Windowsa i na innych dyskach, mapa dysków w Instalatorze, wpis „Kons K1”
 w menu startowym komputera, procesory i karty AMD — też szybka grafika w przeglądarce na Radeonie, gładziki I2C, więcej kart
@@ -14,16 +15,26 @@ Discorda — w punkcie 4, „Najpierw — Discord i Sklep”), 0.14.4 (poprawka 
 K1 — ADR 0073, nowe okno Sklepu; z nią krok 1 planu 0.14.8), 0.14.3 (poprawka szybkiej grafiki) i 0.14.2 — temat „Aplikacje” (Sklep w K1, aplikacje ze Sklepu we własnych
 strefach z dostępem zapisanym w K1, aktualizacje aplikacji w tle; pierwsza aplikacja — Discord z rozmowami głosowymi)
 i porządki przed dużymi planami.
-Najpierw — Twój test 0.15.0: rozmowa głosowa w Discordzie (punkt 4, „Nowe w 0.15.0”), potem 0.14.8 na Zephyrusie
-(punkt 4, „Nowe w 0.14.8”); dalej 0.15–0.19 (tematy ustalasz Ty).
-Data: 2026-12-04.
+Najpierw — Twój test 0.15.5: gra w przeglądarce i about:support na IdeaPadzie i Zephyrusie (punkt 4, „Nowe w 0.15.5”),
+potem 0.15.0 (rozmowa głosowa w Discordzie) i 0.14.8 na Zephyrusie; dalej 0.15–0.19 (tematy ustalasz Ty).
+Data: 2026-12-05.
 
 Oznaczenia:  [!] Twoja decyzja albo działanie   [ ] do zrobienia   [~] częściowo   [x] zrobione
 Praca we dwóch (AGENTS.md): punkt, który ktoś zaczyna, dostaje „[w toku: Claude|Codex, gałąź …]”.
 
 
-1. TERAZ — po wydaniu 0.15.0: następne 0.15.x–0.19
+1. TERAZ — po wydaniu 0.15.5: następne 0.15.x–0.19
 --------------------------------------------------
+0.15.5 (2026-12-05, Twój audyt „Raport Bug Hunting GPU Kons OS”, bez planu; ADR 0080): gra w przeglądarce miała ok. 40
+klatek na sekundę na każdym laptopie i 0 % karty w Zasobach, bo Firefox w strefie nie mógł otworzyć karty (węzeł karty
+w strefie był tylko dla roota — jądro bez udev) i po cichu rysował procesorem. Teraz: węzły render karty dla programu
+sesji (#1), Firefox z wymuszonym WebRender, Canvas 2D i WebGL na karcie (#6), Zasoby mierzą kartę, którą dostają strefy
+(#2), warstwa karty także na Radeonie — okno strefy idzie na ekran bez kopii procesorem (#4), kopia próśb w pośredniku
+jednym ruchem (#7, część). Moja decyzja techniczna: strefy rysują najpierw kartą ekranu (na Zephyrusie Radeon 680M, nie
+RX 6700S) — bez kopiowania każdej ramki przez PCIe, Radeon osobny śpi; karta osobna przez PRIME — „Później”. #3 nie
+zachodzi (sprawdzone w Mesie); #5 (120 Hz, potokowanie), #6c (bufory kafelkowe) i reszta #7 — „Później”, po Twoim pomiarze
+(punkt 4, „Nowe w 0.15.5”). CI nie sprawdzi Firefoksa z kartą (QEMU nie ma Intela ani Radeona) — to Twój test.
+
 0.15.0 (2026-12-04, Twoja prośba, bez planu — trzy poprawki): napis „osobna maszyna” zniknął z ramki okien, menu Start,
 pulpitu i Sklepu (psuł jednolitość wyglądu) — jest tylko w Ustawieniach → Informacje (wiersz „Strefy”) i w dokumentacji;
 okna z ramką Electrona nie rysują już własnego paska z przyciskami (ramka tylko od K1), a własny pasek Discorda K1 chowa
@@ -74,6 +85,7 @@ i podziału na kroki. Dawne plany 0.16–0.18 (Audyt, Rozdzielczość, Muzyka i 
     0.15–0.19 Porządki i usprawnienia przed przeprowadzką — tematy i plany ustalasz Ty (ADR 0075)
              0.15.0 — gotowe: bez „osobna maszyna” w oknach, ramka tylko od K1 dla okien Electrona i Discorda, rozmowy
              Discorda
+             0.15.5 — gotowe: szybka grafika naprawdę na karcie (audyt właściciela, ADR 0080)
     0.20     Nowe repozytorium — szkic: docs/PLAN-0.20.0.txt (do doprecyzowania i podziału na kroki; ADR 0075)
     potem    do ustalenia (audyty, rozdzielczość, muzyka i PDF — dawne plany 0.16–0.18 w historii git) → 1.0
     Laptop   małe kroki po Twoich zgłoszeniach, w dowolnej wersji jako PATCH
@@ -123,6 +135,9 @@ Później (bez wersji — wejdą do planu którejś wersji, gdy będą potrzebne
         strefy (RYZYKA R114); procesor dekodera filmów doliczony do sesji w Zasobach
     [ ] filmy kartą AMD (plan 0.14.8, T13; ADR 0079 pkt 8): sterownik VA z Mesy (radeonsi) w dekoderze filmów — największa
         obca biblioteka w świecie natywnym; do tego czasu film na Radeonie gra procesorem
+    [ ] z audytu szybkiej grafiki (ADR 0080, „Później”) — po Twoim pomiarze 0.15.5: karta osobna dla stref przez PRIME
+        (pełna moc RX 6700S, wybór karty w Ustawieniach); odświeżanie ekranu (120/144 Hz) do strefy i kompozytor strefy
+        bez czekania na kartę; bufory kafelkowe (DCC) w linux-dmabuf; test mostu amdgpu z prawdziwą Mesą i jego narzut
     [ ] okno wyboru pliku K1 dla „Prześlij plik” na stronie (portal = D-Bus w strefie; ADR 0052 p. 14)
     [ ] obraz przeglądarki na ISO (ADR 0050): jądro K1 bez napędu CD, więc K1 z ISO nie ma przeglądarki
     [ ] z planu 0.10.11: karty Intela ze sterownikiem xe (Lunar Lake i nowsze), Arc, NVIDIA (AMD — od 0.14.8); ekran składający pulpit kartą; klatki na sekundę w Zasobach (docs/archiwum/PLAN-0.10.11.txt, punkt 6)
@@ -201,6 +216,19 @@ Najpierw — Discord i Sklep (0.14.2; X230 i IdeaPad):
         Cię nie słyszy); „Mikrofon” wyłączony w Ustawieniach i Discord otwarty od nowa — Discord nie widzi mikrofonu
     [ ] rozmowa kilka minut: dźwięk bez przerw; Zasoby — pamięć strefy Discorda w rozmowie (podaj liczbę); jeśli rozmowa
         się nie łączy — raport (Ustawienia → Informacje → „Zapisz raport na pendrive”: liczniki „rozmowy” VMM-a)
+Nowe w 0.15.5 (IdeaPad i Zephyrus — przeglądarka z szybką grafiką; X230 — tylko ostatni punkt):
+    [ ] ta sama gra w przeglądarce co w audycie (Ogólna, „Szybka grafika i filmy” włączona): ile klatek na sekundę teraz
+        (było ok. 40); Zasoby → „Karta graficzna” w czasie gry — zajętość karty powyżej 0 %
+    [ ] w przeglądarce adres about:support, dział „Grafika”: „Compositing” — WebRender (nie „WebRender (Software)”),
+        „Canvas2D acceleration” / „Akceleracja Canvas 2D” włączona, WebGL — sterownik „virtio_gpu” albo nazwa karty, nie
+        „llvmpipe”; zrób zrzut działu (wyślij mi, jeśli coś jest „Software” albo „zablokowane”)
+    [ ] Zephyrus: strefa rysuje Radeonem 680M (karta z ekranem); w raporcie (Ustawienia → Informacje → „Zapisz raport na
+        pendrive”) wiersze „szybka grafika: 1 węzłów render karty dla programu sesji”, „warstwa karty (amdgpu): płaszczyzna
+        …” i „okno … na warstwie karty”; czy pośrednik coś odrzucał (wiersze K1-POSREDNIK)
+    [ ] YouTube 1080p i Speedometer w Ogólnej z przełącznikiem i bez (podaj oba wyniki) — porównanie z 0.14.8
+    [ ] gdyby z kartą coś było źle (czarne okno, zawieszenie, Firefox się zamyka): Ustawienia → Przeglądarka → „Szybka
+        grafika i filmy” wyłącz — wraca rysowanie procesorem; raport i opis, co widać
+    [ ] X230 (bez szybkiej grafiki): przeglądarka jak dotąd — strony, filmy, gra działają (procesorem)
 Nowe w 0.15.0 (dowolny laptop z Discordem):
     [ ] ramka okna przeglądarki i Discorda: „Przeglądarka · ● Ogólna”, „Discord ●” — bez „osobna maszyna”; menu Start:
         „Strony internetowe”, „Czat i serwery”, Sklep „Aplikacje do zainstalowania”; Ustawienia → Informacje — wiersz
@@ -233,7 +261,7 @@ Nowe w 0.14.8 (Zephyrus G14; X230 i IdeaPad — ostatnie punkty):
     [ ] Zasoby → „Karta graficzna” (zajętość i takt karty z ekranem)
     [ ] przeglądarka z kartą: Ustawienia → Przeglądarka — „Szybka grafika” dostępna, przy Ogólnej włączona; Speedometer
         w Ogólnej z przełącznikiem i bez (podaj oba wyniki); YouTube 1080p (gra procesorem); Zasoby w czasie filmu;
-        w raporcie po teście „pośrednik grafiki: … amdgpu” i karta, którą dostała strefa (RX 6700S — mocniejsza)
+        w raporcie po teście „pośrednik grafiki: … amdgpu” i karta, którą dostała strefa (od 0.15.5 — Radeon 680M, karta z ekranem)
     [ ] X230 i IdeaPad po aktualizacji do 0.14.8: pulpit, dźwięk, USB, Wi-Fi, touchpad, bateria (pobór taki jak przed —
         od 0.14.8 jądro usypia nieużywane urządzenia); IdeaPad — przeglądarka z szybką grafiką jak dotąd (Speedometer)
 Potem — nowe w 0.13.5 (mikrofon — X230 i IdeaPad; gładzik — MacBook; ładowanie — Y700):

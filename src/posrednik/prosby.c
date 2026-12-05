@@ -399,8 +399,10 @@ int posr_prosby(const volatile uint8_t *okno, uint32_t dl, uint32_t gosc, int32_
     posr_biezacy = gosc; /* checked: 1..K1_POSR_GOSCIE */
     if (strumien == NULL && (strumien = malloc(K1_POSR_PROSBY_BAJTY)) == NULL)
         return K1_POSR_BLAD_PAMIEC;
-    for (uint32_t i = 0; i < dl; i++)
-        strumien[i] = okno[i]; /* first a copy: the client may change the window while we look */
+    /* first a copy: the client may change the window while we look. One memcpy (0.15.5, audit #7: it was a loop of
+     * volatile bytes — one load per byte for every request): every byte is still read once, and only the copy is
+     * checked and used. */
+    memcpy(strumien, (const void *)(uintptr_t)okno, dl);
     while (o < dl) {
         struct k1_posr_prosba_ok ok;
         uint32_t miejsce = wspolna[gosc] != NULL ? wspolna_rozmiar[gosc] - rodzina->naglowek : 0;

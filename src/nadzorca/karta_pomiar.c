@@ -1,7 +1,7 @@
 /* K1 nadzorca — the graphics card in Zasoby (0.10.10 step 2; the owner's choice of 2026-11-20: a tab "Karta graficzna"
  * with how busy the card is, its clock, the power draw of the card and of the whole laptop). Once a second while Zasoby
- * runs (raport_zasobow), from sysfs, for the card of the screen (karta_ekranu_nr — 0.14.8 step 3: with two cards the one
- * ekran got, not the first i915):
+ * runs (raport_zasobow), from sysfs, for the card of fast graphics (0.15.5: the one the zones draw with — mierzona();
+ * before, the card of the screen — 0.14.8 step 3 — showed 0 % on a laptop whose other card drew):
  *   - an i915 card: the time the card slept (RC6) — busy = the rest of the time; its clock now and its highest — each
  *     from gt/gt0/ or the card's own file (k1_karta_pomiar.c, K1_KARTA_PLIKI: Meteor Lake has two parts of the card,
  *     0.10.11 step 3);
@@ -40,18 +40,28 @@ static int liczba(const char *dir, const char *plik, uint64_t *v)
     return k != b ? 0 : -1;
 }
 
+/* The card measured (0.15.5, audit of fast graphics #2): the card of fast graphics, where the zones' work goes
+ * (karta_grafiki — the screen's card when the broker knows its family, ADR 0080); else the card of the screen. With
+ * two cards Zasoby looked only at the screen's and showed 0 % while the other one drew. */
+static int mierzona(void)
+{
+    int rodzina = 0, r = karta_grafiki(&rodzina), nr = r >= 0 ? karta_nr_dla_render(r) : -1;
+    return nr >= 0 ? nr : karta_ekranu_nr;
+}
+
 static void znajdz(void)
 {
     char s[128], cel[128];
     ssize_t d;
+    int nr = mierzona();
     szukano = 1;
-    snprintf(s, sizeof s, SYS "/class/drm/card%d/device/driver", karta_ekranu_nr);
-    d = karta_ekranu_nr >= 0 ? readlink(s, cel, sizeof cel - 1) : -1;
+    snprintf(s, sizeof s, SYS "/class/drm/card%d/device/driver", nr);
+    d = nr >= 0 ? readlink(s, cel, sizeof cel - 1) : -1;
     if (d > 0) {
         cel[d] = '\0';
         amd = strcmp(basename(cel), "amdgpu") == 0;
         if (amd || strcmp(basename(cel), "i915") == 0)
-            snprintf(karta, sizeof karta, SYS "/class/drm/card%d", karta_ekranu_nr);
+            snprintf(karta, sizeof karta, SYS "/class/drm/card%d", nr);
     }
     if (karta[0])
         karta_fd = open(karta, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
