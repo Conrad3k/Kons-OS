@@ -38,7 +38,7 @@ Przy zmianie robot podbija `VERSION` (tylko PATCH) i dopisuje wpis w `CHANGELOG.
   sam następnej krótkiej linii — Issue „Robot: linia jądra X kończy wsparcie — wybór następnej linii” (jedno otwarte naraz;
   przejście robi człowiek według `jadro/README.md`). Pojawi się długoterminowa nie starsza od obecnej — robot przechodzi na
   nią sam (7 dni spokoju, porównanie konfiguracji).
-- **Czerwone testy:** PR robota zostaje otwarty — zmianę robi Claude albo Codex zwykłym PR-em.
+- **Czerwone testy:** PR robota zostaje otwarty — zmianę robi asystent zwykłym PR-em.
 - **Zła suma, zły podpis źródła, błąd przebiegu:** nic nie scalone.
 
 ## Wymagane ustawienie repozytorium

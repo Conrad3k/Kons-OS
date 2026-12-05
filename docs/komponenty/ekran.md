@@ -127,7 +127,7 @@ tapety). Ekran rysuje mu **ramkę** (0.10.0 krok 3, zmiana D1: szkic A — `docs
 (`K1_STREFA_TYTUL`, `k1_okno.h`) nad obrazem strefy — ikona, „<tytuł> · ● <sesja>” (do 0.14 z dopiskiem „· osobna maszyna”), minimalizuj,
 maksymalizuj, zamknij — i obwódkę 3 px wokół paska i obrazu. Od 0.10.7 (krok 4, ADR 0048, D1: szkic A) ramka jest
 w kolorach okna K1 (tło, obrys, napis w kolorze tekstu), a kolor strefy z `K1_STREFY` jest tylko w kropce przed nazwą
-sesji i w linii 2 px pod paskiem; do 0.10.5 pasek i obwódka były całe w kolorze strefy. Cała ramka leży **na zewnątrz** prostokąta
+sesji (od 0.17.0 bez linii pod paskiem — ADR 0082). Cała ramka leży **na zewnątrz** prostokąta
 strefy i jest rysowana przed jej obrazem, więc strefa nie może jej zasłonić ani narysować (R26, R80); cień obejmuje okno
 z ramką. Wskaźnik na ramce nie trafia do strefy: chwycenie paska przesuwa okno (pasek nie wyżej niż górny pasek K1),
 minimalizuj chowa okno, zamknij wysyła VMM `ZAMKNIJ`; kursor nad przyciskiem go podświetla. VMM odejmuje wysokość paska
@@ -164,7 +164,7 @@ zużywa przy wejściu, więc strefa sama, bez nowego gestu, nie wróci do pełne
 schowane pod nim), bez ramki K1, cienia i chwytów; ekran przyjmuje wtedy zamianę powierzchni na cały ekran (zwykle okno
 najwyżej do górnego paska). Co rysuje K1 nad nim (strefa tego nie zasłoni — rysowane w scenie po oknie; warstwa karty
 wyłączona, póki to widać): **pigułka** u góry na środku przez `PIGULKA_S` = 4 s — kropka w kolorze sesji, „<tytuł> · <sesja>
-· pełny ekran: Esc, aby wyjść”, obwódka 2 px w kolorze sesji; **pasek K1** (40 px, tło okna, linia w kolorze sesji, przycisk
+· pełny ekran: Esc, aby wyjść”, obwódka 2 px w kolorze sesji; **pasek K1** (40 px, tło okna, kropka w kolorze sesji, przycisk
 „Zakończ pełny ekran”), gdy kursor dotknie górnej krawędzi (chowa się, gdy zejdzie niżej niż 64 px); kursor na nim nic nie
 daje strefie. **Koniec:** ten przycisk, strefa sama (Esc w przeglądarce — `PELNY_EKRAN` a = 0), Alt+Tab i klawisz Start
 (przełącznik i menu to panele — pod pełnym ekranem byłyby niewidoczne), fokus w innym oknie, panel powłoki pokazany

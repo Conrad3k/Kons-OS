@@ -1,8 +1,8 @@
 /* K1 ekran — the trusted frame of a zone's window (0.10.0, ADR 0042 T6; ADR 0020 p. 3). A full title bar like every
  * K1 window — the zone's icon, "<title> · ● <session>" (one-off: "· zapomina"), minimise, maximise and close —
  * K1_STREFA_TYTUL px above the zone's picture, and a 3 px outline around both. 0.10.7 step 4 (ADR 0048,
- * D1: sketch A): the frame in the window's background with a hairline, the session's colour only in the dot and a
- * 2 px line under the bar. Grabbing the bar moves the window. Everything here
+ * D1: sketch A): the frame in the window's background with a hairline; 0.17.0 (ADR 0082): the session's colour only
+ * in the dot before its name. Grabbing the bar moves the window. Everything here
  * lies OUTSIDE the zone's rectangle and is drawn before it: the zone only ever has its own rectangle, so it can neither
  * cover nor draw the frame (RYZYKA R26), and the pointer on the frame never reaches the zone. Without focus the
  * colour is mixed with the theme's background and the title is muted, as in K1 windows. 0.10.9 step 6 (D7, the owner's
@@ -131,7 +131,7 @@ static uint32_t mieszaj(uint32_t a, uint32_t b, unsigned t) /* a·(255−t) + b�
     return wy;
 }
 
-/* The session's colour (the dot, the line under the bar); without focus mixed with the theme's background. */
+/* The session's colour (the dot); without focus mixed with the theme's background. */
 static uint32_t kolor(const struct pow *p)
 {
     const struct k1_motyw *m = k1_motyw(s.ust[K1_UST_MOTYW]);
@@ -160,8 +160,8 @@ static void rysuj_przycisk(struct k1_obraz *o, const struct pow *p, const struct
 
 /* 0.10.7 step 4 (ADR 0048, the owner's D1: sketch A): the frame of a K1 window — the theme's background, a hairline,
  * the title in the colours of text — and the session's colour in one place: a 10 px dot before the session's name
- * and a 2 px line under the bar, between the bar and the zone's picture. The outline keeps its 3 px, in the window's
- * background (the edges' grips and the sizes the VMM counts on stay as they were). */
+ * (0.17.0, ADR 0082: no coloured line under the bar any more — the bar looks exactly like a K1 window's). The outline
+ * keeps its 3 px, in the window's background (the edges' grips and the sizes the VMM counts on stay as they were). */
 void strefa_ramka(const struct pow *p, const struct prost *r)
 {
     const struct k1_motyw *m = k1_motyw(s.ust[K1_UST_MOTYW]);
@@ -178,7 +178,6 @@ void strefa_ramka(const struct pow *p, const struct prost *r)
     k1_zaokraglony(&o, x, y, (float)f.w, (float)f.h, promien, k1_kolor(m->tlo, 255));
     if (!p->maks)
         k1_obrys(&o, x, y, (float)f.w, (float)f.h, promien, 1.0f, k1_kolor(m->tekst, 26));
-    k1_prostokat(&o, (int32_t)x + ob, (int32_t)y + ob + K1_STREFA_TYTUL - 2, p->w, 2, k1_kolor(k, 255)); /* the line */
     k1_ikona(&o, (enum k1_ikona)z->ikona, x + (float)ob + 10, y + (float)ob + (K1_STREFA_TYTUL - 18) / 2.0f, 18,
              k1_kolor(fokus ? m->tekst2 : m->tekst3, 255));
     tekst(p, przed, sizeof przed, sesja, sizeof sesja, po, sizeof po);

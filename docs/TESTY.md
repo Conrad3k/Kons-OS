@@ -25,7 +25,7 @@ bezpłatne; kontener bez KVM liczy QEMU w emulacji, więc pełny komplet lokalni
 **Przeglądarki nie testuje CI** (decyzja właściciela 2026-11-17, przy wydaniu 0.10.1): `test-przegladarka.sh` usunięty
 — przez wiele dni padał w CI na zachowaniu Firefoksa (przebiegi 125–142 i dalej), a błędy, które naprawdę coś znaczyły
 (przewijanie po nowej karcie), znalazł właściciel na sprzęcie. Przeglądarkę sprawdza właściciel na X230 i IdeaPadzie
-(lista w `docs/DO_ZROBIENIA.txt`, punkt 4) i zgłasza błędy; Claude odtwarza je na **stanowisku** (`scripts/stanowisko.sh`,
+(lista w `docs/DO_ZROBIENIA.txt`, punkt 4) i zgłasza błędy; asystent odtwarza je na **stanowisku** (`scripts/stanowisko.sh`,
 niżej) i poprawia. W CI zostaje wszystko pod przeglądarką, co jest K1: strefa i VMM (`test-strefa.sh` — strefa próbna),
 łącznik i reguła sieci D3 (`test_lacznik`, `fuzz_lacznik`), dysk sesji (`test_dysk_strefy`, `t_skarb_strefy`), balon,
 kompozytor (`test_palce`). Integracyjnie (prawdziwy Firefox, strona przez łącznik, odmowa D3 przez nadzorcę) — tylko na
@@ -33,8 +33,8 @@ sprzęcie.
 **Na `main` testów nie ma** (decyzja właściciela 2026-11-17): przebieg na `main` (sam rusza po scaleniu, zdarzenie `push`)
 tylko buduje i — gdy `VERSION` ma nową wersję — tworzy wydanie (tag, ISO, obraz USB, ogłoszenie i paczka). Pełny komplet
 idzie wcześniej, na PR-ze (etykieta `testy` — liczy stan „`main` + PR”); logi testów są w artefakcie przebiegu PR-a
-(`k1-<wersja>-logi`). Gdy po scaleniu przebieg na `main` nie ruszy w ciągu kilku minut, Claude prosi właściciela
-o „Run workflow” (Actions → „K1 — budowa i testy”; Claude dostaje tu 403).
+(`k1-<wersja>-logi`). Gdy po scaleniu przebieg na `main` nie ruszy w ciągu kilku minut, asystent prosi właściciela
+o „Run workflow” (Actions → „K1 — budowa i testy”; `workflow_dispatch` z tokenu asystenta dostaje 403).
 **Pamięć podręczna na PR-ze:** PR widzi kopie zapisane na `main` i swoje własne, nie cudze. Zbudowane jądro zapisuje
 tylko przebieg na `main`, więc pierwszy PR po zmianie jądra albo tabel pobieranych plików buduje i pobiera wszystko od
 zera — dłużej niż zwykle (limit zadania: 80 min; sam krok testów: 45 min, żeby po zawieszonym teście zostały logi). Z KVM `testy.sh` co minutę pisze, które testy jeszcze trwają i od ilu minut („[k1] trwa (12 min): test-strefa”) — widać to na żywo na stronie przebiegu. Gdy `git.kernel.org` nie odpowiada, pliki kart idą z zapasu (gitlab.com)
@@ -106,7 +106,9 @@ Błąd = budowa przerwana. Powtarzalność: `scripts/sprawdz-powtarzalnosc.sh` (
 Plik `.c` ≤ 600 wierszy, funkcja ≤ 80 (wyjątek tylko z `k1: limit`), pliki testów ≤ 600; opis każdej usługi, aplikacji
 i komunikatu; wpisy „Tymczasowe”; spis ADR; ścieżki `docs/…` w dokumentach istnieją; od 0.10.7 napisy okien K1 bez
 półpauz (zasada Z3; logi nie, napis budowany dla logu — `/* k1: napis do logu */`); od 0.10.7 krok 5 czas lokalny tylko
-przez `k1_czas_warszawa` (localtime, mktime, strftime… z musl czytają `/etc/localtime` — w klatce kod 159).
+przez `k1_czas_warszawa` (localtime, mktime, strftime… z musl czytają `/etc/localtime` — w klatce kod 159); od 0.17.0 (ADR 0083)
+`AGENTS.md` i skill `kons-dev` mają ten sam przewodnik od rozdziału 1, a żywe dokumenty — bez zaimków drugiej osoby
+(poza cytatami z ekranów K1 i wierszami „Opis w K1:”).
 
 ### 3. Na hoście (`make testy-host`, glibc + ASan/UBSan)
 Każdy test to osobny cel (`host-<nazwa>`, lista `TESTY_HOST` / `TESTY_HOST_PLIKI` w `Makefile`), więc `make -j4 -O`

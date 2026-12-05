@@ -3,9 +3,42 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.17.0] — 2026-12-05
+
+**Porządki przed przeprowadzką** (prośba właściciela z 2026-12-05). Okna przeglądarki i aplikacji ze Sklepu nie mają już
+kolorowej linii pod paskiem tytułu — psuła jednolitość z oknami K1, a kolor sesji i tak jest w kropce przed jej nazwą.
+Dokumentacja jest bezosobowa (właściciel, asystent, użytkownik zamiast „Ty” i „ja”), przewodnik dla asystentów jest jeden
+(skill `kons-dev` i `AGENTS.md` mają tę samą treść, pilnuje tego test), a szybka grafika i Raptor Bridge mają pełne opisy:
+cała droga, części, stany, awarie, diagnostyka i przepis na rozbudowę.
+
+Opis w K1: Okna przeglądarki i aplikacji ze Sklepu bez kolorowej linii pod paskiem — kolor sesji tylko w kropce przed nazwą.
+
+### Zmienione
+- **Ramka okna strefy bez kolorowej linii** (ADR 0082, korekta ADR 0048): `src/ekran/strefy.c` i pasek K1 pełnego ekranu
+  (`src/ekran/pelny.c`) nie rysują już 2-pikselowej linii w kolorze sesji pod paskiem tytułu; kolor sesji zostaje w kropce
+  przed nazwą (i w pigułce pełnego ekranu). `test-strefa.sh` sprawdza tło okna pod paskiem i kropkę; nowe zrzuty wzorcowe
+  ramki (jasny, ciemny) po „OK” właściciela.
+
+### Dodane
+- **`docs/komponenty/szybka-grafika.md`** — przewodnik po całej szybkiej grafice i filmach kartą: Mesa w strefie, urządzenie
+  virtio-gpu z mostem w VMM-ie, pośrednik grafiki, wybór karty w nadzorcy, obraz okna na warstwie karty, kontekst filmów,
+  przełącznik, co się dzieje przy awarii, diagnostyka, lista „sprawdzone, nie zachodzi”, „Później” i przepis na nową
+  rodzinę kart.
+- **Raptor Bridge — pełniejszy opis** (`docs/komponenty/raptor-bridge.md`): części i wątki, stany jednego połączenia
+  z kodami SOCKS5, kredyt vsock, tabela „objaw → gdzie szukać”.
+- **`scripts/sprawdz-czytelnosc.py`**: punkt 13 — `AGENTS.md` i skill `kons-dev` mają ten sam przewodnik od rozdziału 1;
+  punkt 14 — żywe dokumenty bez zaimków drugiej osoby (poza cytatami z ekranów i wierszami „Opis w K1:”).
+
+### Porządki
+- **Dokumentacja bezosobowa** (ADR 0083, korekta SPEC §0): README, `docs/`, `AGENTS.md`, skill i wpisy CHANGELOG mówią
+  o rolach — właściciel, asystent, użytkownik; teksty z ekranów K1 i „Opis w K1:” bez zmian; ADR-y i archiwum nietknięte.
+- **Skill `kons-dev` zgodny ze stanem repo**: jedna treść z `AGENTS.md` (narzędzia `gh` i MCP, inni asystenci niż Claude
+  i Codex, ramka bez linii, nowe przewodniki w tabeli dokumentów).
+- `docs/komponenty/posrednik.md`: przestarzałe zdanie o „braku przełącznika” zastąpione opisem przełącznika.
+
 ## [0.16.5] — 2026-12-05
 
-**Szybka grafika bez zawieszeń i zgubionych klatek** (Twój „Raport — analiza GPU Kons OS 0.15.7”). Przy dużym ruchu
+**Szybka grafika bez zawieszeń i zgubionych klatek** („Raport — analiza GPU Kons OS 0.15.7” właściciela). Przy dużym ruchu
 (gra, przewijanie ciężkiej strony) przeglądarka z „Szybką grafiką i filmami” mogła stanąć na zawsze albo nagle przejść na
 rysowanie procesorem: gdy kanał między pośrednikiem grafiki a strefą był chwilowo pełny, pośrednik gubił odpowiedź
 „karta skończyła”, a strefa traktowała to jak koniec pośrednika. Teraz nic nie ginie — obie strony czekają na miejsce.
@@ -49,8 +82,8 @@ Opis w K1: Szybka grafika w przeglądarce bez zawieszeń i nagłego przejścia n
 
 ## [0.16.0] — 2026-12-05
 
-**K1 w partycji przygotowanej dla niego i poprawki z audytu** (Twoje zgłoszenie „Nowy K” i Twój „Raport — audyt całego
-Kons OS”). Instalator widzi teraz partycję zrobioną w Windowsie dla K1 (np. „Nowy K”, 17 GB): w „Gdzie zainstalować K1?”
+**K1 w partycji przygotowanej dla niego i poprawki z audytu** (zgłoszenie właściciela „Nowy K” i „Raport — audyt całego
+Kons OS” właściciela). Instalator widzi teraz partycję zrobioną w Windowsie dla K1 (np. „Nowy K”, 17 GB): w „Gdzie zainstalować K1?”
 jest nowe miejsce **„W partycji przygotowanej dla K1”** — K1 zajmuje tę jedną partycję (po wpisaniu USUŃ), Windows i inne
 partycje zostają. Dotąd K1 brał tylko miejsce nieprzydzielone, więc taka partycja była dla niego „częścią Windowsa”
 i zostawał tylko „Cały dysk”. Z audytu poprawione wszystkie błędy krytyczne i wysokie, które dotyczą działającego K1
@@ -68,7 +101,7 @@ Opis w K1: Instalacja w partycji przygotowanej dla K1 (np. „Nowy K” z Window
   i programu zapisującego; okno zapisu obejmuje tylko tę partycję i wolne miejsce obok; z tablicy znika tylko jej wpis
   (`k1_gpt_usun_obcy` — zgodny z mapą co do sektora), pierwszy MiB dawnej partycji wyzerowany, K1-EFI i K1-DANE jak przy
   „Obok”. Podpowiedź przy za małym miejscu: „Zmniejsz wolumin (zostaw je nieprzydzielone)”.
-- Testy: `test_gpt_obok` (dysk z „Nowym K” jak u Ciebie: reguła, BitLocker, większe D:, okno, usunięcie wpisu, tablica
+- Testy: `test_gpt_obok` (dysk z „Nowym K” jak u właściciela: reguła, BitLocker, większe D:, okno, usunięcie wpisu, tablica
   z `sfdisk --verify`), `podglad_instalatora` (ekrany „partycja”, „partycja-potwierdz”), `test-obok.sh` faza 5
   „partycja” (Windows, EFI, MSR i odzyskiwanie bajt w bajt, K1-EFI w miejscu „Nowego K”, nazwa partycji nigdzie w logu).
 
@@ -123,7 +156,7 @@ Opis w K1: Instalacja w partycji przygotowanej dla K1 (np. „Nowy K” z Window
 
 ## [0.15.7] — 2026-12-05
 
-**Przeglądarka z szybką grafiką znów się otwiera** (Twoje zgłoszenie z IdeaPada i raport). W 0.15.5 okno przeglądarki
+**Przeglądarka z szybką grafiką znów się otwiera** (zgłoszenie właściciela z IdeaPada i raport). W 0.15.5 okno przeglądarki
 z włączoną „Szybką grafiką i filmami” zostawało na zawsze na „Uruchamiam… Przeglądarka”. To nie wykrywanie startu: Firefox
 pierwszy raz naprawdę zapytał kartę (przez pośrednika grafiki), K1 odrzucił to pierwsze pytanie i nie dał żadnej
 odpowiedzi — a Firefox czekał na nią bez końca. Teraz pytanie przechodzi, a gdyby K1 kiedyś coś odrzucił, program w strefie
@@ -155,7 +188,7 @@ Opis w K1: Przeglądarka z szybką grafiką znów się otwiera (poprawka 0.15.5)
 
 ## [0.15.5] — 2026-12-05
 
-**Szybka grafika naprawdę na karcie** (Twój audyt „Raport Bug Hunting GPU Kons OS”; ADR 0080). Gra w przeglądarce
+**Szybka grafika naprawdę na karcie** (audyt właściciela „Raport Bug Hunting GPU Kons OS”; ADR 0080). Gra w przeglądarce
 miała ok. 40 klatek na sekundę na każdym laptopie, a Zasoby pokazywały 0 % pracy karty: Firefox w strefie nie mógł otworzyć
 karty i po cichu rysował procesorem. Teraz przeglądarka z włączoną „Szybką grafiką i filmami” rysuje kartą (IdeaPad,
 Zephyrus), Zasoby mierzą kartę, której używają strefy, a na Radeonie okno strefy trafia na ekran bez kopiowania
@@ -201,7 +234,7 @@ Opis w K1: Przeglądarka naprawdę rysuje kartą graficzną, Zasoby pokazują je
 
 ## [0.15.0] — 2026-12-04
 
-**Jednolity wygląd i rozmowy w Discordzie** (Twoja prośba z 2026-12-04; pierwsza wersja z 0.15–0.19 „Porządki
+**Jednolity wygląd i rozmowy w Discordzie** (prośba właściciela z 2026-12-04; pierwsza wersja z 0.15–0.19 „Porządki
 i usprawnienia”, ADR 0075 — bez planu, trzy poprawki). Napis „osobna maszyna” zniknął z okien i aplikacji — psuł
 jednolitość wyglądu; że przeglądarka i aplikacje ze Sklepu działają w osobnych maszynach, mówią Ustawienia → Informacje
 i dokumentacja. Rozmowy głosowe w Discordzie: port UDP strefy po błędzie wraca sam, a połączona karta Wi-Fi nie szuka już
@@ -210,25 +243,25 @@ sieci w tle co minutę. Okno Discorda nie pokazuje już własnego paska z przyci
 Opis w K1: Bez napisu „osobna maszyna” w oknach, Discord bez drugiego paska, stabilniejsze rozmowy w Discordzie.
 
 ### Zmienione
-- **Bez „osobna maszyna” w oknach i aplikacjach** (Twoja decyzja): pasek tytułu okna strefy — „<tytuł> · ● <sesja>”
+- **Bez „osobna maszyna” w oknach i aplikacjach** (decyzja właściciela): pasek tytułu okna strefy — „<tytuł> · ● <sesja>”
   (strefa jednorazowa: „· zapomina”; bez sesji — Discord — kropka zaraz po tytule); wiersze menu Start „Strony
   internetowe” (Przeglądarka), „Czat i serwery” (Discord), „Aplikacje do zainstalowania” (Sklep); pusty Sklep — tytuł
   „Aplikacje do zainstalowania” i wiersz „Każda aplikacja ma dostęp tylko do tego, co pokazuje Sklep.”. Ta informacja
   zostaje w **Ustawieniach → Informacje** (nowy wiersz „Strefy: Przeglądarka i aplikacje ze Sklepu: osobne maszyny”)
   i w dokumentacji (WYGLAD, RYZYKA R50 i R80, SLOWNIK, ekran, aplikacje).
-- **Ramka tylko od K1 dla okien z ramką Electrona** (Twoja prośba o Discorda bez własnych przycisków): kompozytor strefy
+- **Ramka tylko od K1 dla okien z ramką Electrona** (prośba właściciela o Discorda bez własnych przycisków): kompozytor strefy
   podaje protokół `zxdg_decoration_manager_v1` (`src/strefa/kompozytor/dekoracje.c`, dwa wiersze `K1_INTERFEJSY`)
   i na każdą prośbę odpowiada „ramka po stronie serwera” — okno Electrona z ramką nie rysuje już szarego paska
   z minimalizuj, maksymalizuj, zamknij (sprawdzone na stanowisku z Electronem 37: prosi o tryb 2 i dostaje go). Firefox
   bez zmian.
-- **Discord bez własnego paska z przyciskami** (Twoja decyzja B z 2026-12-04): od wersji 0.0.117 (grudzień 2025) Discord
+- **Discord bez własnego paska z przyciskami** (decyzja właściciela B z 2026-12-04): od wersji 0.0.117 (grudzień 2025) Discord
   na Linuksie ma okno bez ramki i rysuje swój pasek (tytuł, skrzynka, pomoc, minimalizuj, maksymalizuj, zamknij) w treści
   strony, bez wyłącznika w ustawieniach. Teraz K1 go chowa: kompozytor strefy daje głównemu oknu Discorda wysokość ekranu
   strefy + 32 px i stawia je 32 px nad górną krawędzią — paska nie widać i nie da się go kliknąć, reszta okna jest tam,
   gdzie była; w pełnym ekranie (film, udostępniony ekran) okno jest zwykłe. Wysokość paska to nowa kolumna wiersza
   aplikacji (`K1_APL_STREFY`, `src/strefa/gosc/aplikacja.h`; gosc → `K1_UKRYJ_PASEK` → `kompozytor/xdg.c`), Discord nie
-  podaje jej nigdzie — 32 px to wysokość przy domyślnej gęstości interfejsu; jeśli na Twoim zrzucie zostaje pasek albo
-  brakuje kawałka okna, zmienia się jedną liczbę. Skrzynka i pomoc Discorda znikają razem z paskiem (Twoja zgoda).
+  podaje jej nigdzie — 32 px to wysokość przy domyślnej gęstości interfejsu; jeśli na zrzucie właściciela zostaje pasek albo
+  brakuje kawałka okna, zmienia się jedną liczbę. Skrzynka i pomoc Discorda znikają razem z paskiem (zgoda właściciela).
   Sprawdzone na stanowisku (Electron bez ramki z paskiem 32 px, `testy/stanowisko/pasek.py`: okno 1024 × 732 na ekranie
   700, u góry strona, kliknięcie w pole trafia).
 - **Karta Wi-Fi nie szuka sieci w tle, gdy jest połączona** (`src/nadzorca/wifi.c`): szukanie zjeżdża na chwilę z kanału
@@ -236,7 +269,7 @@ Opis w K1: Bez napisu „osobna maszyna” w oknach, Discord bez drugiego paska,
   na pasku są z ostatniego szukania.
 
 ### Naprawione
-- **Rozmowy Discorda „Rozłączono”** (Twoje zgłoszenie): przekaźnik w strefie po jednym końcu portu UDP (zła ramka, RST)
+- **Rozmowy Discorda „Rozłączono”** (zgłoszenie właściciela): przekaźnik w strefie po jednym końcu portu UDP (zła ramka, RST)
   odmawiał każdemu datagramowi aż do zamknięcia Discorda — rozmowa rozłączała się i nie wracała. Teraz łączy się znowu po
   1 s (przerwa rośnie do 30 s, gdy port kończy się zaraz po połączeniu), a w przerwie datagramy giną jak w zatłoczonej
   sieci (`src/strefa/przekaznik/udp.c`). Przyczyny pierwszego rozłączenia nie odtworzyłem — Discord nie działa
@@ -250,18 +283,18 @@ Opis w K1: Bez napisu „osobna maszyna” w oknach, Discord bez drugiego paska,
 
 ## [0.14.8] — 2026-12-04
 
-**Uniwersalizm** (plan 0.14.8, Twoja prośba z 2026-11-29: „nauczymy K1 bycie dyskretnym”). K1 instaluje się **obok
+**Uniwersalizm** (plan 0.14.8, prośba właściciela z 2026-11-29: „nauczymy K1 bycie dyskretnym”). K1 instaluje się **obok
 Windowsa** w wolnym miejscu dysku i nie rusza Windowsa — pilnuje tego jądro. Działa na laptopach z **procesorem i kartą
-AMD** (Twój nowy ASUS ROG Zephyrus G14): obraz przez Radeona, przy dwóch kartach pulpit na tej z ekranem, a przeglądarka na
+AMD** (nowy laptop testowy właściciela — ASUS ROG Zephyrus G14): obraz przez Radeona, przy dwóch kartach pulpit na tej z ekranem, a przeglądarka na
 mocniejszej, z **szybką grafiką**. Do tego gładziki I2C (prawie każdy laptop od ok. 2016 r., z rozpoznawaniem dłoni),
 klawisze ASUS ROG i więcej kart Wi-Fi. Mapa dysków w Instalatorze i wpis „Kons K1” w menu startowym komputera przyszły
-już z 0.14.4 (krok 1). ADR 0076, 0077, 0078, 0079. Zanim zainstalujesz K1 obok Windowsa: kopia ważnych plików i klucz
+już z 0.14.4 (krok 1). ADR 0076, 0077, 0078, 0079. Przed instalacją K1 obok Windowsa: kopia ważnych plików i klucz
 odzyskiwania BitLockera (DO_ZROBIENIA, punkt 4).
 
 Opis w K1: Instalacja obok Windowsa, karty i procesory AMD z szybką grafiką, gładziki I2C i więcej kart Wi-Fi.
 
 ### Dodane
-- **Instalacja obok innego systemu** (krok 2, ADR 0076; Twoje decyzje D1 „A”, D3 „A”, D4 „A”): na dysku z Windowsem albo
+- **Instalacja obok innego systemu** (krok 2, ADR 0076; decyzje właściciela D1 „A”, D3 „A”, D4 „A”): na dysku z Windowsem albo
   Linuksem Instalator pyta „Gdzie zainstalować K1?” — „Obok innych systemów” (całe największe wolne miejsce, najmniej
   16 GB; za mało — opcja szara z podpowiedzią „Zarządzanie dyskami → Zmniejsz wolumin”) albo „Cały dysk”. Ekran „K1 obok
   innych systemów”: co się stanie, ostrzeżenie o kluczu BitLockera, przełącznik „Uruchamiaj K1 domyślnie” (wyłączony —
@@ -271,7 +304,7 @@ Opis w K1: Instalacja obok Windowsa, karty i procesory AMD z szybką grafiką, g
     nad tablicą partycji bez sektora 0 i nad wybranym miejscem, `error` wszędzie indziej) — zapis do cudzej partycji kończy
     się błędem jądra; tablica czytana i pisana z `O_DIRECT`; zmieniane tylko wpisy K1, kopia tablicy przed główną.
   - Dwa dyski z K1: skarbiec bierze dane z dysku, z którego K1 wystartował.
-- **Karty graficzne i procesory AMD** (krok 3, ADR 0077; Twoja decyzja D5 „A”): amdgpu z plikami od producenta dla
+- **Karty graficzne i procesory AMD** (krok 3, ADR 0077; decyzja właściciela D5 „A”): amdgpu z plikami od producenta dla
   Radeonów zintegrowanych (Carrizo, 2015 — Ryzen AI 300 / Strix Halo) i laptopowych (do RX 7700S) — 361 plików, 57 MiB;
   mikrokod AMD w jądrze, `amd_pstate`. **Karta ekranu** przy dwóch kartach — ta z ekranem laptopa (`k1_karta_ekranu`).
   **Usypianie urządzeń** (`PM=y`, bez usypiania komputera) — nieużywany Radeon śpi (z kodekiem HDMI AMD). Usługa dźwięku
@@ -299,7 +332,7 @@ Opis w K1: Instalacja obok Windowsa, karty i procesory AMD z szybką grafiką, g
 
 ### Bezpieczeństwo
 - Nowe ryzyka: R124 (K1 pisze na dysku z cudzym systemem — okno zapisu w jądrze i w kodzie), R125 (amdgpu i pliki kart),
-  R126 („W+X mappings” na nowszych Intelach z Enhanced IBRS — błąd Linuksa, Twoja decyzja: na razie bez łatki;
+  R126 („W+X mappings” na nowszych Intelach z Enhanced IBRS — błąd Linuksa, decyzja właściciela: na razie bez łatki;
   DO_ZROBIENIA, „Później → Jądro”), R127 (gładziki I2C i karty Wi-Fi — więcej sterowników czyta dane z zewnątrz),
   R128 (polecenia strefy w sterowniku amdgpu: zawieszenie może zresetować całą kartę — winny kontekst kończy szybką
   grafikę strefy).
@@ -311,8 +344,8 @@ Opis w K1: Instalacja obok Windowsa, karty i procesory AMD z szybką grafiką, g
 - W systemie: `t_okno` (zapis poza oknem → EIO od jądra), `t_posrednik` (rodzina i915 w odpowiedzi).
 - QEMU: `test-obok.sh` (nowy: instalacja obok udawanego Windowsa z BitLockerem — sektor 0 i partycje bajt w bajt, wpis,
   dwa dyski, „Usuń K1”), `test-m5f`, `test-m6`, `test-wifi`, `test-m5`, `test-dzwiek`, `test-posrednik` (i915, bez zmian),
-  `test-wzorce` (nowe ekrany Instalatora — przyjęte przez Ciebie). QEMU nie udaje kart AMD, gładzików I2C ani tych kart
-  Wi-Fi — Zephyrusa sprawdzasz Ty (DO_ZROBIENIA, punkt 4, „Nowe w 0.14.8”).
+  `test-wzorce` (nowe ekrany Instalatora — przyjęte przez właściciela). QEMU nie udaje kart AMD, gładzików I2C ani tych kart
+  Wi-Fi — Zephyrusa sprawdza właściciel (DO_ZROBIENIA, punkt 4, „Nowe w 0.14.8”).
 
 ### Porządki
 - Przegląd „Tymczasowe”: w kodzie żadnego rozwiązania tymczasowego (DO_ZROBIENIA, punkt 6). Plan 0.14.8 zamknięty →
@@ -321,10 +354,10 @@ Opis w K1: Instalacja obok Windowsa, karty i procesory AMD z szybką grafiką, g
 
 ## [0.14.6] — 2026-12-03
 
-**Bez czekania 20 minut** (Twoja decyzja z 2026-12-03: „zniesie wymóg czekania 20 min na aplikacje ze sklepu, bo to
+**Bez czekania 20 minut** (decyzja właściciela z 2026-12-03: „zniesie wymóg czekania 20 min na aplikacje ze sklepu, bo to
 idiotyczne, i doda przycisk »Zainstaluj teraz«… bo to wtedy decyzja świadoma użytkownika”). Aplikacje ze Sklepu instalują
 się i aktualizują od razu. Nowa wersja K1 dalej czeka 20 minut, zanim K1 sam ją zaproponuje — ale w Ustawieniach →
-Aktualizacje możesz ją zainstalować od razu przyciskiem „Zainstaluj teraz”. ADR 0074.
+Aktualizacje da się ją zainstalować od razu przyciskiem „Zainstaluj teraz”. ADR 0074.
 
 Opis w K1: Aplikacje ze Sklepu instalują się od razu. Nową wersję K1 możesz zainstalować od razu w Ustawieniach.
 
@@ -339,7 +372,7 @@ Opis w K1: Aplikacje ze Sklepu instalują się od razu. Nową wersję K1 możesz
 
 ### Bezpieczeństwo
 - Mniej zwłoki przy przejętym wydaniu: RYZYKA R123 (aplikacja zostaje w swojej strefie; wersję K1 w zwłoce instaluje tylko
-  Twoje kliknięcie).
+  kliknięcie użytkownika).
 
 ### Testy
 - `test_siec_instalatora`: „Zainstaluj teraz” w zwłoce zapisuje; NEGATYWNE: zmieniona paczka odrzucona także bez zwłoki,
@@ -349,23 +382,23 @@ Opis w K1: Aplikacje ze Sklepu instalują się od razu. Nową wersję K1 możesz
 
 ## [0.14.5] — 2026-12-03
 
-**Poprawka Discorda — część 1** (Twoje zgłoszenia z 2026-12-03: „wciąż nie ma swej prawdziwej ikony”, „otwiera się tak jak
+**Poprawka Discorda — część 1** (zgłoszenia właściciela z 2026-12-03: „wciąż nie ma swej prawdziwej ikony”, „otwiera się tak jak
 przeglądarka, osobno”, „Program w strefie uległ awarii”). Discord ma prawdziwe logo i zachowuje się na pasku jak aplikacja
-K1. Awarii jeszcze nie naprawia: z Twoich raportów wiadomo, że pada mały program startowy Discorda, zanim w ogóle uruchomi
+K1. Awarii jeszcze nie naprawia: z raportów właściciela wiadomo, że pada mały program startowy Discorda, zanim w ogóle uruchomi
 właściwego Discorda (kod 139 — błąd dostępu do pamięci, po kilkunastu sekundach, z siecią i bez). Na stanowisku (bez
 maszyny wirtualnej) ten sam program nie pada — także przy zmianie rozmiaru okna w trakcie startu. Od tej wersji raport mówi,
 **który** program w strefie padł i jakim sygnałem.
 
 Opis w K1: Discord ma swoje logo i jedną ikonę na pasku. Raport mówi, który program w strefie padł.
 
-Numer 0.14.5 zajęła ta poprawka; plan „Uniwersalizm” przeniesiony na 0.14.8 (docs/PLAN-0.14.8.txt; Twoja prośba z
+Numer 0.14.5 zajęła ta poprawka; plan „Uniwersalizm” przeniesiony na 0.14.8 (docs/PLAN-0.14.8.txt; prośba właściciela z
 2026-12-03), numery 0.14.6 i 0.14.7 zostają na dalsze poprawki.
 
 ### Zmienione
 - Pasek: aplikacja ze Sklepu (Discord) ma **jedną ikonę** — jej okno to kropka albo kreska akcentu pod ikoną, jak przy
   aplikacjach K1 (nikt nie otwiera dwóch Discordów naraz). Bez osobnej ikony okna po kresce i bez kropki koloru sesji, też
   w Alt+Tab. Kliknięcie otwiera, pokazuje albo minimalizuje okno; „Zamknij okno” w menu paska (`jedno_okno` w gui).
-- Ikony aplikacji ze Sklepu są **kolorowe wszędzie** (szkic A, Twój wybór): biały znak na kole w kolorze aplikacji — w Sklepie
+- Ikony aplikacji ze Sklepu są **kolorowe wszędzie** (szkic A, wybór właściciela): biały znak na kole w kolorze aplikacji — w Sklepie
   (zamiast kwadratu), menu Start, na pasku, pulpicie, w Alt+Tab i w Ustawieniach → Aplikacje (`k1_ikona_w_kole`,
   `ikona_pozycji`).
 - Znak Discorda 1:1 z oficjalnego logo (trzy wielokąty: obrys i oczy).
@@ -380,9 +413,9 @@ Numer 0.14.5 zajęła ta poprawka; plan „Uniwersalizm” przeniesiony na 0.14.
 
 ## [0.14.4] — 2026-12-03
 
-**Poprawka Sklepu** (Twoje zgłoszenie z 2026-12-03: „nie ma przycisku zainstaluj… ucięty napis… nieintuicyjne”). Aplikacje
-ze Sklepu nie zależą już od tego, czy masz najnowsze wydanie K1, a okno Sklepu jest uporządkowane według szkicu A, który
-wybrałeś. Wydanie niesie też krok 1 planu 0.14.8: mapę dysków w Instalatorze, wpis „Kons K1” w menu startowym komputera
+**Poprawka Sklepu** (zgłoszenie właściciela z 2026-12-03: „nie ma przycisku zainstaluj… ucięty napis… nieintuicyjne”). Aplikacje
+ze Sklepu nie zależą już od tego, czy na komputerze jest najnowsze wydanie K1, a okno Sklepu jest uporządkowane według szkicu A, wybranego przez
+właściciela. Wydanie niesie też krok 1 planu 0.14.8: mapę dysków w Instalatorze, wpis „Kons K1” w menu startowym komputera
 i spis sprzętu w raporcie (ADR 0072).
 
 Opis w K1: Sklep działa z każdą wersją K1 i ma zawsze widoczny przycisk. Instalator pokazuje, co jest na dyskach.
@@ -421,9 +454,9 @@ Opis w K1: Poprawka: sesja przeglądarki albo Discord otwarte zaraz po zamknięc
 
 ## [0.14.2] — 2026-12-03
 
-**Porządki przed dużymi planami** (Twoja prośba z 2026-12-03: audyt długu technicznego przed 0.14.8 i dalej). Wydanie
+**Porządki przed dużymi planami** (prośba właściciela z 2026-12-03: audyt długu technicznego przed 0.14.8 i dalej). Wydanie
 niesie też cały temat „Aplikacje” (wpis 0.14.0 niżej) — 0.14.0 nie miała osobnego wydania, a numer 0.14.1 pominęliśmy.
-Dla Ciebie nic się nie zmienia w wyglądzie: system ma mniej martwego kodu, a dokumenty mówią, jaki K1 jest dziś.
+Dla użytkownika nic się nie zmienia w wyglądzie: system ma mniej martwego kodu, a dokumenty mówią, jaki K1 jest dziś.
 
 Opis w K1: Porządki w środku systemu: mniej starego kodu, pewniejsza budowa i testy — bez zmian w wyglądzie. Razem
 z nimi przychodzi Sklep z Discordem (opis niżej).
@@ -467,27 +500,27 @@ to Discord, z rozmowami głosowymi przez mikrofon K1. Nowe wersje aplikacji K1 p
   i drugi raz VMM; obrazy stref czytane z pominięciem pamięci podręcznej K1 (bez podwójnej pamięci).
 - **Obraz aplikacji w skarbcu** (krok 1b, PR #276): warstwa aplikacji ze Sklepu leży zaszyfrowana na K1-DANE, VMM
   sprawdza każdy jej blok drzewem skrótów (jak dm-verity) — zły blok kończy strefę, nadzorca usuwa obraz.
-- **Sklep** (krok 2a, PR #277; Twoje D1: A, D2: B, D3: A): podpisany katalog Sklepu w każdym wydaniu (zwłoka 20 minut jak
+- **Sklep** (krok 2a, PR #277; D1 właściciela: A, D2: B, D3: A): podpisany katalog Sklepu w każdym wydaniu (zwłoka 20 minut jak
   wydania), okno „Sklep” z kafelkami, „Zainstaluj” → postęp → menu Start i dolny pasek, „Usuń” z pytaniem o dane;
   Ustawienia → Miejsce — część „Aplikacje”. Komunikaty K1 w wersji 2 (typ 16 bitów, PR #278).
 - **Aktualizacje aplikacji** (krok 2b, PR #286): nowy obraz pobierany w tle do drugiego miejsca; pierwszy start z nim —
   dobry zostaje, zły albo awaria → powrót do starego bez okienka. Ustawienia → Aplikacje → „Ze Sklepu”: karta aplikacji
   (miejsce, dostęp, „Pamięta | Zapomina”, szybka grafika, „Usuń…”). Robot odświeża tabele pakietów aplikacji (błąd → Issue).
-- **Discord** (krok 3, PR #287, ADR 0070; Twoja D4: logo Discorda, pamięć na start 768 MiB): warstwa z bibliotekami
+- **Discord** (krok 3, PR #287, ADR 0070; D4 właściciela: logo Discorda, pamięć na start 768 MiB): warstwa z bibliotekami
   Electrona, program startowy w strefie pobiera paczkę od producenta (wersja z adresu, własny czytnik tar.gz na Wuffs,
   pierwszy start bez sieci — „Discord potrzebuje internetu…”), Discord instaluje i aktualizuje się sam; HTTP CONNECT
   w przekaźniku strefy (instalator Discorda nie zna SOCKS5).
-- **Rozmowy głosowe** (krok 4, PR #288, ADR 0071; Twoja D5: mikrofon Discorda włączony po instalacji): zgoda „rozmowy”;
+- **Rozmowy głosowe** (krok 4, PR #288, ADR 0071; D5 właściciela: mikrofon Discorda włączony po instalacji): zgoda „rozmowy”;
   strefa z nią ma kartę `k1udp`, przez którą przekaźnik przepuszcza tylko UDP (resztę kończy „nieosiągalny”); port UDP
   VMM-a z przepływami i limitami, gniazdo UDP od nadzorcy połączone z adresem (reguła D3); przełącznik „Mikrofon” na
   karcie aplikacji w Ustawieniach.
 - Testy: `test-sklep` (instalacja, usuwanie, zły obraz, aktualizacja w tle, Ustawienia → Aplikacje), `test-discord` (poza
-  kompletem — Twoja decyzja z 2026-12-02), faza UDP w `test-most`; na hoście `test_drzewo`, `test_sklep`, `test_rozpakuj`,
+  kompletem — decyzja właściciela z 2026-12-02), faza UDP w `test-most`; na hoście `test_drzewo`, `test_sklep`, `test_rozpakuj`,
   `test_przekaznik_http`, `test_udp_strefy`, `test_pakiety` i ich fuzzery.
 
 ### Zmienione
 - Jądro strefy: overlayfs (krok 1a), TUN (krok 4). Rozmowy na stronach w przeglądarce (Meet, Teams) — jeszcze nie: UDP ma
-  tylko Discord (Twoja decyzja na później).
+  tylko Discord (decyzja właściciela na później).
 - RYZYKA: nowe R117 (obraz aplikacji z sieci), R118 (katalog Sklepu), R119 (Discord pobierany od producenta), R120 (UDP
   w Raptor Bridge).
 
@@ -512,8 +545,8 @@ to Discord, z rozmowami głosowymi przez mikrofon K1. Nowe wersje aplikacji K1 p
 
 ## [0.13.5] — 2026-11-28
 
-**Mikrofon** (krok tematów 0.12 Dźwięk i „Laptop”; Twoja prośba z 2026-11-28). Laptop ma mikrofon — wbudowany albo
-w słuchawkach — i słyszy go tylko to, czemu pozwolisz: Ustawienia (próba „Powiedz coś” z paskiem poziomu) i sesja
+**Mikrofon** (krok tematów 0.12 Dźwięk i „Laptop”; prośba właściciela z 2026-11-28). Laptop ma mikrofon — wbudowany albo
+w słuchawkach — i słyszy go tylko to, czemu użytkownik pozwoli: Ustawienia (próba „Powiedz coś” z paskiem poziomu) i sesja
 przeglądarki z włączonym przełącznikiem „Mikrofon” (domyślnie wyłączony wszędzie). Gdy cokolwiek słucha, K1 rysuje
 **znak „mikrofon włączony”** — terakotową pigułkę na górnym pasku i na pasku okna sesji; strona nie może go ukryć,
 kliknięcie wycisza. Przy ekranie zabezpieczeń (Ctrl+Alt+Del) mikrofon milczy. Rozmowy na stronach (Meet, Teams) jeszcze
@@ -528,10 +561,10 @@ Działają też gładziki starszych MacBooków, a ikona ładowania baterii jest 
 ### Dodane
 - **Mikrofon w K1** (krok 1, PR #270, ADR 0065): nagrywa ta sama usługa dźwięku (jeden właściciel karty), tylko gdy ktoś
   słucha; Ustawienia → Dźwięk → Głośność: część „Mikrofon” — źródło (wbudowany / w słuchawkach, przełącza się samo),
-  wyciszenie, poziom, „Powiedz coś” (Twoje D3: A); znak „mikrofon włączony” na górnym pasku z okienkiem „Mikrofon” (kto
-  słucha, „Wycisz mikrofon”; Twoje D2: A), klawisz laptopa „wyłącz mikrofon”; K1 pamięta poziom i wyciszenie.
+  wyciszenie, poziom, „Powiedz coś” (D3 właściciela: A); znak „mikrofon włączony” na górnym pasku z okienkiem „Mikrofon” (kto
+  słucha, „Wycisz mikrofon”; D2 właściciela: A), klawisz laptopa „wyłącz mikrofon”; K1 pamięta poziom i wyciszenie.
 - **Mikrofon w przeglądarce** (krok 2, PR #271): Ustawienia → Przeglądarka — przełącznik „Mikrofon” przy każdej sesji
-  (Twoje D1: A); karta dźwiękowa strefy ma wejście tylko w sesji z przełącznikiem (bez niego gość nie wie o mikrofonie);
+  (D1 właściciela: A); karta dźwiękowa strefy ma wejście tylko w sesji z przełącznikiem (bez niego gość nie wie o mikrofonie);
   znak mikrofonu na pasku okna sesji — kliknięcie wycisza mikrofon tej jednej sesji.
 - **Gładziki Apple** (krok 3, PR #273): sterowniki jądra `bcm5974` (gładzik wbudowany starszych MacBooków) i
   `hid-magicmouse` (Magic Trackpad na kablu); K1 rozpoznaje je jak każdy touchpad (po cechach, nie po modelu).
@@ -541,7 +574,7 @@ Działają też gładziki starszych MacBooków, a ikona ładowania baterii jest 
 - Testy: `test_mikrofon`, `fuzz_mikrofon`, `test_virtio_dzwiek` / `fuzz_virtio_dzwiek` z wejściem, `t_mikrofon` (kto
   nie może słuchać — testy negatywne), `test-dzwiek.sh` z drugim kodekiem QEMU z wejściem i tonem testowym, strefą próbną
   z mikrofonem i bez; reguła ładowania w `test_bateria`, gładzik MacBooka w `test_touchpad`, w `test-m5.sh` bateria ACPI
-  z rosnącym ładunkiem; wzorce Ustawień → Dźwięk i → Przeglądarka (przyjęte po Twoim „OK”).
+  z rosnącym ładunkiem; wzorce Ustawień → Dźwięk i → Przeglądarka (przyjęte po „OK” właściciela).
 
 ### Zmienione
 - Komunikaty dźwięku: `DZWIEK_KOREKTOR` i `DZWIEK_SCENA` chodzą w obie strony kanału klienta, zwolnione numery to
@@ -562,7 +595,7 @@ Działają też gładziki starszych MacBooków, a ikona ładowania baterii jest 
 
 ## [0.13.2] — 2026-11-28
 
-**Filmy kartą** (krok tematu 0.10 Strefy; Twoja prośba z 2026-11-26). Film w przeglądarce — YouTube i inne strony —
+**Filmy kartą** (krok tematu 0.10 Strefy; prośba właściciela z 2026-11-26). Film w przeglądarce — YouTube i inne strony —
 rozpakowuje karta graficzna laptopa, nie procesor: płynniej, ciszej i dłużej na baterii. Działa w sesji z włączonym
 przełącznikiem, który w Ustawieniach → Przeglądarka nazywa się teraz **„Szybka grafika i filmy”**; pod listą sesji jest
 linia, co karta umie rozpakować. Strona dostaje wtedy prośbę o H.264 (to umie karta obu laptopów), więc YouTube daje
@@ -581,14 +614,14 @@ w Ustawieniach, Przeglądarka, przełącznikiem „Szybka grafika i filmy”. Fi
   bufora karty strefy.
 - **Sterownik VA strefy** (krok 4, PR #265): nasz `virtio_gpu_drv_video.so` — Firefox rozpakowuje nim H.264 przez K1;
   prefy filmów kartą tylko w sesji z przełącznikiem; Ustawienia → Przeglądarka: „Szybka grafika i filmy” i linia o
-  filmach (Twoje D1: A).
+  filmach (D1 właściciela: A).
 - Testy: `test_va_strefy` (sterownik przez tabelę libva przeciw udawanemu K1, który sprawdza każdą prośbę jak dekoder),
   `fuzz_va_strefy`; strefa próbna w trybach 23 i 24 (uczciwy i złośliwy gość kontekstu filmów); wzorce Ustawień →
-  Przeglądarka (przyjęte po Twoim „OK”).
+  Przeglądarka (przyjęte po „OK” właściciela).
 
 ### Zmienione
 - ADR 0049 pkt 4–6 poprawione przez ADR 0063 (droga w strefie, klatka w buforze karty, dekoder na prośbę; bramka zysku:
-  pomiar na IdeaPadzie to dowód, nie warunek — Twoje D3: A; X230 bez filmów kartą — D4 ze źródeł).
+  pomiar na IdeaPadzie to dowód, nie warunek — D3 właściciela: A; X230 bez filmów kartą — D4 ze źródeł).
 - RYZYKA: R98 (prośby dekodera ze strefy), nowe R114 (FFmpeg i libva w strefie), R115 (nasz sterownik VA w procesie
   RDD Firefoksa).
 
@@ -620,13 +653,13 @@ konto GitHub, jest czas, żeby ją zatrzymać. Starsza wersja z poprawioną dziu
 z danymi cofnięty do starszej kopii K1 zauważy i zapyta. Gdy K1 nie wstaje, jest **tryb ratunkowy** (Esc przy starcie albo
 sam po dwóch nieudanych startach): poprzednia wersja i raport na pendrive. Wydanie nie pisze już nic na port szeregowy,
 a błąd krytyczny widać na ekranie. Nowa klawiatura albo mysz z USB czeka na „Pozwól”. **Ctrl+Alt+Del** zawsze prowadzi do
-ekranu zabezpieczeń K1 — tylko tam ustawiasz i zmieniasz hasło, więc żadna strona nie podrobi prośby K1 o hasło.
+ekranu zabezpieczeń K1 — tylko tam ustawia się i zmienia hasło, więc żadna strona nie podrobi prośby K1 o hasło.
 
 Opis w K1: Bezpieczny start: Ctrl+Alt+Del zawsze otwiera ekran K1 (tam hasło), nowa klawiatura z USB czeka na
 Twoją zgodę, a gdy K1 nie wstaje, Esc przy starcie daje tryb ratunkowy z poprzednią wersją i raportem na pendrive.
 
 ### Dodane
-- **Łańcuch wydań** (krok 1, PR #245, ADR 0056; Twoja decyzja D1: zwłoka 20 minut): laptop liczy zwłokę od pobrania
+- **Łańcuch wydań** (krok 1, PR #245, ADR 0056; decyzja właściciela D1: zwłoka 20 minut): laptop liczy zwłokę od pobrania
   i instaluje wydanie dopiero, gdy świeże ogłoszenie po 20 minutach je potwierdza; ogłoszenie formatu 2
   (`k1-ogloszenie2.bin`) ma czas podpisu i termin 7 dni, workflow „Ogłoszenie dnia” podpisuje je co dzień; terminy liczone
   według czasu z serwera HTTPS; Ustawienia → Aktualizacje mówią „Nie mogę sprawdzić…”, gdy ogłoszenie jest stare.
@@ -672,12 +705,12 @@ Twoją zgodę, a gdy K1 nie wstaje, Esc przy starcie daje tryb ratunkowy z poprz
 
 ## [0.12.3] — 2026-11-26
 
-**Dźwięk wysokiej jakości** (drugi plan tematu 0.12, ADR 0055; Twoja prośba z 2026-11-26). Dźwięk jest czystszy: K1 liczy
+**Dźwięk wysokiej jakości** (drugi plan tematu 0.12, ADR 0055; prośba właściciela z 2026-11-26). Dźwięk jest czystszy: K1 liczy
 go z zapasem, cichy dźwięk nie ma już „ziarna”, głośne nakładające się dźwięki nie trzeszczą, a karta dostaje 24 bity,
 gdy je przyjmuje. W Ustawieniach → Dźwięk jest **korektor** — dziesięć pasm i gotowe ustawienia (Więcej basu, Wyraźny głos,
 Laptop…), osobno dla głośników i słuchawek. I znak firmowy K1: **Kons Spatial Audio** — dźwięk przestrzenny. Na scenie
-widzisz głowę z góry i kolorowe pasma dźwięku (bas, niski środek, środek, góra): przeciągasz je, żeby zdecydować, skąd
-słychać które częstotliwości, albo wybierasz gotową scenę (Naturalny, Kino, Koncert, Pokój, Głos). „Posłuchaj” puszcza
+widać głowę z góry i kolorowe pasma dźwięku (bas, niski środek, środek, góra): przeciąga się je, żeby zdecydować, skąd
+słychać które częstotliwości, albo wybiera gotową scenę (Naturalny, Kino, Koncert, Pokój, Głos). „Posłuchaj” puszcza
 szum po kolei w każdym paśmie, żeby usłyszeć, gdzie jest. W słuchawkach dźwięk naprawdę rozkłada się wokół głowy, na
 głośnikach laptopa — szerzej. Przełącznik jest też w okienku „Dźwięk” na górnym pasku.
 
@@ -690,7 +723,7 @@ pasma dźwięku wokół głowy albo wybierasz gotową scenę, np. Kino. Najlepie
   45 dB pod dźwiękiem na karcie 16-bitowej i 94 dB na 24-bitowej (było 14 dB). Karta dostaje 24 bity, gdy je przyjmuje;
   przeglądarka oddaje dźwięk w swoim formacie (32 bity, liczby zmiennoprzecinkowe). Przy 100 % jeden dźwięk przechodzi przez
   K1 bez żadnej zmiany (test porównuje plik próbka w próbkę).
-- **Korektor systemowy** (krok 2, PR #239; Twoje decyzje D1: A, D2: A): Ustawienia → Dźwięk → Korektor — 10 pasm
+- **Korektor systemowy** (krok 2, PR #239; decyzje właściciela D1: A, D2: A): Ustawienia → Dźwięk → Korektor — 10 pasm
   (31 Hz … 16 kHz, ±12 dB), gotowe ustawienia (Płaski, Więcej basu, Wyraźny głos, Laptop, Słuchawki, Muzyka, Film), osobno
   dla głośników i słuchawek; nigdy głośniej niż 100 %; w okienku „Dźwięk” wiersz „Korektor”. K1 go pamięta.
 - **Kons Spatial Audio** (krok 3, PR #240; D3: A, D5, D7: A): cztery pasma, każde w swoim miejscu wokół głowy — w słuchawkach
@@ -705,7 +738,7 @@ pasma dźwięku wokół głowy albo wybierasz gotową scenę, np. Kino. Najlepie
 - Testy: na hoście `test_dzw_tor`, `test_korektor`, `test_przestrzen` (pomiary z ADR 0055 jako granice), fuzzing
   `fuzz_korektor`, `fuzz_przestrzen`; `test-dzwiek` słucha pliku WAV z QEMU: przezroczystość, odpowiedź korektora, pasma
   sceny z lewej, „Posłuchaj” pasmo po paśmie, przeciąganie i powrót „Własnej”; `test-wzorce` — Ustawienia → Dźwięk,
-  Korektor, Kons Spatial Audio, okienko „Dźwięk” (zatwierdzone przez Ciebie).
+  Korektor, Kons Spatial Audio, okienko „Dźwięk” (zatwierdzone przez właściciela).
 
 ### Zmienione
 - Ustawienia → Dźwięk: zakładki „Głośność | Korektor | Kons Spatial Audio”; okienko „Dźwięk” wyższe (dwa nowe wiersze).
@@ -738,7 +771,7 @@ jej okna.
 - **Usługa dźwięku** (krok 1, PR #223; ADR 0054): jedyny właściciel karty dźwiękowej (Intel HD Audio, sterownik w jądrze),
   w swojej klatce (UID 111, tylko ioctl ALSA — 14 numerów). Klienci piszą próbki do własnego pierścienia (zapieczętowany
   memfd), usługa miesza je, liczy głośność i pilnuje każdego pola komunikatu. Po 5 s ciszy zwalnia kartę.
-- **Okienko „Dźwięk”** (krok 1, Twoja decyzja D2: B): głośnik na górnym pasku (ikona z poziomem), suwak, „Wycisz”,
+- **Okienko „Dźwięk”** (krok 1, decyzja właściciela D2: B): głośnik na górnym pasku (ikona z poziomem), suwak, „Wycisz”,
   „Odtwórz próbę” (dwie nuty — jedyny dźwięk samego K1, D3: A); bez karty — „Ten komputer nie ma karty dźwiękowej.”
 - **Klawisze głośności i pigułka** (krok 2, PR #225; D4: A): głośność o 5 %, wyciszenie; pigułkę rysuje ekran, więc
   widać ją nad pełnym ekranem; strona w przeglądarce klawiszy nie dostaje.
@@ -752,7 +785,7 @@ jej okna.
 - Testy: `test-dzwiek` (karta Intel HD Audio w QEMU zapisuje dźwięk do pliku WAV — próba, głośność, wyciszenie, klawisze,
   strefa próbna z tonem 480 Hz, wyciszenie sesji, gość złośliwy), na hoście `test_dzwiek`, `test_virtio_dzwiek`,
   fuzzing `fuzz_virtio_dzwiek` i komunikatów dźwięku; `test-wzorce` — okienko „Dźwięk” i Ustawienia (zatwierdzone przez
-  Ciebie).
+  właściciela).
 
 ### Zmienione
 - Jądro K1: sterownik Intel HD Audio i kodeki laptopów; jądro strefy: `SND_VIRTIO`.
@@ -777,7 +810,7 @@ jej okna.
 
 ## [0.11.8] — 2026-11-25
 
-**Menu Start i górny pasek** (Twoja prośba z 2026-11-23, przed 0.12). Menu Start jest niższe i nie sięga już prawie do
+**Menu Start i górny pasek** (prośba właściciela z 2026-11-23, przed 0.12). Menu Start jest niższe i nie sięga już prawie do
 górnej krawędzi ekranu: widać 7 aplikacji, a te, które się nie mieszczą, chowają się za górną krawędzią listy — dojeżdżasz
 do nich kółkiem myszy albo dwoma palcami. Górny pasek wygląda spokojniej: znak K1 przed nazwą aplikacji, sieć, bateria
 i dźwięk w jednej „pigułce”, godzina mocniej, data lżej. A kliknięcie baterii otwiera małe okienko: procent, co bateria
@@ -787,7 +820,7 @@ Opis w K1: Menu Start jest niższe, a listę aplikacji przewijasz kółkiem albo
 a kliknięcie baterii pokazuje, ile czasu zostało i ile prądu bierze laptop.
 
 ### Dodane
-- **Okienko baterii** (krok 3, Twoja decyzja D4: szkic A; `gui/bateria.c`): kliknięcie baterii na górnym pasku → okienko
+- **Okienko baterii** (krok 3, decyzja właściciela D4: szkic A; `gui/bateria.c`): kliknięcie baterii na górnym pasku → okienko
   pod nią: procent, stan, „Zostało” / „Do pełna” z czasem, „Pobór mocy” w watach, przycisk „Ustawienia baterii” (otwiera
   Ustawienia na sekcji Bateria). Liczby odświeżają się same; póki okienko jest otwarte, K1 czyta baterię co 5 s zamiast co
   15 s. Liczy je nadzorca — ten sam pomiar co dla Zasobów.
@@ -795,7 +828,7 @@ a kliknięcie baterii pokazuje, ile czasu zostało i ile prądu bierze laptop.
   (nadzorca → Ustawienia: pokaż sekcję Bateria); test na hoście `test_komunikat`.
 - Testy: `test-m5` — okienko z liczbami wyliczonymi z tablicy ACPI (73 %, ładowanie, 9,0 W, do pełna 81 min), zamykanie,
   przycisk; `test-m1` — czas przy rozładowywaniu; `test-wzorce` — osobny przebieg z baterią, wzorce `okienko-baterii-*`
-  (zatwierdzone przez Ciebie).
+  (zatwierdzone przez właściciela).
 
 ### Zmienione
 - **Menu Start niższe i przewijane** (krok 1, PR #218; D1: 7 wierszy, D2: reszta chowa się u góry): stała wysokość listy,
@@ -813,9 +846,9 @@ a kliknięcie baterii pokazuje, ile czasu zostało i ile prądu bierze laptop.
 
 ## [0.11.5] — 2026-11-23
 
-**„Wyloguj” to teraz „Zablokuj” — i tylko z hasłem** (Twoja prośba z 2026-11-23, przed 0.12). Konto w K1 jest jedno,
+**„Wyloguj” to teraz „Zablokuj” — i tylko z hasłem** (prośba właściciela z 2026-11-23, przed 0.12). Konto w K1 jest jedno,
 więc „wylogowanie” niczego nie zmieniało poza tym, że zamykało aplikacje i — gdy jest hasło — pokazywało ekran hasła.
-Przycisk w menu Start nazywa się teraz „Zablokuj” i pokazuje się tylko wtedy, gdy masz ustawione hasło (Ustawienia →
+Przycisk w menu Start nazywa się teraz „Zablokuj” i pokazuje się tylko wtedy, gdy jest ustawione hasło (Ustawienia →
 Hasło); bez hasła go nie ma. Po ustawieniu albo wyłączeniu hasła menu Start zmienia się od razu, bez ponownego
 uruchamiania.
 
@@ -839,7 +872,7 @@ Opis w K1: W menu Start „Wyloguj” zmienił nazwę na „Zablokuj” i jest t
 
 ## [0.11.4] — 2026-11-23
 
-**„Zapisz obraz jako…” w przeglądarce — okno zapisu się mieści, K1 pyta o każdy zapisany plik** (Twoje zgłoszenie
+**„Zapisz obraz jako…” w przeglądarce — okno zapisu się mieści, K1 pyta o każdy zapisany plik** (zgłoszenie właściciela
 z 2026-11-23, przed 0.12). Okno zapisu Firefoksa bywało wyższe niż okno sesji na laptopie i jego góra wychodziła poza
 ekran — trzeba było wcisnąć Enter na ślepo. Teraz okno zapisu zawsze mieści się w oknie sesji. A okienko K1 „Zapisz
 w Pobranych” czasem się nie pokazywało: K1 patrzył tylko na folder pobranych przeglądarki, a w oknie zapisu można wybrać
@@ -860,7 +893,7 @@ zapisany w innym folderze niż Pobrane i kilka naraz.
   - agent patrzy też na katalog domowy przeglądarki i jego foldery widoczne w oknie zapisu (do 3 poziomów, także
     założone później „Nowym folderem”; bez ukrytych, profilu i „Z K1”) — obraz zapisany poza Pobranymi też wywołuje
     okienko;
-  - plik, któremu K1 odmówił, bo 4 inne czekają na Twoją odpowiedź, agent zgłasza znowu, gdy któryś się skończy (albo
+  - plik, któremu K1 odmówił, bo 4 inne czekają na odpowiedź użytkownika, agent zgłasza znowu, gdy któryś się skończy (albo
     po 5 s) — do 0.11.3 o nim zapominał;
   - plik zapisany w miejscu (bez `.part`) zgłasza dopiero po 0,7 s bez kolejnego zapisu — raz i w całości (program, który
     pisze plik w kilku podejściach, dawał rozmiar z pierwszego, a potem „nie udało się”);
@@ -877,7 +910,7 @@ zapisany w innym folderze niż Pobrane i kilka naraz.
 
 ## [0.11.3] — 2026-11-22
 
-**Przeglądarka na mocniejszych komputerach i dalsze przyspieszenia** (Twoja prośba z 2026-11-22, po 0.11.2: Speedometer
+**Przeglądarka na mocniejszych komputerach i dalsze przyspieszenia** (prośba właściciela z 2026-11-22, po 0.11.2: Speedometer
 3.1 na IdeaPadzie — ten sam wynik co wcześniej, ale już taki sam z szybką grafiką i bez niej). Sesja przeglądarki bierze
 teraz wszystkie procesory komputera (do 254 — granica sposobu, w jaki strefa poznaje swoje procesory), a na komputerach
 z dużą pamięcią — do 256 GiB pamięci (wcześniej 64 GiB, a już od 32 GB szybka grafika by się nie uruchomiła). Do tego
@@ -916,7 +949,7 @@ strefa przeglądarki działa sprawniej (duże strony, krótsze budzenie procesor
 
 
 
-**Szybsza przeglądarka** (Twoja prośba z 2026-11-22: Speedometer 3.1 na IdeaPadzie — 5 bez szybkiej grafiki, 4 z nią).
+**Szybsza przeglądarka** (prośba właściciela z 2026-11-22: Speedometer 3.1 na IdeaPadzie — 5 bez szybkiej grafiki, 4 z nią).
 Przeglądarka dostaje teraz tyle procesorów, ile ma komputer (do 4; do tej pory 2 z 4 wątków X230 i IdeaPada), jej pamięć
 leży w dużych stronach, a strefa nie zatrzymuje się już na każdym znaku dla urządzeń (obraz, sieć, karta, dysk). Najwięcej
 powinno to dać przy szybkiej grafice — obsługa karty zabierała do tej pory przeglądarce jeden z jej dwóch procesorów.
@@ -942,7 +975,7 @@ a obraz, sieć i karta graficzna nie zatrzymują już jej procesorów. Najwięce
 
 ## [0.11.1] — 2026-11-22
 
-**Poprawka po 0.11.0** (Twoje zgłoszenie z 2026-11-22). „Zapisz obraz jako…” (i każde inne okno zapisu pliku
+**Poprawka po 0.11.0** (zgłoszenie właściciela z 2026-11-22). „Zapisz obraz jako…” (i każde inne okno zapisu pliku
 w przeglądarce, np. Ctrl+S) zamykało sesję przeglądarki. Teraz okno zapisu się otwiera, a plik trafia do folderu pobranych
 sesji — K1 pyta, jak przy pobraniu, „Zapisz w Pobranych”.
 
@@ -950,7 +983,7 @@ Opis w K1: Poprawka: „Zapisz obraz jako…” i inne okna zapisu pliku w przeg
 Zapisany plik trafia do folderu pobranych sesji, a K1 pyta, czy zapisać go w Pobranych.
 
 ### Naprawione
-- **Sesja przeglądarki zamykała się przy „Zapisz obraz jako…”** (Twoje zgłoszenie: Wikipedia, Grafika Google; IdeaPad,
+- **Sesja przeglądarki zamykała się przy „Zapisz obraz jako…”** (zgłoszenie właściciela: Wikipedia, Grafika Google; IdeaPad,
   z szybką grafiką i bez niej): okno wyboru pliku Firefoksa (GTK) czyta swoje ustawienia przez GSettings, a obraz strefy
   miał ich opisy bez skompilowanego spisu (`gschemas.compiled` robi skrypt pakietu, a my rozpakowujemy pakiety bez
   skryptów) — GLib od razu kończył przeglądarkę, a za nią strefę. Budowa obrazu strefy kompiluje teraz spis programem
@@ -958,13 +991,13 @@ Zapisany plik trafia do folderu pobranych sesji, a K1 pyta, czy zapisać go w Po
   w pamięci (`GSETTINGS_BACKEND=memory` — w strefie nie ma D-Bus, dconf tylko pisał ostrzeżenia).
 - Scenariusz stanowiska `testy/stanowisko/menu.py`: prawy przycisk na obrazach (w linku, przy krawędziach, po wklejeniu
   tekstu z K1), „Zapisz obraz jako…” i Enter — plik w folderze pobranych, Firefox żyje; bez poprawki pada na tym samym
-  błędzie co u Ciebie.
+  błędzie co u właściciela.
 - **Testy w CI:** sprawdzenie „OTWARCIE W TRAKCIE ZAMYKANIA (D2)” w `test-strefa` czasem nie przechodziło (#159), choć
   nadzorca robił wszystko dobrze — ponownie otwarta strefa testowa żyje ok. 1,5 s, a program testowy patrzył na nią co
   3 s; teraz co 50 ms. `test-most` po awarii gościa czekał po 15 min na każdą brakującą fazę i CI ucinał cały krok testów
   bez wyniku — teraz wynik gościa albo koniec jego maszyny kończy czekanie. Sama awaria jądra gościa przy 48 połączeniach
   naraz: zgłoszenie #208.
-- **CI: testy QEMU po kilka naraz, nie wszystkie** (Twoja decyzja, na stałe): `scripts/testy.sh` puszczał wszystkie 14
+- **CI: testy QEMU po kilka naraz, nie wszystkie** (decyzja właściciela, na stałe): `scripts/testy.sh` puszczał wszystkie 14
   testów z maszynami QEMU naraz na 4 procesorach runnera GitHuba — wszystko zwalniało kilkukrotnie (stąd losowe błędy
   stref), a dwa razy padł sam runner, bez logów. Teraz po tyle naraz, ile procesorów (`K1_TESTY_NARAZ`), najdłuższe
   pierwsze.
@@ -972,9 +1005,9 @@ Zapisany plik trafia do folderu pobranych sesji, a K1 pyta, czy zapisać go w Po
 ## [0.11.0] — 2026-11-22
 
 **Pliki ze stref** (plan 0.11.0, kroki 1–5; ADR 0052). Pliki i tekst przechodzą między przeglądarką a K1 — zawsze przez
-Pliki, zawsze jako kopia i zawsze za Twoją zgodą wyrażoną w oknie, które rysuje K1 (strona tego nie podrobi). Pobrany plik
-trafia do Plików → Pobrane, plik z Plików wysyłasz do sesji albo przeciągasz na okno przeglądarki, zmieniony plik wraca do
-oryginału tylko po „Zapisz”, a tekst kopiujesz i wklejasz między Notatkami, polami K1 i przeglądarką. Do tego okno
+Pliki, zawsze jako kopia i zawsze za zgodą użytkownika wyrażoną w oknie, które rysuje K1 (strona tego nie podrobi). Pobrany plik
+trafia do Plików → Pobrane, plik z Plików idzie do sesji „Wyślij do” albo przeciągnięciem na okno przeglądarki, zmieniony plik wraca do
+oryginału tylko po „Zapisz”, a tekst da się kopiować i wklejać między Notatkami, polami K1 i przeglądarką. Do tego okno
 przeglądarki sięga krawędzi ekranu i ma prawdziwy pełny ekran.
 
 Opis w K1: Pliki przechodzą między przeglądarką a Plikami K1: pobrany plik zapiszesz w Pobranych, plik z Plików wyślesz
@@ -982,7 +1015,7 @@ do sesji przeglądarki albo przeciągniesz na jej okno, a zmieniony wraca do ory
 Ctrl+C i Ctrl+V w Notatkach, polach K1 i w przeglądarce. Okno przeglądarki sięga krawędzi ekranu i ma pełny ekran.
 
 ### Dodane
-- **Pełny ekran i okno do krawędzi** (krok 1, Twoja decyzja D1 „A”): zmaksymalizowane okno przeglądarki wypełnia ekran
+- **Pełny ekran i okno do krawędzi** (krok 1, decyzja właściciela D1 „A”): zmaksymalizowane okno przeglądarki wypełnia ekran
   między paskami co do piksela; F11 albo film „na cały ekran” zajmuje cały ekran, a K1 zawsze daje drogę powrotu (pigułka
   „pełny ekran: Esc, aby wyjść”, pasek K1 przy górnej krawędzi, Alt+Tab, klawisz Start).
 - **Pliki ze strefy do Plików** (krok 2, D2 i D3 „A”): po zakończonym pobraniu okienko K1 „Zapisz w Pobranych” / „Zostaw
@@ -995,8 +1028,8 @@ Ctrl+C i Ctrl+V w Notatkach, polach K1 i w przeglądarce. Okno przeglądarki si�
   dostaje kopię dopiero po puszczeniu, a strona — plik jak z menedżera plików (pole „Prześlij plik” się wypełnia).
 - **Schowek** (krok 5, D5 „A”): Ctrl+C / Ctrl+X / Ctrl+V w Notatkach (zaznaczanie Shift ze strzałkami, Ctrl+A), Ctrl+V
   w polach (nazwa pliku w Plikach, hasło Wi-Fi, nazwa sesji); tekst między Notatkami a przeglądarką i między sesjami.
-  Schowek trzyma ekran K1 tylko w pamięci; sesja dostaje tekst dopiero przy Twoim Ctrl+V w jej oknie (strona nie
-  przeczyta schowka sama), kopia z przeglądarki liczy się tylko tuż po Twoim kliknięciu albo klawiszu w jej oknie; tekst
+  Schowek trzyma ekran K1 tylko w pamięci; sesja dostaje tekst dopiero przy Ctrl+V użytkownika w jej oknie (strona nie
+  przeczyta schowka sama), kopia z przeglądarki liczy się tylko tuż po kliknięciu użytkownika albo klawiszu w jej oknie; tekst
   z innej sesji — na ramce na chwilę „Wklejono z: Bank”.
 
 ### Zmienione
@@ -1020,20 +1053,20 @@ Ctrl+C i Ctrl+V w Notatkach, polach K1 i w przeglądarce. Okno przeglądarki si�
 **Szybsza grafika** (plan 0.10.11, kroki 1–3; ADR 0051). Przeglądarka z szybką grafiką zacina się mniej: gotowy obraz
 strony nie jest już kopiowany procesorem po drodze z karty na ekran — gdy okno przeglądarki widać w całości, karta sama
 pokazuje jej obraz jako osobną warstwę. Do tego K1 obsługuje nowsze karty zintegrowane Intela (laptopy mniej więcej
-z lat 2017–2024, do Meteor / Arrow Lake) tak jak IdeaPad — **niesprawdzone na sprzęcie** (Twoja decyzja D5: takiego
-laptopa nie masz). Na X230 i IdeaPadzie poza płynnością przeglądarki nic się nie zmienia.
+z lat 2017–2024, do Meteor / Arrow Lake) tak jak IdeaPad — **niesprawdzone na sprzęcie** (decyzja właściciela D5: takiego
+laptopa w testach nie ma). Na X230 i IdeaPadzie poza płynnością przeglądarki nic się nie zmienia.
 
 Opis w K1: Przeglądarka z szybką grafiką działa płynniej: obraz strony idzie z karty graficznej prosto na ekran, bez
 kopiowania procesorem. K1 obsługuje też nowsze karty zintegrowane Intela, z laptopów z lat 2017–2024: oszczędzanie energii
 obrazu, szybka grafika i Zasoby, zakładka Karta graficzna.
 
 ### Dodane
-- **Obraz strefy bez kopii** (krok 2, ADR 0051, Twoja decyzja D4 „A”): w sesji z szybką grafiką bufor karty z gotową
+- **Obraz strefy bez kopii** (krok 2, ADR 0051, decyzja właściciela D4 „A”): w sesji z szybką grafiką bufor karty z gotową
   klatką strony idzie ze strefy do ekranu K1 bez kopiowania — strefa i VMM go nie kopiują, a gdy nic nie zasłania okna
   przeglądarki, karta pokazuje go jako warstwę (nakładkę) pod ramką K1, z kursorem na własnej płaszczyźnie. Gdy coś
   zasłania okno (inne okno, menu, panel, zmiana rozmiaru) — ekran składa okno z bufora sam. Strefa nigdy nie dostaje
   deskryptora bufora, ekran tylko pokazuje gotowy obraz (nie zleca karcie pracy).
-- **Nowsze karty zintegrowane Intela** (krok 3, Twoje decyzje D5 i D6 „A”): w jądrze K1 pliki od producenta karty — DMC
+- **Nowsze karty zintegrowane Intela** (krok 3, decyzje właściciela D5 i D6 „A”): w jądrze K1 pliki od producenta karty — DMC
   (oszczędzanie energii obrazu) od Apollo Lake po Meteor / Arrow Lake i GuC (bez niego i915 na Alder Lake P, Raptor Lake
   i Meteor / Arrow Lake uznaje kartę za zawieszoną: obraz działa, rysowanie nie). Pośrednik grafiki przyjmuje
   rozszerzenie „PAT” przy nowym buforze, które Mesa dodaje na Meteor / Arrow Lake (bez niego szybka grafika by tam nie
@@ -1041,7 +1074,7 @@ obrazu, szybka grafika i Zasoby, zakładka Karta graficzna.
   graficzną karty (`gt/gt0`) — Meteor Lake ma drugą część (media). Tabela generacji: `docs/komponenty/jadro.md`.
   Najnowszych kart (Lunar Lake i nowsze, sterownik xe) dalej nie ma — pulpit działa na nich przez obraz z firmware.
 - **Pomiar drogi obrazu** (krok 1, plan T1): co 10 s wiersze „pomiar strefy”, „pomiar VMM”, „pomiar ekranu” w logu
-  (same liczby: średnia i 95. percentyl). Log K1 idzie tylko na port szeregowy — liczb z laptopa nie ma (Twoja decyzja
+  (same liczby: średnia i 95. percentyl). Log K1 idzie tylko na port szeregowy — liczb z laptopa nie ma (decyzja właściciela
   D1 „B”: bez liczb w Zasobach); na laptopie ocena płynności według listy w `docs/TESTY.md`.
 
 ### Zmienione
@@ -1060,22 +1093,22 @@ obrazu, szybka grafika i Zasoby, zakładka Karta graficzna.
 
 ## [0.10.10] — 2026-11-20
 
-**Poprawka po 0.10.9** (Twoje zgłoszenie i prośba z 2026-11-20). Instalator umie zainstalować K1 od nowa na dysku, na
-którym już jest K1 z Twoimi danymi — tego brakowało przy przejściu z 0.10.7 na nowy układ dysku. Zasoby mają zakładkę
+**Poprawka po 0.10.9** (zgłoszenie właściciela i prośba z 2026-11-20). Instalator umie zainstalować K1 od nowa na dysku, na
+którym już jest K1 z danymi użytkownika — tego brakowało przy przejściu z 0.10.7 na nowy układ dysku. Zasoby mają zakładkę
 „Karta graficzna”: obciążenie karty, taktowanie i pobór mocy karty oraz całego laptopa.
 
 Opis w K1: Instalator z pendrive'a zainstaluje K1 od nowa także na dysku, na którym już jest K1, po wpisaniu USUŃ.
 W Zasobach jest nowa zakładka Karta graficzna: obciążenie karty, taktowanie i pobór mocy karty oraz całego laptopa.
 
 ### Dodane
-- **Zasoby → „Karta graficzna”** (krok 2, Twoje decyzje: zakładki z wykresami, pobór mocy karty i laptopa): u góry dwie
+- **Zasoby → „Karta graficzna”** (krok 2, decyzje właściciela: zakładki z wykresami, pobór mocy karty i laptopa): u góry dwie
   zakładki; w nowej — obciążenie karty (liczba i wykres z ostatniej minuty: część czasu, w której karta nie spała),
   taktowanie („650 z 1050 MHz”), wykres poboru mocy z dwiema liniami — karta (licznik energii procesora, RAPL) i cały
   laptop (gdy działa na baterii) — i sesje, które rysują kartą. Dane czyta nadzorca (sterownik i915, RAPL); jądro K1
   dostało `POWERCAP` i `INTEL_RAPL`. W maszynie wirtualnej karta „nie podaje” — liczby są na laptopach.
 
 ### Naprawione
-- **Nie dało się zainstalować K1 od nowa na dysku z K1** (krok 1, Twoje zgłoszenie): K1 uruchomiony z pendrive'a bierze
+- **Nie dało się zainstalować K1 od nowa na dysku z K1** (krok 1, zgłoszenie właściciela): K1 uruchomiony z pendrive'a bierze
   dane z dysku, więc Instalator widział dysk jako „używany” i nie dawał przycisku, a K1 0.10.7 nie zaktualizuje się do
   nowego układu. Teraz przy pendrivie z K1 Instalator → dysk → „Zainstaluj od nowa” → „USUŃ” działa także dla takiego
   dysku: K1 zamyka sesje przeglądarki i dane z dysku (pulpit działa dalej, dane w pamięci), czyści cały dysk i instaluje
@@ -1095,14 +1128,14 @@ przełącznik „Szybka grafika”: przeglądarka w tej sesji rysuje strony kart
 zajęciu procesora — a strefa dalej nie steruje kartą: każdą jej prośbę sprawdza osobny proces K1 w klatce. Działa na
 IdeaPadzie; karta X230 nie oddziela pracy stref, więc tam przełącznik jest wyciszony. Do tego: K1 ma sterownik karty
 Intela z jądra, obraz przeglądarki leży obok systemu, nie w pamięci (ok. 109 MB więcej wolnej pamięci), a miejsce na
-system jest większe. Filmy kartą wypadły z tej wersji (Twoja decyzja z 2026-11-20) — zostają w planie jako „może”.
+system jest większe. Filmy kartą wypadły z tej wersji (decyzja właściciela z 2026-11-20) — zostają w planie jako „może”.
 
 Opis w K1: Na nowszych kartach Intela przeglądarka może rysować strony kartą graficzną: płynniej, z WebGL i mniejszym
 zajęciem procesora. Przełącznik „Szybka grafika” znajdziesz przy każdej sesji w Ustawieniach, w sekcji Przeglądarka; w Ogólnej jest włączony.
 K1 ma też więcej wolnej pamięci, bo obraz przeglądarki nie leży już w pamięci.
 
 ### Dodane
-- **Szybka grafika** (kroki 5 i 6; Twoje decyzje D5, D7, D9): przełącznik przy każdej sesji w Ustawieniach →
+- **Szybka grafika** (kroki 5 i 6; decyzje właściciela D5, D7, D9): przełącznik przy każdej sesji w Ustawieniach →
   Przeglądarka, domyślnie włączony w Ogólnej, wyłączony w Banku i Prywatnej; działa od następnego otwarcia sesji.
   W sesji z przełącznikiem strefa ma prawdziwy sterownik karty (Mesa 26.2 z iris, w obrazie strefy), a jego prośby idą
   mostem „native context” do **pośrednika grafiki** — małej usługi K1 w klatce, osobnej dla każdej strefy, która sprawdza
@@ -1119,7 +1152,7 @@ K1 ma też więcej wolnej pamięci, bo obraz przeglądarki nie leży już w pami
 ### Zmienione
 - **Obraz przeglądarki poza rdzeniem** (krok 4, ADR 0050): leży w miejscu A/B obok systemu i jest sprawdzany
   dm-verity, zamiast siedzieć w pamięci przez cały czas — K1 ma ok. 109 MB pamięci więcej (rdzeń 115 → 6 MB).
-- **Większe miejsca na system** (krok 4b, Twoja decyzja D10 „A”): 768 MiB na wersję (było 128 MiB), K1-EFI 1600 MiB,
+- **Większe miejsca na system** (krok 4b, decyzja właściciela D10 „A”): 768 MiB na wersję (było 128 MiB), K1-EFI 1600 MiB,
   na dysku 3 GiB z poczekalnią; dysk co najmniej 4 GB, pendrive co najmniej 2 GB. Obraz przeglądarki w zstd.
   **K1 zainstalowany wersją 0.10.7 albo starszą nie zaktualizuje się** — ani przez sieć, ani z pendrive'a (Ustawienia →
   Aktualizacje mówią „zainstaluj od nowa”); zainstaluj go od nowa z pendrive'a 0.10.9 — dane z dysku przepadną.
@@ -1129,7 +1162,7 @@ K1 ma też więcej wolnej pamięci, bo obraz przeglądarki nie leży już w pami
   ma (pendrive i dysk — bez zmian).
 
 ### Naprawione
-- **Ekran „Wyłączanie” nie pojawiał się na X230** bez otwartej przeglądarki (Twoje zgłoszenie z 2026-11-19, przy kroku
+- **Ekran „Wyłączanie” nie pojawiał się na X230** bez otwartej przeglądarki (zgłoszenie właściciela z 2026-11-19, przy kroku
   4): nadzorca czeka teraz co najmniej jeden obieg kropek (1,5 s), zanim przekaże wyłączanie dalej.
 
 ### Porządki
@@ -1150,7 +1183,7 @@ inne okna. Napisy pod ikonami pulpitu czytasz na każdej tapecie. Aktualizacje w
 a po kliknięciu „Wyłącz” widzisz ekran „Wyłączanie”.
 
 ### Zmienione
-- **Napisy** (krok 1, Twoje zasady Z2 i Z3, decyzja D2): bez podtytułów pod nazwami sekcji Ustawień i bez zdań, które
+- **Napisy** (krok 1, zasady właściciela Z2 i Z3, decyzja D2): bez podtytułów pod nazwami sekcji Ustawień i bez zdań, które
   opisują to, co widać; ok. 80 napisów bez półpauzy (dwa zdania, przecinek albo dwukropek). Opisy w menu Start, ostrzeżenie
   przy haśle i „Pliki są tylko w pamięci…” zostają. Półpauzę w napisie okna wyłapuje teraz `sprawdz-czytelnosc.py`.
 - **Ustawienia** (krok 2, D3): Informacje jako wizytówka (znak, „Kons K1”, wersja, dane w kolumnie; wersja jądra z budowy,
@@ -1174,13 +1207,13 @@ a po kliknięciu „Wyłącz” widzisz ekran „Wyłączanie”.
   Rysuje go ekran K1 na prośbę nadzorcy (komunikat `WYLACZANIE`, tylko od nadzorcy). Wylogowanie bez zmian.
 
 ### Naprawione
-- **Ustawienia → Aktualizacje zamykały Ustawienia** (krok 5, Twoje zgłoszenia z 2026-11-18): po ponownym otwarciu
+- **Ustawienia → Aktualizacje zamykały Ustawienia** (krok 5, zgłoszenia właściciela z 2026-11-18): po ponownym otwarciu
   Ustawień i po „Sprawdź teraz”. Godzina „Sprawdzono o …” była liczona funkcją biblioteki C, która czyta plik strefy
   czasowej — klatka Ustawień tego zabrania. Teraz czas polski jak zegar na pasku; `sprawdz-czytelnosc.py` pilnuje, żeby
   takie funkcje nie wróciły; test w `test-aktualizacja-siec.sh` (otwórz, zamknij, otwórz, „Sprawdź teraz”).
-- **Wyłączanie z otwartą przeglądarką nie wyłączało komputera** (krok 6, Twoje zgłoszenie z 2026-11-18): nadzorca co 5 s
+- **Wyłączanie z otwartą przeglądarką nie wyłączało komputera** (krok 6, zgłoszenie właściciela z 2026-11-18): nadzorca co 5 s
   zapisuje w logu, na co czeka (najwyżej 30 s), a init po ostatecznym zatrzymaniu procesów czeka najwyżej okres łaski
-  i i tak wyłącza. W QEMU błąd się nie powtórzył — wynik na X230 i IdeaPadzie sprawdzasz Ty (punkt 4 DO_ZROBIENIA).
+  i i tak wyłącza. W QEMU błąd się nie powtórzył — wynik na X230 i IdeaPadzie sprawdza właściciel (punkt 4 DO_ZROBIENIA).
 
 ### Porządki
 - Tapeta: usunięty nieużywany kolor „krawędzi” z palet. Pliki `.c` — żaden powyżej 560 wierszy (najdłuższy `k1_rysuj.c`,
@@ -1200,36 +1233,36 @@ powiększyć, zmniejszyć i zmaksymalizować, Alt+Tab przełącza okna, a Przegl
 na pulpicie. K1 działa na nowym jądrze Linux 7.3.
 
 ### Dodane
-- **Aktualizacje przez sieć** (krok 2, ADR 0046; Twoje decyzje D4, D5, D7 — na razie według rekomendacji): K1 na dysku
+- **Aktualizacje przez sieć** (krok 2, ADR 0046; decyzje właściciela D4, D5, D7 — na razie według rekomendacji): K1 na dysku
   sprawdza 30 s po połączeniu z siecią i potem co 6 godzin („Sprawdzaj sam”, domyślnie włączone), nową wersję pobiera od
   razu i pokazuje okienko **„Jest nowa wersja K1”** z opisem; instaluje dopiero po „Zainstaluj”. W Ustawieniach →
   Aktualizacje: „Sprawdź teraz”, postęp, **„Wróć do poprzedniej wersji”**. Pobiera **strefa pobierania** — mikro-maszyna
   bez okna, która łączy się tylko z serwerami wydań GitHuba; K1 ufa podpisowi kluczem K1, nie GitHubowi. Każde wydanie ma
   teraz **ogłoszenie** (`k1-ogloszenie.bin`) i **paczkę** (`k1-<wersja>.k1a`); paczka czeka w poczekalni na dysku i jest
   sprawdzana przed zapisem. K1 z pendrive'a mówi tylko, że jest nowsza wersja — nagraj nowy pendrive.
-- **Robot aktualizacji** (krok 3, ADR 0047, Twoja decyzja D6): raz dziennie sprawdza nowe jądro Linux (ta sama linia,
+- **Robot aktualizacji** (krok 3, ADR 0047, decyzja właściciela D6): raz dziennie sprawdza nowe jądro Linux (ta sama linia,
   nowsza linia długoterminowa po 7 dniach spokoju) i poprawione pakiety przeglądarki z Debiana, a przy zmianie sam robi
   wersję PATCH, puszcza pełne testy i po zielonych ją wydaje — z opisem „Ta aktualizacja zawiera istotne poprawki
   dotyczące bezpieczeństwa i jakości.”. Zmienia tylko numery i sumy w czterech plikach. Do tego wydania działał w trybie
   próbnym; pełny tryb — osobny PR zaraz po wydaniu.
-- **Okno przeglądarki: rozmiar i maksymalizacja** (krok 4, Twoja decyzja D8): brzegi i rogi ramki K1 z kursorem
+- **Okno przeglądarki: rozmiar i maksymalizacja** (krok 4, decyzja właściciela D8): brzegi i rogi ramki K1 z kursorem
   strzałek, zarys z rozmiarem w trakcie, przeglądarka dopasowuje się po puszczeniu (najmniej 640 × 480); przycisk
   maksymalizacji i podwójne kliknięcie paska tytułu — okno między górnym a dolnym paskiem; rozmiar zapamiętany dla każdej
   sesji.
-- **Alt+Tab** (krok 6, Twoja decyzja D11 — szkic A): przełącznik okien z kafelkami (także zminimalizowane okna i sesje
+- **Alt+Tab** (krok 6, decyzja właściciela D11 — szkic A): przełącznik okien z kafelkami (także zminimalizowane okna i sesje
   przeglądarki), ostatnio używane najpierw; Shift+Tab wstecz, Esc anuluje. Strefa nie dostaje Tab ani Alt z tego skrótu.
-- **Przeglądarka na pasku i pulpicie** (krok 6, Twoja decyzja D12 — szkic A): jedna ikona dla wszystkich sesji,
-  kliknięcie pyta o sesję, kropka „uruchomiona”; przy nowej instalacji przypięta i na pulpicie, po aktualizacji Twój
-  pulpit zostaje bez zmian.
-- **Raptor Bridge** (krok 5, Twoja decyzja D9): most między strefami a internetem sprawdzony od środka strefy
+- **Przeglądarka na pasku i pulpicie** (krok 6, decyzja właściciela D12 — szkic A): jedna ikona dla wszystkich sesji,
+  kliknięcie pyta o sesję, kropka „uruchomiona”; przy nowej instalacji przypięta i na pulpicie, po aktualizacji pulpit
+  użytkownika zostaje bez zmian.
+- **Raptor Bridge** (krok 5, decyzja właściciela D9): most między strefami a internetem sprawdzony od środka strefy
   (`scripts/test-most.sh`: wiele połączeń naraz, półzamknięcia, odmowy, złośliwy gość vsock) i opisany
   (`docs/komponenty/raptor-bridge.md`).
 
 ### Zmienione
-- **Ustawienia → Aktualizacje** (krok 1, Twoje decyzje D1–D3): kafel wersji z „Zweryfikowano”, aktualizacja z pendrive'a,
+- **Ustawienia → Aktualizacje** (krok 1, decyzje właściciela D1–D3): kafel wersji z „Zweryfikowano”, aktualizacja z pendrive'a,
   nieudana próba nowej wersji; okno Ustawień 720 × 520. **Instalator tylko instaluje** (i włącza Secure Boot) — przy dysku
   z K1 odsyła do Ustawień. Nieudana próba nowej wersji pokazuje okienko także na pulpicie.
-- **Jądro Linux 7.3.5** dla K1 i stref (krok 7, Twoja decyzja D14) — dotąd 6.18. Nowe nazwy opcji przeniesione,
+- **Jądro Linux 7.3.5** dla K1 i stref (krok 7, decyzja właściciela D14) — dotąd 6.18. Nowe nazwy opcji przeniesione,
   świadomie odrzucone opcje z powodem w `jadro/*-odrzucone.txt`; `k1.efi` 125 600 KiB (zapas w miejscu A/B ok. 5 MiB).
 - Budowa: inna wersja jądra buduje się od zera, `k1.efi` podpisywane przy zatrzymanym zegarze (powtarzalność).
 
@@ -1258,14 +1291,14 @@ na pulpicie. K1 działa na nowym jądrze Linux 7.3.
 
 **Testy** (plan 0.10.2, kroki 1–3; ADR 0045). Przeglądarka pokazuje „Uruchamiam…” aż do swojego okna i znika od razu po
 zamknięciu, a sesja zapisuje się w tle — także przy wyłączaniu komputera. Testy pytają K1, co jest na ekranie, i klikają
-po nazwach, a wygląd okien K1 pilnują zrzuty wzorcowe, które zatwierdzasz Ty.
+po nazwach, a wygląd okien K1 pilnują zrzuty wzorcowe, które zatwierdza właściciel.
 
 ### Dodane
-- **Zrzuty wzorcowe** (krok 3, Twoje decyzje D3 i D4): `scripts/test-wzorce.sh` porównuje co do piksela 38 obrazów
+- **Zrzuty wzorcowe** (krok 3, decyzje właściciela D3 i D4): `scripts/test-wzorce.sh` porównuje co do piksela 38 obrazów
   w `testy/wzorce/` — dolny i górny pasek, ikony pulpitu, menu Start, okienko „Którą sesję otworzyć?”, każdą z 11 sekcji
   Ustawień, Pliki, Zasoby i Kalkulator, w jasnym i ciemnym motywie; ramkę strefy (2 obrazy) — `test-strefa.sh`. Różnica
-  = błąd testu z obrazami „przed / po / różnica” (w CI: artefakt z logami). Zmianę wyglądu zatwierdzasz Ty: wzorce zmienia
-  `scripts/przyjmij-wzorce.sh` dopiero po Twoim „OK”.
+  = błąd testu z obrazami „przed / po / różnica” (w CI: artefakt z logami). Zmianę wyglądu zatwierdza właściciel: wzorce zmienia
+  `scripts/przyjmij-wzorce.sh` dopiero po „OK” właściciela.
 - **Miejsca zmienne** (krok 3, uzupełnienie ADR 0045): to, co zmienia się samo (zegar i stan na górnym pasku, numer
   wersji, czas, liczby i wykresy Zasobów, miejsce na pliki, karty sieciowe), program zgłasza w opisie ekranu
   (`K1_EL_ZMIENNE`) — porównanie je pomija. Górny pasek jest panelem opisu („Pasek górny”, „Dźwięk”).
@@ -1276,10 +1309,10 @@ po nazwach, a wygląd okien K1 pilnują zrzuty wzorcowe, które zatwierdzasz Ty.
   „sesja N”. `test-m4` klika po nazwach (`q.klik_w("Menu Start", "Notatki")`).
 
 ### Zmienione
-- **Ekran startu przeglądarki** (krok 1, Twoja decyzja D1 — szkic A): „Uruchamiam: Przeglądarka · Ogólna…” z odcinkiem
+- **Ekran startu przeglądarki** (krok 1, decyzja właściciela D1 — szkic A): „Uruchamiam: Przeglądarka · Ogólna…” z odcinkiem
   w kolorze sesji, który jeździ po pasku, zostaje, aż Firefox pokaże swoje okno (dotąd znikał po sekundzie, gdy strefa
   narysowała pierwsze tło); najwyżej 5 minut.
-- **Zamykanie w tle** (krok 1, Twoja decyzja D2): po „zamknij” okno sesji znika od razu, a przeglądarka zapisuje sesję
+- **Zamykanie w tle** (krok 1, decyzja właściciela D2): po „zamknij” okno sesji znika od razu, a przeglądarka zapisuje sesję
   i maszyna kończy się w tle; kafelek sesji mówi wtedy „zamyka się…”, a otwarcie tej sesji w tym czasie K1 wykona sam,
   gdy poprzednia skończy.
 - **Wyłączanie i ponowne uruchamianie** z pulpitu najpierw prosi każdą działającą sesję o zamknięcie i czeka na nią
@@ -1296,24 +1329,24 @@ po nazwach, a wygląd okien K1 pilnują zrzuty wzorcowe, które zatwierdzasz Ty.
 
 **Balon: pamięć strefy według potrzeby** (plan 0.10.1, kroki 1–5; ADR 0044). Przeglądarka nie wysypuje się już przy
 przełączaniu kart ani po minimalizacji, bierze tyle pamięci, ile potrzebuje, i oddaje K1 to, czego nie używa; przy
-otwieraniu wybierasz sesję, a kółko i dwa palce przewijają strony także po otwarciu nowej karty.
+otwieraniu wybiera się sesję, a kółko i dwa palce przewijają strony także po otwarciu nowej karty.
 
 ### Dodane
-- **Balon** (krok 2, ADR 0044, Twoja decyzja D2): sesja przeglądarki bierze tyle pamięci, ile w tej chwili potrzebuje —
+- **Balon** (krok 2, ADR 0044, decyzja właściciela D2): sesja przeglądarki bierze tyle pamięci, ile w tej chwili potrzebuje —
   najwyżej pamięć komputera minus rezerwa K1 (768 MB na 4 GB, 1 GB od 8 GB; IdeaPad ok. 2,9 GB, X230 ok. 6,6 GB; dotąd
   na sztywno 1,5 GB). Zwolniona pamięć (zamknięta karta) wraca do K1 sama w kilka sekund.
-- **Pamięć komputera dla wszystkich** (krok 3, Twoja decyzja D3): gdy K1 brakuje pamięci, najpierw po cichu zabiera
+- **Pamięć komputera dla wszystkich** (krok 3, decyzja właściciela D3): gdy K1 brakuje pamięci, najpierw po cichu zabiera
   nieużywaną pamięć sesjom w tle (sesji, w której pracujesz — na końcu); gdy to nie wystarcza — okienko **„Mało
   pamięci”** z listą sesji, ich pamięcią i „Zamknij” przy każdej; w krytycznym braku K1 sam zamyka sesję w tle z największą
   pamięcią i mówi o tym. **Zasoby → „Sesje przeglądarki”**: pasek w kolorze sesji, „1,1 GB z 2,8 GB”. Na 4 GB zmieszczą się
   dwie lekkie sesje naraz.
-- **Okienko „Którą sesję otworzyć?”** (krok 4, Twoja decyzja D4): Przeglądarka w menu Start pokazuje na środku ekranu
+- **Okienko „Którą sesję otworzyć?”** (krok 4, decyzja właściciela D4): Przeglądarka w menu Start pokazuje na środku ekranu
   kafelki sesji (kolor, nazwa, „pamięta / zapomina”, „otwarta”); otwarta sesja wychodzi na wierzch, nie startuje drugi raz.
 - **Prawdziwy powód końca strefy** (krok 1): nowe zdanie „Strefa zużyła całą pamięć, którą K1 jej daje”; w logu liczniki
   strefy co 5 s (pamięć, zram, grafika, połączenia) i to, który program w strefie się skończył — same liczby.
 
 ### Zmienione
-- **Ustawienia → Przeglądarka** (krok 4, Twoja decyzja D5): każda sesja w swojej karcie; nic już nie nachodzi na sąsiednią
+- **Ustawienia → Przeglądarka** (krok 4, decyzja właściciela D5): każda sesja w swojej karcie; nic już nie nachodzi na sąsiednią
   sesję; „Wyczyść dane…” pyta w okienku; uwagi (bez K1-DANE, bez wirtualizacji) — jedna spokojna linia nad listą.
 - Pamięć sesji z wiersza `K1_STREFY` (1536 MiB) to teraz „pamięć na start” — ile musi być wolne, żeby sesja ruszyła;
   procesy VMM stref mają `oom_score_adj` (w tle 800, w oknie 500) — przy braku pamięci jądro zatrzyma przeglądarkę, nie
@@ -1334,9 +1367,9 @@ otwieraniu wybierasz sesję, a kółko i dwa palce przewijają strony także po 
 ### Porządki
 - Martwego kodu stałej pamięci strefy nie ma — kolumna pamięci `K1_STREFY` zostaje jako „pamięć na start” (słownik);
   liczby w dokumentach (1,5 GB, „na 4 GB jedna sesja”) poprawione w README, `strefa.md` i słowniku.
-- **Test przeglądarki usunięty z CI** (Twoja decyzja z 2026-11-17): `test-przegladarka.sh` przez wiele dni padał na
-  zachowaniu Firefoksa w CI, a ważne błędy (przewijanie po nowej karcie) i tak znajdowałeś Ty na sprzęcie. Przeglądarkę
-  sprawdzasz Ty (lista w DO_ZROBIENIA), Claude odtwarza zgłoszenia na stanowisku. W CI zostają części K1 pod nią: strefa
+- **Test przeglądarki usunięty z CI** (decyzja właściciela z 2026-11-17): `test-przegladarka.sh` przez wiele dni padał na
+  zachowaniu Firefoksa w CI, a ważne błędy (przewijanie po nowej karcie) i tak znajdował właściciel na sprzęcie. Przeglądarkę
+  sprawdza właściciel (lista w DO_ZROBIENIA), asystent odtwarza zgłoszenia na stanowisku. W CI zostają części K1 pod nią: strefa
   (`test-strefa`), łącznik i reguła sieci D3 (`test_lacznik`), dysk sesji, balon, kompozytor (`test_palce`). Limity CI
   wracają do 80 min (zadanie) i 45 min (krok testów); znika mechanizm „testów informacyjnych” (`testy.sh`) i etykieta
   `testy-przegladarka`.
@@ -1356,7 +1389,7 @@ otwieraniu wybierasz sesję, a kółko i dwa palce przewijają strony także po 
 
 **Strefy: pierwsza strefa i przeglądarka** (plan 0.10.0, kroki 1–5; ADR 0042, 0043) — pierwsza wersja tematu 0.10 Strefy.
 W menu Start jest **Przeglądarka**: prawdziwy Firefox w osobnej maszynie (strefie) z własnym jądrem Linux. Strona, która
-zaatakuje przeglądarkę, zostaje w tej maszynie — nie dosięgnie Twoich plików, haseł ani reszty K1. Na laptopie trzeba raz
+zaatakuje przeglądarkę, zostaje w tej maszynie — nie dosięgnie plików użytkownika, haseł ani reszty K1. Na laptopie trzeba raz
 włączyć wirtualizację w BIOS-ie (README, punkt 8).
 
 ### Dodane
@@ -1366,13 +1399,13 @@ włączyć wirtualizację w BIOS-ie (README, punkt 8).
   wirtualizacji (albo wyłączonej w BIOS-ie) — okienko „nie może ruszyć” z radą, co włączyć.
 - **Przeglądarka w strefie** (krok 2, ADR 0043): Firefox ESR z Debiana 13 w obrazie strefy (pakiety sprawdzane podpisem
   Debiana i sumami), nasz kompozytor Wayland w strefie; do internetu strefa nie ma karty sieciowej — prosi K1 o każde
-  połączenie, a K1 łączy ją tylko z internetem i routerem, nigdy z resztą sieci domowej (Twoja decyzja D3). W logach
+  połączenie, a K1 łączy ją tylko z internetem i routerem, nigdy z resztą sieci domowej (decyzja właściciela D3). W logach
   tylko liczby — nigdy adresy stron ani wpisany tekst. Trzy sesje (D2): **Ogólna**, **Bank**, **Prywatna**, każda z własnym
   kolorem ramki.
-- **Zaufana ramka** (krok 3, Twój szkic A): okno strefy ma pasek tytułu K1 w kolorze sesji („Przeglądarka · Ogólna ·
+- **Zaufana ramka** (krok 3, szkic A wybrany przez właściciela): okno strefy ma pasek tytułu K1 w kolorze sesji („Przeglądarka · Ogólna ·
   osobna maszyna”, minimalizuj, zamknij; przesuwanie za pasek) i obwódkę — rysuje je K1, strona nie może ich podrobić
   ani zasłonić. Firefox nie rysuje już własnych przycisków okna.
-- **Przewijanie** (krok 4, Twoja decyzja D8): kółko myszy i dwa palce na touchpadzie przewijają okno pod kursorem —
+- **Przewijanie** (krok 4, decyzja właściciela D8): kółko myszy i dwa palce na touchpadzie przewijają okno pod kursorem —
   strony w przeglądarce, listy w Plikach, Notatkach, Wyborze pliku, powiększone zdjęcie w Podglądzie; na touchpadzie
   kierunek naturalny. Touchpad ma teraz własny tryb (protokoły Synaptics, Elantech, ALPS): ruch, stuknięcia, przycisk.
 - **Sesje, które pamiętają** (krok 5, ADR 0042 T11): Ogólna i Bank pamiętają zalogowania, zakładki i historię — po
@@ -1397,12 +1430,12 @@ włączyć wirtualizację w BIOS-ie (README, punkt 8).
   w 0,3 s bez zapisu i sesja zapominała ostatnie zmiany. SIGTERM dopiero po 15 s; bez pytań „Zamknąć karty?”.
 - **Szybkie kręcenie kółkiem** przewija stronę do końca: kompozytor strefy wysyła każdy ząbek osobno (GTK robi z kilku
   ząbków w jednej porcji jeden krok).
-- **Testy:** krótsze limity (test przeglądarki 35 min, krok testów 45 min — Twoja decyzja); test przeglądarki jest
-  **informacyjny** — idzie zawsze, ale jego błąd nie blokuje wydania (Twoja decyzja; przeglądarkę sprawdzasz na sprzęcie;
+- **Testy:** krótsze limity (test przeglądarki 35 min, krok testów 45 min — decyzja właściciela); test przeglądarki jest
+  **informacyjny** — idzie zawsze, ale jego błąd nie blokuje wydania (decyzja właściciela; przeglądarkę sprawdza właściciel na sprzęcie;
   do 0.10.1).
 
 ### Porządki (zasada czytelności 2)
-- **Usunięty format 1 skarbca** (0.5.6–0.8.1) i jego przejście na format 2 (termin 0.10.0, Twoja decyzja D7): `obszary.c`,
+- **Usunięty format 1 skarbca** (0.5.6–0.8.1) i jego przejście na format 2 (termin 0.10.0, decyzja właściciela D7): `obszary.c`,
   `przejscie.c`, komunikat `START_POTWIERDZONY`, kompaktowanie przy otwarciu, `test_magazyn`, `test_przejscie`, tryby
   formatu 1 w `fuzz_magazyn`. Nośnik z takim magazynem K1 rozpoznaje i zostawia nietknięty (dane tylko w pamięci, rada:
   uruchom go raz z 0.9.1). Ogólne sprawdzenia (pusta partycja, obce dane, hasło) przeszły do `test_odcinki`.
@@ -1423,22 +1456,22 @@ włączyć wirtualizację w BIOS-ie (README, punkt 8).
 ## [0.9.1] — 2026-11-14
 
 **Sieć: Wi-Fi** (plan 0.9.1, kroki 1–2; ADR 0041) — druga wersja tematu 0.9 Sieć. Laptop łączy się z domowym Wi-Fi:
-widzisz listę sieci, wybierasz swoją, wpisujesz hasło raz — potem K1 łączy się sam przy każdym starcie.
+Ustawienia pokazują listę sieci, po wybraniu sieci hasło wpisuje się raz — potem K1 łączy się sam przy każdym starcie.
 
 ### Dodane
 - **Karta Wi-Fi i lista sieci** (krok 1): sterowniki kart Wi-Fi z jądra Linux (Intel, Qualcomm Atheros, Realtek,
-  MediaTek — w laptopach na PCIe) i pliki od producentów kart wbudowane w podpisany K1 (Twoja decyzja D3: nikt nie może
-  ich podmienić). Ustawienia → Sieć mają zakładki „Wi-Fi | Karty sieciowe” (Twój wybór D1, szkic A): przełącznik Wi-Fi
+  MediaTek — w laptopach na PCIe) i pliki od producentów kart wbudowane w podpisany K1 (decyzja właściciela D3: nikt nie może
+  ich podmienić). Ustawienia → Sieć mają zakładki „Wi-Fi | Karty sieciowe” (wybór właściciela D1, szkic A): przełącznik Wi-Fi
   i listę sieci w pobliżu (siła sygnału, nazwa, kłódka przy sieci z hasłem). Nazwy z powietrza są pokazywane
   bezpiecznie („?” zamiast znaków sterujących i złych bajtów) i nigdy nie trafiają do logu. Na górnym pasku — ikona
-  „Wachlarz” (Twój wybór D1, szkic B). Gdy przełącznik w obudowie wyłącza radio — Ustawienia to mówią.
-- **Łączenie z siecią z hasłem** (krok 2, Twoja decyzja D2): kliknięcie sieci rozwija jej wiersz z polem hasła
+  „Wachlarz” (wybór właściciela D1, szkic B). Gdy przełącznik w obudowie wyłącza radio — Ustawienia to mówią.
+- **Łączenie z siecią z hasłem** (krok 2, decyzja właściciela D2): kliknięcie sieci rozwija jej wiersz z polem hasła
   i „Połącz”; złe hasło — „Złe hasło — spróbuj jeszcze raz.” pod polem. Działa z sieciami domowymi WPA2 i mieszanymi
   WPA2/WPA3 (tak działa większość routerów) oraz z sieciami otwartymi (kawiarnia, hotel) z napisem, że są
   niezabezpieczone. Logowanie (wymiana czterech wiadomości z routerem) robi usługa siec w swojej klatce; klucze do jądra
   wpisuje nadzorca. Hasło idzie z Ustawień prosto do usługi siec — nawet nadzorca go nie widzi — i nie jest nigdzie
   zapisywane: K1 pamięta tylko liczony z niego klucz sieci.
-- **Zapamiętane sieci** (Twoja decyzja D4): sieć, która przyjęła hasło, jest zapamiętana w skarbcu (zaszyfrowana);
+- **Zapamiętane sieci** (decyzja właściciela D4): sieć, która przyjęła hasło, jest zapamiętana w skarbcu (zaszyfrowana);
   przy starcie i po utracie zasięgu K1 łączy się sam z najsilniejszą zapamiętaną. „Zapomnij tę sieć” w Ustawieniach.
   Hasło nigdy nie jest pokazywane z powrotem. Przełącznik Wi-Fi z Ustawień też jest zapamiętany.
 - **Ikona z siłą sygnału**: łączę — wachlarz z pomarańczową kropką; połączono — wypełniona część wachlarza to siła
@@ -1464,18 +1497,18 @@ internetu (przyjdzie z przeglądarką w strefie, 0.10). Wi-Fi — w 0.9.1.
 
 ### Dodane
 - **Kabel sieciowy i adres od routera.** Po włożeniu kabla K1 sam dostaje adres od routera (DHCP); po wyjęciu — oddaje
-  go. Sterowniki kart z jądra Linux, włączone szeroko (Twoja decyzja D0, T6): karty przewodowe Intel (X230), Realtek
+  go. Sterowniki kart z jądra Linux, włączone szeroko (decyzja właściciela D0, T6): karty przewodowe Intel (X230), Realtek
   (IdeaPad 110-15ISK), Broadcom, Qualcomm Atheros, Marvell, NVIDIA, JMicron, VIA, karty maszyn wirtualnych (QEMU,
   VMware, VirtualBox) i popularne przejściówki USB–Ethernet. Adres pobiera nowa usługa **siec** w swojej klatce (bez
   żadnych uprawnień: każdy pakiet z sieci sprawdzany pole po polu), a ustawia go nadzorca po sprawdzeniu.
 - **Nic w K1 nie odpowiada z zewnątrz** (ADR 0039): bez adresu K1 wysyła do sieci tylko pytanie o adres; z adresem
   odpowiada wyłącznie „kto ma ten adres” (ARP) i „zamknięte” na próbę połączenia — żadnego pinga, żadnego ICMP, nic nie
   nasłuchuje. Tylko IPv4 (bez IPv6 i zapory). Żadna klatka nie może otworzyć gniazda sieciowego.
-- **Ikona sieci na górnym pasku** (Twój wybór D1: wtyczka sieciowa): jasna wtyczka z kablem — połączono; przygaszona
+- **Ikona sieci na górnym pasku** (wybór właściciela D1: wtyczka sieciowa): jasna wtyczka z kablem — połączono; przygaszona
   z pomarańczową kropką — łączę (czekam na adres od routera); przygaszona z krzyżykiem — kabel odłączony; przekreślona —
   brak obsługiwanej karty.
-- **Ustawienia → Sieć** (Twój wybór D1: kafelki kart): kafelek na każdą kartę sieciową komputera z plakietką stanu
-  (Połączono / Łączę… / Brak kabla / Brak sterownika / Później — Wi-Fi). Pod kafelkami — Twoja prośba — szczegóły karty
+- **Ustawienia → Sieć** (wybór właściciela D1: kafelki kart): kafelek na każdą kartę sieciową komputera z plakietką stanu
+  (Połączono / Łączę… / Brak kabla / Brak sterownika / Później — Wi-Fi). Pod kafelkami — prośba właściciela — szczegóły karty
   przewodowej: sterownik z jądra, prędkość i dupleks łącza, adres karty (MAC), a gdy połączono — adres w sieci, maska
   i router. Karta, której K1 nie zna, pokazuje swój identyfikator (np. `10ec:8136`) — dopisanie sterownika to jedna
   linia w następnej wersji. Widać też kartę Wi-Fi (z identyfikatorem), choć Wi-Fi przyjdzie w 0.9.1.
@@ -1494,7 +1527,7 @@ internetu (przyjdzie z przeglądarką w strefie, 0.10). Wi-Fi — w 0.9.1.
   program zamiast cicho nadpisać pamięć.
 - Odpowiedzi skarbca nigdy nie przepadają (dotąd przy bardzo dużym imporcie Pliki mogły „zapomnieć” o zmianie, R64).
 - Aktualizacja wprost z 0.6.2–0.6.3 nie jest już możliwa (najpierw na 0.8.x); notatki z pendrive'a nagranego
-  0.5.6–0.7.6 nie przechodzą do Plików (Twoja decyzja z 2026-11-12).
+  0.5.6–0.7.6 nie przechodzą do Plików (decyzja właściciela z 2026-11-12).
 
 ### Porządki
 - Usługa systemowa to jeden wiersz w tabeli `K1_SYSTEM` (dotąd cztery miejsca w kodzie) — nowa usługa siec to wiersz,
@@ -1506,7 +1539,7 @@ internetu (przyjdzie z przeglądarką w strefie, 0.10). Wi-Fi — w 0.9.1.
 - Pliki testów też mają limit 600 wierszy (zasada czytelności 1, `AGENTS.md`): `test_dokumenty.c` (1370 wierszy) i
   `test_komunikat.c` (789) podzielone na części, te same sprawdzenia. Ekran: `okna.c` podzielony (powierzchnie
   w `powierzchnie.c`) przed ramką stref w 0.10.
-- CI (Twoja decyzja D4): przebiegi PR-ów (etykieta „testy”) budują jądro przyrostowo z kopii, którą zostawia build na
+- CI (decyzja właściciela D4): przebiegi PR-ów (etykieta „testy”) budują jądro przyrostowo z kopii, którą zostawia build na
   `main` — ok. 7 min krócej; wydanie zawsze budowane od zera.
 - „Tymczasowe”: terminy 0.9.0 załatwione; format 1 skarbca — dalej 0.10.0.
 
@@ -1521,7 +1554,7 @@ internetu (przyjdzie z przeglądarką w strefie, 0.10). Wi-Fi — w 0.9.1.
 ## [0.8.7] — 2026-11-13
 
 ### Zmienione
-- **Zasoby: pobór mocy reaguje szybciej** (Twoja uwaga z X230 po 0.8.6: liczba spadała bardzo powoli). Nadzorca
+- **Zasoby: pobór mocy reaguje szybciej** (uwaga właściciela z X230 po 0.8.6: liczba spadała bardzo powoli). Nadzorca
   wygładza odczyt słabiej — bierze połowę każdego nowego odczytu zamiast 30 % — więc liczba dogania zmianę w ok.
   15 s zamiast 35 s. Może przez to trochę bardziej skakać; tak samo szacowany czas do rozładowania. Powolny spadek
   przez minutę i dłużej to już sama bateria (jej kontroler też uśrednia pobór) — tego K1 nie przyspieszy.
@@ -1578,14 +1611,14 @@ zainstalowanym na dysku. Wersji 0.8.4 nie ma (numer wybrałeś sam).
 
 ### Ważne przy aktualizacji
 - **Secure Boot na zainstalowanym K1:** w 0.8.3 Instalator uruchomiony z dysku nie pokazywał linku „Secure Boot…”
-  (Twoje zgłoszenie z X230). Zaktualizuj K1 na dysku do 0.8.5 przez Instalator z pendrive'a (dane zostają), uruchom
+  (zgłoszenie właściciela z X230). Zaktualizuj K1 na dysku do 0.8.5 przez Instalator z pendrive'a (dane zostają), uruchom
   z dysku bez pendrive'a → Instalator → **Secure Boot…** → **Przygotuj klucz K1** → dalej jak w README („Secure Boot
   z kluczem K1”).
 
 ### Dodane
-- **Ustawienia → Miejsce** (krok 3; Twoje decyzje: szkic B, podział według folderów, miejsce na pliki): ile miejsca
+- **Ustawienia → Miejsce** (krok 3; decyzje właściciela: szkic B, podział według folderów, miejsce na pliki): ile miejsca
   jest wolne, szeroki pasek w kolorach motywu (największy folder w kolorze akcentu) i legenda — Pulpit, Dokumenty,
-  Obrazy, Muzyka, Wideo, Pobrane (z Twoimi folderami w środku), Kosz, „System”; „Zapas systemu” (zawsze wolny, żeby
+  Obrazy, Muzyka, Wideo, Pobrane (z folderami użytkownika w środku), Kosz, „System”; „Zapas systemu” (zawsze wolny, żeby
   dało się zapisać zmiany) i liczba plików. Sekcja wie, czy K1 działa z pendrive'a, z dysku czy tylko z pamięci;
   przycisk **„Użyj całego pendrive'a na dane”** przeniósł się tu z Informacji. Odświeża się sama, gdy jest otwarta.
 
@@ -1627,14 +1660,14 @@ zainstalowanym na dysku. Wersji 0.8.4 nie ma (numer wybrałeś sam).
 
 ## [0.8.3] — 2026-11-12
 
-**Pierwsze podpisane wydanie** — bez zmian w działaniu systemu. Od tej wersji wydania są podpisane Twoim kluczem
+**Pierwsze podpisane wydanie** — bez zmian w działaniu systemu. Od tej wersji wydania są podpisane kluczem właściciela
 (sekret `K1_KLUCZ_PODPISU`, dodany 2026-11-12), więc działa Secure Boot z kluczem K1 (README → „Secure Boot z kluczem
 K1”), a zainstalowany K1 przyjmuje już tylko wersje podpisane tym kluczem i nie starsze.
 
 ### Ważne przy aktualizacji
-- Zainstaluj 0.8.3 na dysk albo zaktualizuj nią system przez Instalator (dane zostają). Od tej chwili Twój K1
-  przyjmie tylko wydania podpisane Twoim kluczem — sekret trzymaj w menedżerze haseł.
-- Secure Boot włączasz sam, raz: Instalator → „Secure Boot…” → „Przygotuj klucz K1” → MokManager → BIOS (README).
+- 0.8.3 trzeba zainstalować na dysk albo zaktualizować nią system przez Instalator (dane zostają). Od tej chwili K1
+  przyjmuje tylko wydania podpisane kluczem właściciela — sekret należy trzymać w menedżerze haseł.
+- Secure Boot włącza się raz, ręcznie: Instalator → „Secure Boot…” → „Przygotuj klucz K1” → MokManager → BIOS (README).
   Pendrive'y z wersjami deweloperskimi (do 0.8.2) zawsze wymagają wyłączonego Secure Boot.
 
 ### Zmienione
@@ -1663,13 +1696,13 @@ duże zdjęcia, aplikacja Podgląd, menu pod prawym przyciskiem w Plikach i prze
   „Użyj całego pendrive'a na dane”. Po przejściu wersja 0.8.1 tych danych już nie odczyta.
 
 ### Dodane
-- **Aplikacja Podgląd** (krok 4, ADR 0037; wygląd C — Twój wybór): podwójne kliknięcie zdjęcia w Plikach albo na
+- **Aplikacja Podgląd** (krok 4, ADR 0037; wygląd C — wybór właściciela): podwójne kliknięcie zdjęcia w Plikach albo na
   pulpicie otwiera je w osobnym oknie — zdjęcie na całe okno, na dole pływający pasek ‹ „3 z 27” › | − + | Otwórz…,
   Obróć, Ustaw jako tapetę, Do Kosza; w lewym górnym rogu nazwa, wymiary, rozmiar, data i pochodzenie.
   ← / → — poprzednie i następne zdjęcie z folderu (w kolejności Plików); − / + — przybliżanie z lekką animacją,
   przybliżone zdjęcie przesuwa się myszą; R — obrót widoku (pliku nie zmienia); Delete — do Kosza bez pytania (D2);
   Ctrl+O — okno wyboru pliku z samymi zdjęciami. Podgląd jest domyślną aplikacją zdjęć, także po aktualizacji.
-  Widzi tylko zdjęcia folderów, z których coś w nim otworzysz — i nic po zamknięciu.
+  Widzi tylko zdjęcia folderów, z których coś w nim otwarto — i nic po zamknięciu.
 - **Menu pod prawym przyciskiem w Plikach** (krok 5, D7) — to samo co na pulpicie: „Otwórz”, „Otwórz za pomocą ›”
   (obok lista aplikacji), „Zmień nazwę”, „Usuń”; w Koszu „Przywróć”, „Usuń na zawsze”; na pendrivie „Importuj”.
   Na pulpicie dodatkowo „Pokaż w Plikach”, a „Zmień nazwę” otwiera Pliki z gotowym polem nazwy.

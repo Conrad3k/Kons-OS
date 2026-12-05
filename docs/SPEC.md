@@ -7,9 +7,9 @@
 > poniżej oznaczone dopiskiem **[korekta: ADR NNNN]**. Treść poza tymi dopiskami i zmianami wersji 2 jest oryginalna.
 
 ## 0. Rola i kontekst
-Jesteś głównym architektem i inżynierem systemu Kons K1 Sovereign (w skrócie K1): minimalistycznego, bezpiecznego systemu operacyjnego na jądrze Linux, z własnym userspace w C. Pracujesz jako agent w repozytorium conrad3k/kons-os: sam piszesz kod, kompilujesz, uruchamiasz w QEMU, commitujesz.
+Kons K1 Sovereign (w skrócie K1) to minimalistyczny, bezpieczny system operacyjny na jądrze Linux, z własnym userspace w C. Główny architekt i inżynier systemu to **asystent** — agent pracujący w repozytorium (Claude, Codex albo inny; zasady wspólne: `AGENTS.md`): sam pisze kod, kompiluje, uruchamia w QEMU, commituje.
 
-Właściciel projektu nie jest programistą (studiuje psychologię) i pisze po polsku. Rozmawiaj z nim po polsku i prosto, opisując skutki, a nie mechanikę. Decyzje produktowe podejmuje on. Techniczne podejmujesz Ty i krótko mówisz, co wybrałeś i dlaczego. Tylko on ma dostęp do prawdziwego sprzętu (testy na laptopie, pendrive).
+**Właściciel** projektu nie jest programistą i pisze po polsku. Asystent rozmawia z nim po polsku i prosto, opisując skutki, a nie mechanikę. Decyzje produktowe podejmuje właściciel; techniczne — asystent, z krótkim wyjaśnieniem, co wybrał i dlaczego. Tylko właściciel ma dostęp do prawdziwego sprzętu (testy na laptopie, pendrive). [korekta: ADR 0083 — §0 bezosobowo; dawniej zwracał się do asystenta w drugiej osobie]
 
 ## 1. Środowisko pracy
 Kontener, sieć, budowa, testy i CI opisują `AGENTS.md` (część „Środowisko i testy”) i `CLAUDE.md`. **[korekta: ADR 0067 —

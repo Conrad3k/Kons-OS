@@ -6,13 +6,54 @@
 | **Części** | przekaźnik `src/strefa/przekaznik/main.c` (w strefie; od 0.14.0 krok 3 też HTTP CONNECT — `http.c`; od kroku 4 UDP z karty `k1udp` — `udp.c`, `pakiety.c`) · vsock `src/strefa/vsock.c` · łącznik `src/strefa/lacznik.c` (protokoły, czyste) + `src/strefa/polaczenia.c` (stan połączeń) · nadzorca `src/nadzorca/strefy_siec.c` (zasada D3, gniazda) · reguła D3 `k1_siec_dla_strefy` (`src/wspolne/k1_siec.c`) |
 | **Decyzje** | ADR 0071 (UDP: zgoda „rozmowy”, karta `k1udp`, port UDP VMM-a), ADR 0043 (łącznik w VMM, gniazda tylko u nadzorcy), ADR 0039 (sieć: IPv4, gniazdo otwiera nadzorca), D3 planu 0.10.0 (internet i router, bez reszty sieci domowej), D9 planu 0.10.5 (nazwa) |
 
-## W skrócie (dla właściciela)
-Strefa — mikro-maszyna z przeglądarką albo z pobieraniem aktualizacji — **nie ma karty sieciowej**. Jedyna jej droga do
-internetu to Raptor Bridge: przeglądarka w strefie mówi „połącz mnie z taką stroną”, a K1 sprawdza, czy wolno, sam otwiera
-połączenie i przenosi bajty w obie strony. Strefa nigdy nie dotyka sieci domowej (drukarki, routera poza nim samym, innych
-komputerów) i nie widzi, co K1 robi dalej. K1 nie czyta treści stron (to i tak zaszyfrowane HTTPS), patrzy tylko, **dokąd**
-strefa chce się połączyć. Każda część mostu zakłada, że strefa może być wroga: zły pakiet kończy tylko tę jedną maszynę,
-nigdy K1.
+## W skrócie
+Strefa — mikro-maszyna z przeglądarką, aplikacją ze Sklepu albo z pobieraniem aktualizacji — **nie ma karty sieciowej**.
+Jedyna jej droga do internetu to Raptor Bridge: program w strefie mówi „połącz mnie z taką stroną”, a K1 sprawdza, czy
+wolno, sam otwiera połączenie i przenosi bajty w obie strony. Strefa nigdy nie dotyka sieci domowej (drukarki, routera
+poza nim samym, innych komputerów) i nie widzi, co K1 robi dalej. K1 nie czyta treści (i tak zaszyfrowane HTTPS) — patrzy
+tylko, **dokąd** strefa chce się połączyć. Każda część mostu zakłada, że strefa może być wroga: zły pakiet kończy tylko tę
+jedną maszynę albo jedno połączenie, nigdy K1.
+
+Raptor Bridge to **tylko sieć** (TCP przez SOCKS5 albo HTTP CONNECT, nazwy DNS, UDP rozmów). Grafika strefy idzie inną
+drogą — virtio-gpu i pośrednikiem grafiki (`docs/komponenty/szybka-grafika.md`); pliki — portem plików vsock 3
+(`docs/komponenty/strefa.md`, „Droga plików”).
+
+## Części i kto co robi
+| Część | Gdzie działa | Zadanie | Czego nie umie (celowo) |
+|---|---|---|---|
+| **przekaźnik** (`src/strefa/przekaznik/`) | w strefie, nasz program statyczny | SOCKS5 na 127.0.0.1:1080, HTTP CONNECT na 1081 (`http.c`), UDP z karty `k1udp` (`udp.c`, `pakiety.c`); jedno połączenie vsock na każde połączenie programu | nie zna sieci, nie rozwiązuje nazw, nie czyta bajtów — tylko je przenosi |
+| **vsock** (`src/strefa/vsock.c`) | VMM strefy (UID 300 + nr) | urządzenie virtio-vsock: pakiety, porty 1–4, kredyt, kolejka odmów | nic poza STREAM; port bez połączenia → RST |
+| **łącznik** (`src/strefa/lacznik.c`, czysty) | VMM | rozbiór SOCKS5 i odpowiedzi DNS, cel według zgód wiersza strefy (`lacznik_cel`) | nie otwiera gniazd |
+| **stan połączeń** (`src/strefa/polaczenia.c`) | VMM | 128 miejsc, stan każdego, dwa bufory po 64 KiB, gniazda od nadzorcy | — |
+| **UDP** (`src/strefa/udp.c`) | VMM | przepływy rozmów (32), limity | tylko ze zgodą `ROZMOWY` |
+| **nadzorca** (`src/nadzorca/strefy_siec.c`) | root | zgoda wiersza, reguła D3 (`k1_siec_dla_strefy`, `src/wspolne/k1_siec.c`), limit 400/10 s, `socket()` + `connect()` | jedyny, kto otwiera gniazda sieciowe (ADR 0039) |
+
+**Wątki VMM-a:** pakiety gościa (kolejki virtio-vsock) obsługuje wątek powiadomień (`powiadomienia.c`, `KVM_IOEVENTFD` —
+procesor gościa nie wychodzi z KVM), gniazda i kanał do nadzorcy (fd 7) — główny wątek (`pol_deskryptory`,
+`pol_obsluz`); obie strony pod jednym zamkiem `mz.zamek`. Bajty do gościa idą, gdy gość da bufory odbioru (`vsock_wyslij`).
+
+## Jedno połączenie krok po kroku (stany w `polaczenia.c`)
+| Stan | Co się dzieje | Wyjście |
+|---|---|---|
+| `WOLNE` | miejsce czeka; fd −1 | gość: `REQUEST` na port 2 → VMM: `RESPONSE` (z kredytem) → `POWITANIE` |
+| `POWITANIE` | łącznik czeka na powitanie SOCKS5 (wersja 5, metoda „bez hasła”) | odpowiedź „metoda 0” → `PROSBA`; złe bajty → „żadna metoda” (0xFF) i koniec |
+| `PROSBA` | czeka na `CONNECT` z adresem IPv4 albo nazwą | adres → `NADZORCA`; nazwa → `NAZWA`; cel poza zgodami wiersza → SOCKS 2; inne polecenie niż CONNECT → 7, inny typ adresu → 8; koniec |
+| `NAZWA` | pytanie DNS (rekord A) gniazdem UDP od nadzorcy do serwera DNS z DHCP; 2 próby po 2,5 s | adres → `NADZORCA`; brak → SOCKS 4 („brak hosta”), koniec |
+| `NADZORCA` | `STREFA_POLACZ` (obiekt = numer miejsca) czeka na `STREFA_GNIAZDO` albo `STREFA_ODMOWA` | gniazdo → `LACZENIE`; odmowa → SOCKS 2 (D3, brak zgody), 3 (brak sieci), 1 (limit, błąd); koniec |
+| `LACZENIE` | nieblokujące `connect` u nadzorcy, VMM czeka na `POLLOUT` i `SO_ERROR` | sukces → SOCKS „0” → `JEST`; serwer odmówił → 5, inny błąd → 4; koniec |
+| `JEST` | bajty w obie strony, ile pozwala kredyt i bufory | półzamknięcia, błąd, RST gościa → `KONIEC` / `WOLNE` |
+| `KONIEC` | gość dostał `SHUTDOWN`; bajty od gościa nikt już nie bierze (kredyt wraca) | gość: RST albo `SHUTDOWN` w obie strony → `WOLNE` (gniazdo zamknięte) |
+
+Odpowiedź nadzorcy dla miejsca, które w międzyczasie się zwolniło, jest zamykana (flaga `czeka_nadzorce` trzyma miejsce,
+dopóki nie przyjdzie — numer nie trafi do nowego połączenia za wcześnie).
+
+## Kredyt vsock (virtio 1.2, §5.10.6.3)
+Każda strona mówi, ile ma miejsca na bajty drugiej (`buf_alloc`) i ile już z nich przekazała dalej (`fwd_cnt`). Wolno
+wysłać najwyżej `buf_alloc − (wysłane − fwd_cnt)`. VMM ogłasza 64 KiB na połączenie (`POL_BUFOR`) i **liczy**: gość, który
+wyśle więcej, niż mu ogłoszono, jest wrogi — maszyna kończy się. VMM sam nie wysyła ponad kredyt gościa; gdy kredyt się
+kończy, bajty czekają w buforze połączenia, a gniazdo nie jest czytane (`POLLIN` wyłączony) — TCP spowalnia serwer sam.
+Aktualizacja kredytu (`CREDIT_UPDATE`) i odpowiedź na połączenie to **stan miejsca**, nie pakiet w kolejce: nagłówek
+z bieżącym kredytem robi się w chwili wysyłki, więc nic nie ginie pod obciążeniem (0.10.5 krok 5).
 
 ## Droga bajtu
 ```
@@ -62,7 +103,7 @@ wiersz ma zgodę **`ROZMOWY`** (Discord; strefa próbna w testach), dostaje jedn
    port, port strefy; datagram 1…1472 B) na jednym połączeniu vsock do portu 4; **TCP i reszta** → ICMP typ 3, kod 13
    („communication administratively prohibited”) z powrotem do strefy — program dostaje `EHOSTUNREACH` od razu; fragmenty,
    multicast, rozgłoszenia, złe pakiety — odrzucone. Odpowiedzi (`DANE` od K1) → pakiety IPv4/UDP z sumami kontrolnymi,
-   `ODMOWA` → ICMP. Pełny bufor do VMM-a: karta czeka w jądrze strefy (nie gubimy w przekaźniku).
+   `ODMOWA` → ICMP. Pełny bufor do VMM-a: karta czeka w jądrze strefy (w przekaźniku nic nie ginie).
 3. VMM (`udp.c`) przyjmuje połączenie portu 4 tylko ze zgodą `ROZMOWY` (inaczej RST). **Przepływ** = (port strefy, adres,
    port); pierwszy datagram przepływu prosi nadzorcę o gniazdo (`STREFA_POLACZ` c = `K1_STREFA_UDP`, obiekt = przepływ
    1…32) i czeka z najwyżej 4 datagramami; odmowa → ramka `ODMOWA`.
@@ -124,16 +165,26 @@ Pełne pola z zakresami — `docs/komponenty/strefa.md` („Komunikaty”).
 - Nadzorca na końcu kanału strefy: `strefa N: połączenia N, odmowy N`; pierwsza odmowa — z numerem powodu.
 
 ## Pomiary (0.10.5 krok 5, `scripts/test-most.sh`)
-Strefa próbna (1 procesor, 128 MiB), serwer na „routerze” QEMU (sieć `-netdev user`, ten sam komputer).
-| | Emulacja (kontener, bez KVM) | CI z KVM |
-|---|---|---|
-| jedno połączenie, 3 MiB w dół | 11–14 MiB/s | (z przebiegu CI PR-a kroku 5) |
-| echo 1 MiB (w górę i w dół) | 6–9 MiB/s | |
-| 48 połączeń naraz (ok. 13 MiB) | 6–8 MiB/s razem | |
-| całe połączenie z 1 bajtem (SOCKS5, nadzorca, TCP, koniec) | ok. 40–50 ms | |
+Strefa próbna (1 procesor, 128 MiB), serwer na „routerze” QEMU (sieć `-netdev user`, ten sam komputer), emulacja bez KVM:
+| | Wynik |
+|---|---|
+| jedno połączenie, 3 MiB w dół | 11–14 MiB/s |
+| echo 1 MiB (w górę i w dół) | 6–9 MiB/s |
+| 48 połączeń naraz (ok. 13 MiB) | 6–8 MiB/s razem |
+| całe połączenie z 1 bajtem (SOCKS5, nadzorca, TCP, koniec) | ok. 40–50 ms |
 
-W emulacji wąskim gardłem jest emulowany procesor (każdy pakiet to wyjście z maszyny). Dla filmów (0.10.9) liczy się
-wynik z KVM; tanie poprawki — gdy pomiar pokaże potrzebę (wpis w `DO_ZROBIENIA.txt`, „Później”).
+W emulacji wąskim gardłem jest emulowany procesor (każdy pakiet to wyjście z maszyny); z KVM — dużo szybciej (od 0.11.2
+powiadomienia kolejek bez wyjścia z KVM). Tanie poprawki — gdy pomiar na sprzęcie pokaże potrzebę (`DO_ZROBIENIA.txt`,
+„Później”).
+
+## Objaw → gdzie szukać
+| Objaw | Najpierw | Potem |
+|---|---|---|
+| żadna strona się nie ładuje | Ustawienia → Sieć: czy K1 ma adres; raport — `strefa N: połączenia N, odmowy N` i numer pierwszej odmowy | powód 3 (brak sieci) → `docs/komponenty/siec.md`; powód 2 → zgody wiersza strefy |
+| jedna strona nie działa, reszta tak | adres w sieci domowej albo „specjalny” (D3 odmawia) | strony w sieci lokalnej (drukarka, NAS) celowo nieosiągalne — D3 |
+| strony stają po dłuższym czasie | `zajęte na końcu` > 0, `bez wolnego miejsca` > 0 | wiersz stanu pierwszego zajętego miejsca (liczby stanu z tabeli wyżej) |
+| rozmowa Discorda „Rozłączono” | raport: „rozmowy co minutę: …” (liczba połączeń portu > 1 — powroty portu) | `udp.c` limity, `odrzucone` |
+| strefa kończy się przy ruchu sieciowym | powód końca w log nadzorcy (kod VMM-a) | ponad kredyt = wrogi gość (`fuzz_vsock` odtwarza ramki) |
 
 ## Pułapki (już raz zapłacone)
 - **fd 0** (PR #119): wyzerowana tablica miejsc = fd 0; pierwsze zwolnienie każdego miejsca zamykało cudze gniazdo (DNS,

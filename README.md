@@ -25,10 +25,10 @@ w osobnej „klatce”. System sprawdza przy starcie, czy nikt go nie podmienił
 Plan — co teraz, co dalej i czego potrzeba od właściciela: [`docs/DO_ZROBIENIA.txt`](docs/DO_ZROBIENIA.txt). Zasady:
 [`docs/SPEC.md`](docs/SPEC.md). Co się zmieniło: [`CHANGELOG.md`](CHANGELOG.md).
 
-**Co już jest (0.16.5):** K1 działa w maszynie wirtualnej i z pendrive'a na laptopach (ThinkPad X230, Lenovo IdeaPad
+**Co już jest (0.17.0):** K1 działa w maszynie wirtualnej i z pendrive'a na laptopach (ThinkPad X230, Lenovo IdeaPad
 110; ASUS ROG Zephyrus G14 z procesorem i kartą AMD — w trakcie sprawdzania), a Instalator zapisuje go na dysk: cały dysk
 albo **obok Windowsa** w wolnym miejscu lub w partycji przygotowanej dla K1 (pokazuje mapę dysków; Windows zostaje,
-w menu startowym komputera pojawia się „Kons K1”). Pulpit jak w Windows 11, w stylu K1: ikony na pulpicie (aplikacje, Kosz, Twoje
+w menu startowym komputera pojawia się „Kons K1”). Pulpit jak w Windows 11, w stylu K1: ikony na pulpicie (aplikacje, Kosz,
 pliki i foldery z folderu Pulpit), pasek na dole z menu Start i przypiętymi aplikacjami (Zegar, Notatki, Ustawienia, Zasoby,
 Kalkulator, Pliki, Przeglądarka; w menu Start też Instalator, Podgląd i Sklep), pasek na górze (sieć, bateria - kliknięcie pokazuje czas i pobór
 mocy, dźwięk, data i godzina), okna, Alt+Tab, menu pod prawym przyciskiem i polska klawiatura. **Pliki**: foldery jak w Windows (Pulpit,
@@ -47,7 +47,7 @@ i nowsze karty zintegrowane Intela do Meteor / Arrow Lake i Radeony, które zna 
 przeglądarce kartę z ekranem - na X230 karta nie oddziela pracy stref), **filmy
 kartą** (w tej samej sesji film H.264 rozpakowuje karta Intela, nie procesor - przełącznik „Szybka grafika i filmy”; na
 Radeonie film gra procesorem), okno do krawędzi
-i pełny ekran. **Pliki ze stref**: pobrane pliki w Plikach → Pobrane (za Twoją zgodą, z pochodzeniem),
+i pełny ekran. **Pliki ze stref**: pobrane pliki w Plikach → Pobrane (za zgodą użytkownika, z pochodzeniem),
 „Wyślij do” i „Otwórz za pomocą” sesji przeglądarki, zmieniony plik wraca tylko po „Zapisz”, przeciąganie plików między
 oknami (Ctrl - kopia) i na okno przeglądarki, schowek (Ctrl+C / Ctrl+V w Notatkach, polach K1 i przeglądarce).
 **Dźwięk**: głośnik na górnym pasku - głośność, wyciszenie, próba i lista „Grają teraz” (sesje przeglądarki,
@@ -55,10 +55,10 @@ każda z własnym suwakiem); klawisze głośności laptopa z pigułką na ekrani
 Dźwięk; K1 pamięta głośność. Przeglądarka gra przez K1 (kartę dźwiękową ma tylko usługa dźwięku), a sesja, która gra, ma
 głośnik na pasku okna - kliknięcie ją wycisza. Dźwięk jest czysty (bez „ziarna” przy cichym graniu, 24 bity,
 gdy karta je przyjmuje), Ustawienia → Dźwięk mają **korektor** (10 pasm, gotowe ustawienia, osobno głośniki i słuchawki)
-i **Kons Spatial Audio** - dźwięk przestrzenny: scena z góry, na której przeciągasz pasma (bas, środek, góra) wokół głowy,
+i **Kons Spatial Audio** - dźwięk przestrzenny: scena z góry, na której przeciąga się pasma (bas, środek, góra) wokół głowy,
 gotowe sceny (Kino, Koncert…), „Posłuchaj”; w słuchawkach naprawdę wokół głowy, na głośnikach szerszy dźwięk.
 **Mikrofon**: wbudowany albo w słuchawkach - Ustawienia → Dźwięk (poziom, „Wycisz”, „Powiedz coś” z paskiem);
-słyszy go tylko to, czemu pozwolisz: Ustawienia i sesja przeglądarki z przełącznikiem „Mikrofon” (domyślnie wyłączony).
+słyszy go tylko to, czemu użytkownik pozwoli: Ustawienia i sesja przeglądarki z przełącznikiem „Mikrofon” (domyślnie wyłączony).
 Gdy coś słucha, K1 rysuje **znak „mikrofon włączony”** na górnym pasku i na pasku okna sesji - kliknięcie wycisza;
 przy ekranie zabezpieczeń mikrofon milczy. **Sklep** (menu Start): obce aplikacje tylko stąd, każda w osobnej
 mikro-maszynie w ramce K1 i tylko z dostępem, który Sklep pokazuje przed instalacją; nowe wersje aplikacji K1 pobiera
@@ -67,7 +67,7 @@ pliki do i z Discorda jak w przeglądarce, **rozmowy głosowe** z mikrofonem K1 
 znak mikrofonu jak w przeglądarce). **Aktualizacje**: K1 na dysku sam sprawdza wydania na GitHubie, pobiera
 nową wersję i pyta przed instalacją (Ustawienia → Aktualizacje). **Bezpieczny start**: nowa wersja czeka
 20 minut po wydaniu, starsza nie otworzy danych (TPM 2.0), **Ctrl+Alt+Del** zawsze otwiera ekran zabezpieczeń K1 (tam
-ustawiasz hasło — żadna strona go nie podrobi), nowa klawiatura albo mysz z USB czeka na „Pozwól”, a gdy K1 nie wstaje —
+ustawia się hasło — żadna strona go nie podrobi), nowa klawiatura albo mysz z USB czeka na „Pozwól”, a gdy K1 nie wstaje —
 **tryb ratunkowy** (Esc w pierwszej sekundzie startu albo sam po dwóch nieudanych startach: poprzednia wersja, raport na
 pendrive). Czego jeszcze nie ma: innych aplikacji w Sklepie,
 rozmów głosowych na stronach (Meet, Teams), kamery i udostępniania ekranu w Discordzie, dźwięku i mikrofonu przez HDMI, USB i Bluetooth, kart Wi-Fi Qualcomm
@@ -83,7 +83,7 @@ w nowszych laptopach AMD (WCN6855, WCN7850) i Broadcom, głośników ze wzmacnia
      rusza: System → Płyta główna → Urządzenie wskazujące: **Mysz PS/2**.
    - „Włącz EFI” może być włączone albo nie.
    - Ekran: kontroler **VMSVGA**, pamięć wideo **64 MB lub więcej** (większe rozdzielczości
-     potrzebują więcej pamięci karty). Rozdzielczość wybierasz w K1:
+     potrzebują więcej pamięci karty). Rozdzielczość wybiera się w K1:
      **Ustawienia → Ekran**. Gdyby przy VMSVGA obraz w ogóle się nie pojawił, zmień kontroler na
      **VBoxSVGA** — wtedy K1 użyje obrazu z firmware (z EFI tylko 1024×768; większy:
      `"C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" setextradata "NAZWA MASZYNY" VBoxInternal2/EfiGraphicsResolution 1920x1080`).
@@ -99,8 +99,8 @@ Działa też w VMware (UEFI lub BIOS) i QEMU/virt-manager (karta `std` lub `virt
 sterownik VMware nie działa z tą kartą QEMU); Hyper-V — jeszcze nie.
 
 ## Uruchom na laptopie; z pendrive'a, z zapisem danych
-Na pendrive jest osobny obraz: **`k1-X.Y.Z-usb.img.xz`** (Releases). Ma miejsce na Twoje dane
-(ustawienia, notatki) — **zaszyfrowane, na tym samym pendrivie**. Bez Twojej decyzji K1 **niczego nie
+Na pendrive jest osobny obraz: **`k1-X.Y.Z-usb.img.xz`** (Releases). Ma miejsce na dane użytkownika
+(ustawienia, notatki) — **zaszyfrowane, na tym samym pendrivie**. Bez decyzji użytkownika K1 **niczego nie
 zapisuje na dysku laptopa** — zmienia go tylko Instalator (punkt 7). Pendrive zostanie w całości nadpisany.
 1. Nagraj `k1-X.Y.Z-usb.img.xz` na pendrive (≥ 2 GB): w Windowsie **Rufus** → wybierz plik
    (Rufus sam rozpakuje .xz; jeśli zapyta — tryb obrazu DD) → Start. Albo balenaEtcher.
@@ -114,7 +114,7 @@ zapisuje na dysku laptopa** — zmienia go tylko Instalator (punkt 7). Pendrive 
    - **Security → Secure Boot → Secure Boot: Disabled**,
    - Startup → **UEFI/Legacy Boot**: *Both* albo *UEFI Only*,
    - **F10** → *Yes* (zapisz i uruchom ponownie).
-   Potem przy włączaniu wciskaj **F12** i wybierz pendrive (USB HDD). Secure Boot możesz po teście
+   Potem przy włączaniu wciskaj **F12** i wybierz pendrive (USB HDD). Secure Boot można po teście
    włączyć z powrotem. **Uwaga, BitLocker:** jeśli Windows na dysku jest zaszyfrowany BitLockerem,
    zmiana Secure Boot może sprawić, że przy następnym starcie zapyta o *klucz odzyskiwania* — przed
    zmianą miej go pod ręką (konto Microsoft → urządzenia) albo w Windowsie wstrzymaj ochronę
@@ -126,10 +126,10 @@ zapisuje na dysku laptopa** — zmienia go tylko Instalator (punkt 7). Pendrive 
    Fn — jeszcze nie.
 4. Wyłączenie: znak K1 → **Wyłącz** (laptop powinien się sam wyłączyć), potem wyjmij pendrive.
 5. Zapis: zmień tapetę albo motyw (Ustawienia), napisz coś w Notatkach, wyłącz i uruchom ponownie —
-   wszystko powinno wrócić. Bez hasła dane są zaszyfrowane, ale ktoś z Twoim pendrive'em może je
+   wszystko powinno wrócić. Bez hasła dane są zaszyfrowane, ale ktoś z pendrive'em użytkownika może je
    odczytać.
 6. Hasło (tylko na ekranie zabezpieczeń K1): **Ctrl+Alt+Del** → *Hasło* → wpisz hasło dwa razy → Zapisz
-   (przy pierwszym starcie K1 sam proponuje „Ustaw hasło”). Przy następnym włączeniu zobaczysz ekran hasła. **Zapomniane
+   (przy pierwszym starcie K1 sam proponuje „Ustaw hasło”). Przy następnym włączeniu pokazuje się ekran hasła. **Zapomniane
    hasło = nowe konto** (dane zaszyfrowane starym hasłem przepadają — trzeba nagrać pendrive od nowa). Okno, które w
    środku pracy prosi o hasło K1, to podróbka — K1 pyta o nie tylko po Ctrl+Alt+Del i przy włączaniu.
    **Gdy K1 nie wstaje**: przy starcie wciśnij **Esc** w pierwszej sekundzie (albo K1 sam pokaże menu po
@@ -138,7 +138,7 @@ zapisuje na dysku laptopa** — zmienia go tylko Instalator (punkt 7). Pendrive 
 7. **Instalacja na dysk laptopa** (cały dysk): znak K1 → **Instalator** → wybierz dysk → *Zainstaluj* (na dysku
    z Windowsem: *Cały dysk* → *Dalej*) → wpisz **USUŃ** → *Usuń wszystko i zainstaluj*. **Wszystko na tym dysku zostanie usunięte** (Windows,
    pliki). Po „Gotowe”: *Wyłącz komputer*, wyjmij pendrive, włącz laptop — K1 startuje z dysku (jeśli nie:
-   F12 → dysk), a Twoje zaszyfrowane dane mają cały dysk. Dane z pendrive'a nie są przenoszone (nowe
+   F12 → dysk), a zaszyfrowane dane użytkownika mają cały dysk. Dane z pendrive'a nie są przenoszone (nowe
    konto). **Ustaw hasło** (punkt 6) — bez niego złodziej laptopa może odczytać dane. Dysk: co najmniej 4 GB (K1 zajmuje
    3 GB na system i jego aktualizacje, reszta to dane).
    **Instalacja obok Windowsa** (Windows zostaje; K1 bierze tylko wolne miejsce, najmniej 16 GB):
@@ -150,7 +150,7 @@ zapisuje na dysku laptopa** — zmienia go tylko Instalator (punkt 7). Pendrive 
       K1 nigdy sam nie zmniejsza Windowsa.
    3. *Szybkie uruchamianie* Windowsa K1 nie przeszkadza (K1 nie czyta dysku Windowsa) — nie trzeba go wyłączać.
    4. Uruchom K1 z pendrive'a → **Instalator** → wybierz dysk → *Zainstaluj* → **„Obok innych systemów”** → *Dalej* →
-      ustaw przełącznik **„Uruchamiaj K1 domyślnie”** (wyłączony: komputer startuje Windows jak dotąd, K1 wybierasz z menu
+      ustaw przełącznik **„Uruchamiaj K1 domyślnie”** (wyłączony: komputer startuje Windows jak dotąd, K1 wybiera się z menu
       startowego) → *Zainstaluj*.
    5. **Menu startowe:** przy włączaniu wciskaj **F12** (ThinkPad; inne: Esc, F8, F9 albo F11) → *Kons K1* albo *Windows
       Boot Manager*.
@@ -167,9 +167,9 @@ zapisuje na dysku laptopa** — zmienia go tylko Instalator (punkt 7). Pendrive 
    i jest podpisana kluczem K1; K1 przyjmie tylko taką.
    **Aktualizacja z pendrive'a** (K1 na dysku bez internetu): nagraj nowszy `k1-…-usb.img.xz` na pendrive, **uruchom K1
    z dysku** (bez F12), podłącz pendrive, **Ustawienia → Aktualizacje** → *Zaktualizuj K1 na dysku do …*. Wymienia tylko
-   system — Twoje dane zostają.
+   system — dane użytkownika zostają.
    K1 sprawdza odcisk i podpis systemu i nie pozwoli wrócić do starszej wersji (dlatego lepiej startować z dysku: wtedy
-   sprawdza Twój system, a nie kod z pendrive'a).
+   sprawdza system użytkownika, a nie kod z pendrive'a).
    Nowa wersja trafia **obok** obecnej (A/B): po restarcie startuje na próbę, a gdyby nie wystartowała — wraca
    poprzednia, a K1 napisze o tym w okienku na pulpicie i w Ustawieniach → Aktualizacje. Aktualizacja wymienia też pliki
    startowe (shim, GRUB) — bezpiecznie, nawet gdy w trakcie zabraknie prądu.
@@ -186,7 +186,7 @@ zapisuje na dysku laptopa** — zmienia go tylko Instalator (punkt 7). Pendrive 
    sesjom w tle, potem pokazuje okienko „Mało pamięci” z sesjami i „Zamknij”; ile używa każda sesja — w Zasobach.
 
 ## Klucz podpisu (jednorazowo)
-Wydania K1 podpisuje GitHub kluczem, który znasz tylko Ty (i GitHub). **Nie wklejaj go nigdzie
+Wydania K1 podpisuje GitHub kluczem, który zna tylko właściciel repozytorium (i GitHub). **Nie wklejaj go nigdzie
 indziej — także w czacie.**
 1. W Windowsie otwórz **PowerShell** i wklej (generuje 32 losowe bajty):
    `$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)`
@@ -195,11 +195,11 @@ indziej — także w czacie.**
 3. GitHub → repozytorium **Kons-OS** → **Settings** → **Secrets and variables** → **Actions** →
    **New repository secret**: Name `K1_KLUCZ_PODPISU`, Secret: wklejony wynik → **Add secret**.
 4. Następne wydanie będzie podpisane (opis wydania: „System: podpisane kluczem K1”). Zainstaluj je
-   **od nowa** albo zaktualizuj — od tej chwili Twój K1 przyjmie tylko wersje podpisane tym kluczem.
+   **od nowa** albo zaktualizuj — od tej chwili zainstalowany K1 przyjmie tylko wersje podpisane tym kluczem.
    Ten sam sekret daje też klucz do Secure Boot — nic więcej nie trzeba.
 
 ## Secure Boot z kluczem K1 (gdy wydanie jest podpisane)
-Z włączonym Secure Boot laptop uruchomi tylko K1 podpisany Twoim kluczem (podmieniony albo uszkodzony
+Z włączonym Secure Boot laptop uruchomi tylko K1 podpisany kluczem K1 (podmieniony albo uszkodzony
 system się nie uruchomi). Klucz wpisuje się raz:
 1. Uruchom K1 z dysku (Secure Boot jeszcze wyłączony) → menu Start → **Instalator** → na dole
    **Secure Boot…** → **Przygotuj klucz K1**
@@ -241,7 +241,7 @@ scripts/uruchom-qemu.sh --iso build/wynik/k1-$(cat VERSION).iso --uefi --vga vir
 Szczegóły: [`docs/ARCHITEKTURA.md`](docs/ARCHITEKTURA.md), [`docs/TESTY.md`](docs/TESTY.md).
 
 ## Dokumentacja
-- [`docs/DO_ZROBIENIA.txt`](docs/DO_ZROBIENIA.txt) — plan: co teraz, co dalej, Twoje decyzje i testy na laptopie
+- [`docs/DO_ZROBIENIA.txt`](docs/DO_ZROBIENIA.txt) — plan: co teraz, co dalej, decyzje właściciela i testy na laptopie
 - [`docs/SPEC.md`](docs/SPEC.md) — specyfikacja (nadrzędna), [`docs/adr/`](docs/adr/README.md) — decyzje
 - [`docs/ARCHITEKTURA.md`](docs/ARCHITEKTURA.md) — jak to jest zbudowane, mapa repo
 - [`docs/komponenty/`](docs/komponenty/) — opis każdego elementu systemu
