@@ -313,6 +313,14 @@ static void t_cs(void)
     pole16(48, K1_POSR_AMD_CHUNK_BO), pole16(50, 2); /* a second BO list */
     EXPECT(spr() == K1_POSR_BLAD_POLE);
     o = zgloszenie(0);
+    pole16(34, 0); /* 0.16.5: an empty BO list (radeonsi: all buffers the context's own) — as virglrenderer */
+    EXPECT(spr() == 0);
+    pole16(48, K1_POSR_AMD_CHUNK_BO), pole16(50, 0); /* but still only one */
+    EXPECT(spr() == K1_POSR_BLAD_POLE);
+    o = zgloszenie(0);
+    pole16(34, 1); /* half a BO entry */
+    EXPECT(spr() == K1_POSR_BLAD_FORMAT);
+    o = zgloszenie(0);
     pole16(40, K1_POSR_AMD_CHUNK_FENCE), pole16(42, 2), pole32(o + 16, 4); /* no IB at all: two fences */
     pole16(48, K1_POSR_AMD_CHUNK_FENCE);
     EXPECT(spr() == K1_POSR_BLAD_POLE);

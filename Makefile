@@ -370,6 +370,9 @@ $(OBJ)/test_filmy: testy/host/test_filmy.c $(KOMUNIKAT) $(NAGL) testy/host/k1_te
 # 0.10.9 step 5: the graphics broker's requests, buffers and messages
 $(OBJ)/test_posrednik: testy/host/test_posrednik.c $(KOMUNIKAT) $(NAGL) testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -o $@ testy/host/test_posrednik.c $(KOMUNIKAT) $(DOK_C)
+# 0.16.5 (the GPU report K2, S3): the broker's fences — in order per timeline, moved, never ending the broker
+$(OBJ)/test_plot: testy/host/test_plot.c src/posrednik/plot.c src/posrednik/posrednik.h $(KOMUNIKAT) $(NAGL) testy/host/k1_test_host.h | $(OBJ)
+	$(CC_HOST) $(CFLAGS_HOST) -o $@ testy/host/test_plot.c src/posrednik/plot.c $(KOMUNIKAT) $(DOK_C)
 # 0.14.8 step 5 (ADR 0079): the requests of the family amdgpu
 $(OBJ)/test_posrednik_amd: testy/host/test_posrednik_amd.c src/wspolne/k1_posr_amd.c $(NAGL) testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -o $@ testy/host/test_posrednik_amd.c src/wspolne/k1_posr_amd.c
@@ -653,7 +656,7 @@ TESTY_HOST := test_udp_strefy test_pakiety test_rozpakuj test_przekaznik_http te
 	test_rozmieszczenie test_kalkulator test_podglad test_manifest test_efi test_sha256 test_bat_arch test_odbior \
 	test_uevent test_cmdline test_log test_bateria test_zdarzenie test_komunikat test_przybornik test_menu \
 	test_przeciaganie test_lacznik test_touchpad test_dysk_strefy test_sesje test_powod_strefy test_pamiec_stref test_inst_prawa test_balon test_tlo test_edid test_sygnal test_pliki_strefy test_schowek test_agent_foldery test_palce \
-	test_opis test_obraz_strefy test_filmy test_posrednik test_karta_pomiar test_pomiar test_dzwiek test_mikrofon test_virtio_dzwiek test_dzw_tor test_korektor test_przestrzen test_stopka test_tpm test_urz_wejscia test_karty test_posrednik_amd
+	test_opis test_obraz_strefy test_filmy test_posrednik test_karta_pomiar test_pomiar test_dzwiek test_mikrofon test_virtio_dzwiek test_dzw_tor test_korektor test_przestrzen test_stopka test_tpm test_urz_wejscia test_karty test_posrednik_amd test_plot
 TESTY_HOST_PLIKI := test_gpt test_gpt_obok test_efi_wpis podglad_instalatora test_drzewo test_siec_instalatora test_dekoder test_fat test_raport test_start test_uklad test_instalator podglad_grafiki \
 	podglad_wylaczania
 

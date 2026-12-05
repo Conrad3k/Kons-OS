@@ -34,7 +34,7 @@ int gpu_mapuj(void *ja, uint32_t slot, uint64_t gpa, int fd, uint64_t rozmiar)
 }
 
 /* 0.10.11 step 2: the guest's display is a buffer of the card — the window hands it to ekran (okno_bufor.c) */
-int gpu_obraz(void *ja, const struct most_obraz *o, int fd)
+int gpu_wyswietlacz(void *ja, const struct most_obraz *o, int fd)
 {
     uint32_t w, h;
     int r;
@@ -46,7 +46,7 @@ int gpu_obraz(void *ja, const struct most_obraz *o, int fd)
     return r;
 }
 
-void gpu_obraz_koniec(void *ja, uint32_t res)
+void gpu_wyswietlacz_koniec(void *ja, uint32_t res)
 {
     (void)ja;
     zamek_wez("szybka grafika: obraz koniec");

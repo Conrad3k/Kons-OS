@@ -46,6 +46,15 @@ void posr_zapisz32(volatile uint8_t *gdzie, uint32_t v)
         gdzie[i] = (uint8_t)(v >> (8 * i)); /* native order: little-endian (x86-64) */
 }
 
+/* 0.16.5 (the GPU report P1, S4): a word the guest reads while the broker works — the last request done (seqno), the
+ * banned contexts, amdgpu's async_error — goes in one store (release: what came before it, the reply, is seen first),
+ * never byte by byte (a guest could read a half-written seqno and take a request for done). Its place is aligned:
+ * the shared memory is mapped from a page, the words sit at offsets 0, 8 (k1_posr_amd_wspolna, i915_shmem). */
+void posr_zapisz32_naraz(volatile uint8_t *gdzie, uint32_t v)
+{
+    __atomic_store_n((volatile uint32_t *)(volatile void *)gdzie, v, __ATOMIC_RELEASE);
+}
+
 uint32_t posr_czytaj32(const volatile uint8_t *skad)
 {
     return (uint32_t)skad[0] | (uint32_t)skad[1] << 8 | (uint32_t)skad[2] << 16 | (uint32_t)skad[3] << 24;
@@ -67,14 +76,14 @@ void posr_odpowiedz(const struct k1_posr_prosba_ok *ok)
 static void maska(uint32_t ctx, int ban)
 {
     volatile uint8_t *w = ctx < 64 ? wspolna[wlasciciel_ctx[ctx]] : NULL;
-    uint64_t m = 0;
+    volatile uint64_t *m;
     if (w == NULL)
         return;
-    for (int i = 0; i < 8; i++)
-        m |= (uint64_t)w[8 + i] << (8 * i);
-    m = ban ? m | 1ull << ctx : m & ~(1ull << ctx);
-    for (int i = 0; i < 8; i++)
-        w[8 + i] = (uint8_t)(m >> (8 * i));
+    m = (volatile uint64_t *)(volatile void *)(w + 8); /* one store (0.16.5, S4): as posr_zapisz32_naraz */
+    if (ban)
+        __atomic_fetch_or(m, 1ull << ctx, __ATOMIC_RELEASE);
+    else
+        __atomic_fetch_and(m, ~(1ull << ctx), __ATOMIC_RELEASE);
 }
 
 static void ban(uint32_t g, uint32_t ctx)
@@ -447,7 +456,7 @@ int posr_prosby(const volatile uint8_t *okno, uint32_t dl, uint32_t gosc, int32_
         if (r != 0 && pierwszy == 0)
             pierwszy = r, posr_odrzucona = ok.cmd;
         if (wspolna[gosc] != NULL)
-            posr_zapisz32(wspolna[gosc], ok.seqno); /* the last request done (or answered with a refusal) */
+            posr_zapisz32_naraz(wspolna[gosc], ok.seqno); /* the last request done (or answered with a refusal) */
         o += ok.len;
         *zrobione += r == 0;
         if (zawieszona)

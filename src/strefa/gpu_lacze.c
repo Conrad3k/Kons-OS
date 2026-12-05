@@ -63,7 +63,7 @@ static struct {
     struct most m;
     struct most_lacze l;
     struct czeka czeka[CZEKAJACE];
-    unsigned long plotki, odrzucone;
+    unsigned long plotki, odrzucone, pelny; /* pelny: the broker's socket was full (do_posrednika waited) */
 } gl = { .budzik = -1 };
 
 static uint8_t polecenie[MOST_POLECENIE_MAKS];
@@ -97,12 +97,36 @@ static int odbierz(struct k1_komunikat *k, int *fd, int ms)
     return 1;
 }
 
+/* Sends k (with fd) to the broker (0.16.5, the GPU report K1): a full socket is not the broker's end — the VMM waits for
+ * room and reads the broker meanwhile (a fence done is answered at once; the broker may wait for us to read before it
+ * reads again). 0, or -1: the broker is gone, or took nothing for CZEKAJ_S. */
+static int do_posrednika(const struct k1_komunikat *k, int fd)
+{
+    double do_kiedy = 0;
+    while (k1_kanal_wyslij(FD_POSREDNIK, k, sizeof *k, fd) != 0) {
+        struct pollfd p = { FD_POSREDNIK, POLLOUT | POLLIN, 0 };
+        struct k1_komunikat o;
+        int f = -1;
+        if (errno != EAGAIN && errno != EWOULDBLOCK && errno != ENOBUFS)
+            return -1;
+        if (do_kiedy == 0)
+            do_kiedy = k1_teraz() + CZEKAJ_S, gl.pelny++;
+        else if (k1_teraz() > do_kiedy)
+            return -1;
+        if (poll(&p, 1, 100) > 0 && (p.revents & (POLLIN | POLLHUP | POLLERR)) && odbierz(&o, &f, 0) < 0)
+            return -1;
+        if (f >= 0) /* nothing else is awaited before this message went (pytaj sends first) */
+            close(f);
+    }
+    return 0;
+}
+
 /* Sends k (with fd) and waits for the answer of type `typ` (POSR_WYNIK of this request, or POSR_DMABUF): its b, the
  * descriptor in *fd; MOST_PADL when the broker is gone or silent. */
 static int pytaj(struct k1_komunikat k, int fd_wyslij, int typ, struct k1_komunikat *odp, int *fd)
 {
     double do_kiedy = k1_teraz() + CZEKAJ_S;
-    if (gl.m.padl || k1_kanal_wyslij(FD_POSREDNIK, &k, sizeof k, fd_wyslij) != 0)
+    if (gl.m.padl || do_posrednika(&k, fd_wyslij) != 0)
         return MOST_PADL;
     while (k1_teraz() < do_kiedy) {
         int r = odbierz(odp, fd, 100);
@@ -198,7 +222,7 @@ static void l_plot(void *ja, uint32_t g, uint32_t pierscien, uint64_t nr)
         k1_komunikat_nowy(K1_KOM_POSR_PLOT, pierscien, k1_kom_niskie(nr), k1_kom_wysokie(nr), (int32_t)g, 0, 0);
     (void)ja;
     gl.plotki++;
-    if (k1_kanal_wyslij(FD_POSREDNIK, &k, sizeof k, -1) != 0)
+    if (do_posrednika(&k, -1) != 0)
         most_padl(&gl.m);
 }
 
@@ -447,8 +471,8 @@ int gpu_lacze_start(void)
     int fd = -1, r = 0, okno;
     double do_kiedy = k1_teraz() + CZEKAJ_S;
     static const struct most_lacze l = { NULL, NULL, l_prosby, l_wspolna, l_blob, l_bufor, l_zwolnij, l_plot,
-                                         l_gosc_koniec, l_zamknij, gpu_mapuj, gpu_odmapuj, gpu_obraz,
-                                         gpu_obraz_koniec, gpu_filmy_wspolna, gpu_filmy, gpu_filmy_koniec };
+                                         l_gosc_koniec, l_zamknij, gpu_mapuj, gpu_odmapuj, gpu_wyswietlacz,
+                                         gpu_wyswietlacz_koniec, gpu_filmy_wspolna, gpu_filmy, gpu_filmy_koniec };
     struct k1_filmy_zbior filmy;
     struct stat st;
     uint32_t adres32 = 0;
@@ -502,7 +526,8 @@ void gpu_lacze_koniec(void)
     gl.koniec = 1;
     gpu_lacze_obudz(gl.u);
     pthread_join(gl.watek, NULL);
-    k1_log(TAG, "szybka grafika: polecenia 3D %lu (błędy %lu), płoty %lu, mapowania %lu, odrzucone komunikaty %lu%s",
-           gl.m.polecenia, gl.m.bledy, gl.plotki, gpu_mapowania, gl.odrzucone, gl.m.padl ? ", pośrednik zakończony" : "");
+    k1_log(TAG, "szybka grafika: polecenia 3D %lu (błędy %lu), płoty %lu, mapowania %lu, odrzucone komunikaty %lu, "
+           "czekania na miejsce w kanale %lu%s", gl.m.polecenia, gl.m.bledy, gl.plotki, gpu_mapowania, gl.odrzucone,
+           gl.pelny, gl.m.padl ? ", pośrednik zakończony" : "");
     filmy_lacze_podsumowanie();
 }

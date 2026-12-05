@@ -163,20 +163,22 @@ przeglądarka rysuje procesorem.
   Polecenia 3D virgl, EDID — błąd. **`SET_SCANOUT_BLOB`** (0.10.11 krok 2, ADR 0051): bufor karty jako wyświetlacz gościa —
   sprawdzony pole po polu (bufor karty tej strefy, XRGB8888/ARGB8888, jedna płaszczyzna, cały obraz, wiersz i początek
   w buforze, nie większy niż okno), jego dma-buf wzięty raz od pośrednika; okno (`okno_bufor.c`) nic nie kopiuje — daje go
-  ekranowi (`STREFA_BUFOR` raz, `STREFA_OBRAZ` co klatkę, numery 1…4 dla ostatnio pokazanych buforów; `RESOURCE_FLUSH`
+  ekranowi (`STREFA_BUFOR` raz, `STREFA_OBRAZ` co klatkę, numery 1…`K1_STREFA_BUFORY` (6 od 0.16.5; było 4) dla ostatnio pokazanych buforów; `RESOURCE_FLUSH`
   pokazanego bufora = nowa klatka). `SET_SCANOUT` zasobu 2D wraca do kopii (droga 2D).
 - **Wątek mostu**: kolejkę sterującą virtio-gpu obsługuje wtedy osobny wątek (pośrednik odpowiada w milisekundach,
   płot czeka na kartę) — wątek procesora tylko go budzi; polecenia 2D wykonuje pod zamkiem VMM-a, 3D bez niego.
+  Pełne gniazdo do pośrednika (0.16.5, `do_posrednika`) to nie koniec pośrednika: wątek czeka na miejsce do 10 s
+  i w tym czasie czyta pośrednika (odpowiedzi płotów od razu do gościa). Miejsca pamięci KVM i okno — `gpu_mapy.c`.
 - **Koniec pośrednika** (awaria, zawieszenie karty — T15): każde polecenie 3D dostaje błąd, czekające płoty od razu
   „gotowe”, mapowania zostają (trzymają swoje bufory) — Mesa w strefie dostaje błędy, Firefox rysuje dalej procesorem,
-  strefa i K1 żyją. Licznik w logu na końcu: „szybka grafika: polecenia 3D …, płoty …, mapowania …”.
+  strefa i K1 żyją. Licznik w logu na końcu: „szybka grafika: polecenia 3D …, płoty …, mapowania …, czekania na miejsce w kanale …”.
 - **W strefie**: nasza Mesa (`scripts/zbuduj-mese.sh`, ADR 0049 pkt 7 — iris z `intel-virtio-experimental`, od 0.14.8
   radeonsi z `amdgpu-virtio` — ADR 0079; bez LLVM),
   kompozytor przyjmuje bufory karty (`zwp_linux_dmabuf_v1` w wersji 4, tylko z `K1_GRAFIKA=1`: liniowe XRGB8888 i
   ARGB8888, urządzenie z „feedbacku” — `/dev/dri/renderD128`; czeka, aż karta skończy — `VIRTGPU_WAIT`; od 0.10.11
   krok 1 bufora karty nie kopiuje: scena czyta go tam, gdzie jest, a kompozytor oddaje go przeglądarce dopiero, gdy
-  przyjdzie następny — `zawartosc.c`; jedna kopia każdej klatki mniej; od kroku 2 trzyma dwa ostatnie — poprzedni oddaje
-  klatkę później, bo ekran może go jeszcze pokazywać); od 0.10.11 krok 2, gdy na wierzchu jest bufor karty na cały
+  przyjdzie następny — `zawartosc.c`; jedna kopia każdej klatki mniej; od kroku 2 trzyma też poprzednie — od 0.16.5 dwa
+  (`POPRZEDNIE`), oddaje je dwie klatki później, bo ekran K1 może jeszcze pokazywać jeden z nich); od 0.10.11 krok 2, gdy na wierzchu jest bufor karty na cały
   wyświetlacz (okno przeglądarki bez menu i podpowiedzi nad nim), nie rysuje sceny — ten bufor jest wyświetlaczem gościa
   (`bezposredni.c`, `gosc/kms.c`: framebuffer z dma-bufa, `SETCRTC`; jądro strefy wysyła `SET_SCANOUT_BLOB`),
   a `gosc` pisze w profilu `user.js` z rysowaniem kartą (bez `gfx.webrender.software`) — przy każdym starcie, w obie

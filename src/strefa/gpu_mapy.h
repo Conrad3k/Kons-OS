@@ -6,8 +6,8 @@
 
 int gpu_mapuj(void *ja, uint32_t slot, uint64_t gpa, int fd, uint64_t rozmiar);
 void gpu_odmapuj(void *ja, uint32_t slot, uint64_t gpa, uint64_t rozmiar);
-int gpu_obraz(void *ja, const struct most_obraz *o, int fd);
-void gpu_obraz_koniec(void *ja, uint32_t res);
+int gpu_wyswietlacz(void *ja, const struct most_obraz *o, int fd);
+void gpu_wyswietlacz_koniec(void *ja, uint32_t res);
 int gpu_filmy_wspolna(void *ja, uint32_t k, uint64_t rozmiar, int *fd);
 void gpu_filmy(void *ja, uint32_t k, const struct k1_kf_polecenie *p, int fd, int blad);
 void gpu_filmy_koniec(void *ja, uint32_t k);

@@ -240,6 +240,7 @@ struct stan_pow {            /* the double-buffered state of a surface */
     struct region wej;
 };
 enum rola { ROLA_BRAK = 0, ROLA_PODPOW, ROLA_XDG, ROLA_KURSOR };
+#define POPRZEDNIE 2 /* buffers of the card a surface keeps after they were replaced (zawartosc.c) */
 struct powierzchnia {
     struct obiekt *o;
     int rola;
@@ -251,8 +252,10 @@ struct powierzchnia {
     struct obiekt *trzymany; /* the held buffer's wl_buffer, released when another one replaces it (NULL: none, or the
                               * client destroyed it — its mapping stays ours in `pula` until then) */
     struct pula *pula;       /* the held buffer's mapping (a reference) */
-    struct obiekt *poprzedni;   /* 0.10.11 step 2: the one before it, released one frame later (the display may still */
-    struct pula *pula_poprz;    /* show it while the next one goes to K1's screen) */
+    /* 0.10.11 step 2: the ones before it, released later (K1's screen may still show one while the next goes to it);
+     * 0.16.5 (the GPU report S2): two of them — a frame can reach K1 before its screen flipped to the one before */
+    struct obiekt *poprzedni[POPRZEDNIE];
+    struct pula *pula_poprz[POPRZEDNIE];
     int32_t szer, wys;
     int alfa;                /* argb8888: blend; xrgb8888: copy */
     int wej_jest;
