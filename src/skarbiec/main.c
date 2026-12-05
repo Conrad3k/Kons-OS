@@ -35,7 +35,7 @@ _Static_assert(K1_MAG_IO == K1_SKARB_IO && K1_MAG_ARG == K1_SKARB_ARG, "K1_SKARB
 
 #define FD_STEROWANIE 3
 #define FD_DYSK 4
-#define MAKS_KLIENTOW 16
+#define MAKS_KLIENTOW 32 /* the desktop, its applications, the zones (disk + image channel each), the Sklep */
 #define GODZINA 3600.0
 
 struct klient {

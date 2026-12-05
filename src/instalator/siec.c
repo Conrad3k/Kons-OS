@@ -224,14 +224,22 @@ static int przyjmij(const uint8_t *b, ssize_t n, int test, struct k1_ogloszenie 
     *teraz = teraz_wg(https);
     if (m == 0)
         return 0; /* the zone downloaded nothing */
+    if (https == 0) { /* audit 0.16.0 (N4): K1's clock alone can be moved back by someone on the line (SNTP) */
+        k1_log(TAG, "ogłoszenie wydania: bez czasu serwera HTTPS — nie wiem, czy jest świeże: nie biorę go");
+        *flagi |= K1_SIEC_FL_OGL_STARE;
+        return 0;
+    }
     if (!siec_ogl_dobre(b, (size_t)m, test, o) || o->format != 2) {
         k1_log(TAG, "ogłoszenie wydania: %zd B, ODRZUCONE (podpis albo format)", m);
         *flagi |= K1_SIEC_FL_OGL_ZLE;
         return 0;
     }
     if (!k1_ogl_swieze(o, *teraz)) {
-        k1_log(TAG, "ogłoszenie wydania: podpisane %llu dni temu — za stare (termin %u dni): nie wiem, czy to najnowsza wersja",
-               (unsigned long long)((*teraz - o->podpisano) / 86400u), K1_OGL_WAZNE / 86400u);
+        if (*teraz <= o->podpisano)
+            k1_log(TAG, "ogłoszenie wydania: podpisane „w przyszłości” (ponad godzinę po czasie serwera) — nie biorę go");
+        else
+            k1_log(TAG, "ogłoszenie wydania: podpisane %llu dni temu — za stare (termin %u dni): nie wiem, czy to najnowsza "
+                        "wersja", (unsigned long long)((*teraz - o->podpisano) / 86400u), K1_OGL_WAZNE / 86400u);
         *flagi |= K1_SIEC_FL_OGL_STARE;
         return 0;
     }
@@ -422,10 +430,13 @@ static int sklep(int test)
         k1_log(TAG, "katalog Sklepu: %zd B, ODRZUCONY (podpis)", m);
         return K1_INST_BLAD_PODPIS;
     }
-    teraz = teraz_wg(https);
+    teraz = https != 0 ? teraz_wg(https) : 0; /* N4: only the HTTPS server's time says "fresh" */
     if (!k1_sklep_swiezy(&s, teraz)) {
-        k1_log(TAG, "katalog Sklepu: podpisany %llu dni temu — za stary (termin %u dni)",
-               (unsigned long long)((teraz - s.podpisano) / 86400u), K1_OGL_WAZNE / 86400u);
+        if (teraz <= s.podpisano)
+            k1_log(TAG, "katalog Sklepu: bez czasu serwera HTTPS albo podpisany „w przyszłości” — nie biorę go");
+        else
+            k1_log(TAG, "katalog Sklepu: podpisany %llu dni temu — za stary (termin %u dni)",
+                   (unsigned long long)((teraz - s.podpisano) / 86400u), K1_OGL_WAZNE / 86400u);
         return K1_INST_BLAD_STARSZA;
     }
     k1_z64(t, teraz);

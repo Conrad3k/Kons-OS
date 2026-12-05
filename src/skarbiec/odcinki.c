@@ -222,9 +222,12 @@ static int przenies(struct k1_magazyn *m, int i)
 {
     struct f2_meta t;
     struct k1_mag_ogniwo *g;
-    int r;
-    if (m->odcinek - glowa(m)->koniec < m->wpisy[i].bloki && (r = nowa_glowa(m, 0)) != K1_MAG_OK)
-        return r; /* the head first: a new spis would take mag_bufor */
+    int r, proby;
+    /* the head first: a new spis would take mag_bufor. Again after it: a head that begins with a new spis (the tail
+     * was full) has less room than a whole segment — the record must fit what is left, never run past the segment */
+    for (proby = 0; m->odcinek - glowa(m)->koniec < m->wpisy[i].bloki; proby++)
+        if (proby == 2 || (r = nowa_glowa(m, 0)) != K1_MAG_OK)
+            return proby == 2 ? K1_MAG_PELNY : r;
     if ((r = czytaj_wpis(m, i, &t)) != K1_MAG_OK)
         return r;
     g = glowa(m);

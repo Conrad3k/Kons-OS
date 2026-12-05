@@ -86,6 +86,14 @@ static void t_lancuchy(void)
     }
     memcpy(&used_idx, pam + USED + 2, 2);
     EXPECT(used_idx == 5);
+    /* audit V1: the guest stopped the queue (QUEUE_READY 0) and set its size to 0 before a late answer: dropped,
+     * no division by zero, nothing written */
+    q.gotowa = 0;
+    q.rozmiar = 0;
+    vq_oddaj(&q, &m, 1, 0);
+    EXPECT(vq_wez(&q, &m, &l, &powod) == 0);
+    memcpy(&used_idx, pam + USED + 2, 2);
+    EXPECT(used_idx == 5);
 }
 
 /* One chain from descriptor 0, available once: what vq_wez says. */

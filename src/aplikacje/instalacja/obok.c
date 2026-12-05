@@ -1,6 +1,6 @@
 /* K1 Instalator (window) — K1 beside another system (0.14.8 step 2, ADR 0076): on a disk with another system (a GPT read
  * whole) the window asks "Gdzie zainstalować K1?" — beside it in the largest free space (at least 16 GB, the owner's
- * D3), or the whole disk; on a disk where K1 already is beside another system — K1 anew in its own place, K1 away from
+ * D3), in a partition made for K1 in Windows (0.16.0, ADR 0081: its files go — the typed USUŃ), or the whole disk; on a disk where K1 already is beside another system — K1 anew in its own place, K1 away from
  * the disk, or the whole disk. Then, beside: what happens, a warning about BitLocker's recovery key, and the owner's D1
  * switch "Uruchamiaj K1 domyślnie" (off). Only the map from nadzorca (kinds and sizes); nadzorca and the writing program
  * check the same space again (k1_okno_wybierz) — the window only offers it. */
@@ -11,7 +11,7 @@
 #include "k1_okno_zapisu.h"
 #include "instalacja.h"
 
-int cel = CEL_CALY, opcja = -1, domyslnie;
+int cel = CEL_CALY, opcja = -1, domyslnie, partycja = -1;
 
 /* Text in lines (split at '\n'), `krok` apart. */
 static void linie(struct k1_obraz *o, enum k1_cz cz, int32_t x, int32_t y, int32_t krok, const char *t, uint32_t kolor,
@@ -93,6 +93,41 @@ int miejsce_dysku(int i, int32_t *od, int32_t *mib)
     return MIEJSCE_K1;
 }
 
+/* As k1_okno_partycja (nadzorca and the writing program check it again on the map they hold): partition j of disk i
+ * with Microsoft's basic data type, no BitLocker, an NTFS one neither the first nor the largest NTFS one (that is
+ * Windows), and with the free space next to it at least 16 GB; no K1 on the disk. 1 or 0. */
+static int partycja_wolno(int i, int j)
+{
+    const struct dysk *d = &dyski[i];
+    const struct czesc *c = &d->czesci[j];
+    int a = j, b = j, k, dane = c->rodzaj == K1_CZ_DANE, wczesniej = 0, wiekszy = 0;
+    if (!mapa_czysta(i) || (c->rodzaj != K1_CZ_WINDOWS && c->rodzaj != K1_CZ_DANE) || (c->flagi & (int32_t)K1_CZ_FL_BITLOCKER))
+        return 0;
+    for (k = 0; k < d->n_czesci; k++) {
+        if (k1_czesc(&d->czesci[k]))
+            return 0;
+        wczesniej |= k < j && d->czesci[k].rodzaj == K1_CZ_WINDOWS;
+        wiekszy |= k != j && d->czesci[k].rodzaj == K1_CZ_WINDOWS && d->czesci[k].mib > c->mib;
+    }
+    if (a > 0 && d->czesci[a - 1].rodzaj == K1_CZ_WOLNE)
+        a--;
+    if (b + 1 < d->n_czesci && d->czesci[b + 1].rodzaj == K1_CZ_WOLNE)
+        b++;
+    return (dane || (wczesniej && wiekszy)) && d->czesci[b].od + d->czesci[b].mib - d->czesci[a].od >= (int32_t)K1_OKNO_MIN_MIB;
+}
+
+/* The smallest one: a partition made for K1 is rarely larger than the user's other data. */
+int partycja_dla_k1(int i)
+{
+    int j, w = -1;
+    if (i < 0 || i >= n_dyskow)
+        return -1;
+    for (j = 0; j < dyski[i].n_czesci; j++)
+        if (partycja_wolno(i, j) && (w < 0 || dyski[i].czesci[j].mib < dyski[i].czesci[w].mib))
+            w = j;
+    return w;
+}
+
 int inne_systemy(int i)
 {
     for (int j = 0; j < dyski[i].n_czesci; j++)
@@ -116,19 +151,27 @@ int opcje(int i, struct opcja *o)
     char s[24];
     mapa_rozmiar(mib, s, sizeof s);
     if (r == MIEJSCE_WOLNE) {
-        o[n] = (struct opcja){ CEL_OBOK, "Obok innych systemów", "", mib >= (int32_t)K1_OKNO_MIN_MIB };
+        int p = partycja_dla_k1(i);
+        o[n] = (struct opcja){ CEL_OBOK, "Obok innych systemów", "", mib >= (int32_t)K1_OKNO_MIN_MIB, -1 };
         if (o[n].dostepna)
             snprintf(o[n].opis, sizeof o[n].opis, "W wolnym miejscu (%s). Windows i inne partycje zostają.", s);
         else
             snprintf(o[n].opis, sizeof o[n].opis, "Za mało wolnego miejsca (%s, potrzeba 16 GB). Zrób więcej w Windowsie:\n"
-                                                  "Zarządzanie dyskami → Zmniejsz wolumin.", s);
+                                                  "Zarządzanie dyskami → Zmniejsz wolumin (zostaw je nieprzydzielone).", s);
         n++;
+        if (p >= 0) { /* 0.16.0 (ADR 0081): a partition made for K1 in Windows ("Nowy K") */
+            mapa_rozmiar(dyski[i].czesci[p].mib, s, sizeof s);
+            o[n] = (struct opcja){ CEL_W_PARTYCJI, "W partycji przygotowanej dla K1", "", 1, p };
+            snprintf(o[n++].opis, sizeof o[0].opis, "K1 zajmie partycję %s (%s). Wszystko na niej zniknie.\n"
+                                                    "Windows i inne partycje zostają.",
+                     s, dyski[i].czesci[p].rodzaj == K1_CZ_WINDOWS ? "NTFS" : "FAT lub exFAT");
+        }
     } else if (r == MIEJSCE_K1) {
-        o[n] = (struct opcja){ CEL_W_MIEJSCU_K1, "Od nowa w miejscu K1", "", 1 };
+        o[n] = (struct opcja){ CEL_W_MIEJSCU_K1, "Od nowa w miejscu K1", "", 1, -1 };
         snprintf(o[n++].opis, sizeof o[0].opis, "K1 zajmie znowu swoje miejsce (%s). Windows i inne partycje zostają.", s);
-        o[n++] = (struct opcja){ CEL_USUN, "Usuń K1 z tego dysku", "Miejsce K1 wróci jako wolne. Twoje pliki w K1 znikną.", 1 };
+        o[n++] = (struct opcja){ CEL_USUN, "Usuń K1 z tego dysku", "Miejsce K1 wróci jako wolne. Twoje pliki w K1 znikną.", 1, -1 };
     }
-    o[n++] = (struct opcja){ CEL_CALY, "Cały dysk", "Wszystko, co jest na tym dysku, zostanie usunięte.", 1 };
+    o[n++] = (struct opcja){ CEL_CALY, "Cały dysk", "Wszystko, co jest na tym dysku, zostanie usunięte.", 1, -1 };
     return n;
 }
 

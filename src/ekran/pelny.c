@@ -84,7 +84,7 @@ void pelny_prosba(int i, int a)
     }
     if (f.okno == i)
         return;
-    if (i != s.fokus || p->zmin || logowanie() >= 0 || wylaczanie_trwa() || rozmiar_trwa() ||
+    if (i != s.fokus || p->zmin || logowanie() >= 0 || zabezpieczenia() >= 0 || wylaczanie_trwa() || rozmiar_trwa() ||
         p->gest_t <= 0 || k1_teraz() - p->gest_t > GEST_S) {
         k1_log(TAG, "pełny ekran: okno %u — odmowa (%s)", p->okno,
                i != s.fokus || p->zmin ? "bez fokusu" : p->gest_t <= 0 || k1_teraz() - p->gest_t > GEST_S

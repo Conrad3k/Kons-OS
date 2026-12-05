@@ -56,6 +56,7 @@ jobs:
           if [ "$ROBOT_PROBNY" = 1 ] || [ "${{ inputs.proba }}" = true ]; then echo "PROBA=1" >> "$GITHUB_ENV"; else echo "PROBA=0" >> "$GITHUB_ENV"; fi
           git fetch -q origin main
           echo "WERSJA_MAIN=$(git show origin/main:VERSION)" >> "$GITHUB_ENV"
+          echo "SHA_MAIN=$(git rev-parse origin/main)" >> "$GITHUB_ENV"
           gh label create robot --color 8D8A84 --description "Robot aktualizacji (ADR 0047)" 2>/dev/null || true
           git config user.name "K1 robot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -172,19 +173,26 @@ jobs:
 
       - name: Czerwone testy → Issue
         if: steps.testy.outputs.wynik == 'zle'
+        # the title from scripts/robot.sh only through env (never ${{ }} inside the script — audit 0.16.0, C2)
+        env:
+          TYTUL: ${{ steps.co.outputs.tytul }}
+          NR: ${{ steps.pr.outputs.nr }}
+          PRZEBIEG: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ steps.testy.outputs.przebieg }}
         run: |
-          gh issue create --label robot --title "Robot: testy czerwone — ${{ steps.co.outputs.tytul }}" \
-            --body "PR #${{ steps.pr.outputs.nr }} zostaje otwarty. Przebieg k1.yml: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ steps.testy.outputs.przebieg }}. Zmianę robi człowiek (Claude albo Codex) zwykłym PR-em."
+          gh issue create --label robot --title "Robot: testy czerwone — $TYTUL" \
+            --body "PR #$NR zostaje otwarty. Przebieg k1.yml: $PRZEBIEG. Zmianę robi człowiek (Claude albo Codex) zwykłym PR-em."
 
       - name: Scal i wydaj (nie w próbie)
         if: steps.testy.outputs.wynik == 'ok' && env.PROBA == '0'
         run: |
           git fetch -q origin main
-          if [ "$(git show origin/main:VERSION)" != "$WERSJA_MAIN" ]; then # S19: people released meanwhile
-            gh pr close "${{ steps.pr.outputs.nr }}" --delete-branch --comment "VERSION na main zmieniło się w trakcie — robot zacznie od nowa od świeżego main."
+          # S19: people released meanwhile; audit 0.16.0 (C2): any change on main — the tests ran on the old main, a
+          # merge now would release a combination nobody tested
+          if [ "$(git rev-parse origin/main)" != "$SHA_MAIN" ]; then
+            gh pr close "${{ steps.pr.outputs.nr }}" --delete-branch --comment "main zmienił się w trakcie testów — robot zacznie od nowa od świeżego main."
             exit 0
           fi
-          gh pr merge "${{ steps.pr.outputs.nr }}" --squash --delete-branch
+          gh pr merge "${{ steps.pr.outputs.nr }}" --squash --delete-branch --match-head-commit "$(git rev-parse HEAD)"
           gh workflow run k1.yml --ref main
 
       - name: Próba — bez scalania

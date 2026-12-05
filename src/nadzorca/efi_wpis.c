@@ -116,7 +116,9 @@ static int kolejnosc(int nr, int na_poczatek)
     uint16_t k[K1_EFI_KOLEJNOSC_MAKS], przed[K1_EFI_KOLEJNOSC_MAKS];
     ssize_t r = efi_czytaj("BootOrder-" GLOBALNA, b, sizeof b);
     int n = r > 0 ? (int)(r / 2) : 0, m, i;
-    if (r > 0 && r % 2 != 0)
+    /* only a BootOrder that does not exist is empty: any other failure (I/O, no access, longer than K1 keeps)
+     * writes nothing — never a BootOrder with K1 alone instead of Windows' (audit 0.16.0, N1) */
+    if ((r < 0 && errno != ENOENT) || (r > 0 && r % 2 != 0))
         return -1;
     for (i = 0; i < n; i++)
         przed[i] = k[i] = (uint16_t)(b[2 * i] | b[2 * i + 1] << 8);

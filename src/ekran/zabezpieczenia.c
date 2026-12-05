@@ -47,14 +47,19 @@ int zab_ctrl_alt_del(const struct k1_zdarzenie *z)
         delete_trzymany = 0;
         return 1;
     }
+    if (z->wartosc == 2 && delete_trzymany) /* its repeats go nowhere either (audit 0.16.0, B1) */
+        return 1;
     if (z->wartosc != 1 || (s.mody & (K1_MOD_CTRL | K1_MOD_ALT)) != (K1_MOD_CTRL | K1_MOD_ALT) || logowanie() >= 0 ||
         sh < 0 || (cel = cel_powloki(sh)) < 0)
         return 0;
     delete_trzymany = 1;
     pelny_koniec("Ctrl+Alt+Del");
+    wskaznik_puszczony(); /* a button held in a window: its grab, a move, a resize, files dragged — all end here */
     if (f != NULL && s.kl[f->kl].rola == K1_ROLA_STREFA) { /* its guest saw Ctrl and Alt go down */
         wyslij(f->kl, k1_komunikat_nowy(K1_KOM_KLAWISZ, f->id, KEY_LEFTCTRL, 0, 0, 0, 0));
         wyslij(f->kl, k1_komunikat_nowy(K1_KOM_KLAWISZ, f->id, KEY_LEFTALT, 0, 0, 0, 0));
+        wyslij(f->kl, k1_komunikat_nowy(K1_KOM_KLAWISZ, f->id, KEY_RIGHTCTRL, 0, 0, 0, 0)); /* either may be down */
+        wyslij(f->kl, k1_komunikat_nowy(K1_KOM_KLAWISZ, f->id, KEY_RIGHTALT, 0, 0, 0, 0));
     }
     k1_log(TAG, "Ctrl+Alt+Del: do powłoki — ekran zabezpieczeń%s",
            f != NULL && s.kl[f->kl].rola == K1_ROLA_STREFA ? " (strefa z fokusem: puszczone Ctrl i Alt)" : "");

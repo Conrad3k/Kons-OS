@@ -137,6 +137,20 @@ static void przycisk(int nr, int wcisniety)
     s.zmiana = 1;
 }
 
+/* The security screen comes (audit 0.16.0, B1): a button held in a window lets go of it — the window sees it go up,
+ * a move, a resize and files dragged end, and the next moves go to the security screen, not to that window. */
+void wskaznik_puszczony(void)
+{
+    if (s.chwyt >= 0 && s.p[s.chwyt].uzyta)
+        for (int nr = 0; nr < 8; nr++)
+            if (s.przyciski & (1 << nr))
+                do_wskaznika(s.chwyt, K1_WSK_PUSZCZENIE, nr);
+    rozmiar_usun(-1);
+    przeciaganie_przerwij();
+    s.chwyt = -1;
+    s.ciagniete = -1;
+}
+
 /* A key for the shell (the Super key, Alt+Tab): to its first surface — never to the window with the focus. */
 static void do_powloki(const struct k1_zdarzenie *z)
 {

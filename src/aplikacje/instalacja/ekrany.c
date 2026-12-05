@@ -171,6 +171,26 @@ static int32_t potwierdz_k1(struct k1_obraz *o, const struct k1_motyw *m, const 
     return GORA + 204;
 }
 
+/* 0.16.0 (ADR 0081): K1 in a partition made for it — that partition goes, the others stay. The y below it. */
+static int32_t potwierdz_partycje(struct k1_obraz *o, const struct k1_motyw *m, const char *d)
+{
+    const struct dysk *dy = &dyski[wybrany];
+    char buf[200], s[24];
+    int32_t w = apl.szer - 2 * LEWO;
+    int obok = partycja >= 0 && ((partycja > 0 && dy->czesci[partycja - 1].rodzaj == K1_CZ_WOLNE) ||
+                                 (partycja + 1 < dy->n_czesci && dy->czesci[partycja + 1].rodzaj == K1_CZ_WOLNE));
+    mapa_rozmiar(partycja >= 0 ? dy->czesci[partycja].mib : 0, s, sizeof s);
+    k1_tekst(o, K1_CZ_TYTUL, LEWO, GORA + 26, "Na pewno?", k1_kolor(m->tekst, 255), 0);
+    snprintf(buf, sizeof buf, "K1 zajmie partycję %s%s.", s, obok ? " i wolne miejsce obok niej" : "");
+    k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 58, d, k1_kolor(m->tekst, 255), w);
+    k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 84, buf, k1_kolor(m->tekst, 255), w);
+    k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 108, "Windows i inne partycje zostają nietknięte.", k1_kolor(m->tekst, 255), w);
+    k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 140, "Wszystkie pliki z tej partycji znikną.", k1_kolor(m->akcent_tekst, 255), w);
+    k1_tekst(o, K1_CZ_TEKST, LEWO, GORA + 164, "Tego nie da się cofnąć. Ważne pliki skopiuj najpierw gdzie indziej.",
+             k1_kolor(m->akcent_tekst, 255), w);
+    return GORA + 204;
+}
+
 /* 0.14.8 step 1 (D2): what disappears — the map's groups (Windows with BitLocker…), else the words as before. */
 static void rysuj_potwierdz(struct k1_obraz *o, const struct k1_motyw *m)
 {
@@ -179,6 +199,8 @@ static void rysuj_potwierdz(struct k1_obraz *o, const struct k1_motyw *m)
     opis_dysku(wybrany, d, sizeof d);
     if (cel == CEL_USUN || cel == CEL_W_MIEJSCU_K1) {
         y = potwierdz_k1(o, m, d);
+    } else if (cel == CEL_W_PARTYCJI) {
+        y = potwierdz_partycje(o, m, d);
     } else if (mapa_legenda(wybrany, NULL) > 0 && (!dyski[wybrany].zajety || inne_systemy(wybrany))) {
         k1_tekst(o, K1_CZ_TYTUL, LEWO, GORA + 26, "Na pewno?", k1_kolor(m->tekst, 255), 0);
         snprintf(buf, sizeof buf, "%s. Zniknie wszystko, co na nim jest:", d);

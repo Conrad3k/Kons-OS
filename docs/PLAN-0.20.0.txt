@@ -19,8 +19,14 @@ Przenieść K1 do nowego, docelowego repozytorium tak, żeby:
   - dokumentacja opisywała system taki, jaki jest — bez śladów kolejnych planów i korekt — pisana bezosobowo, każda
     obowiązująca decyzja w jednym miejscu, z uzasadnieniem;
   - README nowego repozytorium napisał od nowa opiekun projektu;
-  - stare repozytorium zostało archiwum z pełną historią i przez ustalony czas dalej podpisywało „Ogłoszenie dnia” dla
-    K1, które jeszcze nie przeszły.
+  - stare repozytorium zostało z pełną historią i przez ustalony czas (okno przejściowe) dalej dawało podpisane
+    „Ogłoszenie dnia” dla K1, które jeszcze nie przeszły; dopiero po nim dostaje status „Archive”.
+    Pułapka (audyt z 2026-12-05, M1): repozytorium zarchiwizowane w GitHubie jest tylko do odczytu — jego workflow
+    nie ruszają, a wgranie pliku do wydania kończy się odmową (403); do tego GitHub sam wyłącza harmonogram (cron)
+    po 60 dniach bez commitów na gałęzi domyślnej, a ogłoszenie wygasa po 7 dniach. Dlatego: w oknie przejściowym
+    stare repozytorium NIE jest zarchiwizowane, a „Ogłoszenie dnia” podpisuje workflow nowego repozytorium i wgrywa je
+    (z katalogiem Sklepu) także do wydań starego (wąskie uprawnienie tylko do Releases starego repozytorium);
+    archiwizacja — po oknie.
 
 
 DO DOPRECYZOWANIA (przed podziałem na kroki)

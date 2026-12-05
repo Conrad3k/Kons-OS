@@ -247,7 +247,7 @@ void wskaznik_menu(const struct k1_komunikat *m)
     if (chwyt_y >= 0) { /* dragging the scroll bar: moves follow it, the release ends it (and clicks nothing) */
         int32_t ky, kh;
         kciuk(&ky, &kh);
-        if (m->c != K1_WSK_WYJSCIE)
+        if (m->c != K1_WSK_WYJSCIE && lista_wys() - 8 - kh > 0) /* no room to drag in: nothing (audit 0.16.0, B6) */
             przesun(chwyt_przes + (m->b - chwyt_y) * przes_maks() / (lista_wys() - 8 - kh));
         if (puszcz) {
             chwyt_y = -1;

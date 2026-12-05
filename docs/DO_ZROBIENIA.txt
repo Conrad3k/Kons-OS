@@ -4,7 +4,9 @@ K1 — PLAN I CO DO ZROBIENIA
 Jedno miejsce na plan (ADR 0035): tu jest mapa drogi, co teraz, co w kolejnych wersjach, Twoje otwarte decyzje,
 testy na laptopach, rozwiązania tymczasowe i otwarte decyzje techniczne. Kroki bieżącej wersji — w jej planie (punkt 1).
 Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamknięte plany — docs/archiwum/.
-Stan: 0.15.7 (poprawka 0.15.5 po Twoim zgłoszeniu z IdeaPada: przeglądarka z szybką grafiką wisiała na „Uruchamiam…” —
+Stan: 0.16.0 (Twoje zgłoszenie „Nowy K” i Twój audyt całego K1 z 2026-12-05: Instalator instaluje K1 w partycji
+przygotowanej dla niego w Windowsie — ADR 0081; poprawione błędy krytyczne i wysokie z audytu: skarbiec, ekran
+zabezpieczeń, zgoda USB, mikrofon, UEFI, strefy, Wi-Fi, CI); przed nią 0.15.7 (poprawka 0.15.5 po Twoim zgłoszeniu z IdeaPada: przeglądarka z szybką grafiką wisiała na „Uruchamiam…” —
 pośrednik odrzucał pierwsze pytanie Firefoksa o kartę i nie odpowiadał; ADR 0080, korekta); przed nią 0.15.6 (robot:
 poprawki bezpieczeństwa bibliotek przeglądarki) i 0.15.5 (Twój audyt
 szybkiej grafiki z 2026-12-05: przeglądarka naprawdę rysuje kartą — dotąd po cichu procesorem; Zasoby mierzą kartę stref;
@@ -18,7 +20,7 @@ Discorda — w punkcie 4, „Najpierw — Discord i Sklep”), 0.14.4 (poprawka 
 K1 — ADR 0073, nowe okno Sklepu; z nią krok 1 planu 0.14.8), 0.14.3 (poprawka szybkiej grafiki) i 0.14.2 — temat „Aplikacje” (Sklep w K1, aplikacje ze Sklepu we własnych
 strefach z dostępem zapisanym w K1, aktualizacje aplikacji w tle; pierwsza aplikacja — Discord z rozmowami głosowymi)
 i porządki przed dużymi planami.
-Najpierw — Twój test 0.15.7 i 0.15.5: przeglądarka z szybką grafiką się otwiera, gra i about:support na IdeaPadzie
+Najpierw — Twój test 0.16.0 (instalacja w „Nowym K” na Zephyrusie — punkt 4, „Nowe w 0.16.0”), potem 0.15.7 i 0.15.5: przeglądarka z szybką grafiką się otwiera, gra i about:support na IdeaPadzie
 i Zephyrusie (punkt 4, „Nowe w 0.15.7” i „Nowe w 0.15.5”),
 potem 0.15.0 (rozmowa głosowa w Discordzie) i 0.14.8 na Zephyrusie; dalej 0.15–0.19 (tematy ustalasz Ty).
 Data: 2026-12-05.
@@ -27,8 +29,15 @@ Oznaczenia:  [!] Twoja decyzja albo działanie   [ ] do zrobienia   [~] części
 Praca we dwóch (AGENTS.md): punkt, który ktoś zaczyna, dostaje „[w toku: Claude|Codex, gałąź …]”.
 
 
-1. TERAZ — po wydaniu 0.15.7: następne 0.15.x–0.19
+1. TERAZ — po wydaniu 0.16.0: następne 0.16.x–0.19
 --------------------------------------------------
+0.16.0 (2026-12-05, Twoje zgłoszenie i Twój „Raport — audyt całego Kons OS”, bez planu; ADR 0081): partycja zrobiona
+w Windowsie dla K1 („Nowy K”, 17 GB) była dla Instalatora „częścią Windowsa” — K1 brał tylko miejsce nieprzydzielone,
+więc zostawał „Cały dysk”. Teraz „Gdzie zainstalować K1?” ma „W partycji przygotowanej dla K1” (z wpisaniem USUŃ).
+Z audytu: krytyczne i wysokie, które dotyczą działającego K1 — zrobione (S1, S2, B1–B5, N1–N4, N5 w części, V1, V2, W1–W3,
+C1, C2) i część średnich (S3–S6, B6 w części); M1 (pułapka przeprowadzki) — poprawiony szkic planu 0.20.0. Zostały
+średnie i niskie: V3, V4, W4, C3, reszta B6 i N5 (gładzik I2C) — zgłoszenie „Audyt 0.16.0: reszta”, do zrobienia w 0.16.x.
+
 0.15.7 (2026-12-05, Twoje zgłoszenie z IdeaPada i raport, bez planu; ADR 0080, korekta): z szybką grafiką okno
 przeglądarki wisiało na „Uruchamiam…”. Mesa w strefie (sterownik karty Firefoksa) nie ustawia w prośbach pola „pad”,
 a K1 żądał tam zera — odrzucił pierwsze pytanie o kartę i nie odpowiedział, więc Firefox czekał bez końca. Teraz pole nie
@@ -227,6 +236,15 @@ Najpierw — Discord i Sklep (0.14.2; X230 i IdeaPad):
         Cię nie słyszy); „Mikrofon” wyłączony w Ustawieniach i Discord otwarty od nowa — Discord nie widzi mikrofonu
     [ ] rozmowa kilka minut: dźwięk bez przerw; Zasoby — pamięć strefy Discorda w rozmowie (podaj liczbę); jeśli rozmowa
         się nie łączy — raport (Ustawienia → Informacje → „Zapisz raport na pendrive”: liczniki „rozmowy” VMM-a)
+Nowe w 0.16.0 (Zephyrus z Windowsem i partycją „Nowy K”; zanim zaczniesz: kopia ważnych plików i klucz BitLockera):
+    [ ] Instalator → dysk z Windowsem → „Gdzie zainstalować K1?”: jest „W partycji przygotowanej dla K1” z rodzajem
+        i rozmiarem Twojej partycji (K1 liczy GB po 1000 MB: 17 GB z Windowsa to u K1 ok. 18 GB); „Obok” — wyszarzone
+    [ ] wybór → „Na pewno?” → wpisz USUŃ → „Usuń partycję i zainstaluj”; po instalacji Windows startuje jak dotąd
+        (menu startowe F12 / Esc — „Kons K1”), K1 startuje z wpisu
+    [ ] gdyby tej opcji nie było: raport (Ustawienia → Informacje → „Zapisz raport na pendrive”, dział „Sprzęt” ma mapę
+        dysków) — partycja musi być mniejsza od partycji z Windowsem, bez BitLockera i (z wolnym miejscem obok) od 16 GB
+    [ ] okienko „Pozwól” przy nowej myszy / klawiaturze USB działa jak dotąd (kliknięcie zaraz po pojawieniu się okienka
+        celowo nic nie robi)
 Nowe w 0.15.7 (IdeaPad i Zephyrus, „Szybka grafika i filmy” włączona):
     [ ] przeglądarka otwiera się (okno „Uruchamiam…” znika jak zwykle, po kilku sekundach); potem punkty „Nowe w 0.15.5”
     [ ] gdyby dalej wisiała albo rysowała procesorem: raport (Ustawienia → Informacje → „Zapisz raport na pendrive”) —

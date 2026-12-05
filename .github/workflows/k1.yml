@@ -8,6 +8,9 @@ on:
       - "jadro/**"
       - "testy/**"
       - "scripts/**"
+      - "strefy/**"
+      - "musl/**"
+      - "narzedzia/**"
       - "Makefile"
       - "VERSION"
       - ".github/workflows/k1.yml"
@@ -272,8 +275,8 @@ jobs:
         # (format 2 z czasem podpisu — czyta je K1 od 0.13; workflow „Ogłoszenie dnia” podpisuje je co dzień od nowa).
         # 0.14.0 krok 3 (ADR 0070): też warstwy aplikacji ze Sklepu (k1-sklep-<obraz>.img — adres składa K1 z wersji
         # z katalogu Sklepu i nazwy obrazu z wiersza; scripts/aplikacje-sklepu.py).
+        # No continue-on-error (audit 0.16.0, C2): a tag without its release must turn the build red, not green.
         if: github.ref == 'refs/heads/main' && steps.tag.outputs.pomin != '1'
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -296,11 +299,17 @@ jobs:
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: k1-${{ env.K1_WERSJA }}-obraz
+          # Audit 0.16.0 (C1): what K1 takes as an update over the network — the package, the announcements, the
+          # Sklep catalog and the applications' layers, signed with the release key — never leaves a PR build
+          # (the code is not merged yet): only the images to try on a laptop.
           path: |
             build/wynik/
             !build/wynik/*-usb.img
             !build/wynik/*-test.iso
             !build/wynik/k1-test.efi*
+            !build/wynik/*.k1a
+            !build/wynik/k1-ogloszenie*.bin
+            !build/wynik/k1-sklep*
           retention-days: 7
 
       - name: Wyślij logi testów jako artefakt (zawsze na PR-ze; dodatkowo do konsoli)

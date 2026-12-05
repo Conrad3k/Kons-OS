@@ -76,7 +76,7 @@ void mapa_rozmiar(int64_t mib, char *b, size_t n); /* "786 MB", "3,4 GB", "472 G
 int32_t mapa_rysuj_pasek(struct k1_obraz *o, const struct k1_motyw *m, int i, int32_t x, int32_t y, int32_t w); /* y below */
 
 /* obok.c (0.14.8 step 2, ADR 0076): K1 beside another system */
-enum { CEL_CALY, CEL_OBOK, CEL_W_MIEJSCU_K1, CEL_USUN }; /* what the confirmation is about */
+enum { CEL_CALY, CEL_OBOK, CEL_W_MIEJSCU_K1, CEL_USUN, CEL_W_PARTYCJI }; /* what the confirmation is about */
 enum { MIEJSCE_CALY, MIEJSCE_WOLNE, MIEJSCE_K1 };          /* what a disk offers */
 #define OPCJE 3
 #define OPCJA_H 76
@@ -84,16 +84,19 @@ enum { MIEJSCE_CALY, MIEJSCE_WOLNE, MIEJSCE_K1 };          /* what a disk offers
 struct opcja {
     int cel;
     const char *tytul;
-    char opis[160];
+    char opis[200];
     int dostepna;
+    int czesc; /* CEL_W_PARTYCJI: the partition (its segment in the map) */
 };
 extern int cel, opcja, domyslnie; /* the place chosen; the highlighted place of S_GDZIE; the switch D1 (off) */
+extern int partycja;              /* CEL_W_PARTYCJI: the partition chosen (its segment), else -1 */
 /* Disk i: MIEJSCE_CALY (only the whole disk), MIEJSCE_WOLNE (another system, no K1: its largest free space → *od, *mib
  * in MiB), MIEJSCE_K1 (K1 beside another system: K1's place with the free space next to it). */
 int miejsce_dysku(int i, int32_t *od, int32_t *mib);
 int inne_systemy(int i);                    /* disk i has a partition neither K1's nor free (its map) */
 int bitlocker(int i);                       /* a partition of disk i is encrypted with BitLocker */
 int opcje(int i, struct opcja *o);          /* the places "Gdzie zainstalować K1?" offers for disk i (OPCJE at most) */
+int partycja_dla_k1(int i);                 /* 0.16.0 (ADR 0081): the smallest partition of disk i K1 may take, or -1 */
 int32_t opcja_y(int j);
 int32_t przelacznik_y(void); /* the switch D1 on S_OBOK: its top, -1 not shown */
 void rysuj_gdzie(struct k1_obraz *o, const struct k1_motyw *m);

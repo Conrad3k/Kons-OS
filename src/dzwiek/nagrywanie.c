@@ -122,9 +122,15 @@ int nagr_czytaj(uint8_t *ramki)
         puste++;
         return 0;
     }
-    if (errno == EPIPE) { /* an overrun: prepare, and the next read starts it again */
+    if (errno == EPIPE) { /* an overrun: prepare, and a read now starts it again (start_threshold 1) — a prepared
+                           * capture never wakes poll, so waiting for the next read froze the microphone (audit W2) */
         przepelnienia++;
-        return ioctl(pcm, (int)SNDRV_PCM_IOCTL_PREPARE) == 0 ? 0 : -1;
+        if (ioctl(pcm, (int)SNDRV_PCM_IOCTL_PREPARE) != 0)
+            return -1;
+        x.result = 0;
+        if (ioctl(pcm, (int)SNDRV_PCM_IOCTL_READI_FRAMES, &x) == 0)
+            return x.result == (snd_pcm_sframes_t)K1_DZW_OKRES ? (int)K1_DZW_OKRES : 0;
+        return errno == EAGAIN ? 0 : -1;
     }
     k1_log(TAG, "odczyt mikrofonu: %s", strerror(errno));
     return -1;

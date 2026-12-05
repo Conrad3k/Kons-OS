@@ -126,16 +126,22 @@ innego systemu: „Od nowa w miejscu K1”, „Usuń K1 z tego dysku” (potwier
 **„K1 obok innych systemów”**: co się stanie, ostrzeżenie „Najpierw zapisz klucz odzyskiwania BitLockera.” (gdy mapa ma
 znak BitLockera) i przełącznik **„Uruchamiaj K1 domyślnie”** (wyłączony — decyzja D1) → „Zainstaluj” bez wpisywania (nic
 cudzego nie znika). Mapa z flagą (`KOPIA`, `WIECEJ`), MBR, pusty albo uszkodzony dysk — tylko „Cały dysk”.
+**Od 0.16.0 (ADR 0081)** trzecie miejsce: **„W partycji przygotowanej dla K1”** — partycja zrobiona w Windowsie dla K1
+(np. „Nowy wolumin” z wolnego miejsca): rodzaj „Windows” bez BitLockera, nie pierwsza z partycji Windowsa i mniejsza od
+innej (albo partycja danych Linuksa), z wolnym miejscem obok razem co najmniej 16 GB; okno proponuje najmniejszą taką
+(`partycja_dla_k1`, reguła `k1_okno_partycja`). Potwierdzenie z „USUŃ” („Usuń partycję i zainstaluj”, czerwone
+„Wszystkie pliki z tej partycji znikną.”), prośba `K1_INST_OBOK` z b = pierwszy MiB partycji.
 
 **Prośba.** `INST_START` a = `K1_INST_OBOK` (10), b = pierwszy MiB miejsca, c = przełącznik; a = `K1_INST_USUN` (11). Tylko
 okno Instalatora (`inst_prawa.c`). Nadzorca (`inst_okno.c`) bierze mapę, którą widziało okno, i wybiera miejsce tą samą
 regułą co program zapisujący (`k1_okno_wybierz`: wolne miejsce wyrównane do MiB o tym początku, gdy na dysku nie ma K1;
-miejsce K1 z wolnym obok — od nowa; przy usuwaniu — miejsce K1 bez wolnego). Za małe miejsce → `K1_INST_BLAD_MALY`,
+miejsce K1 z wolnym obok — od nowa; przy usuwaniu — miejsce K1 bez wolnego; od 0.16.0 partycja przygotowana dla K1
+o tym początku z wolnym miejscem obok — `zastap` = 2). Za małe miejsce → `K1_INST_BLAD_MALY`,
 inne → `K1_INST_BLAD_TABLICA`.
 
 **Okno zapisu.** Sektory, które zadanie może zmienić: od LBA 1 do pierwszej części mapy, wybrane miejsce, od końca
 ostatniej części do końca dysku — LBA 0 (MBR) nigdy. Nadzorca sprawdza je z partycjami, które zna **jądro** (sysfs; żadna
-w oknie poza samą K1-EFI i K1-DANE w miejscu K1), i tworzy urządzenie device-mapper `k1-okno` tak duże jak dysk: `linear`
+w oknie poza samą K1-EFI i K1-DANE w miejscu K1 albo partycją przygotowaną dla K1 — co do sektora jak w mapie), i tworzy urządzenie device-mapper `k1-okno` tak duże jak dysk: `linear`
 nad oknem, `error` poza nim. Program zapisujący dostaje to urządzenie (fd 5), nigdy dysk — sektor cudzej partycji to
 błąd wejścia/wyjścia od jądra. Program liczy okno sam (z tablicy przeczytanej przez okno) i sprawdza każdy zapis
 (`pisz_cel`). Gdy skarbiec ma K1-DANE tego dysku (K1 z pendrive'a przy K1 na dysku) — najpierw droga „od nowa” (pkt 3
@@ -237,7 +243,7 @@ i dysku (`k1_fat32.c`: każda liczba sprawdzana, łańcuchy klastrów z granicą
 |---|---|
 | `test_instalator` (host, ASan/UBSan): GPT dla 512 i 4096 B, dyski 4 GiB … 3 TiB, sumy CRC, obie kopie, ochronny MBR; za mały dysk; obraz odczytany przez `sfdisk --verify`; lista dysków na sztucznym sysfs (SATA z K1, NVMe, pendrive K1, loop, dwa pendrive'y = brak źródła) | funkcjonalny + negatywny |
 | `test_komunikat`: komunikaty `INST_*` (zakresy, kierunki) | negatywny |
-| `test_gpt_obok` (host, 0.14.8 krok 2): okno zapisu (części, LBA 0 poza nim, przez krawędź), wybór miejsca (`k1_okno_wybierz`), dopisanie dwóch wpisów do tablic z `sfdisk` (512 i 4096 B) — reszta bajt w bajt, `sfdisk --verify`; usunięcie → tablica jak przed; NEGATYWNE: K1 na Windowsie, drugi K1, usunięcie cudzego wpisu, za mało miejsca, zła kopia, kopie różne, nieznany rozmiar sektora | funkcjonalny + negatywny |
+| `test_gpt_obok` (host, 0.14.8 krok 2; od 0.16.0 dysk z „Nowym K” — reguła `k1_okno_partycja`, BitLocker, większe D:, `k1_gpt_usun_obcy`, K1-EFI we wpisie dawnej partycji): okno zapisu (części, LBA 0 poza nim, przez krawędź), wybór miejsca (`k1_okno_wybierz`), dopisanie dwóch wpisów do tablic z `sfdisk` (512 i 4096 B) — reszta bajt w bajt, `sfdisk --verify`; usunięcie → tablica jak przed; NEGATYWNE: K1 na Windowsie, drugi K1, usunięcie cudzego wpisu, za mało miejsca, zła kopia, kopie różne, nieznany rozmiar sektora | funkcjonalny + negatywny |
 | `test-obok.sh` (QEMU, 0.14.8): mapa (Windows z BitLockerem, MBR, uszkodzona) i wpis startowy; krok 2: za mało miejsca — „Obok” wyszarzone; instalacja obok udawanego Windowsa (partycje wypełnione wzorem, sumy przed i po równe, LBA 0 równy, nowe partycje z `sfdisk`), przełącznik → wpis pierwszy; start z wpisu przy dwóch dyskach z K1 (K1-DANE dysku startu); odtworzenie wpisu; „Usuń K1 z tego dysku” z danymi otwartymi → tablica jak przed instalacją, sumy równe, bez wpisów „Kons K1” | funkcjonalny + negatywny |
 | w systemie `t_okno` (0.14.8, `TEST_OKNO`): okno zapisu nad dyskiem testu — zapis w oknie wraca; LBA 0, sektor poza oknem, zapis przez krawędź → `EIO` od jądra | negatywny |
 | `test_start` (host, 0.9.0; obrazy z mtools — `obrazy_efi.sh`): skrót drzewa niezależny od położenia; wymiana — pliki startowe pendrive'a na dysku, grubenv i miejsca dysku nietknięte, druga wymiana nic nie pisze; **przerwanie przed każdym zapisem po kolei** → stare albo nowe pliki, następne uruchomienie kończy z czystym FAT (obie kopie równe); NEGATYWNE: inny układ, brak miejsca, zepsuty FAT dysku (pętla, miejsce A ucięte) — nic nie zapisane; zapis odczytany inaczej — bez przełączenia; zepsute drzewa (pętla, wolny/zarezerwowany klaster w łańcuchu, za krótki łańcuch, klaster w dwóch plikach); wynik czytają mtools i `fsck.fat` | funkcjonalny + negatywny |

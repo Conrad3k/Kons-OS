@@ -110,7 +110,7 @@ static void wczytaj_wpis(const char *nazwa, void *ctx)
     dobry = r == K1_MAG_OK && dl == K1_DOK_WPIS_BAJTY && id != 0;
     if (dobry && k1_dok_wpis_czytaj(b, &w) == 0 && w.id == id) {
         dobry = 1;
-    } else if (dobry && napraw_wpis(b, id, &w) == 0) {
+    } else if (dobry && st.n_naprawionych < K1_DOK_MAKS && napraw_wpis(b, id, &w) == 0) {
         st.naprawione[st.n_naprawionych++] = id;
     } else {
         dobry = 0;

@@ -89,9 +89,11 @@ int vq_wez(struct virtq *q, const struct gosc_pamiec *m, struct vq_lancuch *l, c
 {
     const uint8_t *avail;
     uint16_t idx, glowa;
-    if (!q->gotowa)
+    if (!q->gotowa || q->rozmiar == 0)
         return 0;
     avail = gp_wsk(m, q->avail, 6 + 2u * (uint64_t)q->rozmiar); /* checked when it became ready (vq_sprawdz) */
+    if (avail == NULL)
+        return 0;
     idx = __atomic_load_n((const uint16_t *)(const void *)(avail + 2), __ATOMIC_ACQUIRE);
     if (idx == q->ost_avail)
         return 0;
@@ -109,9 +111,16 @@ int vq_wez(struct virtq *q, const struct gosc_pamiec *m, struct vq_lancuch *l, c
 
 void vq_oddaj(struct virtq *q, const struct gosc_pamiec *m, uint16_t glowa, uint32_t zapisane)
 {
-    uint8_t *used = gp_wsk(m, q->used, 6 + 8u * (uint64_t)q->rozmiar); /* checked when it became ready */
-    uint8_t *wpis = used + 4 + 8u * (q->used_idx % q->rozmiar);
+    uint8_t *used, *wpis;
     uint32_t id = glowa;
+    /* A request finished late (sound timer, skarbiec's answer) can find its queue stopped by the guest (QUEUE_READY 0,
+     * then any size and address): the answer is dropped, never written by the old numbers. */
+    if (!q->gotowa || q->rozmiar == 0)
+        return;
+    used = gp_wsk(m, q->used, 6 + 8u * (uint64_t)q->rozmiar); /* checked when it became ready */
+    if (used == NULL)
+        return;
+    wpis = used + 4 + 8u * (q->used_idx % q->rozmiar);
     memcpy(wpis, &id, 4);
     memcpy(wpis + 4, &zapisane, 4);
     q->used_idx++;

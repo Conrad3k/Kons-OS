@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "k1_bajty.h"
+#include "k1_mapa.h"
 #include "k1_okno_zapisu.h"
 
 static uint8_t druga_kopia[K1_GPT_WPISY_MAKS_BAJTY];
@@ -88,6 +89,19 @@ int k1_gpt_wpisy_k1(const struct k1_gpt_tablica *t, uint32_t usun[2])
         usun[r - 1] = i + 1;
     }
     return usun[0] != 0 && usun[1] != 0 ? 0 : -1;
+}
+
+int k1_gpt_usun_obcy(struct k1_gpt_tablica *t, uint32_t nr, uint64_t od, uint64_t do_)
+{
+    uint8_t *w;
+    if (nr == 0 || nr > t->g.n || t->wpisy_dl != t->g.n * t->g.rozmiar)
+        return -1;
+    w = wpis(t, nr - 1);
+    if (pusty(w) || k1_gpt_wpis_k1(w) != 0 || k1_mapa_rodzaj_guid(w) != K1_CZ_WINDOWS || k1_c64(w + 32) != od ||
+        k1_c64(w + 40) != do_)
+        return -1;
+    memset(w, 0, t->g.rozmiar);
+    return 0;
 }
 
 /* Whether [od, do_] is free: inside the usable range and over no used entry. */

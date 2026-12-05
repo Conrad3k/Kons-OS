@@ -213,7 +213,9 @@ static void format2(void)
            k1_ogloszenie_sprawdz_podpis(b, n, pub) == 0);
     EXPECT(k1_ogl_swieze(&r, o.podpisano) && k1_ogl_swieze(&r, o.podpisano + K1_OGL_WAZNE));
     EXPECT(!k1_ogl_swieze(&r, o.podpisano + K1_OGL_WAZNE + 1)); /* signed more than 7 days ago: not fresh */
-    EXPECT(k1_ogl_swieze(&r, o.podpisano - 86400));             /* K1's clock behind: fresh */
+    EXPECT(k1_ogl_swieze(&r, o.podpisano - K1_OGL_PRZED));      /* K1's clock a little behind: fresh */
+    EXPECT(!k1_ogl_swieze(&r, o.podpisano - K1_OGL_PRZED - 1)); /* audit 0.16.0 (N4): signed "in the future": not */
+    EXPECT(!k1_ogl_swieze(&r, 0));                              /* no time: not fresh */
     EXPECT(K1_OGL_WAZNE == 7u * 86400u && strcmp(K1_OGL_PLIK, "k1-ogloszenie2.bin") == 0);
     b[96] ^= 1; /* NEGATIVE: the time of signing is signed */
     EXPECT(k1_ogloszenie_sprawdz_podpis(b, n, pub) != 0);

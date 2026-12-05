@@ -226,10 +226,15 @@ static void dopasuj(int n)
         for (int j = 0; j < n && !jest; j++)
             jest = wpisy[j].id == nt[i].id;
         if (!jest && n_nt > 1 && !zostaje_bez_pliku(&nt[i])) {
+            int byla_otwarta = biez == i;
             memmove(&nt[i], &nt[i + 1], (size_t)(n_nt - i - 1) * sizeof nt[0]);
             n_nt--;
-            biez = biez > i ? biez - 1 : biez == i ? 0 : biez;
-            b = &nt[biez];
+            if (byla_otwarta) /* another note opens: its cursor, selection and scroll (audit 0.16.0, B5) */
+                wybierz_indeks(0);
+            else {
+                biez = biez > i ? biez - 1 : biez;
+                b = &nt[biez];
+            }
             continue;
         }
         i++;

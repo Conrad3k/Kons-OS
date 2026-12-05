@@ -84,12 +84,15 @@ int k1_efi_wpis_czytaj(const uint8_t *b, size_t n, struct k1_efi_wpis *w)
         size_t dl;
         if (sciezka - p < WEZEL_NAGLOWEK || (dl = k1_c16(s + p + 2)) < WEZEL_NAGLOWEK || dl > sciezka - p)
             return -1;
-        if (p == 0 && s[0] == TYP_MEDIA && s[1] == POD_HD && dl == HD_DL && s[40] == HD_GPT && s[41] == HD_PODPIS_GUID) {
+        /* the first GPT HD node wherever it is: firmware often writes the full hardware path before it
+         * (PciRoot/Pci/NVMe/HD/File — audit 0.16.0, N2), K1 itself writes the short one (HD/File) */
+        if (!w->hd && s[p] == TYP_MEDIA && s[p + 1] == POD_HD && dl == HD_DL && s[p + 40] == HD_GPT &&
+            s[p + 41] == HD_PODPIS_GUID) {
             w->hd = 1;
-            w->partycja.nr = k1_c32(s + 4);
-            w->partycja.od = k1_c64(s + 8);
-            w->partycja.dl = k1_c64(s + 16);
-            memcpy(w->partycja.guid, s + 24, 16);
+            w->partycja.nr = k1_c32(s + p + 4);
+            w->partycja.od = k1_c64(s + p + 8);
+            w->partycja.dl = k1_c64(s + p + 16);
+            memcpy(w->partycja.guid, s + p + 24, 16);
         }
         if ((s[p] == TYP_KONIEC || s[p] == 0xff) && s[p + 1] == POD_KONIEC)
             return 0;

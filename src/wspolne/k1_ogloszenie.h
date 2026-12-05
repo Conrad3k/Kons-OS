@@ -37,6 +37,7 @@
  * how long a new version waits on the disk after K1 first saw it before "Zainstaluj" (the owner's D1: A — 20 minutes,
  * the time to stop a release nobody meant: delete it on GitHub, and no laptop installs it). */
 #define K1_OGL_WAZNE (7u * 24u * 3600u)
+#define K1_OGL_PRZED 3600u /* a time of signing at most this far ahead of K1's time still counts (clocks differ) */
 #define K1_OGL_ZWLOKA (20u * 60u)
 #define K1_OGL_PLIK "k1-ogloszenie2.bin" /* the file of format 2 in a release (k1-ogloszenie.bin: format 1) */
 enum { K1_OGL_OPIS = 1, K1_OGL_POPRAWKI = 2 };
@@ -69,8 +70,9 @@ int k1_ogl_tekst_dobry(const char *t, size_t n);
 /* Parses `n` bytes (everything but the signature: see k1_ogloszenie_podpis.c). 0 or -1. */
 int k1_ogloszenie_czytaj(const uint8_t *b, size_t n, struct k1_ogloszenie *o);
 
-/* 1: an announcement of format 2 signed at most K1_OGL_WAZNE before `teraz` (s) — fresh. A time of signing ahead of
- * `teraz` counts as fresh: K1's clock may be behind (the time from HTTPS — siec.c — is what counts when there is one). */
+/* 1: an announcement of format 2 signed at most K1_OGL_WAZNE before `teraz` (s) — fresh. A time of signing up to
+ * K1_OGL_PRZED ahead of `teraz` counts as fresh (clocks differ a little); further ahead, or `teraz` 0 — not. Over the
+ * network `teraz` is the HTTPS server's time (siec.c), never K1's own clock alone (audit 0.16.0, N4). */
 int k1_ogl_swieze(const struct k1_ogloszenie *o, uint64_t teraz);
 
 /* Builds the signed part (o->dl is set): its length, or 0 when `o` breaks a rule above or does not fit in `maks`. The

@@ -140,6 +140,21 @@ static int pobierz(const struct k1_komunikat *k)
     return r;
 }
 
+/* The buffer from the VMM cannot shrink under our writes (a smaller file = SIGBUS, the films of the session to the
+ * processor — audit W3): a memfd only sealed against shrinking (F_SEAL_SHRINK), a dma-buf (never a regular file: its
+ * size is fixed) as it is; any other regular file is refused. */
+static int bufor_staly(int fd)
+{
+    struct stat st;
+    int pieczecie;
+    if (fstat(fd, &st) != 0)
+        return 0;
+    if (!S_ISREG(st.st_mode))
+        return 1;
+    pieczecie = fcntl(fd, F_GET_SEALS);
+    return pieczecie >= 0 && (pieczecie & F_SEAL_SHRINK);
+}
+
 /* 0.13.2 step 3 (ADR 0063 pkt 3): FILMY_OKNO with a film — the picture of a surface into a buffer of the card of the
  * zone (its dma-buf, from the zone's graphics broker through the VMM; the test engine's: a memfd). Its size from lseek
  * (a dma-buf has no st_size): at least the frame; mapped for writing only as long as the frame takes, never executable;
@@ -156,13 +171,16 @@ static int do_bufora(const struct k1_komunikat *k, int fd)
         return K1_FILMY_BLAD_FILM;
     if ((uint32_t)k->a >= f->klatki || !(f->zdekodowane & (1u << k->a)))
         return K1_FILMY_BLAD_ODNIES;
-    rozmiar = fd >= 0 ? lseek(fd, 0, SEEK_END) : -1;
+    rozmiar = fd >= 0 && bufor_staly(fd) ? lseek(fd, 0, SEEK_END) : -1;
     if (rozmiar < 0 || (uint64_t)rozmiar < dl)
         return K1_FILMY_BLAD_OKNO;
     m = mmap(NULL, (size_t)dl, PROT_WRITE, MAP_SHARED, fd, 0);
     if (m == MAP_FAILED)
         return K1_FILMY_BLAD_OKNO;
-    (void)ioctl(fd, (int)DMA_BUF_IOCTL_SYNC, &s);
+    if (ioctl(fd, (int)DMA_BUF_IOCTL_SYNC, &s) != 0 && errno != ENOTTY) { /* a dma-buf the card would not give us */
+        munmap(m, (size_t)dl);
+        return K1_FILMY_BLAD_OKNO;
+    }
     r = silnik->pobierz((int)k->obiekt, f, (uint32_t)k->a, m, m + k1_filmy_bufor_uv(f->w, f->h));
     s.flags = DMA_BUF_SYNC_END | DMA_BUF_SYNC_WRITE;
     (void)ioctl(fd, (int)DMA_BUF_IOCTL_SYNC, &s);

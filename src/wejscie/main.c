@@ -31,7 +31,7 @@
 
 #define TAG "K1-WEJSCIE"
 #define FD_WYJSCIE 3
-#define MAKS_URZADZEN 16
+#define MAKS_URZADZEN 32
 #define FD_PIERWSZE 4
 
 #define BITY_NA_LONG (8 * sizeof(unsigned long))

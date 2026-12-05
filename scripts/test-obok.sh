@@ -20,6 +20,10 @@
 #      przy dysku z K1 i Windowsem → „Usuń K1 z tego dysku” → USUŃ: nadzorca
 #      zamyka dane (skarbiec miał K1-DANE tego dysku), K1 znika; na hoście obie kopie tablicy partycji bajt w bajt takie
 #      jak przed instalacją, partycje Windowsa nietknięte, wpis „Kons K1” usunięty ze zmiennych i z BootOrder.
+#   5. „partycja” (0.16.0, ADR 0081): dysk jak u właściciela — Windows (NTFS) i „Nowy K” (druga partycja NTFS zrobiona
+#      w Windowsie dla K1), za mało wolnego miejsca: „Obok” wyszarzone, „W partycji przygotowanej dla K1” → USUŃ → K1
+#      w miejscu „Nowego K” przez okno zapisu. Na hoście: sektor 0 i partycje EFI, MSR, Windows, odzyskiwanie bajt w bajt,
+#      wpisy 1–3 i 5 bez zmian, K1-EFI we wpisie 4 od początku dawnej partycji, K1-DANE do odzyskiwania.
 # Zapis poza oknem zapisu odrzuca jądro — test w systemie t_okno (test-m1). Przerwany zapis tablicy: test_gpt_obok.
 # Dowody: build/testy/obok-*.log, zrzuty build/testy/obok-*.png. Wymaga: scripts/zbuduj.sh, sfdisk, virt-fw-vars.
 . "$(dirname "$0")/wspolne.sh"
@@ -28,22 +32,24 @@ CZAS=${K1_TEST_CZAS:-600}
 USBIMG=$K1_WYNIK/k1-$K1_WERSJA-test-usb.img # k1-test.efi — the log on the serial port
 PEN=$TESTY/obok-pendrive.img WIN=$TESTY/obok-windows.img MALY=$TESTY/obok-maly.img
 USZK=$TESTY/obok-uszkodzony.img NAKL=$TESTY/obok-nachodzace.img ZM=$TESTY/obok-zmienne.fd ZM2=$TESTY/obok-zmienne2.fd
+NOWYK=$TESTY/obok-nowyk.img ZM3=$TESTY/obok-zmienne3.fd
 mkdir -p "$TESTY"; rm -f "$TESTY"/obok-*
 [ -f "$USBIMG" ] || blad "brak obrazu USB $USBIMG (scripts/zbuduj-usb.sh)"
 command -v virt-fw-vars >/dev/null || blad "brak virt-fw-vars (scripts/przygotuj-srodowisko.sh)"
 cp --sparse=always "$USBIMG" "$PEN"
 cp /usr/share/OVMF/OVMF_VARS_4M.fd "$ZM"
 cp /usr/share/OVMF/OVMF_VARS_4M.fd "$ZM2"
+cp /usr/share/OVMF/OVMF_VARS_4M.fd "$ZM3"
 r=0
 
-echo "[k1] test obok: mapa dysków, instalacja obok Windowsa w wolnym miejscu, wpis startowy UEFI, usunięcie K1"
+echo "[k1] test obok: mapa dysków, instalacja obok Windowsa w wolnym miejscu, wpis startowy UEFI, usunięcie K1, K1 w partycji"
 
 # gpt PLIK MiB — an empty disk with the table of sfdisk's script on stdin
 gpt() { rm -f "$1"; truncate -s "${2}M" "$1"; sfdisk -q "$1" >/dev/null || blad "sfdisk: $1"; }
 # popraw PLIK POLECENIE … — bytes of a GPT disk changed on the host (both copies of the table, their CRC32 again):
 #   nazwa NR — partition NR's name with control characters and the word TAJNE (it must never reach the log)
 #   poczatek NR LBA — partition NR starts at LBA (overlapping partitions: sfdisk refuses to make them)
-#   bitlocker NR — BitLocker's signature at the start of partition NR;  zepsuj — both GPT headers unreadable
+#   bitlocker NR — BitLocker's signature at the start of partition NR;  ntfs NR — NTFS's;  zepsuj — both GPT headers
 popraw() {
     python3 -I - "$@" <<'PY' || blad "popraw: $*"
 import struct, sys, zlib
@@ -83,10 +89,10 @@ elif op == "nazwa":
 elif op == "poczatek":
     nr, lba = int(sys.argv[3]), int(sys.argv[4])
     tablice(lambda e, dl: struct.pack_into("<Q", e, wpis(dl, nr) + 32, lba))
-elif op == "bitlocker":
+elif op in ("bitlocker", "ntfs"):
     f.seek(2 * 512 + (int(sys.argv[3]) - 1) * 128 + 32)
     f.seek(struct.unpack("<Q", f.read(8))[0] * 512 + 3)
-    f.write(b"-FVE-FS-")
+    f.write(b"-FVE-FS-" if op == "bitlocker" else b"NTFS    ")
 f.close()
 PY
 }
@@ -108,9 +114,9 @@ for i in range(128):
 f.close()
 PY
 }
-# sumy PLIK — sha256 of sector 0 and of each partition of the table as it was before the install (obok-uklad.txt)
+# sumy PLIK [UKŁAD] — sha256 of sector 0 and of each partition of the table as it was before the install (obok-uklad.txt)
 sumy() {
-    python3 -I - "$1" "$TESTY/obok-uklad.txt" <<'PY'
+    python3 -I - "$1" "${2:-$TESTY/obok-uklad.txt}" <<'PY'
 import hashlib, re, sys
 f = open(sys.argv[1], "rb")
 w = [hashlib.sha256(f.read(512)).hexdigest()[:16]]
@@ -151,6 +157,19 @@ start=1228800, size=512MiB, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
 EOF
 popraw "$NAKL" poczatek 2 524288
 popraw "$NAKL" nazwa 1
+# 0.16.0: Windows 17000 MiB and "Nowy K" 16800 MiB (both NTFS), 2446 MiB free, recovery — K1 takes "Nowy K"
+printf '%s\n' 'label: gpt' \
+    'start=2048, size=100MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name="EFI system partition"' \
+    'size=16MiB, type=E3C9E316-0B5C-4DB8-817D-F92DF00215AE, name="Microsoft reserved partition"' \
+    'size=17000MiB, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, name="Basic data partition"' \
+    'size=16800MiB, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, name="Nowy K"' \
+    "start=$(((36 * 1024 - 1 - 500) * 2048)), size=500MiB, type=DE94BBA4-06D1-4D40-A16A-BFD50179D6AC, name=\"Windows RE\"" |
+    gpt "$NOWYK" $((36 * 1024))
+wzor "$NOWYK"
+popraw "$NOWYK" ntfs 3
+popraw "$NOWYK" ntfs 4
+sfdisk -d "$NOWYK" | grep -v 'img4 :' > "$TESTY/obok-uklad-nowyk.txt"
+NOWYK_SUMY=$(sumy "$NOWYK" "$TESTY/obok-uklad-nowyk.txt")
 sfdisk -d "$WIN" > "$TESTY/obok-uklad.txt"
 WIN_SUMY=$(sumy "$WIN") WIN_TABLICA=$(tablica "$WIN")
 suma() { sha256sum "$MALY" "$USZK" "$NAKL" | cut -c1-64 | tr '\n' ' '; }
@@ -175,6 +194,7 @@ GDZIE = (r"K1-INSTALACJA: gdzie: dysk (\d+), miejsce (\d+) \(od (\d+) MiB, (\d+)
 OBOK = r"K1-INSTALACJA: obok: dysk (\d+); przełącznik (\d+),(\d+); zainstaluj (\d+),(\d+), wróć (\d+),(\d+)"
 POTW = r"K1-INSTALACJA: potwierdzenie: dysk (\d+); usuń i zainstaluj (\d+),(\d+), anuluj (\d+),(\d+) \(cel (\d)\)"
 WIN_MIB, MALY_MIB, OD = 24576, 12288, 1617  # the disks; where the free space of "Windows" begins (MiB)
+NOWYK_MIB, NOWYK_OD = 36864, 17117  # 0.16.0: the disk with "Nowy K"; where it begins (MiB)
 
 def koniec(wylacz=True):
     q.czysty_log()
@@ -238,6 +258,44 @@ if tryb == "odtworzenie":
 
 ox, oy, px, py, dyski = instalator()
 w = dyski.get(WIN_MIB)
+if tryb == "partycja":
+    k = dyski.get(NOWYK_MIB)
+    sprawdz("mapa dysku z „Nowym K”: EFI, MSR, Windows 17000 MiB i Nowy K 16800 MiB (oba NTFS), wolne 2446, odzyskiwanie",
+            k and re.fullmatch(r"2:100 3:16 4:17000 4:16800 0:2446 5:500( 0:\d+)?", k[4]), str(k))
+    if not k: koniec()
+    m = gdzie(k, (px, py))
+    sprawdz("„Gdzie zainstalować K1?”: „Obok” wyszarzone (2446 MiB), „W partycji przygotowanej dla K1”, „Cały dysk”",
+            m and m.group(2) == "1" and m.group(4) == "2446" and m.group(6) == "3", m.group(0) if m else "brak")
+    if not m: koniec()
+    q.zrzut("10-gdzie-partycja")
+    klik(ox + int(m.group(7)), oy + int(m.group(8)) + int(m.group(9)))  # the 2nd place: the partition
+    sprawdz("wybrano „W partycji przygotowanej dla K1”", czekaj(r"K1-INSTALACJA: gdzie: wybrano 2 \(cel 4\)", czas=10))
+    n = q.ile(POTW)
+    klik(ox + int(m.group(10)), oy + int(m.group(11)))  # Dalej
+    p_ = czekaj(POTW, od=n, czas=10)
+    if not p_ or p_.group(6) != "4": sprawdz("ekran „Na pewno?” z partycją, z wpisywaniem USUŃ", False); koniec()
+    q.zrzut("11-partycja-potwierdz")
+    klik(ox + int(p_.group(2)), oy + int(p_.group(3)))  # NEGATYWNY: nothing typed yet
+    sprawdz("NEGATYWNY: bez wpisanego USUŃ nic się nie zaczyna", cisza(r"K1-INSTALACJA: potwierdzono", 3))
+    monitor("sendkey u", "sendkey s", "sendkey u", "sendkey alt_r-n")
+    klik(ox + int(p_.group(2)), oy + int(p_.group(3)))  # "Usuń partycję i zainstaluj"
+    sprawdz("potwierdzono: instalacja w partycji",
+            czekaj(rf"K1-INSTALACJA: potwierdzono: instalacja na dysku {k[0]} \(od {NOWYK_OD} MiB\)", czas=10))
+    sprawdz("nadzorca: okno zapisu nad partycją i wolnym miejscem za nią (trzy części)",
+            czekaj(rf"K1-NADZORCA: instalator: instalacja obok innego systemu — \w+, okno zapisu: części 3 \(od {NOWYK_OD} MiB\)",
+                   czas=30))
+    sprawdz("program zapisujący: K1 w miejscu partycji przygotowanej dla K1",
+            czekaj(r"K1-INSTALATOR: instalacja obok innego systemu \(w miejscu partycji przygotowanej dla K1\)", czas=60)
+            and czekaj(r"K1-INSTALATOR: gotowe: K1 zainstalowany obok innego systemu", czas=600))
+    e = czekaj(r"K1-NADZORCA: wpis startowy: Boot([0-9A-F]{4}) „Kons K1” → \w+4 \(partycja 4, od 35055616\), "
+               r"na końcu w kolejności startu", czas=30)
+    sprawdz("wpis startowy „Kons K1” → K1-EFI (partycja 4, gdzie był „Nowy K”), na końcu kolejności (przełącznik wyłączony)",
+            e, e.group(0) if e else "brak")
+    q.zrzut("12-partycja-gotowe")
+    sprawdz("NEGATYWNY: nazwa partycji „Nowy K” z dysku nigdzie w logu (ADR 0072)", "Nowy K" not in tekst())
+    klik(px, py)  # Wyłącz komputer
+    sprawdz("„Wyłącz komputer” wyłącza system", czekaj(r"K1: wyłączanie zasilania|reboot: Power down", czas=60))
+    koniec(wylacz=False)
 if tryb == "usun":
     sprawdz("dysk z Windowsem i K1: mapa EFI, MSR, Windows, K1-EFI 3 GiB, K1-DANE, odzyskiwanie",
             w and w[1] == "tak" and re.fullmatch(r"2:100 3:16 4:1500B 9:3072 10:19386 5:500( 0:\d+)?", w[4]), str(w))
@@ -395,6 +453,18 @@ if ! printf '%s\n' "$ZMIENNE" | grep -q 'title="Kons K1"' && ! kolejnosc "$ZMIEN
     echo "  [OK]    zmienne UEFI: wpisu „Kons K1” nie ma, BootOrder bez Boot$NR ($(kolejnosc "$ZMIENNE"))"
 else echo "  [BŁĄD]  wpis „Kons K1” został w zmiennych UEFI"; printf '%s\n' "$ZMIENNE" | grep -A1 "name=Boot"; r=1; fi
 
-rm -f "$PEN" "$WIN" "$MALY" "$USZK" "$NAKL" "$ZM" "$ZM2"
+uruchom partycja 5-partycja --pendrive "$PEN" --zmienne-uefi "$ZM3" --qemu "$(dysk nowyk "$NOWYK" 0)"
+if [ "$(sumy "$NOWYK" "$TESTY/obok-uklad-nowyk.txt")" = "$NOWYK_SUMY" ]; then
+    echo "  [OK]    po instalacji w partycji: sektor 0 i partycje EFI, MSR, Windows, odzyskiwanie bajt w bajt (sha256)"
+else echo "  [BŁĄD]  instalacja w partycji zmieniła Windows, inną partycję albo sektor 0"; r=1; fi
+TAB=$(sfdisk -d "$NOWYK" 2>/dev/null)
+if [ "$(printf '%s\n' "$TAB" | grep 'img[1235] :')" = "$(grep 'img[1235] :' "$TESTY/obok-uklad-nowyk.txt")" ] \
+    && printf '%s\n' "$TAB" | grep -q 'img4 : start= *35055616, size= *6291456, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B.*name="K1-EFI"' \
+    && printf '%s\n' "$TAB" | grep -q 'img6 : start= *41347072, size= *33124352, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4.*name="K1-DANE"' \
+    && sfdisk --verify "$NOWYK" >/dev/null 2>&1; then
+    echo "  [OK]    tablica: wpisy 1–3 i 5 bez zmian, K1-EFI we wpisie 4 (gdzie był „Nowy K”), K1-DANE do odzyskiwania"
+else echo "  [BŁĄD]  tablica dysku z „Nowym K” nie taka, jak trzeba"; printf '%s\n' "$TAB"; r=1; fi
+
+rm -f "$PEN" "$WIN" "$MALY" "$USZK" "$NAKL" "$ZM" "$ZM2" "$NOWYK" "$ZM3"
 if [ $r -eq 0 ]; then info "obok: wszystko zaliczone (zrzuty: $TESTY/obok-*.png)"; else echo "[k1] obok: BŁĄD (logi: $TESTY/obok-*.log)"; fi
 exit $r

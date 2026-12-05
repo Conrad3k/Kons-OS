@@ -1,20 +1,19 @@
-/* K1 gui — the desktop layer (0.7.5, ADR 0028; owner's sketch A "Kafelki"): one full-screen surface that
- * ekran puts right above the wallpaper and below the windows. Icons of applications, Kosz and the files of the
- * Pulpit folder (0.8.0, pliki.c) lie in a grid of cells
- * (rozmieszczenie.h): a tile in the colour of the windows (light / dark theme) with the line icon, the name
- * under it in cream on a soft dark pill (it lies on the wallpaper; 0.10.7, D6). Click selects, a double click opens,
- * dragging moves an icon to another cell (an icon already there swaps places), the right button opens the
- * menu of the icon or of the desktop. A file dragged over Kosz or a folder of Pulpit (0.8.2 step 6): that cell is
- * outlined, a see-through tile and the sign of what a drop does follow the pointer (the table of dragging, przybornik
- * k1_przeciaganie) — dropped, it goes there (pliki.c), or the window asks first (a folder into Kosz, D8). More files
- * than cells (L19): the last free cell shows "Jeszcze n". Between windows (0.11.0 step 4, ADR 0052; D6: A): a file of
- * Pulpit dragged over Pliki or a browser session's window — ekran says so (GDZIE: the icon goes back to its cell, the
- * other window draws) and where it was dropped (KONIEC: a session — a copy of it); files of Pliki dragged over the
- * desktop come as UPUSZCZANIE — the sign at the pointer, the target outlined, and at the drop where it goes
- * (PRZECIAGANIE_CEL: Pulpit, one of its folders, Kosz) — Pliki does it (the desktop sees only Pulpit).
+/* K1 gui — the desktop layer (0.7.5, ADR 0028; owner's sketch A "Kafelki"): one full-screen surface that ekran puts
+ * right above the wallpaper and below the windows. Icons of applications, Kosz and the files of the Pulpit folder
+ * (0.8.0, pliki.c) lie in a grid of cells (rozmieszczenie.h): a tile in the colour of the windows (light / dark theme)
+ * with the line icon, the name under it in cream on a soft dark pill (it lies on the wallpaper; 0.10.7, D6). Click
+ * selects, a double click opens, dragging moves an icon to another cell (an icon already there swaps places), the
+ * right button opens the menu of the icon or of the desktop. A file dragged over Kosz or a folder of Pulpit (0.8.2
+ * step 6): that cell is outlined, a see-through tile and the sign of what a drop does follow the pointer (the table of
+ * dragging, przybornik k1_przeciaganie) — dropped, it goes there (pliki.c), or the window asks first (a folder into
+ * Kosz, D8). More files than cells (L19): the last free cell shows "Jeszcze n". Between windows (0.11.0 step 4, ADR
+ * 0052; D6: A): a file of Pulpit dragged over Pliki or a browser session's window — ekran says so (GDZIE: the icon
+ * goes back to its cell, the other window draws) and where it was dropped (KONIEC: a session — a copy of it); files of
+ * Pliki dragged over the desktop come as UPUSZCZANIE — the sign at the pointer, the target outlined, and at the drop
+ * where it goes (PRZECIAGANIE_CEL: Pulpit, one of its folders, Kosz) — Pliki does it (the desktop sees only Pulpit).
  *
- * Only what changed is drawn and committed (k1_pow_zatwierdz_obszar): the half being drawn is two commits
- * old, so a change is drawn twice — now and in the next frame (brud_poprz). */
+ * Only what changed is drawn and committed (k1_pow_zatwierdz_obszar): the half being drawn is two commits old, so a
+ * change is drawn twice — now and in the next frame (brud_poprz). */
 #include <stdio.h>
 #include <string.h>
 
@@ -43,10 +42,7 @@ static struct {
     int ciagnie;     /* moved far enough: dragging */
     int kol, wiersz; /* the cell under the pointer while dragging */
 } wcisk;
-static struct {
-    uint32_t klucz;
-    double t;
-} klik; /* the last click, for a double click */
+static struct { uint32_t klucz; double t; } klik; /* the last click, for a double click */
 static struct {
     int jest, zrodlo, ile, folderow; /* 0.11.0 step 4: files of Pliki over the desktop (UPUSZCZANIE_CO) */
     uint32_t skad;                   /* the folder they lie in */
@@ -141,6 +137,12 @@ void pulpit_wszystko(void)
     dodaj_brud((struct prost){ 0, 0, k.szer_ekranu, k.wys_ekranu });
 }
 
+static void wcisk_sprawdz(void) /* the pressed icon went away (its file deleted, an app removed): no press (B6) */
+{
+    if (wcisk.klucz != 0 && rozm_ikona(&rozm, wcisk.klucz) < 0)
+        memset(&wcisk, 0, sizeof wcisk);
+}
+
 /* The cell an icon is drawn in: while dragging, the dragged one under the pointer and the one there in its place. */
 static void miejsce(int i, int *kol, int *wiersz)
 {
@@ -219,6 +221,7 @@ void rysuj_pulpit(void)
     struct prost r, nowe = brud, e = { 0, 0, pulpit.szer, pulpit.wys };
     int32_t x1, y1, y;
     int i, kol, wiersz;
+    wcisk_sprawdz();
     if (o == NULL)
         return;
     elementy(); /* 0.10.2 step 2 */
@@ -515,6 +518,7 @@ static void puszczenie(void)
 
 void pulpit_gdzie(int poza)
 {
+    wcisk_sprawdz();
     if (!wcisk.ciagnie || miedzy.poza == poza)
         return;
     miedzy.poza = poza;
@@ -540,6 +544,7 @@ void pulpit_koniec(int cel, uint32_t b)
 /* Files of Pliki over the desktop (UPUSZCZANIE_CO, UPUSZCZANIE): the sign, the target, and at the drop — where. */
 void pulpit_upuszczanie(const struct k1_komunikat *m)
 {
+    wcisk_sprawdz();
     if (m->typ == K1_KOM_UPUSZCZANIE_CO) {
         obcy.jest = !wcisk.ciagnie, obcy.zrodlo = m->a, obcy.ile = m->b, obcy.folderow = m->c, obcy.skad = (uint32_t)m->e;
         upusc.cel = 0, upusc.cel_klucz = 0;
@@ -567,6 +572,7 @@ void pulpit_upuszczanie(const struct k1_komunikat *m)
 void wskaznik_pulpit(const struct k1_komunikat *m)
 {
     uint32_t kl = ikona_pod(m->a, m->b);
+    wcisk_sprawdz();
     if (m->c == K1_WSK_RUCH) {
         ruch(m->a, m->b);
     } else if (m->c == K1_WSK_WYJSCIE && !wcisk.ciagnie) {

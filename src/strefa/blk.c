@@ -132,7 +132,7 @@ static int zadanie(const struct dysk_ro *d, const struct vq_lancuch *l, uint32_t
         status = VIRTIO_BLK_S_UNSUPP;
         break;
     }
-    vq_zapisz(l, *zapisane - 1, &status, 1);
+    vq_zapisz(l, l->dl_zapis - 1, &status, 1); /* the status: always the last writable byte (audit V2) */
     return 0;
 }
 

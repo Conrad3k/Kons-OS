@@ -156,7 +156,10 @@ int mikrofon_prosba(int i, int rodzaj, const struct k1_komunikat *m)
         mik.wyciszony = m->c;
         break;
     case K1_DZW_MIK_POZIOM:
-        if (k1_dzw_klient_slucha(rodzaj) < K1_DZW_SLUCHA_POZIOM || (sluchacze[i].pierscien != NULL))
+        /* the level alone is for Ustawienia and the test program: a zone hears only through its switch and the
+         * session's mute (MIKROFON_OTWORZ, audit 0.16.0 B2 — never past them with a level request) */
+        if (k1_dzw_klient_slucha(rodzaj) < K1_DZW_SLUCHA_POZIOM || !k1_dzw_klient_steruje(rodzaj) ||
+            sluchacze[i].pierscien != NULL)
             return -1;
         if (m->b && sluchacze[i].rodzaj == 0)
             nowy(i, rodzaj, 0, NULL, 0);

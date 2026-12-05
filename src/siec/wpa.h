@@ -34,7 +34,10 @@ struct k1_wpa {
     enum k1_wpa_stan stan;
     uint8_t pmk[32], aa[6], spa[6];
     uint8_t anonce[32], snonce[32];
-    uint8_t kck[16], kek[16], tk[16];
+    uint8_t kck[16], kek[16], tk[16]; /* the PTK in use (after a message 3 with a good MIC) */
+    uint8_t anonce_t[32], kck_t[16], kek_t[16], tk_t[16]; /* the TPTK of the last message 1 (12.7.6.2): it replaces
+                                                            * the PTK only when message 3 proves it (audit W1) */
+    int tptk;                   /* a TPTK waits for its message 3 */
     uint8_t rsn_ap[K1_WPA_RSN_MAKS]; /* the router's security element from its beacon */
     size_t dl_rsn_ap;
     uint8_t rsn_nasz[K1_WIFI_RSN_NASZ];

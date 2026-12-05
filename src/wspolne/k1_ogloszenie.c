@@ -188,7 +188,9 @@ size_t k1_ogloszenie_zbuduj(struct k1_ogloszenie *o, uint8_t *b, size_t maks)
 
 int k1_ogl_swieze(const struct k1_ogloszenie *o, uint64_t teraz)
 {
-    return o->format == 2 && o->podpisano != 0 && (teraz <= o->podpisano || teraz - o->podpisano <= K1_OGL_WAZNE);
+    /* audit 0.16.0 (N4): no time (0) is not "now"; a signing more than K1_OGL_PRZED ahead of the time is not fresh */
+    return o->format == 2 && o->podpisano != 0 && teraz != 0 && o->podpisano <= teraz + K1_OGL_PRZED &&
+           (teraz <= o->podpisano || teraz - o->podpisano <= K1_OGL_WAZNE);
 }
 
 void k1_ogl_wybierz(const struct k1_ogloszenie *o, uint32_t dziala, struct k1_ogl_wybor *w)

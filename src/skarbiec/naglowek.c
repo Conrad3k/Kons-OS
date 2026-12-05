@@ -180,17 +180,21 @@ void ad_owiniecia(const uint8_t uuid[16], const uint8_t sol[16], uint32_t flagi,
 
 int owin(struct k1_magazyn *m, const char *haslo)
 {
-    uint8_t kek[32], ad[44];
-    int r;
-    m->d->losowe(m->sol, 16);
-    m->haslo = haslo != NULL;
-    r = klucz_owijajacy(haslo, m->uuid, m->sol, m->argon_kib, m->argon_przejscia, kek);
+    uint8_t kek[32], ad[44], sol[16], owiniety[OWINIETY_DL];
+    int r, z_haslem = haslo != NULL;
+    /* everything new is made aside: m changes only when the new wrapping is whole (a failed Argon2id, e.g. no memory,
+     * must not leave a new salt beside the old wrapped key — the next header write would lock the vault for good) */
+    m->d->losowe(sol, 16);
+    r = klucz_owijajacy(haslo, m->uuid, sol, m->argon_kib, m->argon_przejscia, kek);
     if (r != K1_MAG_OK)
         return r;
-    ad_owiniecia(m->uuid, m->sol, m->haslo ? FLAGA_HASLO : 0, m->argon_kib, m->argon_przejscia, ad);
-    m->d->losowe(m->owiniety, 24);
-    crypto_aead_lock(m->owiniety + 40, m->owiniety + 24, kek, m->owiniety, ad, sizeof ad, m->klucz, 32);
+    ad_owiniecia(m->uuid, sol, z_haslem ? FLAGA_HASLO : 0, m->argon_kib, m->argon_przejscia, ad);
+    m->d->losowe(owiniety, 24);
+    crypto_aead_lock(owiniety + 40, owiniety + 24, kek, owiniety, ad, sizeof ad, m->klucz, 32);
     crypto_wipe(kek, sizeof kek);
+    memcpy(m->sol, sol, sizeof sol);
+    memcpy(m->owiniety, owiniety, sizeof owiniety);
+    m->haslo = (uint32_t)z_haslem;
     return K1_MAG_OK;
 }
 
@@ -215,11 +219,21 @@ int k1_mag_sprawdz_haslo(struct k1_magazyn *m, const char *haslo)
 
 int k1_mag_zmien_haslo(struct k1_magazyn *m, const char *nowe)
 {
-    int r = owin(m, nowe);
+    uint8_t sol[16], owiniety[OWINIETY_DL];
+    uint32_t haslo = m->haslo;
+    int r;
+    memcpy(sol, m->sol, sizeof sol);
+    memcpy(owiniety, m->owiniety, sizeof owiniety);
+    r = owin(m, nowe);
     if (r != K1_MAG_OK)
         return r;
-    /* both slots, so the old wrapped key (old password) does not stay on the disk */
-    if ((r = zapisz_naglowek(m)) != K1_MAG_OK)
+    /* both slots, so the old wrapped key (old password) does not stay on the disk; when the first write fails, the
+     * newest header on the disk still has the old password — so must the memory (the next writes keep it) */
+    if ((r = zapisz_naglowek(m)) != K1_MAG_OK) {
+        memcpy(m->sol, sol, sizeof sol);
+        memcpy(m->owiniety, owiniety, sizeof owiniety);
+        m->haslo = haslo;
         return r;
+    }
     return zapisz_naglowek(m);
 }
