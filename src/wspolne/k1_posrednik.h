@@ -67,7 +67,11 @@ struct k1_posr_wspolna {
     uint64_t banned_ctx_mask;
 };
 
-/* The fixed part of each request (after the header). */
+/* The fixed part of each request (after the header).
+ * K1_POSR_PAD (0.15.7): the `pad` of the bridge's own structures (IOCTL, QUERY, GEM_CREATE, GEM_CREATE_EXT, BUSY) is
+ * never read — Mesa builds those requests on its stack and leaves `pad` unset (i915_virtio_ccmd.c), virglrenderer does not
+ * read it either. Requiring 0 there refused Firefox's first query of the card on real hardware, and Mesa waited for the
+ * answer forever (0.15.5, IdeaPad). The kernel's own structures inside a request keep their checks (Mesa zeroes those). */
 struct k1_posr_ioctl {          /* IOCTL: + the ioctl's argument (its size from the ioctl's number) */
     struct k1_posr_naglowek h;
     uint32_t ioctl, pad;

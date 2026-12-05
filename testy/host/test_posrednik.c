@@ -104,8 +104,8 @@ static void t_ioctl(void)
     ioctl_prosba(0xc0106440u /* DRM_IOCTL_I915_GEM_PREAD-like: not in the table */, 16);
     EXPECT(spr() == K1_POSR_BLAD_PROSBA);
     ioctl_prosba(K1_POSR_IOCTL_GEM_GET_APERTURE, 16);
-    pole32(20, 1);
-    EXPECT(spr() == K1_POSR_BLAD_POLE); /* pad */
+    pole32(20, 0xa5a5a5a5u);
+    EXPECT(spr() == 0); /* pad: never read (K1_POSR_PAD — Mesa leaves it unset) */
     ioctl_prosba(K1_POSR_IOCTL_GEM_SET_DOMAIN, 12);
     pole32(24, 5), pole32(28, 0x40), pole32(32, 0x40);
     EXPECT(spr_n(dl, &ok) == 0 && ok.uchwyt && ok.odp == 8); /* in only: no argument back */
@@ -330,10 +330,35 @@ static void t_exec(void)
     naglowek(K1_POSR_BUSY, 24);
     pole32(16, 9);
     EXPECT(spr_n(dl, &ok) == 0 && ok.odp == 16);
-    pole32(20, 1);
-    EXPECT(spr() == K1_POSR_BLAD_POLE);
-    pole32(20, 0), pole32(16, 0);
+    pole32(16, 0);
     EXPECT(spr() == K1_POSR_BLAD_ZASOB);
+}
+
+/* 0.15.7 (K1_POSR_PAD): the requests as Mesa 26.2.6 builds them on its stack (i915_virtio_ccmd.c) — every byte it does
+ * not set is garbage. Each must pass: 0.15.5 refused Firefox's first QUERY for its `pad`, and Mesa waited for ever. */
+static void t_mesa_smieci(void)
+{
+    struct k1_posr_prosba_ok ok;
+    memset(buf, 0xa5, sizeof buf); /* the stack Mesa did not clear */
+    pole32(0, K1_POSR_QUERY), pole32(4, 32), pole32(8, 3), pole32(12, 0);
+    pole32(16, 1), pole32(20, 0), pole32(24, 0); /* topology, length 0 (the size first), flags; pad: garbage */
+    dl = 32;
+    EXPECT(spr_n(dl, &ok) == 0 && ok.odp == 16);
+    pole32(0, K1_POSR_GETPARAM), pole32(4, 24), pole32(16, 4); /* value: garbage */
+    dl = 24;
+    EXPECT(spr() == 0);
+    pole32(0, K1_POSR_IOCTL), pole32(4, 24 + 8), pole32(16, K1_POSR_IOCTL_GEM_CONTEXT_DESTROY); /* pad: garbage */
+    pole32(24, 1), pole32(28, 0); /* the kernel's struct: Mesa zeroes it, so its pad is still checked */
+    dl = 32;
+    EXPECT(spr() == 0);
+    pole32(28, 1);
+    EXPECT(spr() == K1_POSR_BLAD_POLE);
+    pole32(0, K1_POSR_GEM_CREATE_EXT), pole32(4, 40), pole64(16, 4096), pole32(24, 2), pole32(28, 0), pole32(32, 0);
+    dl = 40; /* pad (36): garbage */
+    EXPECT(spr() == 0);
+    pole32(0, K1_POSR_BUSY), pole32(4, 24), pole32(16, 9); /* pad: garbage */
+    dl = 24;
+    EXPECT(spr() == 0);
 }
 
 static struct k1_posr_obiekty t;
@@ -473,6 +498,7 @@ int main(void)
     t_naglowek();
     t_ioctl();
     t_query_create();
+    t_mesa_smieci();
     t_kontekst();
     t_exec();
     t_obiekty();

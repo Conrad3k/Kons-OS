@@ -62,7 +62,7 @@ z układami jądra (`i915_drm.h`).
 
 | Prośba | Co robi | Co K1 sprawdza (poza nagłówkiem) | Odpowiedź |
 |---|---|---|---|
-| `IOCTL` | jeden z prostych ioctl z tabeli `K1_POSR_IOCTLE` | numer z tabeli, długość argumentu = jego rozmiar; pola: zegar karty (jedyny rejestr), tiling ≤ Y, domeny CPU/GTT/WC, `flags`/`pad` = 0, parametry kontekstu z listy (rozmiar 0, priorytet −1023…0), przestrzeń adresów bez rozszerzeń; numer zasobu gościa → uchwyt karty | `ret` (+ argument, gdy jądro go zapisuje) |
+| `IOCTL` | jeden z prostych ioctl z tabeli `K1_POSR_IOCTLE` | numer z tabeli, długość argumentu = jego rozmiar; pola: zegar karty (jedyny rejestr), tiling ≤ Y, domeny CPU/GTT/WC, `flags` i `pad` struktur jądra = 0 (`pad` prośby mostu — nieczytany, niżej), parametry kontekstu z listy (rozmiar 0, priorytet −1023…0), przestrzeń adresów bez rozszerzeń; numer zasobu gościa → uchwyt karty | `ret` (+ argument, gdy jądro go zapisuje) |
 | `GETPARAM` | parametr karty | numer 1…59 | `ret`, wartość (wersja mapowania GTT ≥ 5 → 4, jak virglrenderer) |
 | `QUERY` | zapytanie o kartę (topologia, silniki, regiony pamięci…) | rodzaj z listy (bez liczników wydajności), `flags` = 0 (podplastry: silnik rysowania), ≤ 64 KiB | `ret`, długość, dane |
 | `GEM_CREATE` | bufor nazwany numerem blob gościa | rozmiar 1 B…512 MiB, blob ≥ 1, pamięć strefy (T14) | — |
@@ -72,9 +72,19 @@ z układami jądra (`i915_drm.h`).
 | `MMAP_MODE` | jak gość mapuje bufor | tryb GTT…FIXED | — |
 | `BUSY` | czy karta pracuje na buforze | zasób | `ret`, zajęty |
 
-Strumień idzie prośba po prośbie; pierwsza, która nie przejdzie, zatrzymuje strumień (`POSR_WYNIK` b = `K1_POSR_BLAD_*`,
-c = ile zrobiono) — jak w virglrendererze. Odmowa jądra (np. `EINVAL` dla nieznanego zasobu w paczce) nie zatrzymuje:
-wraca do gościa w odpowiedzi (`ret` = errno). Po każdej prośbie pośrednik wpisuje jej numer (`seqno`) do pamięci wspólnej.
+Strumień idzie prośba po prośbie. Odmowa jądra (np. `EINVAL` dla nieznanego zasobu w paczce) wraca do gościa w odpowiedzi
+(`ret` = errno). **Od 0.15.7 tak samo odmowa K1:** prośba, która nie przejdzie sprawdzenia albo której pośrednik nie wykona
+(nic z niej nie zostało zrobione), dostaje w odpowiedzi odmowę jak od jądra (i915: `ret` = `EINVAL`, amdgpu: `−EINVAL`,
+w stałej części odpowiedzi, jeśli prośba ją ma i mieści się w obszarze), a strumień idzie dalej; `POSR_WYNIK` b = pierwsza
+odmowa (`K1_POSR_BLAD_*`), c = ile zrobiono, log podaje numer polecenia (`polecenie N`). Do 0.15.5 odmowa była ciszą —
+a Mesa czeka na każdą prośbę z odpowiedzią, więc Firefox czekał bez końca (IdeaPad, „Uruchamiam…”). Zatrzymuje strumień
+tylko zły nagłówek (nie wiadomo, gdzie zaczyna się następna prośba). Po każdej prośbie — wykonanej albo z odmową —
+pośrednik wpisuje jej numer (`seqno`) do pamięci wspólnej.
+
+**Pola `pad` próśb mostu (`K1_POSR_PAD`, 0.15.7):** `pad` w strukturach samego mostu (`IOCTL`, `QUERY`, `GEM_CREATE`,
+`GEM_CREATE_EXT`, `BUSY`) nie jest czytany — Mesa 26.2.6 buduje te prośby na stosie i go nie ustawia
+(`i915_virtio_ccmd.c`), virglrenderer też go nie czyta. K1 żądał tam zera i odrzucał pierwsze zapytanie Firefoksa o kartę.
+Pola struktur jądra w prośbie (np. `pad` w argumencie ioctl, regiony pamięci) dalej muszą być zerem — Mesa je zeruje.
 
 ## Bufory (T12, T14)
 Gość tworzy bufor (`GEM_CREATE`) pod numerem blob; gdy w strefie powstaje z niego zasób virtio-gpu, VMM mówi
@@ -206,12 +216,12 @@ więcej.
 ## Testy
 | Test | Rodzaj |
 |---|---|
-| host `test_posrednik`: każda prośba, jak pisze ją Mesa, przechodzi; każde pole poza listą (relokacje, płoty gościa, wskaźniki w rozszerzeniach, ioctl i parametry spoza listy, inny rejestr, zapytania o wydajność, `BANNABLE` 0, nieznane klasy silników), złe długości, odpowiedź, która się nie mieści — odmowa; „PAT” po „regionach” przyjęty, „PAT” bez nich, z indeksem ponad 4, z polami zarezerwowanymi albo ucięty — odmowa; odczyt `PROTECTED_CONTENT` kontekstu przyjęty, ustawienie — odmowa; każdy ucięty kawałek prośby odrzucony bez czytania poza nim; tabela buforów (blob, zasób, rozmiar, pamięć strefy, limit czekających); komunikaty `POSR_*`, `TEST_POSREDNIK` | jednostkowy / negatywny |
+| host `test_posrednik`: każda prośba, jak pisze ją Mesa, przechodzi; każde pole poza listą (relokacje, płoty gościa, wskaźniki w rozszerzeniach, ioctl i parametry spoza listy, inny rejestr, zapytania o wydajność, `BANNABLE` 0, nieznane klasy silników), złe długości, odpowiedź, która się nie mieści — odmowa; „PAT” po „regionach” przyjęty, „PAT” bez nich, z indeksem ponad 4, z polami zarezerwowanymi albo ucięty — odmowa; odczyt `PROTECTED_CONTENT` kontekstu przyjęty, ustawienie — odmowa; każdy ucięty kawałek prośby odrzucony bez czytania poza nim; prośby ze śmieciami tam, gdzie Mesa ich nie ustawia (`pad` mostu, wartość `GETPARAM`), przechodzą (0.15.7); tabela buforów (blob, zasób, rozmiar, pamięć strefy, limit czekających); komunikaty `POSR_*`, `TEST_POSREDNIK` | jednostkowy / negatywny |
 | `fuzz_posrednik` (strumień próśb + rozmiar miejsca na odpowiedzi) | fuzzing |
 | host `test_posrednik_amd` (0.14.8): każda prośba amdgpu, jak pisze ją Mesa (radeonsi), przechodzi; zapytania spoza listy, flagi bufora spoza listy (`VM_ALWAYS_VALID`, `ENCRYPTED`), domena OA z inną, adresy poza stronami, PRT z buforem, kawałki paczki poza prośbą, nieznane kawałki, za dużo IB i zależności (razem), metadane za długie, priorytet ponad normalny, kolejki użytkownika (8–10) — odmowa; każdy ucięty kawałek prośby odrzucony; `address32_hi` jak libdrm | jednostkowy / negatywny |
 | `fuzz_posrednik_amd` (strumień próśb amdgpu + rozmiar miejsca na odpowiedzi) | fuzzing |
 | host `test_karty` (0.14.8): karta szybkiej grafiki — Radeon przed kartą w procesorze i przed Intelem, nieznany sterownik nigdy | jednostkowy |
-| w systemie `t_posrednik` (QEMU): bez karty Intela nadzorca nie daje pośrednika z kartą; silnik testowy strefy próbnej: `POSR_UMIE`, klatka (UID 411, cgroup `posrednik-1`, seccomp, tylko przekazane deskryptory), okno złej wielkości odrzucone, strumień trzech próśb z odpowiedziami w pamięci wspólnej, bufor → zasób, paczka pracy, płot; relokacje, ioctl spoza listy, płot gościa, wskaźnik w rozszerzeniu, ucięty strumień — odrzucone; nieznany zasób w paczce → `EINVAL` dla gościa; komunikaty poza zakresem — odrzucone, pośrednik żyje; bufory ponad limit — odmowa; „zawieszenie karty” kończy pośrednika, kontekst zablokowany, ekran i nadzorca żyją | funkcjonalny / negatywny |
+| w systemie `t_posrednik` (QEMU): bez karty Intela nadzorca nie daje pośrednika z kartą; silnik testowy strefy próbnej: `POSR_UMIE`, klatka (UID 411, cgroup `posrednik-1`, seccomp, tylko przekazane deskryptory), okno złej wielkości odrzucone, strumień trzech próśb z odpowiedziami w pamięci wspólnej, bufor → zasób, paczka pracy, płot; relokacje, ioctl spoza listy, płot gościa, wskaźnik w rozszerzeniu, ucięty strumień — odrzucone; nieznany zasób w paczce → `EINVAL` dla gościa; komunikaty poza zakresem — odrzucone, pośrednik żyje; odrzucona prośba gościa dostaje odmowę (`EINVAL`), nie ciszę (0.15.7, `test-strefa`); bufory ponad limit — odmowa; „zawieszenie karty” kończy pośrednika, kontekst zablokowany, ekran i nadzorca żyją | funkcjonalny / negatywny |
 | w systemie `t_proby`: próby w klatkach `posrednik` i `posrednik-1`…`posrednik-5` | negatywny |
 | `test-m4` (QEMU): Ustawienia → Przeglądarka — linia „nie obsługuje szybkiej grafiki” (stan 1 w logu) | funkcjonalny |
 | sprzęt (właściciel, obraz USB z PR-a): linia w Ustawieniach na IdeaPadzie („obsługuje”) i X230 („nie oddziela pracy stref”) | ręczny |
