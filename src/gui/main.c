@@ -37,7 +37,7 @@ struct rozmieszczenie rozm;
 /* a zone: the window of its session (never pinned), and its Start-menu line when the row has one (0.10.5 step 6, D12:
  * on the bar and the desktop at the first start, like the applications marked so) */
 #define X_ZONA(n, nr, profil, uid, obraz, tytul, sesja, pamiec, procesory, kolor, trwalosc, ikona, log, menu, ...)          \
-    [POZYCJA_STREFY(nr)] = { tytul, "osobna maszyna", K1_IK_##ikona, -1, 0 },                                            \
+    [POZYCJA_STREFY(nr)] = { tytul, sesja, K1_IK_##ikona, -1, 0 },                                            \
     [POZYCJA_MENU_STREFY(nr)] = { tytul, menu, K1_IK_##ikona, sizeof(menu) > 1 ? 1 : -1, sizeof(menu) > 1 },
 const struct aplikacja_opis aplikacje[POZYCJE_MAKS + 1] = { K1_APLIKACJE(X_APL) K1_STREFY(X_ZONA) };
 

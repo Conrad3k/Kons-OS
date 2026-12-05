@@ -16,6 +16,7 @@ enum { STAN_ZMAKSYMALIZOWANE = 1, STAN_PELNY = 2, STAN_AKTYWNE = 4 };
 
 static struct xdg_pow *okna[OKNA_MAKS];
 static unsigned n_okien;
+int32_t xdg_pasek; /* 0.15.0: the height of the application's own top bar that K1 hides (main.c, K1_UKRYJ_PASEK) */
 static int pelny_zgloszony; /* 0.11.0 step 1: what gosc heard last — a main window full screen (1) or none (0) */
 
 /* 0.11.0 step 1 (D1): "pelny 1" to gosc when a shown main window asks for full screen, "pelny 0" when none does any
@@ -91,6 +92,15 @@ void xdg_wyskakujace_zamknij(void)
         }
 }
 
+/* 0.15.0 (the owner's decision B): an application from the Sklep that draws its own top bar with minimise, maximise
+ * and close (Discord: its window has no frame, the bar is its page) — K1's frame has those already. Its main window is
+ * made taller by the bar and starts above the display, so the bar is never shown (nor clicked); not in full screen,
+ * where the application shows no bar of its own. 0: every other zone. */
+static int32_t ukryj(const struct xdg_pow *x)
+{
+    return x->okno == 1 && x->rodzic == NULL && !x->pelny ? xdg_pasek : 0;
+}
+
 /* Where the window geometry starts on the display: a dialog centred, but its top-left corner always on the display —
  * GTK's window "Zapisz obraz jako…" is taller than a laptop's session window, and centred its top row with "Zapisz"
  * was above the display (the owner's report after 0.11.3). */
@@ -99,7 +109,7 @@ static void umiesc(struct xdg_pow *x)
     int32_t gw = x->gw > 0 ? x->gw : x->pow->szer, gh = x->gh > 0 ? x->gh : x->pow->wys;
     if (x->okno == 1 && x->rodzic == NULL) {
         x->x = 0;
-        x->y = 0;
+        x->y = -ukryj(x);
     } else if (x->okno == 1) {
         x->x = gw < ekran.szer ? (ekran.szer - gw) / 2 : 0;
         x->y = gh < ekran.wys ? (ekran.wys - gh) / 3 : 0;
@@ -127,7 +137,7 @@ static void dopasuj(struct xdg_pow *x)
 static void konfiguruj_glowne(struct xdg_pow *x)
 {
     uint32_t stany[2] = { x->pelny ? STAN_PELNY : STAN_ZMAKSYMALIZOWANE, STAN_AKTYWNE };
-    zdarzenie(x->rola, 0, "iia", ekran.szer, ekran.wys, stany, (uint32_t)sizeof stany);
+    zdarzenie(x->rola, 0, "iia", ekran.szer, ekran.wys + ukryj(x), stany, (uint32_t)sizeof stany);
     zdarzenie(x->o, 0, "u", kolejny_serial());
 }
 
@@ -154,7 +164,7 @@ void xdg_po_zatwierdzeniu(struct powierzchnia *p)
         if (x->okno == 1) {
             uint32_t stany[2] = { STAN_ZMAKSYMALIZOWANE, STAN_AKTYWNE };
             if (x->rodzic == NULL)
-                zdarzenie(x->rola, 0, "iia", ekran.szer, ekran.wys, stany, (uint32_t)sizeof stany);
+                zdarzenie(x->rola, 0, "iia", ekran.szer, ekran.wys + ukryj(x), stany, (uint32_t)sizeof stany);
             else
                 zdarzenie(x->rola, 0, "iia", 0, 0, stany + 1, (uint32_t)sizeof stany[0]);
         } else {

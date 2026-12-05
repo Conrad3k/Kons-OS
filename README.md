@@ -19,13 +19,13 @@ w osobnej „klatce”. System sprawdza przy starcie, czy nikt go nie podmienił
 | 0.13 Bezpieczny start | łańcuch wydań z 20-minutową zwłoką, TPM 2.0, tryb ratunkowy, ekran awarii, zgoda na nowe USB, Ctrl+Alt+Del; filmy kartą (0.13.2), mikrofon (0.13.5) | PRZETESTOWANE w QEMU z KVM i swtpm (ADR 0056–0063, 0065); Secure Boot i TPM — na sprzęcie |
 | 0.14 Aplikacje | Sklep w K1 (jedyna droga obcej aplikacji), aplikacje ze Sklepu w osobnych strefach z dostępem zapisanym w K1, aktualizacje aplikacji w tle — pierwsza: Discord z rozmowami głosowymi | PRZETESTOWANE w QEMU z KVM (ADR 0064, 0066, 0070, 0071); prawdziwy Discord — na sprzęcie |
 | 0.14.8 Uniwersalizm | instalacja obok innych systemów i na innych dyskach, procesory i karty AMD (też szybka grafika w przeglądarce), gładziki I2C, więcej kart Wi-Fi | PRZETESTOWANE w QEMU z KVM (ADR 0072, 0076–0079); Zephyrus i Radeon — na sprzęcie |
-| 0.15–0.19 | porządki i usprawnienia przed przeprowadzką | DO USTALENIA |
+| 0.15–0.19 | porządki i usprawnienia przed przeprowadzką; 0.15.0: jednolity wygląd okien (bez „osobna maszyna” — ta informacja jest w Ustawieniach → Informacje), stabilniejsze rozmowy w Discordzie | 0.15.0 ZAIMPLEMENTOWANE (rozmowa Discorda — na sprzęcie); dalej DO USTALENIA |
 | 0.20 Nowe repozytorium | przeprowadzka do docelowego repozytorium, laptopy przechodzą same (szkic: `docs/PLAN-0.20.0.txt`) | PLANOWANE |
 
 Plan — co teraz, co dalej i czego potrzeba od właściciela: [`docs/DO_ZROBIENIA.txt`](docs/DO_ZROBIENIA.txt). Zasady:
 [`docs/SPEC.md`](docs/SPEC.md). Co się zmieniło: [`CHANGELOG.md`](CHANGELOG.md).
 
-**Co już jest (0.14.8):** K1 działa w maszynie wirtualnej i z pendrive'a na laptopach (ThinkPad X230, Lenovo IdeaPad
+**Co już jest (0.15.0):** K1 działa w maszynie wirtualnej i z pendrive'a na laptopach (ThinkPad X230, Lenovo IdeaPad
 110; ASUS ROG Zephyrus G14 z procesorem i kartą AMD — w trakcie sprawdzania), a Instalator zapisuje go na dysk: cały dysk
 albo **obok Windowsa** w wolnym miejscu (pokazuje mapę dysków; Windows zostaje, w menu startowym komputera pojawia się
 „Kons K1”). Pulpit jak w Windows 11, w stylu K1: ikony na pulpicie (aplikacje, Kosz, Twoje

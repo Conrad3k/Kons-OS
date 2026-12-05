@@ -71,7 +71,7 @@
       (KANAL_SKARBCA, KANAL_PLIKU, KANAL_DEKODERA))                                                             \
     /* 0.14.0 step 2a (ADR 0066 pkt 5; the owner's D1: A — its own window): the applications from the Sklep, install and \
      * remove; what it knows comes from nadzorca (sklep_okno.c) — never a path, never the catalog's bytes */          \
-    X(SKLEP, 10, 26, 209, "sklep", "K1-SKLEP", "Sklep", "Aplikacje w osobnych maszynach", SKLEP, 0, (KANAL_SKLEPU))
+    X(SKLEP, 10, 26, 209, "sklep", "K1-SKLEP", "Sklep", "Aplikacje do zainstalowania", SKLEP, 0, (KANAL_SKLEPU))
 
 /* 0.14.0 step 1 (ADR 0066, T1): what a zone may use — one line each; a zone's row ORs the bits it has (its column
  * `zgody`). Only the row decides: an image (from the release or, from step 2, from the Sklep) never brings permissions.
@@ -124,7 +124,7 @@ enum k1_zgoda { K1_ZGODY(K1_X_ZGODA) };
     X(PROBNA, 1, 19, 300, "probna", "Strefa próbna", "", 128, 1, 0xA8834A, STALA, EKRAN, 1, "", 1, 0,                \
       "ze strefy próbnej", "", K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON | K1_ZGODA_ROZMOWY, WYDANIE, "", 0) \
     X(OGOLNA, 2, 20, 301, "przegladarka", "Przeglądarka", "Ogólna", 1536, K1_STREFA_PROCESORY_MAKS, 0x5F8A6A, STALA, \
-      PRZEGLADARKA, 0, "Strony internetowe w osobnej maszynie", 1, 1, "z przeglądarki", "baza",                 \
+      PRZEGLADARKA, 0, "Strony internetowe", 1, 1, "z przeglądarki", "baza",                 \
       K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON, WYDANIE, "", 0)                                \
     X(BANK, 3, 21, 302, "przegladarka", "Przeglądarka", "Bank", 1536, K1_STREFA_PROCESORY_MAKS, 0x4A6FA5, STALA,     \
       PRZEGLADARKA, 0, "", 1, 0, "z przeglądarki", "baza", K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON,  \
@@ -137,7 +137,7 @@ enum k1_zgoda { K1_ZGODY(K1_X_ZGODA) };
     X(APLIKACJA_PROBNA, 6, 25, 305, "aplikacja-probna", "Aplikacja próbna", "", 128, 1, 0x6A8D8A, JEDNORAZOWA, EKRAN, \
       1, "Aplikacja ze Sklepu do testów", 1, 0, "z aplikacji próbnej", "baza", 0, SKLEP, "Strefa próbna jako aplikacja ze Sklepu (tylko testy)", 0) \
     X(DISCORD, 7, 27, 306, "discord", "Discord", "", 768, K1_STREFA_PROCESORY_MAKS, 0x5865F2, STALA, DISCORD, 0,       \
-      "Czat i serwery w osobnej maszynie", 1, 0, "z Discorda", "baza",                                     \
+      "Czat i serwery", 1, 0, "z Discorda", "baza",                                     \
       K1_ZGODA_INTERNET | K1_ZGODA_GLOSNIKI | K1_ZGODA_MIKROFON | K1_ZGODA_ROZMOWY, SKLEP,                        \
       "Czat i serwery Discorda. Przy pierwszym uruchomieniu K1 pobiera Discorda od jego twórców (ok. 100 MB), potem każdą nową wersję.", 100)
 

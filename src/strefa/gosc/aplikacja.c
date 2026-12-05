@@ -20,7 +20,7 @@
 
 #define BEZ_SIECI_S 10
 
-#define X_WIERSZ(o, ad, h, pl, kat, pr, ust, tr, ms) { o, ad, h, pl, kat, pr, ust, tr, ms },
+#define X_WIERSZ(o, ad, h, pl, kat, pr, ust, tr, ms, pa) { o, ad, h, pl, kat, pr, ust, tr, ms, pa },
 static const struct apl_strefy apl_strefy[] = { K1_APL_STREFY(X_WIERSZ) };
 
 /* The row named by k1.aplikacja=<obraz> on the kernel's command line, or NULL. */
@@ -122,6 +122,7 @@ void aplikacja(int ster, int test)
     pid_t pid;
     int r;
     sesja_przygotuj(&s, ster, 1); /* its home exec: the application runs from it (aplikacja_paczka.c, its updater) */
+    s.pasek = a->pasek;           /* 0.15.0: its own top bar hidden by the compositor */
     sesja_kompozytor(&s); /* the relay first: the package comes through it */
     r = apl_odswiez(&p);
     if (r == APL_BRAK)

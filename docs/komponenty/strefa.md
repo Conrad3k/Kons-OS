@@ -299,6 +299,19 @@ także mikrofon i rozmowy — niżej), pamięta,
 - Discord 1.0.x: paczka to program uruchamiający i instalator Discorda, który sam pobiera aplikację (Electron, ok. 100 MB)
   z `updates.discord.com` do `~/.config/discord` i sam ją aktualizuje. Okna instalatora („Discord Setup”, „Discord Updater”)
   i Discorda rysują się w kompozytorze strefy bez zmian w nim (T8; stanowisko: `testy/stanowisko/discord.py`).
+- Od 0.15.0 kompozytor strefy podaje protokół `zxdg_decoration_manager_v1` (`kompozytor/dekoracje.c`) i na każdą prośbę
+  odpowiada „ramka po stronie serwera” — okno Electrona z ramką (`frame: true`) nie rysuje wtedy własnego paska
+  z minimalizuj, maksymalizuj, zamknij; ramkę rysuje tylko ekran K1 (stanowisko z Electronem 37: `set_mode(2)`,
+  `configure(2)`). Główne okno Discorda (od 0.0.117) jest bez ramki i rysuje swój pasek z przyciskami w treści strony —
+  tego protokół nie zmienia.
+- **Ukryty pasek aplikacji (0.15.0, decyzja właściciela B z 2026-12-04):** wiersz aplikacji w `K1_APL_STREFY`
+  (`gosc/aplikacja.h`) ma kolumnę „pasek” — wysokość własnego paska aplikacji w px (Discord: 32, przy domyślnej gęstości
+  interfejsu; Discord jej nie publikuje). gosc daje ją kompozytorowi w środowisku (`K1_UKRYJ_PASEK`, najwyżej 96),
+  a kompozytor (`kompozytor/xdg.c`, `ukryj`) daje głównemu oknu (toplevel bez rodzica, nie w pełnym ekranie) `configure`
+  o tyle wyższy niż ekran strefy i stawia je tyle nad górną krawędzią: scena rysuje tylko to, co na ekranie, a kursor
+  nigdy nie trafia w pasek. Okna dialogowe i wyskakujące bez zmian (wyskakujące nadal trzymane na ekranie); bezpośredni
+  obraz z bufora karty (`bezposredni.c`) wtedy nie działa — okno nie pokrywa ekranu w punkcie 0,0 — scena kopiuje.
+  Stanowisko: `testy/stanowisko/pasek.py` (`K1_UKRYJ_PASEK=32 K1_ELECTRON=…`).
 - Zamknięcie: jak przeglądarka (okna zamknięte przez kompozytor), SIGTERM po 5 s (Chromium zapisuje dane przy SIGTERM).
 - Pomiar (stanowisko, PSS procesów Discorda): instalator ok. 400 MiB, ekran logowania ok. 530 MiB.
 
@@ -352,7 +365,7 @@ ADR 0044), wszystkie procesory komputera do `K1_STREFA_PROCESORY_MAKS` = 254 (0.
   `gosc` przekazuje „etap okno”, VMM loguje `gość: okno przeglądarki po N s od startu maszyny` (i czas „gotowa”).
   Jądro strefy rozpakowuje obraz wprost do pamięci podręcznej stron i na każdym procesorze osobno.
 - **Kompozytor** (`src/strefa/kompozytor/`): Wayland bez libwayland — tabela interfejsów `K1_INTERFEJSY` (`wl_compositor`,
-  `wl_shm`, `wl_subcompositor`, `wl_seat`, `wl_output`, `wl_data_device_manager` bez schowka, `xdg_wm_base`), każda
+  `wl_shm`, `wl_subcompositor`, `wl_seat`, `wl_output`, `wl_data_device_manager` bez schowka, `xdg_wm_base`; od 0.15.0 `zxdg_decoration_manager_v1` — zawsze tryb serwera), każda
   wiadomość sprawdzana według sygnatury (zła — koniec tego klienta). Okno na cały wyświetlacz, dialogi na środku (od 0.11.4
   nigdy ponad górną krawędzią, a większe niż wyświetlacz dostają `configure` z jego rozmiarem — GTK zmniejsza się do
   swojego minimum; okno „Zapisz obraz jako…” miało 1124×859 przy oknie sesji 640 px wysokości, góra wychodziła poza ekran),

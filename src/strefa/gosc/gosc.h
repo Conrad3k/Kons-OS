@@ -42,6 +42,7 @@ struct sesja {
     int ster, dysk, grafika; /* ster: the control channel (-1: none); dysk: the home on the session's disk */
     int okno[2];             /* the compositor's lines */
     pid_t komp;
+    int pasek;               /* 0.15.0: the application's own top bar the compositor hides, px (0: none) */
 };
 int sesja_kompozytor_jest(void);        /* 1: the image has the compositor */
 void sesja_przygotuj(struct sesja *s, int ster, int wykonywalny); /* "etap start", tmpfs, the home (wykonywalny: without

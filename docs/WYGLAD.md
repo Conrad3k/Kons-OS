@@ -226,7 +226,7 @@ Wybór: **Ustawienia → Wygląd → Tapeta** (miniatury z tego samego kodu).
   w dół od czubka kursora; z Ctrl „Kopiuj do „…”” (zielony).
 - **Schowek (0.11.0 krok 5):** zaznaczenie w Notatkach — tło `zaznaczenie` pod zaznaczonym tekstem (wiersz po wierszu,
   przy końcu wiersza 6 px na znak nowego wiersza); tekst wklejony w oknie sesji z innej sesji — na pasku tytułu ramki
-  zamiast „· osobna maszyna” przez 3 s „· Wklejono z: Bank” (ten sam krój i kolor co tytuł).
+  przez 3 s dopisek „· Wklejono z: Bank” (ten sam krój i kolor co tytuł; do 0.14 zamiast „· osobna maszyna”).
 - **Okienko pytania (0.8.2 krok 6):** panel menu (`k1_menu`) 300 px przy miejscu upuszczenia: pytanie Plex Sans Medium 15
   (zawijane, wiersz 21 px), pod nim zdanie Plex Sans 13 (`tekst2`), kreska, wiersze odpowiedzi — pierwszy Medium
   („Przenieś do Kosza”, „Zachowaj oba”, „OK”), „Anuluj” zwykły.
@@ -308,6 +308,11 @@ wybrany **A**. Znaczek i plakietka B2 zniknęły.
   2 px** pod paskiem, tuż nad obrazem strefy; bez fokusu przygaszony (115/255 z tłem). Przyciski jak w oknach K1 (`tekst2`,
   najechanie — pole `najechanie`). Strefa jednorazowa: dopisek „· zapomina” zamiast jasnego paska. Opis wyżej (pasek
   w kolorze strefy, obwódka, jasny pasek) — historia do 0.10.5.
+- **Zmiana 0.15.0 (decyzja właściciela 2026-12-04).** Napis „osobna maszyna” psuł jednolitość wyglądu — znika z ramki,
+  menu Start, pulpitu i Sklepu. Pasek tytułu: „<tytuł> · ● <sesja>” (strefa jednorazowa: „· zapomina”); bez sesji
+  (Discord) kropka stoi zaraz po tytule. Że przeglądarka i aplikacje ze Sklepu działają w osobnych maszynach, mówi tylko
+  wiersz „Strefy” w Ustawieniach → Informacje i dokumentacja. Wiersze w menu Start: „Strony internetowe” (Przeglądarka),
+  „Czat i serwery” (Discord), „Aplikacje do zainstalowania” (Sklep).
 - **Przeglądarka bez własnych przycisków okna** (S28): Firefox w strefie nie rysuje minimalizuj / powiększ / zamknij
   (ustawienie GTK w obrazie strefy) — robi to tylko pasek K1.
 - **Start (S1):** okno w ramce od razu; w środku tło motywu, ikona strefy 40 px (`tekst3`), „Uruchamiam: <tytuł> ·
@@ -536,9 +541,10 @@ pasku** („da się ją odpiąć — jak każdą”), usuwanie z **pytaniem o da
   Medium 15, dwa wiersze Sans 13, pole 16 px „Usuń też dane aplikacji” (zaznaczone: wypełnione akcentem z ✓) z dopiskiem
   „(logowanie i ustawienia)”, „Anuluj” i „Usuń” (akcent) 88 × 32 w prawym dolnym rogu.
 - **Ustawienia → Miejsce**: część „Aplikacje” (obrazy aplikacji ze Sklepu) w kolorze `#6a8d8a` (szary turkus).
-- Bez żadnej aplikacji w Sklepie (brak katalogu): po prawej tytuł „Aplikacje w osobnych maszynach” (Serif 22), pod nim
-  „Aplikacje pojawią się tutaj, gdy K1 sprawdzi Sklep (potrzebny internet).” (dwa wiersze) i dwa wiersze o osobnych
-  maszynach (Sans 13);
+- Bez żadnej aplikacji w Sklepie (brak katalogu): po prawej tytuł „Aplikacje do zainstalowania” (Serif 22; do 0.14
+  „Aplikacje w osobnych maszynach”), pod nim „Aplikacje pojawią się tutaj, gdy K1 sprawdzi Sklep (potrzebny internet).”
+  (dwa wiersze) i wiersz „Każda aplikacja ma dostęp tylko do tego, co pokazuje Sklep.” (Sans 13; do 0.14 dwa wiersze
+  o osobnych maszynach);
   kafelek „Wkrótce” z kroku 2a usunięty w kroku 3.
 
 ## Discord (0.14.0 krok 3, ADR 0070)
@@ -551,6 +557,9 @@ pasku** („da się ją odpiąć — jak każdą”), usuwanie z **pytaniem o da
   na tym samym środku (`ikona_pozycji` w gui). Ramka okna strefy bez zmian. Szkice A–C z 2026-12-02 (liniowe: pad, dymek,
   słuchawki) i szkic B z 2026-12-03 (znak w kolorze tekstu w menu i na pasku) odrzucone.
 - **Kolor strefy:** #5865F2 (niebieski Discorda) — kropka i linia ramki, kafelek w Sklepie.
+- **Bez własnego paska Discorda (0.15.0, decyzja właściciela B z 2026-12-04):** przyciski okna (minimalizuj, maksymalizuj,
+  zamknij) są tylko na ramce K1 — pasek, który Discord rysuje u góry swojej strony (tytuł, skrzynka, pomoc, trzy przyciski),
+  K1 chowa nad górną krawędzią okna (32 px); skrzynka i pomoc Discorda znikają razem z nim. W pełnym ekranie okno całe.
 - **Ekran startu strefy** przy pobieraniu paczki producenta: „Pobieram: Discord… N %” (Sans 13, `tekst`), pod nim pasek
   160 × 4 z pobraną częścią w kolorze strefy (zamiast przesuwającego się odcinka); pierwszy start bez sieci: „Discord
   potrzebuje internetu przy pierwszym uruchomieniu”, sam pusty pasek.

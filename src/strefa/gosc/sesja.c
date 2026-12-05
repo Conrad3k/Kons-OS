@@ -148,6 +148,7 @@ void sesja_przygotuj(struct sesja *s, int ster, int wykonywalny)
 {
     s->ster = ster;
     s->komp = -1;
+    s->pasek = 0;
     s->okno[0] = s->okno[1] = -1;
     if (ster >= 0 && write(ster, "etap start\n", 11) != 11) /* 0.10.2 step 1: the start screen until "etap okno" */
         loguj("kanał sterujący: zapis nieudany");
@@ -181,7 +182,7 @@ static void czekaj_na_gniazdo(void)
 void sesja_kompozytor(struct sesja *s)
 {
     static char *const env_k1[] = { "PATH=/usr/bin", NULL };
-    static char *const env_karta[] = { "PATH=/usr/bin", "K1_GRAFIKA=1", NULL };
+    char pasek[32], *env_komp[] = { "PATH=/usr/bin", NULL, NULL, NULL };
     char *a_komp[] = { "kompozytor", NULL }, *a_prze[] = { "przekaznik", NULL, NULL };
     char *a_agent[] = { "agent", SESJA_POBRANE, SESJA_Z_K1, OTWORZ, SCHOWEK, NULL };
     int karta = rozmowy_karta(); /* 0.14.0 step 4: voice calls — the card k1udp for the relay */
@@ -193,7 +194,13 @@ void sesja_kompozytor(struct sesja *s)
     sesja_uruchom(AGENT, a_agent, env_k1, SESJA_UZYTKOWNIK, -1); /* 0.11.0 step 2: a finished download → K1 asks */
     if (pipe2(s->okno, O_CLOEXEC | O_NONBLOCK) != 0)
         s->okno[0] = s->okno[1] = -1;
-    s->komp = sesja_uruchom(KOMPOZYTOR, a_komp, s->grafika ? env_karta : env_k1, 0, s->okno[1]);
+    if (s->grafika)
+        env_komp[1] = "K1_GRAFIKA=1";
+    if (s->pasek > 0) { /* 0.15.0: an application's own top bar (aplikacja.h) */
+        snprintf(pasek, sizeof pasek, "K1_UKRYJ_PASEK=%d", s->pasek);
+        env_komp[s->grafika ? 2 : 1] = pasek;
+    }
+    s->komp = sesja_uruchom(KOMPOZYTOR, a_komp, env_komp, 0, s->okno[1]);
     if (s->okno[1] >= 0)
         close(s->okno[1]);
     s->okno[1] = -1;

@@ -1,6 +1,6 @@
 /* K1 ekran — the trusted frame of a zone's window (0.10.0, ADR 0042 T6; ADR 0020 p. 3). A full title bar like every
- * K1 window — the zone's icon, "<title> · ● <session> · osobna maszyna" (one-off: "· zapomina"), minimise, maximise
- * and close — K1_STREFA_TYTUL px above the zone's picture, and a 3 px outline around both. 0.10.7 step 4 (ADR 0048,
+ * K1 window — the zone's icon, "<title> · ● <session>" (one-off: "· zapomina"), minimise, maximise and close —
+ * K1_STREFA_TYTUL px above the zone's picture, and a 3 px outline around both. 0.10.7 step 4 (ADR 0048,
  * D1: sketch A): the frame in the window's background with a hairline, the session's colour only in the dot and a
  * 2 px line under the bar. Grabbing the bar moves the window. Everything here
  * lies OUTSIDE the zone's rectangle and is drawn before it: the zone only ever has its own rectangle, so it can neither
@@ -61,8 +61,9 @@ int strefa_pamieta(int nr)
     return nr >= 1 && nr <= K1_STREFY_MAKS && (pamietaja >> (nr - 1) & 1);
 }
 
-/* The title in three parts around the session's dot and the mark of fast graphics: "<title> · ", "<session>" and
- * " · osobna maszyna" (one-off: "· zapomina"); without a session the dot stands before "osobna maszyna". */
+/* The title in three parts around the session's dot and the mark of fast graphics: "<title> · ", "<session>" and, for a
+ * one-off zone, " · zapomina"; without a session the dot stands right after the title. 0.15.0 (the owner's decision): no
+ * "osobna maszyna" — the frame, the zone's icon and its colour mark the window; the words stay in Ustawienia. */
 const char *strefa_sesja(const struct pow *p)
 {
     const struct k1_strefa_opis *z = opis(p);
@@ -73,13 +74,13 @@ static void tekst(const struct pow *p, char *przed, size_t n1, char *sesja_t, si
 {
     const struct k1_strefa_opis *z = opis(p);
     const char *sesja = strefa_sesja(p);
-    snprintf(przed, n1, "%s · ", z->tytul);
+    snprintf(przed, n1, sesja[0] ? "%s · " : "%s ", z->tytul);
     snprintf(sesja_t, n2, "%s", sesja);
     int z_ = schowek_notka(p); /* 0.11.0 step 5 (D5: A): text pasted from another session */
     if (z_ != 0)
         snprintf(po, n3, " · Wklejono z: %s", nazwy[z_][0] ? nazwy[z_] : k1_strefa(z_)->sesja);
     else
-        snprintf(po, n3, "%sosobna maszyna%s", sesja[0] ? " · " : "", s.kl[p->kl].pamieta ? "" : " · zapomina");
+        snprintf(po, n3, "%s", s.kl[p->kl].pamieta ? "" : sesja[0] ? " · zapomina" : "zapomina");
 }
 
 static int z_karta_strefa(const struct pow *p)

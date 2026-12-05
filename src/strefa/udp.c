@@ -8,9 +8,11 @@
  * refused), UDP_NA_SEKUNDE datagrams a second each way (more: dropped, counted), K1_UDP_DANE_MAKS bytes each (larger
  * from the network: dropped); a flow idle UDP_ZAPOMNIJ_S ends. A frame against the rules closes the UDP connection
  * (RST; its flows end) — the machine goes on. Datagrams may be lost (full buffers drop them, counted), never reordered
- * within a flow. The log: counts only, never an address or a port (invariant 8).
+ * within a flow. The log: counts only, never an address or a port (invariant 8); 0.15.0: the counters also every
+ * LICZNIKI_S while datagrams move (the report then shows a call that broke off), a bad frame with its type and length.
  * Under mz.zamek: the processor threads (vsock.c) keep the bytes, the main thread (polaczenia.c) does the rest. */
 #include <errno.h>
+#include <stdio.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -25,6 +27,7 @@
 #define UDP_WOLNY_S 5.0      /* a flow idle this long may give its place to a new one */
 #define UDP_ZAPOMNIJ_S 120.0 /* a flow idle this long ends */
 #define UDP_NA_SEKUNDE 4000  /* datagrams a second each way (a call: about 50 each way) */
+#define LICZNIKI_S 60.0      /* 0.15.0: the counters' line while datagrams move */
 
 enum { P_WOLNY = 0, P_CZEKA, P_JEST, P_ZAPOMNIANY /* asked nadzorca, the guest went: its answer is thrown away */ };
 
@@ -52,6 +55,9 @@ static struct {
     unsigned w_gore, w_dol;        /* datagrams of this second */
     unsigned szczyt;               /* the most flows at once */
     unsigned long przeplywy, do_sieci, z_sieci, odmowy, utracone, za_duze, zlamania, odrzucone_polaczenia;
+    double liczniki_o;             /* 0.15.0: the last counters' line */
+    unsigned long liczniki_ruch;   /* do_sieci + z_sieci at it */
+    unsigned long polaczenia_portu; /* 0.15.0: the relay's connections (more than 1: the port came back) */
 } u;
 
 static void __attribute__((constructor)) poczatek(void)
@@ -101,6 +107,7 @@ int udp_polacz(uint32_t port_goscia, const struct pol_kredyt *kr)
         return 0;
     }
     u.polaczony = 1, u.odpowiedz = 1;
+    u.polaczenia_portu++;
     u.port_goscia = port_goscia;
     u.kr = *kr;
     u.wej_n = u.wyj_n = u.wyj_od = 0;
@@ -269,8 +276,11 @@ static void ramki(double t)
     while (u.polaczony && od < u.wej_n) {
         struct k1_udp_ramka r;
         int w = k1_udp_czytaj(u.wej + od, u.wej_n - od, 1, &r);
-        if (w < 0) {
-            zlamanie("zła ramka");
+        if (w < 0) { /* the header's type and length only — never its address or ports */
+            char co[48];
+            snprintf(co, sizeof co, "zła ramka: typ %u, długość %u", (unsigned)(u.wej[od] | u.wej[od + 1] << 8),
+                     (unsigned)(u.wej[od + 2] | u.wej[od + 3] << 8));
+            zlamanie(co);
             return;
         }
         if (w == 0)
@@ -316,9 +326,21 @@ int udp_deskryptory(struct pollfd *p, int maks)
     return n;
 }
 
+/* 0.15.0: the counters every LICZNIKI_S while datagrams move ("co minutę": test-most waits for the summary's line). */
+static void liczniki(double t)
+{
+    if (t - u.liczniki_o < LICZNIKI_S || u.do_sieci + u.z_sieci == u.liczniki_ruch)
+        return;
+    u.liczniki_o = t, u.liczniki_ruch = u.do_sieci + u.z_sieci;
+    k1_log(TAG, "rozmowy co minutę: przepływy %lu, datagramy do sieci %lu, z sieci %lu, odmowy %lu, utracone %lu, "
+           "złamania zasad %lu, połączenia portu %lu (odrzucone %lu)", u.przeplywy, u.do_sieci, u.z_sieci, u.odmowy,
+           u.utracone, u.zlamania, u.polaczenia_portu, u.odrzucone_polaczenia);
+}
+
 void udp_obsluz(const struct pollfd *p, int n)
 {
     double t = k1_teraz();
+    liczniki(t);
     ramki(t);
     for (int i = 0; i < K1_STREFA_UDP_MAKS; i++) {
         if (i < n && p[i].fd >= 0 && (p[i].revents & (POLLIN | POLLERR)))
