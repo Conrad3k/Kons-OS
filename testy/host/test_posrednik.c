@@ -334,7 +334,7 @@ static void t_exec(void)
     EXPECT(spr() == K1_POSR_BLAD_ZASOB);
 }
 
-/* 0.15.6 (K1_POSR_PAD): the requests as Mesa 26.2.6 builds them on its stack (i915_virtio_ccmd.c) — every byte it does
+/* 0.15.7 (K1_POSR_PAD): the requests as Mesa 26.2.6 builds them on its stack (i915_virtio_ccmd.c) — every byte it does
  * not set is garbage. Each must pass: 0.15.5 refused Firefox's first QUERY for its `pad`, and Mesa waited for ever. */
 static void t_mesa_smieci(void)
 {

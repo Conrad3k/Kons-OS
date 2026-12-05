@@ -1,6 +1,6 @@
 # 0080. Szybka grafika naprawdę na karcie: węzeł render dla programu sesji, karta ekranu dla stref, warstwa na amdgpu
 
-- Status: Przyjęty; wdrożony w 0.15.5, korekta w 0.15.6 (niżej)
+- Status: Przyjęty; wdrożony w 0.15.5, korekta w 0.15.7 (niżej)
 - Data: 2026-12-05
 - Dotyczy: ADR 0049 pkt 7 (szybka grafika), ADR 0051 (bufory karty jako obraz okna, warstwa karty — dotąd tylko i915:
   **korekta**), ADR 0079 pkt 2 (karta szybkiej grafiki — „mocniejsza”: **korekta**); audyt właściciela „Raport Bug
@@ -67,7 +67,7 @@ pracy karty. Audyt znalazł przyczyny; sprawdzone tu ze źródeł:
 - `k1_wezel_grafiki` ma nowe pole; test `test_karty` (Zephyrus z ekranem na 680M i z MUX, Intel + Radeon, ekran na
   nieznanej karcie).
 
-## Korekta 0.15.6 — pierwsze prawdziwe prośby Mesy (IdeaPad)
+## Korekta 0.15.7 — pierwsze prawdziwe prośby Mesy (IdeaPad)
 Na IdeaPadzie z 0.15.5 okno przeglądarki zostawało na zawsze na „Uruchamiam…”. Raport: `K1-POSREDNIK: prośba 208
 (zasób 1) odrzucona: -3 po 0` — pierwsza prośba Firefoksa wymagająca odpowiedzi (zapytanie o kartę) odrzucona, a odmowa
 była ciszą: Mesa czeka na każdą prośbę z odpowiedzią (`vdrm_send_req(…, sync)`), więc Firefox nie narysował pierwszego
@@ -85,7 +85,7 @@ nigdy przed 0.15.5 (Firefox nie miał dostępu do karty).
 
 ## Później
 - Test mostu i915 z prawdziwą Mesą (iris + intel-virtio) przeciw pośrednikowi na hoście albo w strefie próbnej — żeby
-  różnicę między programem testowym a Mesą widział test, nie właściciel (0.15.6, ta sama luka co #7 dla amdgpu).
+  różnicę między programem testowym a Mesą widział test, nie właściciel (0.15.7, ta sama luka co #7 dla amdgpu).
 - Karta osobna dla stref przez PRIME: bufor Radeona osobnego w pamięci wspólnej (GTT), warstwa na karcie ekranu — dla
   gier, które potrzebują pełnej mocy; wybór karty w Ustawieniach.
 - #5: odświeżanie ekranu K1 (120/144 Hz) do strefy (EDID, `wl_output`, `KLATKA_MS`), czekanie na płot karty bez

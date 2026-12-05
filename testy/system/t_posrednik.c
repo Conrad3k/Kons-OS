@@ -166,7 +166,7 @@ static void wrogie(void)
     memcpy(okno + 44, &(uint32_t){ 1 }, 4);
     r = strumien(&n);
     check(r == K1_POSR_BLAD_POLE && n == 0, "NEGATYWNY: paczka z relokacjami — odrzucona", "wynik %d", r);
-    /* a good request, then an ioctl not in the list: the first is done, the second answered with a refusal (0.15.6:
+    /* a good request, then an ioctl not in the list: the first is done, the second answered with a refusal (0.15.7:
      * EINVAL in its reply and its seqno — not silence, for which Mesa would wait for ever) */
     prosba(K1_POSR_GETPARAM, 24, 0), pole32(16, 4), dalej();
     prosba(K1_POSR_IOCTL, 24 + 16, 0), pole32(16, 0xc0106440u), dalej();

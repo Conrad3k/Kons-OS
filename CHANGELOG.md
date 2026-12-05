@@ -3,7 +3,7 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
-## [0.15.6] — 2026-12-05
+## [0.15.7] — 2026-12-05
 
 **Przeglądarka z szybką grafiką znów się otwiera** (Twoje zgłoszenie z IdeaPada i raport). W 0.15.5 okno przeglądarki
 z włączoną „Szybką grafiką i filmami” zostawało na zawsze na „Uruchamiam… Przeglądarka”. To nie wykrywanie startu: Firefox

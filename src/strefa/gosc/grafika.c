@@ -279,7 +279,7 @@ static void wrogo(void)
     wyslij(b, 24, 0);
     r = getparam(4);
     loguj("grafika (zła): nieznana prośba odrzucona, następna działa: %s", r == 0x1916 ? "tak" : "nie");
-    r = getparam(0); /* a parameter K1 refuses (0.15.6): its answer is a refusal (EINVAL), not silence */
+    r = getparam(0); /* a parameter K1 refuses (0.15.7): its answer is a refusal (EINVAL), not silence */
     loguj("grafika (zła): odrzucona prośba dostaje odmowę: %s",
           r == 0 && c32(wsp + c32(wsp + 4) + 8) == EINVAL ? "tak" : "nie");
     naglowek(b, 7, sizeof b, 32); /* a batch with relocations */
