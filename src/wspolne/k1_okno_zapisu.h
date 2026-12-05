@@ -3,8 +3,9 @@
  *
  * Three parts at most, in disk sectors (the disk's logical sector):
  *   1. from LBA 1 to the first segment of the map — the main GPT header and its entries (never LBA 0: the MBR stays);
- *   2. the segments K1 may take — the chosen free space (OBOK), or K1's two partitions with the free space next to them
- *      (OD_NOWA on a disk shared with another system, USUN);
+ *   2. the segments K1 may take — the chosen free space (OBOK), a partition made for K1 with the free space next to it
+ *      (OBOK into a partition, ADR 0081), or K1's two partitions with the free space next to them (OD_NOWA on a disk
+ *      shared with another system, USUN);
  *   3. from the end of the last segment of the map to the end of the disk — the GPT's copy and its entries.
  * No partition of the map lies in part 1 or 3 (the map's segments cover the usable range in order, k1_mapa_sprawdz).
  *
@@ -44,10 +45,17 @@ int k1_okno_miejsce_k1(const struct k1_mapa_dysk *d, int z_wolnym, int *a, int *
 /* The largest free space of disk d (a GPT read whole, no K1 on it): its segment, or -1 none. */
 int k1_okno_najwieksze_wolne(const struct k1_mapa_dysk *d);
 
+/* A partition K1 may take whole (0.16.0, ADR 0081): partition i of disk d (no K1 on it) with Microsoft's basic data type —
+ * "Windows" (NTFS) or "partycja z danymi" (FAT, exFAT) — not encrypted with BitLocker and, when NTFS, neither the first
+ * nor the largest NTFS partition of the disk (Windows puts itself first; a data partition D: may be larger); with the free space just before and after it at least
+ * K1_OKNO_MIN_MIB in whole MiB. Its segments → *a, *b (i with that free space). 0, or -1: not one K1 may take. Its files
+ * go: the window asks for the typed USUŃ. */
+int k1_okno_partycja(const struct k1_mapa_dysk *d, int i, int *a, int *b);
+
 /* The segments a job takes — both nadzorca and the writing program pick them by this one rule. `usun`: K1's place
  * (k1_okno_miejsce_k1 without free space). Else the space that begins at MiB `mib`: a free space (MiB-aligned, no K1 on
- * the disk), or K1's own place with the free space next to it (*zastap = 1: K1 anew, its old entries replaced).
- * 0, or -1: no such space. */
+ * the disk; *zastap = 0), a partition K1 may take (k1_okno_partycja, *zastap = 2: its entry replaced), or K1's own place
+ * with the free space next to it (*zastap = 1: K1 anew, its old entries replaced). 0, or -1: no such space. */
 int k1_okno_wybierz(const struct k1_mapa_dysk *d, int usun, uint64_t mib, int *a, int *b, int *zastap);
 
 #endif

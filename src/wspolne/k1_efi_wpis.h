@@ -24,7 +24,7 @@ struct k1_efi_hd { /* a partition of a GPT disk as the HD node names it; od, dl 
 struct k1_efi_wpis {
     uint32_t atrybuty;
     char opis[64];   /* the description: ASCII, anything else '?' */
-    int hd;          /* 1: the device path starts with a GPT HD node — `partycja` */
+    int hd;          /* 1: the device path has a GPT HD node (the first one; short or full path) — `partycja` */
     struct k1_efi_hd partycja;
 };
 

@@ -12,6 +12,9 @@ static int mapa_fd = -1;
 static struct k1_mapa pytanie;
 static struct k1_mapa mapa;
 static int mapa_jest;
+/* the disks the map is of, by name (audit 0.16.0, N3): the map is found by its number in a list, and the list or the
+ * map may be newer than what the window shows (a rescan, the report's own map) — a job checks the name too */
+static char nazwy_pytania[K1_MAPA_DYSKI][32], nazwy[K1_MAPA_DYSKI][32];
 
 int inst_mapa_start(const struct k1_dyski *l)
 {
@@ -23,6 +26,7 @@ int inst_mapa_start(const struct k1_dyski *l)
     for (i = 0; i < n; i++) {
         sektor[i] = (uint32_t)l->d[i].sektor;
         sektory[i] = l->d[i].bajty / (uint64_t)l->d[i].sektor;
+        snprintf(nazwy_pytania[i], sizeof nazwy_pytania[i], "%s", l->d[i].nazwa);
     }
     k1_mapa_pytanie(&pytanie, n, sektor, sektory);
     mapa_fd = k1_memfd_nowy("k1-mapa");
@@ -59,6 +63,8 @@ const struct k1_mapa *inst_mapa_wynik(int wynik)
         return NULL;
     if (wynik == 0 && pread(mapa_fd, b, sizeof b, 0) == (ssize_t)sizeof b)
         mapa_jest = k1_mapa_sprawdz(b, sizeof b, &pytanie, &mapa) == 0;
+    if (mapa_jest)
+        memcpy(nazwy, nazwy_pytania, sizeof nazwy);
     close(mapa_fd);
     mapa_fd = -1;
     k1_log(TAG, "instalator: mapa dysków %s", mapa_jest ? "sprawdzona" : wynik == 0 ? "odrzucona (pole poza zakresem)"
@@ -69,6 +75,13 @@ const struct k1_mapa *inst_mapa_wynik(int wynik)
 const struct k1_mapa *inst_mapa_ostatnia(void)
 {
     return mapa_jest ? &mapa : NULL;
+}
+
+const struct k1_mapa_dysk *inst_mapa_dysku(int nr, const char *nazwa)
+{
+    if (!mapa_jest || nr < 1 || nr > mapa.n || strcmp(nazwy[nr - 1], nazwa) != 0)
+        return NULL;
+    return &mapa.d[nr - 1];
 }
 
 int inst_mapa_komunikaty(const struct k1_mapa *m, int i, struct k1_komunikat *k, int maks)

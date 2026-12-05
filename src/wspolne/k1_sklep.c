@@ -87,7 +87,8 @@ size_t k1_sklep_zbuduj(struct k1_sklep *s, uint8_t *b, size_t maks)
 
 int k1_sklep_swiezy(const struct k1_sklep *s, uint64_t teraz)
 {
-    return s->podpisano != 0 && (teraz <= s->podpisano || teraz - s->podpisano <= K1_OGL_WAZNE);
+    return s->podpisano != 0 && teraz != 0 && s->podpisano <= teraz + K1_OGL_PRZED && /* as k1_ogl_swieze (N4) */
+           (teraz <= s->podpisano || teraz - s->podpisano <= K1_OGL_WAZNE);
 }
 
 const struct k1_sklep_wpis *k1_sklep_wpis(const struct k1_sklep *s, uint32_t nr)

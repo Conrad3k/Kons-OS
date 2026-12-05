@@ -40,6 +40,11 @@ int k1_gpt_obok_uklad(uint32_t sektor, uint64_t sektory, uint64_t od, uint64_t k
  * 0, or -1 (nothing changed in `t`). */
 int k1_gpt_zmien(struct k1_gpt_tablica *t, const uint32_t usun[2], const struct k1_gpt_uklad *nowe, const uint8_t losowe[32]);
 
+/* 0.16.0 (ADR 0081): the entry numbered `nr` (1-based) of a partition K1 takes whole, taken away in memory — only a
+ * Microsoft basic data entry (k1_mapa_rodzaj_guid) that is not K1's and lies exactly over sectors [od, do_] (the map's
+ * segment the window holds). k1_gpt_zmien then puts K1 into its place (and writes the CRCs). 0, or -1 (nothing changed). */
+int k1_gpt_usun_obcy(struct k1_gpt_tablica *t, uint32_t nr, uint64_t od, uint64_t do_);
+
 /* The numbers of K1's two entries (1-based) into usun[0] (K1-EFI) and usun[1] (K1-DANE): 0, or -1 not exactly one each. */
 int k1_gpt_wpisy_k1(const struct k1_gpt_tablica *t, uint32_t usun[2]);
 

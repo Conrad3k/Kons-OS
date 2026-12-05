@@ -102,6 +102,8 @@ sprawdz("okienko „Podłączono nową mysz”: „Pozwól” i „Nie pozwalaj�
 if o:
     q.zrzut("zgoda-mysz")
     pierwsza_mysz()
+    # audit 0.16.0 (B3): nothing is decided without a click, and a click in the window's first moments decides nothing
+    sprawdz("bez kliknięcia nic nie postanowione (okienko czeka)", q.cisza(r"K1-NADZORCA: urządzenia USB \(1\)", 2))
     klik(int(o.group(2)), int(o.group(3)))
 sprawdz("„Pozwól” → nadzorca daje mysz wejściu, wejscie z 3 urządzeniami",
         czekaj(r"K1-NADZORCA: urządzenia USB \(1\): Pozwól", czas=30) and
@@ -123,6 +125,7 @@ o = czekaj(OCHRONA % "nowa klawiatura", czas=30)
 sprawdz("klawiatura z USB po pulpicie: czeka, okienko „Podłączono nową klawiaturę”", czekaj(CZEKA % "klawiatura", czas=30) and o)
 if o:
     q.zrzut("zgoda-klawiatura")
+    q.cisza(r"K1-NADZORCA: urządzenia USB \(1\): Nie", 1)  # the window's first moments (B3) pass
     klik(int(o.group(5)), int(o.group(6)))
 sprawdz("„Nie pozwalaj” → bez dostępu, wejscie bez nowego urządzenia",
         czekaj(r"K1-NADZORCA: urządzenia USB \(1\): Nie pozwalaj", czas=30) and q.cisza(GOTOWE, 5) and ile(GOTOWE) == n_gotowe)

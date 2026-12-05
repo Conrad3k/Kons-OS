@@ -1,7 +1,8 @@
 /* K1 nadzorca — K1 beside another system (0.14.8 step 2, ADR 0076): the write window. Part of nadzorca (see main.c).
  *
  * The Instalator window asks for K1 in a free space of a disk with another system (INST_START a = K1_INST_OBOK, b = the
- * space's first MiB, c = the owner's D1 switch "Uruchamiaj K1 domyślnie"), K1 anew in K1's own place there (the same, b =
+ * space's first MiB, c = the owner's D1 switch "Uruchamiaj K1 domyślnie"), in a partition made for K1 there (the same,
+ * b = the partition's first MiB; ADR 0081), K1 anew in K1's own place there (the same, b =
  * the place's first MiB) or K1 away from it (a = K1_INST_USUN). The writing program never gets that disk: it gets a
  * device-mapper device "k1-okno" as large as the disk — "linear" (the same sectors of the disk) over the parts of the
  * write window (k1_okno_zapisu.h: the table's two places and the chosen space), "error" everywhere else. A sector of
@@ -9,7 +10,9 @@
  *
  * The window comes from the map of the disk (inst_mapa.c, checked field by field) by the same rule the writing program
  * uses (k1_okno_wybierz) — and before the device is made, from the kernel too: no partition the kernel knows of this disk
- * (sysfs) may lie in the window, but K1's own in K1's place. A map that lies cannot widen the window over another system.
+ * (sysfs) may lie in the window, but the segments of the job (K1's own in K1's place, or the one partition the user
+ * chose for K1 to take whole — ADR 0081), exactly as the map has them. A map that lies cannot widen the window over
+ * another system.
  * After the job: the device away, the kernel reads the new table, the boot entry (efi_wpis.c) — beside another system as
  * the switch says, K1 away: its entries away. */
 #include "nadzorca.h"
@@ -30,8 +33,8 @@ static struct {
     int guid_jest;
 } okno_zap;
 
-/* Whether the kernel's own partitions of disk `dysk` leave the window alone: none lies in it but K1's own — exactly a
- * K1 segment among a..b of the map. 1 or 0. */
+/* Whether the kernel's own partitions of disk `dysk` leave the window alone: none lies in it but exactly a partition
+ * segment among a..b of the map (K1's own, or the partition K1 takes). 1 or 0. */
 static int jadro_zgodne(const char *dysk, const struct k1_mapa_dysk *md, int a, int b, const struct k1_okno *o)
 {
     char sciezka[160];
@@ -46,7 +49,15 @@ static int jadro_zgodne(const char *dysk, const struct k1_mapa_dysk *md, int a, 
     while (ok && (de = readdir(d)) != NULL) {
         struct k1_czesc c;
         int k1 = 0;
-        if (strncmp(de->d_name, dysk, dl) != 0 || k1_czesc_opis(SYS, de->d_name, &c) != 0 || strcmp(c.dysk, dysk) != 0)
+        if (strncmp(de->d_name, dysk, dl) != 0)
+            continue;
+        if (k1_czesc_opis(SYS, de->d_name, &c) != 0) { /* fail closed (audit 0.16.0, N3): a partition the kernel
+                                                        * knows but K1 cannot describe may lie anywhere */
+            k1_log(TAG, "okno zapisu: partycja %s bez opisu w sysfs — odmowa", de->d_name);
+            ok = 0;
+            continue;
+        }
+        if (strcmp(c.dysk, dysk) != 0)
             continue;
         for (j = a; j <= b; j++)
             k1 |= md->c[j].rodzaj != K1_CZ_WOLNE && md->c[j].od * m == c.od_512 && md->c[j].dl * m == c.dl_512;
@@ -104,7 +115,7 @@ static int okno_zadania(const struct k1_dysk *t, const struct k1_mapa_dysk *md, 
 
 int inst_okno(int okno, int nr, int tryb, int mib, int domyslnie)
 {
-    const struct k1_mapa *mapa = inst_mapa_ostatnia();
+    const struct k1_mapa_dysk *md;
     struct k1_dyski teraz;
     const struct k1_dysk *t;
     struct k1_okno o;
@@ -117,9 +128,9 @@ int inst_okno(int okno, int nr, int tryb, int mib, int domyslnie)
     t = &teraz.d[i];
     if (tryb == K1_INST_OBOK && !teraz.zrodlo[0])
         return K1_INST_BLAD_ZRODLO;
-    if (mapa == NULL || nr > mapa->n)
+    if ((md = inst_mapa_dysku(nr, t->nazwa)) == NULL) /* the map of that very disk, or nothing */
         return K1_INST_BLAD_TABLICA;
-    if ((r = okno_zadania(t, &mapa->d[nr - 1], tryb, mib, &o)) != 0)
+    if ((r = okno_zadania(t, md, tryb, mib, &o)) != 0)
         return r;
     if (t->dane[0] && skarb_dane[0] && strcmp(t->dane, skarb_dane) == 0) /* skarbiec has its K1-DANE: closed first */
         return od_nowa_start(okno, nr, tryb, mib, domyslnie);

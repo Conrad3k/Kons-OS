@@ -43,15 +43,24 @@ ssize_t efi_czytaj(const char *nazwa, uint8_t *buf, size_t maks)
     static uint8_t tmp[65536];
     char sciezka[160];
     ssize_t n;
-    int fd;
+    int fd, e;
     snprintf(sciezka, sizeof sciezka, EFIVARS "/%s", nazwa);
     fd = open(sciezka, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
     if (fd < 0)
         return -1;
     n = read(fd, tmp, sizeof tmp);
+    e = errno;
     close(fd);
-    if (n < 4 || (size_t)(n - 4) > maks)
+    /* errno tells "no such variable" (ENOENT, from open) from every other failure (audit 0.16.0, N1): a BootOrder
+     * that could not be read is never taken for an empty one */
+    if (n < 0) {
+        errno = e;
         return -1;
+    }
+    if (n < 4 || (size_t)(n - 4) > maks || (size_t)n == sizeof tmp) {
+        errno = n < 4 ? EIO : EOVERFLOW;
+        return -1;
+    }
     memcpy(buf, tmp + 4, (size_t)(n - 4));
     return n - 4;
 }

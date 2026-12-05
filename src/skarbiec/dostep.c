@@ -71,6 +71,22 @@ static void dostep_zabierz(int wl)
     n_dostepow = j;
 }
 
+/* The channel of nadzorca for the zones never closes, so its files are never taken away with it: when it has
+ * K1_DOK_DOSTEP_APL already, the oldest goes (nadzorca read it long ago — it reads a file as soon as it is given). */
+static void najstarszy_do_stref(void)
+{
+    int i, ile = 0;
+    for (i = 0; i < n_dostepow; i++)
+        ile += dostepy[i].wl == K1_WL_DO_STREF;
+    if (ile < K1_DOK_DOSTEP_APL)
+        return;
+    for (i = 0; i < n_dostepow && dostepy[i].wl != K1_WL_DO_STREF; i++)
+        ;
+    for (; i + 1 < n_dostepow; i++)
+        dostepy[i] = dostepy[i + 1];
+    n_dostepow--;
+}
+
 static void wyslij(int fd, struct k1_komunikat m)
 {
     if (fd >= 0)
@@ -123,6 +139,7 @@ int dostep_do_strefy(uint32_t id, int strefa, int otworz)
     k1_dok_wpis_zapisz(w, b);
     if ((fd = k1_memfd_z_danymi("k1-wpis", b, sizeof b)) < 0)
         return K1_MAG_PAMIEC;
+    najstarszy_do_stref();
     if ((r = dostep_daj(K1_WL_DO_STREF, id)) == 0) {
         do_nadzorcy_z(k1_komunikat_nowy(K1_KOM_SKARB_DO_STREFY, id, strefa, otworz, 0, 0, 0), fd);
         k1_log(TAG, "pliki: plik %u do strefy %d (po geście)", id, strefa);

@@ -3,6 +3,80 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.16.0] — 2026-12-05
+
+**K1 w partycji przygotowanej dla niego i poprawki z audytu** (Twoje zgłoszenie „Nowy K” i Twój „Raport — audyt całego
+Kons OS”). Instalator widzi teraz partycję zrobioną w Windowsie dla K1 (np. „Nowy K”, 17 GB): w „Gdzie zainstalować K1?”
+jest nowe miejsce **„W partycji przygotowanej dla K1”** — K1 zajmuje tę jedną partycję (po wpisaniu USUŃ), Windows i inne
+partycje zostają. Dotąd K1 brał tylko miejsce nieprzydzielone, więc taka partycja była dla niego „częścią Windowsa”
+i zostawał tylko „Cały dysk”. Z audytu poprawione wszystkie błędy krytyczne i wysokie, które dotyczą działającego K1
+(skarbiec, ekran zabezpieczeń, zgoda USB, mikrofon, UEFI i instalacja obok Windowsa, strefy, Wi-Fi, CI) i część średnich;
+reszta czeka w zgłoszeniu.
+
+Opis w K1: Instalacja w partycji przygotowanej dla K1 (np. „Nowy K” z Windowsa) i poprawki bezpieczeństwa z audytu.
+
+### Dodane
+- **„W partycji przygotowanej dla K1”** (ADR 0081, korekta ADR 0076 pkt 1): trzecie miejsce w „Gdzie zainstalować K1?”.
+  Pasuje partycja Windowsa (NTFS, FAT, exFAT) bez BitLockera, **nie pierwsza** z partycji Windowsa i **mniejsza od innej**
+  (partycja z systemem nie pasuje nigdy), albo partycja danych Linuksa — razem z wolnym miejscem obok co najmniej 16 GB;
+  okno proponuje najmniejszą taką. Potwierdzenie „Na pewno?” z wpisaniem USUŃ, czerwone „Wszystkie pliki z tej partycji
+  znikną.”, przycisk „Usuń partycję i zainstaluj” (nigdy domyślny). Jedna reguła `k1_okno_partycja` dla okna, nadzorcy
+  i programu zapisującego; okno zapisu obejmuje tylko tę partycję i wolne miejsce obok; z tablicy znika tylko jej wpis
+  (`k1_gpt_usun_obcy` — zgodny z mapą co do sektora), pierwszy MiB dawnej partycji wyzerowany, K1-EFI i K1-DANE jak przy
+  „Obok”. Podpowiedź przy za małym miejscu: „Zmniejsz wolumin (zostaw je nieprzydzielone)”.
+- Testy: `test_gpt_obok` (dysk z „Nowym K” jak u Ciebie: reguła, BitLocker, większe D:, okno, usunięcie wpisu, tablica
+  z `sfdisk --verify`), `podglad_instalatora` (ekrany „partycja”, „partycja-potwierdz”), `test-obok.sh` faza 5
+  „partycja” (Windows, EFI, MSR i odzyskiwanie bajt w bajt, K1-EFI w miejscu „Nowego K”, nazwa partycji nigdzie w logu).
+
+### Naprawione (audyt)
+- **Skarbiec — zmiana hasła mogła zamknąć dane na zawsze** (S1, krytyczny): nowa sól powstawała przed udanym Argon2id, a
+  przy nieudanym zapisie nagłówka pamięć zostawała z nowym hasłem — następny zapis mógł połączyć nową sól ze starym
+  kluczem. Teraz nowe owinięcie powstaje obok i wchodzi do magazynu dopiero całe; nieudany pierwszy zapis cofa pamięć do
+  starego hasła (`naglowek.c`).
+- **Skarbiec — kompaktowanie mogło pisać za końcem odcinka** (S2): głowa zaczynająca się nowym spisem ma mniej miejsca —
+  `przenies` sprawdza miejsce jeszcze raz (`odcinki.c`). Do tego (S3–S6): VMM strefy nazywa tylko kawałki swojego dysku,
+  nie małe obiekty właściciela (`strefy.c`); plików „do strefy” nie przybywa bez końca (`dostep.c`); naprawa wpisów przy
+  starcie ma limit; Kosz po cofnięciu zegara nie daje czasu 0; skarbiec przyjmuje 32 klientów zamiast 16.
+- **Ekran zabezpieczeń (Ctrl+Alt+Del)** (B1): strefa nie może już wejść w pełny ekran nad nim; przytrzymany przycisk,
+  chwyt, zmiana rozmiaru i przeciąganie plików kończą się, gdy się pojawia; powtórzenia Delete i prawy Ctrl nie trafiają
+  do okna.
+- **Zgoda na urządzenie USB** (B3): „Pozwól” działa tylko na wciśnięcie i puszczenie na tym samym przycisku, nie w
+  pierwszych 0,4 s okienka (urządzenie podpięte w chwili kliknięcia nie przejmie zgody); kliknięcie obok nie gubi pytania.
+  Test `test-m5`.
+- **Mikrofon** (B2): strefa nie może już włączyć nagrywania prośbą o sam poziom — tylko Ustawienia i program testowy;
+  strefa słyszy wyłącznie przez swój przełącznik i wyciszenie sesji (`mikrofon.c`).
+- **Awarie ekranu i Notatek** (B4, B5): zamknięcie strefy w trakcie zmiany rozmiaru jej okna kończyło ekran (SIGSEGV);
+  notatka wyrzucona do Kosza przy otwartej innej mogła zakończyć Notatki (kursor poza tekstem). Do tego (B6): wyciek
+  deskryptora przy schowku dla nieznanego okna, ikona pulpitu usunięta w trakcie przeciągania, dzielenie przez zero przy
+  przewijaniu menu Start.
+- **UEFI i instalacja obok Windowsa** (N1–N3): błąd odczytu `BootOrder` inny niż „brak zmiennej” nie czyści już kolejności
+  startu (wpis Windowsa zostaje); wpis startowy z pełną ścieżką sprzętu (jak pisze go firmware) jest rozpoznawany; okno
+  zapisu bierze mapę **tego** dysku po nazwie, a partycja, której jądro nie umie opisać, kończy zadanie odmową (zamiast
+  ją pominąć).
+- **Świeżość ogłoszenia i katalogu Sklepu** (N4): bez czasu serwera HTTPS ogłoszenie nie jest „świeże”, a podpis z
+  przyszłości — też nie (zegar K1 mógł cofnąć ktoś w sieci).
+- **Wiele urządzeń wejścia** (N5, Zephyrus): do 32 urządzeń (było 16 — G14 ma ich więcej); klawiatury i myszy dostają
+  miejsce przed resztą.
+- **Strefy — dysk i kolejki virtio** (V1, V2): gość z kolejką wyłączoną (`QUEUE_READY = 0`) nie może zakończyć VMM-a;
+  status operacji dysku trafia zawsze do ostatniego bajtu do zapisu (nie w dane — ciche uszkodzenie dysku strefy).
+- **Wi-Fi WPA2** (W1): podrobiona pierwsza ramka logowania nie podmienia już kluczy działającego połączenia (klucze
+  tymczasowe, TPTK — jak w standardzie); zmiana klucza grupy i powtórzona trzecia ramka działają. Test `test_wpa`.
+- **Mikrofon po przepełnieniu** (W2): nagrywanie startuje od razu po `EPIPE` (dotąd mogło zamilknąć).
+- **Dekoder filmów** (W3): przyjmuje tylko bufor, którego nie da się skrócić (memfd z pieczęcią) albo dma-buf.
+- **CI** (C1, C2): artefakt PR-a nie zawiera już niczego, co K1 przyjąłby jako aktualizację (paczka, ogłoszenia, katalog
+  Sklepu — podpisane kluczem wydania); nieudane utworzenie wydania barwi budowę na czerwono; robot nie scala, gdy `main`
+  zmienił się w trakcie jego testów, a tytuł z jego skryptu nie trafia do poleceń; zmiany w `strefy/`, `musl/`,
+  `narzedzia/` uruchamiają CI.
+
+### Porządki
+- `docs/PLAN-0.20.0.txt`: pułapka przeprowadzki (M1) — zarchiwizowane repozytorium GitHuba nie uruchamia workflow i nie
+  przyjmuje plików wydania, a harmonogram wyłącza się po 60 dniach; stare repozytorium zostaje niezarchiwizowane przez
+  okno przejściowe, ogłoszenia wgrywa do niego nowe.
+- Katalog Sklepu i ogłoszenie — jedna reguła świeżości (`k1_sklep.c` jak `k1_ogl_swieze`).
+- `src/gui/pulpit.c` z powrotem w limicie 600 wierszy.
+- Nie zrobione z audytu (średnie i niskie, bez wpływu na dzisiejsze laptopy) — w zgłoszeniu: łącznik i DNS (V3, V4),
+  drobne błędy sieci, dźwięku i walidatora H.264 (W4), powtarzalność skryptów budowy (C3), błędy gładzika I2C (część N5).
+
 ## [0.15.7] — 2026-12-05
 
 **Przeglądarka z szybką grafiką znów się otwiera** (Twoje zgłoszenie z IdeaPada i raport). W 0.15.5 okno przeglądarki

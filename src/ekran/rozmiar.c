@@ -290,6 +290,15 @@ void rozmiar_koniec(void)
     r.okno = -1;
 }
 
+/* Window i goes away (or the security screen shows): its outline goes, no size is sent (audit 0.16.0, B4). */
+void rozmiar_usun(int i)
+{
+    if (r.okno < 0 || (i >= 0 && r.okno != i))
+        return;
+    uszkodz_zarys();
+    r.okno = -1;
+}
+
 /* Into the scene inside k (after the windows and panels): the outline and the size. */
 void rozmiar_rysuj(const struct prost *k)
 {

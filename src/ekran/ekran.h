@@ -237,6 +237,7 @@ void rozmiar_start(int i, int kraw);        /* a press on a grip */
 int rozmiar_trwa(void);
 void rozmiar_ruch(void);
 void rozmiar_koniec(void);                  /* released: the zone gets the size */
+void rozmiar_usun(int i);                   /* window i gone (-1: any): the outline goes, no size sent */
 void rozmiar_rysuj(const struct prost *k);  /* the outline, into the scene inside k (last) */
 void rozmiar_sprawdz(void);                 /* the work area changed: maximized windows follow */
 void rozmiar_pelny(int i, int tak);         /* 0.11.0 step 1: window i into the full screen / back to its size */
@@ -277,6 +278,7 @@ void przeciaganie_komunikat(int kl, int i, const struct k1_komunikat *m); /* PRZ
 void przeciaganie_ruch(void);               /* the pointer moved while a client holds it */
 void przeciaganie_puszczenie(void);         /* the left button went up (after PUSZCZENIE to the holder) */
 void przeciaganie_usun(int i);              /* surface i is gone */
+void przeciaganie_przerwij(void);           /* Ctrl+Alt+Del: a drag ends, nothing dropped */
 int przeciaganie_rysuje(void);              /* ekran draws the sign at the pointer now */
 void przeciaganie_rysuj(const struct prost *k); /* the sign, into the scene inside k */
 
@@ -297,6 +299,7 @@ void zatwierdz(int kl, const struct k1_komunikat *m);        /* ZATWIERDZ: the d
 struct k1_zdarzenie;
 int pod_kursorem(int *ramka); /* the surface under the pointer (-1); *ramka: STREFA_* on a zone's frame, else 0 */
 void zastosuj(const struct k1_zdarzenie *z);
+void wskaznik_puszczony(void); /* the security screen comes: grabs, moves, resizes and drags of windows end */
 
 /* strefa_bufor.c — a zone's window from buffers of the card (0.10.11 step 2, ADR 0051) */
 void strefa_bufory_start(void);

@@ -12,6 +12,7 @@
  * From nadzorca on fd 5. Drawn on the panel of the right-click menu (kontekst.c), like "Mało pamięci". */
 #include "gui.h"
 #include "k1_log.h"
+#include "k1_teraz.h"
 #include "k1_urz_wejscia.h"
 
 #define SZER 480
@@ -54,6 +55,9 @@ static const struct {
       { "Ustaw hasło", "Później" }, "bez hasła", { A_USTAW_HASLO, A_NIC } },
 };
 static int rodzaj, hover = -1, pokazane;
+static int wcisniety = -1;  /* the button the left press began on (audit 0.16.0, B3) */
+static double pokazano;     /* when the window came: a click in its first moments decides nothing */
+#define ZWLOKA_S 0.4
 static int32_t usb_pytanie; /* the number of the question on screen (OCHRONA USB d) */
 
 /* [0] the main one at the right, [1] the other. */
@@ -134,11 +138,19 @@ static void wskaznik(int r, int przycisk, int32_t x, int32_t y)
         kontekst.brudna = 1;
     }
     if (r == K1_WSK_WCISNIECIE && (x < 0 || y < 0 || x >= SZER || y >= WYS)) {
-        kontekst_zamknij(); /* as the other windows: nothing is decided by a click beside it */
+        kontekst_zamknij(); /* as the other windows: nothing is decided by a click beside it (nadzorca asks again) */
         return;
     }
-    if (r != K1_WSK_PUSZCZENIE || przycisk != K1_PRZYCISK_LEWY || w < 0)
+    if (r == K1_WSK_WCISNIECIE && przycisk == K1_PRZYCISK_LEWY)
+        wcisniety = k1_teraz() - pokazano >= ZWLOKA_S ? w : -1;
+    /* a decision: pressed and released on the same button, the press after the window had been seen — never a release
+     * of a press begun elsewhere or before it came (a device clicking at the place a button will appear) */
+    if (r != K1_WSK_PUSZCZENIE || przycisk != K1_PRZYCISK_LEWY || w < 0 || w != wcisniety) {
+        if (r == K1_WSK_PUSZCZENIE && przycisk == K1_PRZYCISK_LEWY)
+            wcisniety = -1;
         return;
+    }
+    wcisniety = -1;
     kontekst_zamknij();
     k1_log(TAG, "okienko (%s): %s", OKNA[rodzaj].log, p[w].etykieta);
     wykonaj(OKNA[rodzaj].akcje[w]);
@@ -150,6 +162,8 @@ static void pokaz(int r)
 {
     rodzaj = r;
     hover = -1;
+    wcisniety = -1;
+    pokazano = k1_teraz();
     k1_log(TAG, "okienko (%s)", OKNA[r].log);
     kontekst_wlasne(&okienko, 0, (k.szer_ekranu - SZER) / 2, k.wys_ekranu / 3);
 }
@@ -171,6 +185,8 @@ void ochrona_stan(const struct k1_komunikat *m)
                 kontekst_zamknij();
             return;
         }
+        if (pokazuje_usb() && usb_pytanie == m->d)
+            return; /* the same question again (nadzorca repeats it): on screen already */
         usb_pytanie = m->d;
         pokaz(m->b & K1_URZ_KLAWIATURA ? O_USB_KLAWIATURA : m->b & K1_URZ_MYSZ ? O_USB_MYSZ : O_USB_INNE);
         return;

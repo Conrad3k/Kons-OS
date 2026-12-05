@@ -44,7 +44,7 @@
 #define SYS "/rdzen/jadro/sys"
 #define TEST "/rdzen/system/test-systemu"
 #define K1_CGROUP "/rdzen/jadro/sys/fs/cgroup"
-#define MAKS_URZADZEN 16
+#define MAKS_URZADZEN 32
 #define K1_RESTARTY_MAKS 5
 #define OKNO_RESTARTOW 60.0
 #define LOG_LINIA 400
@@ -204,6 +204,8 @@ struct k1_mapa;
 int inst_mapa_start(const struct k1_dyski *l);         /* 0: the writing program reads the tables of l's disks */
 const struct k1_mapa *inst_mapa_wynik(int wynik);      /* its answer checked: the map, or NULL */
 const struct k1_mapa *inst_mapa_ostatnia(void);        /* the last map checked (the report), or NULL */
+struct k1_mapa_dysk;
+const struct k1_mapa_dysk *inst_mapa_dysku(int nr, const char *nazwa); /* disk nr of it, if it is that disk; or NULL */
 int inst_mapa_komunikaty(const struct k1_mapa *m, int i, struct k1_komunikat *k, int maks); /* INST_MAPA, INST_CZESC */
 void inst_odmowa(int okno, int tryb, int r);        /* a refused job: its result to the window */
 /* od_nowa.c (0.10.10 step 1): the Instalator installs anew on the disk of the data in use */

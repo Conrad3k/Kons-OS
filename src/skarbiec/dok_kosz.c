@@ -164,6 +164,8 @@ int dok_zegar_przesuniety(int64_t zegar, int64_t skok)
     for (int i = 0; i < n_wpisow; i++)
         if (wpisy[i].kosz != 0 && po != przed) {
             wpisy[i].kosz += po - przed;
+            if (wpisy[i].kosz < 1) /* a clock moved back past the deletion: in Kosz since the earliest time, not 0 */
+                wpisy[i].kosz = 1;
             zapisz_wpis(&wpisy[i]);
             n++;
         }

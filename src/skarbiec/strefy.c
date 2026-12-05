@@ -23,7 +23,9 @@ int strefy_wolno(int wl, uint32_t obiekt, int obraz, int zapis)
         return obiekt_obrazu && k1_profil_strefy(wl);
     if (obiekt_obrazu)
         return !zapis && k1_profil_strefy(wl);
-    return obiekt < K1_OB_DYSK || k1_profil_strefy(wl);
+    /* a zone's VMM names only the pieces of its disk: its owner's small objects (o1..o64, outside the reserve and
+     * never cleared by "Wyczyść dane sesji") are not for it */
+    return k1_profil_strefy(wl) ? obiekt >= K1_OB_DYSK : obiekt < K1_OB_DYSK;
 }
 
 int strefy_miejsce_na(uint32_t obiekt, uint32_t dl)

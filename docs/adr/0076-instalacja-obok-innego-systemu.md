@@ -21,7 +21,7 @@ innego niż dm-verity (L10); przy dwóch dyskach z K1-DANE skarbiec nie dostawa�
    pyta „Gdzie zainstalować K1?”: **„Obok innych systemów”** — K1 bierze całe największe wolne miejsce, najmniej
    **16 GiB** (`K1_OKNO_MIN_MIB`; K1-EFI 3 GiB na początku, K1-DANE reszta, wyrównane do MiB), albo **„Cały dysk”** (jak
    dotąd, z wpisaniem USUŃ). Mniej niż 16 GiB — „Obok” wyszarzone z podpowiedzią „Zrób więcej w Windowsie: Zarządzanie
-   dyskami → Zmniejsz wolumin”. **K1 nigdy nie zmienia cudzych partycji** (nie zmniejsza, nie przesuwa — D4). Dysk z MBR,
+   dyskami → Zmniejsz wolumin”. **K1 nigdy nie zmienia cudzych partycji** (nie zmniejsza, nie przesuwa — D4). [korekta: ADR 0081 — od 0.16.0 K1 może zająć partycję przygotowaną dla niego, po wpisaniu USUŃ] Dysk z MBR,
    z uszkodzoną tablicą albo z jedną złą kopią GPT — tylko „Cały dysk”. **Jeden K1 na dysk**: na dysku z K1 obok innego
    systemu okno daje „Od nowa w miejscu K1” (K1-EFI, K1-DANE i wolne miejsce tuż obok nich), „Usuń K1 z tego dysku” albo
    „Cały dysk”. Jedna reguła wyboru dla okna, nadzorcy i programu zapisującego: `k1_okno_wybierz` (czysta,

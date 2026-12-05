@@ -682,13 +682,18 @@ host-test_gpt: $(OBJ)/test_gpt
 	sh testy/host/obrazy_gpt.sh $(OBJ)/gpt && $(OBJ)/test_gpt $(OBJ)/gpt && rm -rf $(OBJ)/gpt
 
 # 0.14.8 step 2: sfdisk reads the table with K1 beside "Windows" (K1-EFI 3 GiB and K1-DANE in the free space, the other
-# four as they were); after K1 is taken away the test itself compares the table byte for byte
+# four as they were); after K1 is taken away the test itself compares the table byte for byte; 0.16.0 (ADR 0081): K1 in
+# the place of "Nowy K", Windows as it was
 host-test_gpt_obok: $(OBJ)/test_gpt_obok
 	sh testy/host/obrazy_gpt_obok.sh $(OBJ)/gpt-obok && $(OBJ)/test_gpt_obok $(OBJ)/gpt-obok
 	sfdisk --verify $(OBJ)/gpt-obok/obok.img-k1 >/dev/null
 	sfdisk -d $(OBJ)/gpt-obok/obok.img-k1 | grep -q 'img-k1p5 : start=    31696896, size=     6291456, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B.*name="K1-EFI"'
 	sfdisk -d $(OBJ)/gpt-obok/obok.img-k1 | grep -q 'img-k1p6 : start=    37988352, size=    44666880, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4.*name="K1-DANE"'
 	sfdisk -d $(OBJ)/gpt-obok/obok.img-k1 | grep -q 'img-k1p3 : start=      239616, size=    31457280, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7.*name="Basic data partition"'
+	sfdisk --verify $(OBJ)/gpt-obok/nowyk.img >/dev/null
+	sfdisk -d $(OBJ)/gpt-obok/nowyk.img | grep -q 'img4 : start=    42182656, size=     6291456, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B.*name="K1-EFI"'
+	sfdisk -d $(OBJ)/gpt-obok/nowyk.img | grep -q 'img6 : start=    48474112, size=    34181120, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4.*name="K1-DANE"'
+	sfdisk -d $(OBJ)/gpt-obok/nowyk.img | grep -q 'img3 : start=      239616, size=    41943040, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7.*name="Basic data partition"'
 	rm -rf $(OBJ)/gpt-obok
 	@echo "test_gpt_obok: sfdisk czyta K1 obok „Windowsa” (K1-EFI, K1-DANE w wolnym miejscu, reszta bez zmian)"
 

@@ -4,6 +4,8 @@
 #   obok.img    sektor 512 B, jak Windows 11 po „Zmniejsz wolumin”: EFI 100 MiB, MSR 16 MiB, Windows 15 GiB (znak
 #               BitLockera), wolne miejsce ok. 24 GiB, Odzyskiwanie Windows 600 MiB na końcu
 #   maly.img    sektor 512 B, Windows do 30 GiB — wolne miejsce ok. 9 GiB (za mało: K1 bierze najmniej 16 GiB)
+#   nowyk.img   sektor 512 B, jak u właściciela (0.16.0, ADR 0081): EFI, MSR, Windows 20 GiB (NTFS), „Nowy K” 17 GiB
+#               (NTFS — partycja zrobiona w Windowsie dla K1), wolne ok. 2,3 GiB, Odzyskiwanie Windows na końcu
 # (Sektor 4096 B sprawdza test na tablicy w pamięci: sfdisk 2.39 nie robi go w pliku.)
 # Użycie: obrazy_gpt_obok.sh KATALOG
 set -eu
@@ -34,3 +36,18 @@ EOF
 
 obraz obok.img 512 15360
 obraz maly.img 512 30720
+
+# nowyk.img: Windows (NTFS) i druga partycja NTFS za nim
+rm -f "$OUT/nowyk.img"
+truncate -s 40G "$OUT/nowyk.img"
+sfdisk -q "$OUT/nowyk.img" <<EOF
+label: gpt
+start=2048, size=$((100 * 2048)), type=$EFI, name="EFI system partition"
+size=$((16 * 2048)), type=$MSR, name="Microsoft reserved partition"
+size=$((20480 * 2048)), type=$DANE, name="Basic data partition"
+size=$((17408 * 2048)), type=$DANE, name="Nowy K"
+start=$(((40 * 1024 - 1 - 600) * 2048)), size=$((600 * 2048)), type=$ODZYSK
+EOF
+for mib in 117 20597; do
+    printf '%s' "NTFS    " | dd of="$OUT/nowyk.img" bs=1 seek=$((mib * 1048576 + 3)) conv=notrunc status=none
+done

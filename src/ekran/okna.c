@@ -218,6 +218,7 @@ static void usun_pow(int i)
         munmap((void *)(uintptr_t)p->nowa_mem, p->nowa_rozmiar);
     strefa_bufory_zwolnij(i); /* 0.10.11 step 2: its buffers of the card (off the layer first) */
     pelny_usun(i);
+    rozmiar_usun(i);      /* audit 0.16.0 (B4): an outline of a window gone would draw its colour from nothing */
     przeciaganie_usun(i); /* 0.11.0 step 4 */
     schowek_usun(i);      /* step 5 */
     p->uzyta = 0;
@@ -384,8 +385,12 @@ static void komunikat(int kl, const struct k1_komunikat *m, int fd)
         { ustawienie(m->a, m->b); return; }
     }
     i = znajdz_pow(kl, m->obiekt);
-    if (i < 0)
-        { odrzuc(kl, "nieznana powierzchnia"); return; }
+    if (i < 0) {
+        if (fd >= 0) /* SCHOWEK_USTAW's text for no surface (audit 0.16.0, B6) */
+            close(fd);
+        odrzuc(kl, "nieznana powierzchnia");
+        return;
+    }
     switch (m->typ) {
     case K1_KOM_POKAZ:
     case K1_KOM_PRZESUN:

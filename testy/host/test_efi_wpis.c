@@ -99,6 +99,15 @@ static void budowa(const char *katalog)
     EXPECT(k1_efi_wpis_czytaj(s, n, &w) == 0 && !w.hd && !k1_efi_wpis_nasz(&w, GUID));
     memcpy(s, b, n), s[6] = 'k';               /* "kons K1" — another description, not ours */
     EXPECT(k1_efi_wpis_czytaj(s, n, &w) == 0 && !k1_efi_wpis_nasz(&w, GUID));
+    { /* audit 0.16.0 (N2): the full path firmware writes — PciRoot(0)/Pci(1d,0)/HD/File — is still K1's entry */
+        static const uint8_t pci[18] = { 2, 1, 12, 0, 0xd0, 0x41, 0x03, 0x0a, 0, 0, 0, 0, 1, 1, 6, 0, 0, 0x1d };
+        memcpy(s, b, 22);
+        memcpy(s + 22, pci, sizeof pci);
+        memcpy(s + 22 + sizeof pci, b + 22, n - 22);
+        k1_z16(s + 4, (uint16_t)(k1_c16(b + 4) + sizeof pci));
+        EXPECT(k1_efi_wpis_czytaj(s, n + sizeof pci, &w) == 0 && w.hd && w.partycja.od == 2048 &&
+               w.partycja.dl == 6291456 && k1_efi_wpis_nasz(&w, GUID));
+    }
     /* a stranger's entry with optional data: read, not ours */
     n = obcy(b);
     EXPECT(k1_efi_wpis_czytaj(b, n, &w) == 0 && strcmp(w.opis, "Windows Boot Manager") == 0 && w.hd &&

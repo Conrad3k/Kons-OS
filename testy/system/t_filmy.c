@@ -86,7 +86,7 @@ static long long pamiec_dekodera(void)
 static void do_bufora(void)
 {
     uint64_t dl = (k1_filmy_bufor_bajty(320, 240) + 4095u) & ~(uint64_t)4095u;
-    int b = memfd(dl, 0), maly = memfd(4096, 0), r1, r2, r3;
+    int b = memfd(dl, 1), maly = memfd(4096, 1), luzny = memfd(dl, 0), r1, r2, r3, r4;
     uint8_t *m = b >= 0 ? mmap(NULL, (size_t)dl, PROT_READ | PROT_WRITE, MAP_SHARED, b, 0) : MAP_FAILED;
     if (m == MAP_FAILED || maly < 0) {
         check(0, "filmy: bufor strefy dla klatki", "memfd: %s", strerror(errno));
@@ -101,11 +101,14 @@ static void do_bufora(void)
     memset(m, 0xee, (size_t)dl);
     r2 = wynik(k1_komunikat_nowy(K1_KOM_FILMY_OKNO, 1, 0, 0, 0, 0, 0), maly);
     r3 = wynik(k1_komunikat_nowy(K1_KOM_FILMY_OKNO, 1, 3, 0, 0, 0, 0), b);
-    check(r2 == K1_FILMY_BLAD_OKNO && r3 == K1_FILMY_BLAD_ODNIES && m[0] == 0xee,
-          "NEGATYWNY: bufor mniejszy niż klatka i klatka bez obrazu — odrzucone, bufor nietknięty", "%d, %d", r2, r3);
+    r4 = wynik(k1_komunikat_nowy(K1_KOM_FILMY_OKNO, 1, 0, 0, 0, 0, 0), luzny); /* audit W3: could shrink → SIGBUS */
+    check(r2 == K1_FILMY_BLAD_OKNO && r3 == K1_FILMY_BLAD_ODNIES && r4 == K1_FILMY_BLAD_OKNO && m[0] == 0xee,
+          "NEGATYWNY: bufor mniejszy niż klatka, bez pieczęci przed zmniejszeniem i klatka bez obrazu — odrzucone, "
+          "bufor nietknięty", "%d, %d, %d", r2, r3, r4);
     munmap(m, (size_t)dl);
     close(b);
     close(maly);
+    close(luzny);
 }
 
 static void obraz(void)

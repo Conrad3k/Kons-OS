@@ -163,6 +163,35 @@ static void t_wymiana(void)
     EXPECT(w.stan == K1_WPA_NIC && w.tk[0] == 0 && w.pmk[0] == 0);
 }
 
+/* Audit W1: message 1 has no MIC — a forged one (anyone in radio range) while connected must not touch the keys in
+ * use: the group key handshake and a repeated message 3 still work with them; a new PTK comes only with message 3. */
+static void t_tptk(void)
+{
+    struct k1_wpa w;
+    struct router r;
+    uint8_t f[600], d[128], los[32], kck[16], tk[16], obce[32];
+    size_t n, dd;
+    memset(los, 0x33, 32);
+    EXPECT(do_wiadomosci_2(&w, &r, "haslo-testowe"));
+    dd = dane_klucza(&r, RSN_AP, sizeof RSN_AP, 1, d);
+    n = ramka(f, M3, 16, ++r.licznik, r.anonce, RSC, d, dd, r.kck);
+    EXPECT(k1_wpa_odebrano(&w, f, n, los) & K1_WPA_A_GOTOWE);
+    memcpy(kck, w.kck, 16);
+    memcpy(tk, w.tk, 16);
+    memset(obce, 0x77, 32);
+    n = ramka(f, M1, 16, ++r.licznik, obce, NULL, NULL, 0, NULL); /* forged: another nonce */
+    EXPECT(k1_wpa_odebrano(&w, f, n, los) == K1_WPA_A_WYSLIJ && w.tptk);
+    EXPECT(memcmp(w.kck, kck, 16) == 0 && memcmp(w.tk, tk, 16) == 0 && w.stan == K1_WPA_GOTOWE);
+    memset(r.gtk, 0x49, 16); /* the router changes the group key: still with the keys in use */
+    dd = dane_klucza(&r, NULL, 0, 2, d);
+    n = ramka(f, G1, 0, ++r.licznik, NULL, RSC, d, dd, r.kck);
+    EXPECT(k1_wpa_odebrano(&w, f, n, los) == (K1_WPA_A_WYSLIJ | K1_WPA_A_KLUCZ_GRUPY));
+    dd = dane_klucza(&r, RSN_AP, sizeof RSN_AP, 2, d); /* the router repeats message 3 of the PTK in use */
+    n = ramka(f, M3, 16, ++r.licznik, r.anonce, RSC, d, dd, r.kck);
+    EXPECT(k1_wpa_odebrano(&w, f, n, los) == K1_WPA_A_WYSLIJ && memcmp(w.tk, tk, 16) == 0);
+    k1_wpa_stop(&w);
+}
+
 static void t_negatywne(void)
 {
     struct k1_wpa w;
@@ -264,6 +293,7 @@ int main(void)
 {
     t_wymiana();
     t_negatywne();
+    t_tptk();
     t_kde_i_haslo();
     return K1_TEST_KONIEC("test_wpa");
 }

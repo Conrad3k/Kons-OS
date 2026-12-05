@@ -138,7 +138,8 @@ void posrednik_nowy_kanal_ustawien(void)
 static int pamiec_testowa(void)
 {
     int fd = k1_memfd_nowy("posrednik-testowy");
-    if (fd >= 0 && ftruncate(fd, (off_t)K1_POSR_BUFOR_MAKS) != 0)
+    if (fd >= 0 && (ftruncate(fd, (off_t)K1_POSR_BUFOR_MAKS) != 0 ||
+                    fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW) != 0)) /* filmy writes into it: never smaller */
         close(fd), fd = -1;
     return fd;
 }

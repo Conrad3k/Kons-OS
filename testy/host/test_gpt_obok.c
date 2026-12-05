@@ -251,6 +251,64 @@ static void sektor4k(const char *kat)
     unlink(nazwa);
 }
 
+/* 0.16.0 (ADR 0081): the owner's "Nowy K" — a second NTFS partition made in Windows for K1, too little free space:
+ * K1 takes that partition (and the free space after it); Windows, the first and largest NTFS, never. */
+static void nowyk(const char *kat)
+{
+    static const uint8_t losowe[32] = { 9, 8, 7 };
+    uint64_t sektory;
+    int fd = otworz(kat, "nowyk.img", &sektory), a, b, z = 0;
+    struct k1_gpt_we we = { czytaj_plik, &fd };
+    struct k1_mapa_dysk d = mapa(&fd, sektory), zle;
+    struct k1_gpt_uklad u;
+    struct k1_okno o;
+    uint32_t nic[2] = { 0, 0 };
+    /* the map: EFI, MSR, Windows (NTFS), Nowy K (NTFS), free ~2.3 GiB, recovery */
+    EXPECT(d.n == 6 && d.c[2].rodzaj == K1_CZ_WINDOWS && d.c[3].rodzaj == K1_CZ_WINDOWS && d.c[3].nr == 4 &&
+           d.c[4].rodzaj == K1_CZ_WOLNE && k1_mapa_mib(d.c[4].dl, 512) < K1_OKNO_MIN_MIB);
+    EXPECT(k1_okno_partycja(&d, 3, &a, &b) == 0 && a == 3 && b == 4);
+    for (int i = 0; i < d.n; i++) /* EFI, MSR, Windows itself, free space, recovery: never */
+        EXPECT(i == 3 || k1_okno_partycja(&d, i, &a, &b) == -1);
+    EXPECT(k1_okno_wybierz(&d, 0, k1_mapa_mib(d.c[3].od, 512), &a, &b, &z) == 0 && a == 3 && b == 4 && z == 2);
+    EXPECT(k1_okno_wybierz(&d, 0, k1_mapa_mib(d.c[2].od, 512), &a, &b, &z) == -1); /* Windows' start */
+    zle = d; /* BitLocker on it; a data partition larger than Windows (D:) — the first NTFS still Windows */
+    zle.c[3].flagi = K1_CZ_FL_BITLOCKER;
+    EXPECT(k1_okno_partycja(&zle, 3, &a, &b) == -1);
+    zle = d;
+    zle.c[3].dl = d.c[2].dl + 1;
+    EXPECT(k1_okno_partycja(&zle, 3, &a, &b) == -1 && k1_okno_partycja(&zle, 2, &a, &b) == -1);
+    zle.c[3].rodzaj = K1_CZ_DANE; /* FAT / exFAT: never Windows itself */
+    EXPECT(k1_okno_partycja(&zle, 3, &a, &b) == 0);
+    zle = d;
+    zle.c[3].dl = 16000ull * 2048; /* with the free space after it less than 16 GiB */
+    zle.c[4].od = zle.c[3].od + zle.c[3].dl;
+    zle.c[4].dl = d.c[4].od + d.c[4].dl - zle.c[4].od;
+    EXPECT(k1_mapa_mib(zle.c[4].od + zle.c[4].dl - zle.c[3].od, 512) >= K1_OKNO_MIN_MIB); /* then still enough */
+    zle.c[4].rodzaj = K1_CZ_LINUX;
+    EXPECT(k1_okno_partycja(&zle, 3, &a, &b) == -1);
+    /* the window: the partition and the free space, never Windows */
+    EXPECT(k1_okno_zbuduj(&d, 3, 4, &o) == 0 && okno_bez_partycji(&o, &d, 3, 4));
+    EXPECT(!k1_okno_pozwala(&o, d.c[2].od * 512, 512) && k1_okno_pozwala(&o, d.c[3].od * 512, MIB));
+    /* the table: only an entry of basic data exactly over that partition goes, then K1 into its place */
+    EXPECT(k1_gpt_tablica_czytaj(&we, 512, sektory, &t) == 0);
+    t2 = t;
+    EXPECT(k1_gpt_usun_obcy(&t2, 4, d.c[3].od, d.c[3].od + d.c[3].dl - 2) == -1);
+    EXPECT(k1_gpt_usun_obcy(&t2, 1, d.c[0].od, d.c[0].od + d.c[0].dl - 1) == -1); /* EFI: not basic data */
+    EXPECT(k1_gpt_usun_obcy(&t2, 7, 0, 0) == -1 && k1_gpt_usun_obcy(&t2, 0, 0, 0) == -1);
+    EXPECT(memcmp(t2.wpisy, t.wpisy, t.wpisy_dl) == 0);
+    EXPECT(k1_gpt_obok_uklad(512, sektory, d.c[3].od, d.c[4].od + d.c[4].dl, &u) == 0 && u.efi_od == d.c[3].od);
+    EXPECT(k1_gpt_zmien(&t2, nic, &u, losowe) == -1); /* over Nowy K's entry while it is there */
+    EXPECT(k1_gpt_usun_obcy(&t2, 4, d.c[3].od, d.c[3].od + d.c[3].dl - 1) == 0);
+    EXPECT(k1_gpt_zmien(&t2, nic, &u, losowe) == 0);
+    EXPECT(k1_gpt_wpis_k1(t2.wpisy + 3 * 128) == 1 && k1_gpt_wpis_k1(t2.wpisy + 5 * 128) == 2);
+    EXPECT(memcmp(t2.wpisy, t.wpisy, 3 * 128) == 0 && memcmp(t2.wpisy + 4 * 128, t.wpisy + 4 * 128, 128) == 0);
+    EXPECT(zapisz(fd, &o, &t2) == 0);
+    d = mapa(&fd, sektory); /* now: K1 where Nowy K was, Windows as it was */
+    EXPECT(d.c[2].rodzaj == K1_CZ_WINDOWS && d.c[3].rodzaj == K1_CZ_K1_EFI && d.c[4].rodzaj == K1_CZ_K1_DANE &&
+           k1_okno_miejsce_k1(&d, 0, &a, &b) == 0 && a == 3 && b == 4);
+    close(fd);
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 2) {
@@ -259,6 +317,7 @@ int main(int argc, char **argv)
     }
     obok(argv[1]);
     maly(argv[1]);
+    nowyk(argv[1]);
     sektor4k(argv[1]);
     return K1_TEST_KONIEC("test_gpt_obok");
 }

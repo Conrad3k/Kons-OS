@@ -188,11 +188,16 @@ static void szukaj(void)
 static void instaluj(void)
 {
     static const int tryby[] = { [CEL_CALY] = K1_INST_INSTALUJ, [CEL_OBOK] = K1_INST_OBOK,
-                                 [CEL_W_MIEJSCU_K1] = K1_INST_OBOK, [CEL_USUN] = K1_INST_USUN };
+                                 [CEL_W_MIEJSCU_K1] = K1_INST_OBOK, [CEL_USUN] = K1_INST_USUN,
+                                 [CEL_W_PARTYCJI] = K1_INST_OBOK };
     int32_t od = 0, mib = 0;
     if (!(stan == S_POTWIERDZ && potwierdzone()) && !(stan == S_OBOK && cel == CEL_OBOK))
         return;
-    if (cel != CEL_CALY)
+    if (cel == CEL_W_PARTYCJI && (partycja < 0 || partycja >= dyski[wybrany].n_czesci))
+        return;
+    if (cel == CEL_W_PARTYCJI) /* 0.16.0 (ADR 0081): the partition's first MiB — nadzorca finds it by that */
+        od = dyski[wybrany].czesci[partycja].od;
+    else if (cel != CEL_CALY)
         miejsce_dysku(wybrany, &od, &mib);
     k1_log(TAG, "potwierdzono: %s na dysku %d (od %d MiB%s)", cel == CEL_USUN ? "usuwanie K1" : "instalacja", wybrany + 1,
            (int)od, cel == CEL_OBOK && domyslnie ? ", K1 domyślnie" : "");
@@ -203,7 +208,7 @@ static void instaluj(void)
                              cel == CEL_OBOK ? domyslnie : 0, 0, 0));
 }
 
-/* The confirmation with the typed USUŃ (the whole disk, K1 anew in its place, K1 away). */
+/* The confirmation with the typed USUŃ (the whole disk, K1 anew in its place, K1 away, K1 in a partition). */
 static void do_potwierdzenia(void)
 {
     struct k1_przycisk b[2];
@@ -239,6 +244,7 @@ static void dalej(void)
     if (opcja < 0 || opcja >= n || !p[opcja].dostepna)
         return;
     cel = p[opcja].cel;
+    partycja = p[opcja].czesc;
     if (cel != CEL_OBOK) {
         do_potwierdzenia();
         return;

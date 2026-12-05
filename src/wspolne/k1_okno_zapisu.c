@@ -101,6 +101,42 @@ int k1_okno_najwieksze_wolne(const struct k1_mapa_dysk *d)
     return w;
 }
 
+/* Whether disk d has a partition of K1. */
+static int jest_k1(const struct k1_mapa_dysk *d)
+{
+    for (int i = 0; i < d->n; i++)
+        if (d->c[i].rodzaj == K1_CZ_K1_EFI || d->c[i].rodzaj == K1_CZ_K1_DANE)
+            return 1;
+    return 0;
+}
+
+int k1_okno_partycja(const struct k1_mapa_dysk *d, int i, int *a, int *b)
+{
+    const struct k1_mapa_czesc *c;
+    uint64_t s, od, koniec;
+    int j;
+    if (!mapa_cala(d) || i < 0 || i >= d->n || jest_k1(d))
+        return -1;
+    c = &d->c[i];
+    if ((c->rodzaj != K1_CZ_WINDOWS && c->rodzaj != K1_CZ_DANE) || (c->flagi & K1_CZ_FL_BITLOCKER))
+        return -1;
+    if (c->rodzaj == K1_CZ_WINDOWS) { /* never Windows itself: not the first NTFS partition, not the largest one */
+        int wczesniej = 0, wiekszy = 0;
+        for (j = 0; j < d->n; j++) {
+            wczesniej |= j < i && d->c[j].rodzaj == K1_CZ_WINDOWS;
+            wiekszy |= j != i && d->c[j].rodzaj == K1_CZ_WINDOWS && d->c[j].dl > c->dl;
+        }
+        if (!wczesniej || !wiekszy)
+            return -1;
+    }
+    *a = i > 0 && d->c[i - 1].rodzaj == K1_CZ_WOLNE ? i - 1 : i;
+    *b = i + 1 < d->n && d->c[i + 1].rodzaj == K1_CZ_WOLNE ? i + 1 : i;
+    s = K1_MAPA_MIB / d->sektor; /* the room as k1_gpt_obok_uklad lays K1 out in it: whole MiB */
+    od = (d->c[*a].od + s - 1) / s;
+    koniec = (d->c[*b].od + d->c[*b].dl) / s;
+    return koniec > od && koniec - od >= K1_OKNO_MIN_MIB ? 0 : -1;
+}
+
 int k1_okno_wybierz(const struct k1_mapa_dysk *d, int usun, uint64_t mib, int *a, int *b, int *zastap)
 {
     uint64_t s = d->sektor ? K1_MAPA_MIB / d->sektor : 0;
@@ -113,6 +149,12 @@ int k1_okno_wybierz(const struct k1_mapa_dysk *d, int usun, uint64_t mib, int *a
     for (i = 0; k1_okno_najwieksze_wolne(d) >= 0 && i < d->n; i++) /* any free space; the window offers the largest */
         if (d->c[i].rodzaj == K1_CZ_WOLNE && d->c[i].od % s == 0 && d->c[i].od / s == mib) {
             *a = *b = i;
+            return 0;
+        }
+    for (i = 0; i < d->n; i++) /* a partition K1 may take (audit 0.16.0: "Nowy K" — made in Windows for K1) */
+        if (d->c[i].rodzaj != K1_CZ_WOLNE && d->c[i].od % s == 0 && d->c[i].od / s == mib &&
+            k1_okno_partycja(d, i, a, b) == 0) {
+            *zastap = 2;
             return 0;
         }
     if (k1_okno_miejsce_k1(d, 1, a, b) == 0 && d->c[*a].od % s == 0 && d->c[*a].od / s == mib) {

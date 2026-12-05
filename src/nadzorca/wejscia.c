@@ -116,25 +116,31 @@ static void nowe(int nr)
     }
 }
 
-/* Opens the allowed input devices, up to MAKS_URZADZEN; how many (fds in `fd`). */
+/* Opens the allowed input devices, up to MAKS_URZADZEN; how many (fds in `fd`). Keyboards and mice first: when there
+ * are more nodes than places (laptops with many "keys" nodes — lid, buttons, hotkeys), the ones to type and point with
+ * never miss out. */
 int otworz_wejscia(int *fd)
 {
-    int n = 0, i, proba_nr;
+    int n = 0, i, proba_nr, przebieg;
     wejscia_maska = 0;
     for (proba_nr = 0; proba_nr < 20 && n == 0; proba_nr++) {
-        for (i = 0; i < 32 && n < MAKS_URZADZEN; i++) {
-            fd[n] = otworz_wejscie(i);
-            if (fd[n] < 0)
-                continue;
-            if (w[i].stan == W_BRAK)
-                nowe(i);
-            if (w[i].stan != W_DOZWOLONE) {
-                close(fd[n]);
-                continue;
+        for (przebieg = 0; przebieg < 2; przebieg++)
+            for (i = 0; i < 32 && n < MAKS_URZADZEN; i++) {
+                if (wejscia_maska & (1u << i))
+                    continue;
+                fd[n] = otworz_wejscie(i);
+                if (fd[n] < 0)
+                    continue;
+                if (w[i].stan == W_BRAK)
+                    nowe(i);
+                if (w[i].stan != W_DOZWOLONE ||
+                    (przebieg == 0 && !(w[i].rodzaj & (K1_URZ_KLAWIATURA | K1_URZ_MYSZ)))) {
+                    close(fd[n]);
+                    continue;
+                }
+                wejscia_maska |= 1u << i;
+                n++;
             }
-            wejscia_maska |= 1u << i;
-            n++;
-        }
         if (n == 0) {
             struct timespec t = { 0, 100 * 1000 * 1000 };
             nanosleep(&t, NULL);
@@ -233,20 +239,27 @@ void wejscia_nowy_gui(void)
 /* The question to gui (not the password screen): what waits (K1_URZ_* bits) and how many; c = 0 closes the window. */
 void wejscia_okresowe(void)
 {
+    static double wyslano;
     struct k1_komunikat k;
     int i, rodzaj = 0, ile = 0;
-    if (wyslane_pytanie == pytanie || bateria_kanal < 0 || gui_kanal_uid != K1_UID_GUI)
+    if (bateria_kanal < 0 || gui_kanal_uid != K1_UID_GUI)
         return;
     for (i = 0; i < 32; i++)
         if (w[i].stan == W_CZEKA) {
             rodzaj |= w[i].rodzaj;
             ile++;
         }
+    /* asked already: again after a while while a device still waits — the window may have closed without an answer
+     * (a click beside it, Ctrl+Alt+Del; audit 0.16.0, B3); gui does not show it twice */
+    if (wyslane_pytanie == pytanie && (ile == 0 || k1_teraz() - wyslano < 30.0))
+        return;
     if (wyslane_pytanie < 0 && ile == 0) {
         wyslane_pytanie = pytanie;
         return;
     }
     k = k1_komunikat_nowy(K1_KOM_OCHRONA, 0, K1_OCHR_USB, rodzaj, ile, pytanie, 0);
-    if (k1_kanal_wyslij(bateria_kanal, &k, sizeof k, -1) == 0)
+    if (k1_kanal_wyslij(bateria_kanal, &k, sizeof k, -1) == 0) {
         wyslane_pytanie = pytanie;
+        wyslano = k1_teraz();
+    }
 }

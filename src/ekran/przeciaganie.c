@@ -167,6 +167,13 @@ void przeciaganie_puszczenie(void)
     zakoncz();
 }
 
+/* Ctrl+Alt+Del (audit 0.16.0, B1): a drag in progress ends, nothing is dropped. */
+void przeciaganie_przerwij(void)
+{
+    if (d.jest)
+        zakoncz();
+}
+
 /* Surface i is gone: a drag from it or over it ends. */
 void przeciaganie_usun(int i)
 {
