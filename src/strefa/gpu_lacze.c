@@ -28,7 +28,7 @@
 #include <linux/virtio_gpu.h>
 
 #include "filmy_lacze.h"
-#include "gpu_most.h"
+#include "gpu_mapy.h"
 #include "k1_kanal.h"
 #include "k1_log.h"
 #include "k1_memfd.h"
@@ -63,8 +63,7 @@ static struct {
     struct most m;
     struct most_lacze l;
     struct czeka czeka[CZEKAJACE];
-    void *mapy[MOST_MAPY_MAKS];
-    unsigned long plotki, mapowania, odrzucone;
+    unsigned long plotki, odrzucone;
 } gl = { .budzik = -1 };
 
 static uint8_t polecenie[MOST_POLECENIE_MAKS];
@@ -213,74 +212,6 @@ static void l_zamknij(void *ja, int fd)
 {
     (void)ja;
     close(fd);
-}
-
-/* The buffer at guest address gpa: mapped read-write (never PROT_EXEC — the sandbox forbids it anyway), a KVM slot. */
-static int l_mapuj(void *ja, uint32_t slot, uint64_t gpa, int fd, uint64_t rozmiar)
-{
-    struct kvm_userspace_memory_region r = { .slot = slot, .guest_phys_addr = gpa, .memory_size = rozmiar };
-    void *p = mmap(NULL, rozmiar, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-    (void)ja;
-    if (p == MAP_FAILED)
-        return -1;
-    r.userspace_addr = (uint64_t)(uintptr_t)p;
-    if (ioctl(mz.vm, (int)KVM_SET_USER_MEMORY_REGION, &r) != 0) {
-        munmap(p, rozmiar);
-        return -1;
-    }
-    gl.mapy[slot - MOST_SLOT_PIERWSZY] = p;
-    gl.mapowania++;
-    return 0;
-}
-
-/* 0.10.11 step 2: the guest's display is a buffer of the card — the window hands it to ekran (okno_bufor.c) */
-static int l_obraz(void *ja, const struct most_obraz *o, int fd)
-{
-    uint32_t w, h;
-    int r;
-    (void)ja;
-    zamek_wez("szybka grafika: obraz");
-    okno_rozmiar(&w, &h);
-    r = okno_bufor_obraz(o, fd, w, h);
-    zamek_oddaj();
-    return r;
-}
-
-static void l_obraz_koniec(void *ja, uint32_t res)
-{
-    (void)ja;
-    zamek_wez("szybka grafika: obraz koniec");
-    okno_bufor_koniec(res);
-    zamek_oddaj();
-}
-
-/* 0.13.2 step 3: the film contexts (filmy_lacze.c) */
-static int l_filmy_wspolna(void *ja, uint32_t k, uint64_t rozmiar, int *fd)
-{
-    (void)ja;
-    return filmy_lacze_wspolna(k, rozmiar, fd);
-}
-
-static void l_filmy(void *ja, uint32_t k, const struct k1_kf_polecenie *p, int fd, int blad)
-{
-    (void)ja;
-    filmy_lacze_polecenie(k, p, fd, blad);
-}
-
-static void l_filmy_koniec(void *ja, uint32_t k)
-{
-    (void)ja;
-    filmy_lacze_koniec(k);
-}
-
-static void l_odmapuj(void *ja, uint32_t slot, uint64_t gpa, uint64_t rozmiar)
-{
-    struct kvm_userspace_memory_region r = { .slot = slot, .guest_phys_addr = gpa, .memory_size = 0 };
-    (void)ja;
-    if (ioctl(mz.vm, (int)KVM_SET_USER_MEMORY_REGION, &r) != 0)
-        koniec("szybka grafika: KVM nie oddał miejsca pamięci");
-    munmap(gl.mapy[slot - MOST_SLOT_PIERWSZY], rozmiar);
-    gl.mapy[slot - MOST_SLOT_PIERWSZY] = NULL;
 }
 
 /* --- the queue ---------------------------------------------------------------------------------------------------- */
@@ -516,8 +447,8 @@ int gpu_lacze_start(void)
     int fd = -1, r = 0, okno;
     double do_kiedy = k1_teraz() + CZEKAJ_S;
     static const struct most_lacze l = { NULL, NULL, l_prosby, l_wspolna, l_blob, l_bufor, l_zwolnij, l_plot,
-                                         l_gosc_koniec, l_zamknij, l_mapuj, l_odmapuj, l_obraz,
-                                         l_obraz_koniec, l_filmy_wspolna, l_filmy, l_filmy_koniec };
+                                         l_gosc_koniec, l_zamknij, gpu_mapuj, gpu_odmapuj, gpu_obraz,
+                                         gpu_obraz_koniec, gpu_filmy_wspolna, gpu_filmy, gpu_filmy_koniec };
     struct k1_filmy_zbior filmy;
     struct stat st;
     uint32_t adres32 = 0;
@@ -572,6 +503,6 @@ void gpu_lacze_koniec(void)
     gpu_lacze_obudz(gl.u);
     pthread_join(gl.watek, NULL);
     k1_log(TAG, "szybka grafika: polecenia 3D %lu (błędy %lu), płoty %lu, mapowania %lu, odrzucone komunikaty %lu%s",
-           gl.m.polecenia, gl.m.bledy, gl.plotki, gl.mapowania, gl.odrzucone, gl.m.padl ? ", pośrednik zakończony" : "");
+           gl.m.polecenia, gl.m.bledy, gl.plotki, gpu_mapowania, gl.odrzucone, gl.m.padl ? ", pośrednik zakończony" : "");
     filmy_lacze_podsumowanie();
 }
