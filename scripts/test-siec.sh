@@ -177,9 +177,10 @@ os_ = czekaj(r"K1-GUI: okienko sieci: Sieć przewodowa, Połączono, Połączono
 sprawdz("okienko sieci: „Sieć przewodowa”, „Połączono”, od kiedy (bez adresu)", ok_s and os_,
         os_.group(0) if os_ else "brak")
 w, h, px = q.zrzut("2a-okienko-sieci", gdy=lambda w, h, px: True) if ok_s else (0, 0, None)
-pu = q.czekaj_na_element("Okienko paska", "Ustawienia sieci", "przycisk", czas=20) if ok_s else None
+# the button "Ustawienia sieci" from the popover's place in gui's log (as the battery's in test-m5: its row at 156 + 18)
+pu = (int(ok_s.group(1)) + int(ok_s.group(3)) // 2, int(ok_s.group(2)) + 174) if ok_s else None
 if pu:
-    q.klik(*q.srodek(pu))
+    q.klik(*pu)
 else:
     q.klik(ax + 2 * krok, ay)  # without the popover: from the bar, so that the rest still runs
 u = czekaj(r"K1-EKRAN: okno (\d+) \(ustawienia\) (\d+)x(\d+) w (\d+),(\d+)", czas=60)
