@@ -28,7 +28,7 @@ asystentów — skill `kons-dev`, §3.
 | `src/skarbiec/` | `/rdzen/system/skarbiec` — zaszyfrowane dane na partycji „K1-DANE” (format 2, ADR 0036), pliki i foldery, dyski stref (`skarbiec.md`) |
 | `src/instalator/` | `/rdzen/system/instalator` — program zapisujący: instalacja na dysk (GPT), aktualizacja z pendrive'a i z sieci, pliki startowe (`instalator.md`, `aktualizacja.md`) |
 | `src/siec/` | `/rdzen/system/siec` — DHCP, zegar z internetu, Wi-Fi (opisy sieci, logowanie WPA2, zapamiętane sieci); gniazda i karty — nadzorca (`siec.md`) |
-| `src/strefa/` | `/rdzen/system/strefa` — VMM jednej strefy (KVM, virtio, okno, łącznik) i `gosc/` — nasze programy w strefie: `/init`, kompozytor Wayland, przekaźnik, pobieranie aktualizacji (`strefa.md`, `raptor-bridge.md`) |
+| `src/strefa/` | `/rdzen/system/strefa` — VMM jednej strefy (KVM, virtio, okno, łącznik) i `gosc/` — nasze programy w strefie: `/init`, kompozytor Wayland, przekaźnik, pobieranie aktualizacji (`strefa.md`, `raptor-bridge.md`, `szybka-grafika.md`) |
 | `src/czytnik/`, `src/dekoder/` | pendrive dla Plików (FAT, tylko odczyt) i jeden obraz → piksele, oba w klatce (`czytnik.md`, `dekoder.md`) |
 | `src/filmy/` | dekoder filmów (0.10.9 krok 2): film ze strefy → karta graficzna (VA-API, i965) → klatki NV12, jeden na strefę, w klatce (`filmy.md`) |
 | `src/posrednik/` | pośrednik grafiki (0.10.9 krok 5): prośby mostu native context ze strefy → sprawdzone pole po polu → karta graficzna (i915), jeden na strefę, w klatce (`posrednik.md`) |
@@ -75,7 +75,7 @@ asystentów — skill `kons-dev`, §3.
 | `ppm-na-png.py` | podgląd grafiki na hoście: PPM → PNG |
 | `sprawdz-binaria.sh`, `sprawdz-konfiguracje-jadra.sh`, `sprawdz-kspp.sh` | kontrole bezpieczeństwa |
 | `sprawdz-powtarzalnosc.sh` | drugi build w osobnym katalogu i porównanie sum (powtarzalność) |
-| `sprawdz-czytelnosc.py` | zasady czytelności (`AGENTS.md`): limity wielkości plików i funkcji, opis każdej usługi, aplikacji i komunikatu, wpisy „Tymczasowe”, spis ADR, istniejące ścieżki w dokumentach, każdy skrypt, test i fuzzer opisany, stan wersji w README i planie — pierwszy krok `test-m1.sh` |
+| `sprawdz-czytelnosc.py` | zasady czytelności (`AGENTS.md`): limity wielkości plików i funkcji, opis każdej usługi, aplikacji i komunikatu, wpisy „Tymczasowe”, spis ADR, istniejące ścieżki w dokumentach, każdy skrypt, test i fuzzer opisany, stan wersji w README i planie, przewodnik `AGENTS.md` zgodny ze skillem, dokumenty bez drugiej osoby — pierwszy krok `test-m1.sh` |
 | `wspolne.sh` | wspólne funkcje skryptów: `make_jadra` (make w katalogu jądra), `grub_poczatek` (początek każdego grub.cfg), `verity`, `obraz_fat`, `efi_podpisane`, `bateria_aml`, `zamknij_qemu` (koniec maszyny testowej), `log_k1` (log bez komunikatów jądra wpisanych w środek wiersza K1) |
 
 ## Jak powstaje obraz

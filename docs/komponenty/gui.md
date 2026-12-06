@@ -218,7 +218,7 @@ ekran do 4096×2160 w dwóch połowach, 0.7.5).
   „Rozumiem”; kliknięcie obok zamyka. Log „okienko (nieudana próba nowej wersji): Rozumiem x,y; Pokaż w Ustawieniach x,y”. Od 0.13.0
   krok 2 (ADR 0057; ten sam wygląd, `ochrona.c`): `OCHRONA` od nadzorcy (fd 5, raz na gui i po zmianie) z flagą
   „starsza wersja” → okienko „Ta wersja K1 jest za stara” („Ten komputer miał już nowszą wersję K1, z poprawionymi
-  poważnymi błędami. Twoje dane są zamknięte, dopóki nie zaktualizujesz K1.”) z „Pokaż w Ustawieniach” i „Rozumiem”; z flagą
+  poważnymi błędami. dane użytkownika są zamknięte, dopóki nie zaktualizujesz K1.”) z „Pokaż w Ustawieniach” i „Rozumiem”; z flagą
   „dane cofnięte” → „Dane na dysku są starsze niż ostatnio” („Ktoś mógł podmienić dysk na wcześniejszą kopię…”) z „To moje
   dane” (`OCHRONA` a = `K1_OCHR_MOJE_DANE` do nadzorcy, fd 4) i „Później”. Log „okienko (starsza wersja): …” / „okienko
   (dane cofnięte): Później x,y; To moje dane x,y”. Od 0.13.0 krok 5 (ADR 0060, D6: A, D7: A) ta sama tabela okienek
@@ -227,7 +227,7 @@ ekran do 4096×2160 w dwóch połowach, 0.7.5).
   nie przyjmie od niego …”) z „Pozwól” i „Nie pozwalaj” (`OCHRONA` a = `K1_OCHR_USB_ZGODA` z numerem pytania); nowe pytanie
   zastępuje stare, c = 0 zamyka okienko; log „okienko (nowa mysz): Pozwól x,y; Nie pozwalaj x,y”. `SESJA` b = 1 przy
   pierwszym starcie (`rozm_pierwszy_start`: skarbiec nie miał rozmieszczenia) → „Ustaw hasło” („Twoje pliki nie mają hasła.
-  Bez niego każdy, kto weźmie ten komputer albo pendrive, przeczyta Twoje pliki.”) z „Ustaw hasło” (od 0.13.0 krok 6 — ekran
+  Bez niego każdy, kto weźmie ten komputer albo pendrive, przeczyta pliki właściciela.”) z „Ustaw hasło” (od 0.13.0 krok 6 — ekran
   zabezpieczeń od razu na formularzu hasła; w kroku 5 Ustawienia → Hasło) i „Później”; raz — rozmieszczenie zapisane od razu; log „okienko (bez
   hasła): Ustaw hasło x,y; Później x,y”. Okienka „nie może ruszyć” / „zamknęła się” i pierwszy wiersz menu paska
   mówią „Przeglądarka · <sesja>”.

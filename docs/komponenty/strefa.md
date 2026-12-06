@@ -140,6 +140,8 @@ Wspólne dla wszystkich (`virtq.c`, `mmio.c`): deskryptor poza pamięcią, pętl
 odczytu po do zapisu, skok indeksu, kolejka poza pamięcią albo niewyrównana, rejestr czytany nie po 4 bajty — koniec.
 
 ## Szybka grafika (0.10.9 krok 6, ADR 0049 pkt 4, 7; plan T12, S40–S47)
+Cała droga od Firefoksa do płaszczyzny ekranu, wybór karty, awarie i diagnostyka: `docs/komponenty/szybka-grafika.md`.
+Tu — strona VMM-a i gościa.
 Sesja z włączonym przełącznikiem „Szybka grafika” (Ustawienia → Przeglądarka; domyślnie tylko Ogólna — D5),
 na komputerze, którego karta oddziela pracę stref (pośrednik grafiki: „umie” — IdeaPad; X230 nie), dostaje od nadzorcy
 na **fd 10** kanał do swojego **pośrednika grafiki** (`docs/komponenty/posrednik.md`), a VMM pamięć większą
@@ -250,7 +252,7 @@ pobranej części; przy 100 % znowu „Uruchamiam…”) i „etap bez-sieci” 
 uruchomieniu”, bez paska); w obu ekran startu zostaje bez limitu 5 min. Obraz gościa — zmienione
 prostokąty kopiowane do wolnej połówki powierzchni (nieprzezroczyste). Klawisze i wskaźnik od ekranu (tylko przy fokusie)
 → urządzenia wejścia; utrata fokusu puszcza wszystko. Przewijanie (`PRZEWIN`, krok 4) przychodzi do okna pod kursorem,
-także bez fokusu: VMM ustawia najpierw położenie wskaźnika (gość przewija to, co jest pod nim), potem kółko. Ramkę — pasek tytułu nad obrazem i obwódkę (krok 3, szkic A; od 0.10.7 w kolorach okna K1, kolor strefy w kropce i linii pod paskiem — ADR 0048) —
+także bez fokusu: VMM ustawia najpierw położenie wskaźnika (gość przewija to, co jest pod nim), potem kółko. Ramkę — pasek tytułu nad obrazem i obwódkę (krok 3, szkic A; od 0.10.7 w kolorach okna K1, kolor strefy w kropce przed nazwą sesji — ADR 0048, 0082) —
 rysuje ekran (`docs/komponenty/ekran.md`); wysokość obrazu jest o pasek (`K1_STREFA_TYTUL`) mniejsza.
 
 ## Obraz bazowy i warstwa aplikacji, zgody (0.14.0 krok 1, ADR 0066)

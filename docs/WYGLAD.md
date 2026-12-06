@@ -308,6 +308,9 @@ wybrany **A**. Znaczek i plakietka B2 zniknęły.
   2 px** pod paskiem, tuż nad obrazem strefy; bez fokusu przygaszony (115/255 z tłem). Przyciski jak w oknach K1 (`tekst2`,
   najechanie — pole `najechanie`). Strefa jednorazowa: dopisek „· zapomina” zamiast jasnego paska. Opis wyżej (pasek
   w kolorze strefy, obwódka, jasny pasek) — historia do 0.10.5.
+- **Zmiana 0.17.0 (ADR 0082, prośba właściciela z 2026-12-05).** Linia 2 px w kolorze sesji pod paskiem tytułu „psuła
+  jednolitość” — znika z ramki okna strefy i z paska K1 przy pełnym ekranie. Pasek tytułu ma tło okna na całej wysokości
+  (40 px); kolor sesji tylko w kropce 10 px przed jej nazwą (na pigułce pełnego ekranu i na ekranie startu — bez zmian).
 - **Zmiana 0.15.0 (decyzja właściciela 2026-12-04).** Napis „osobna maszyna” psuł jednolitość wyglądu — znika z ramki,
   menu Start, pulpitu i Sklepu. Pasek tytułu: „<tytuł> · ● <sesja>” (strefa jednorazowa: „· zapomina”); bez sesji
   (Discord) kropka stoi zaraz po tytule. Że przeglądarka i aplikacje ze Sklepu działają w osobnych maszynach, mówi tylko
@@ -391,7 +394,7 @@ wybrany **A**. Znaczek i plakietka B2 zniknęły.
   ekran, bez górnego i dolnego paska i bez paska tytułu K1. Przez 4 s u góry na środku **pigułka** K1: tło okna (alfa 245),
   obwódka 2 px i kropka 10 px w kolorze sesji, tekst „Przeglądarka · Ogólna · pełny ekran: Esc, aby wyjść” (IBM Plex Sans 15;
   w szkicu była półpauza — zasada Z3: dwukropek). Kursor przy górnej krawędzi wysuwa **pasek K1** 40 px jak pasek tytułu okna
-  strefy: tło okna, linia 2 px w kolorze sesji na dole, kropka i „<tytuł> · <sesja>”, po prawej przycisk „Zakończ pełny
+  strefy: tło okna (od 0.17.0 bez linii w kolorze sesji na dole), kropka i „<tytuł> · <sesja>”, po prawej przycisk „Zakończ pełny
   ekran” (zaokrąglony 8 px, tło „najechanie”, przy kursorze „zaznaczenie”); chowa się, gdy kursor zjedzie niżej niż 64 px.
 
 ## Sieć (0.9.0 krok 7, decyzja właściciela D1: ikona C, sekcja B)
@@ -556,7 +559,7 @@ pasku** („da się ją odpiąć — jak każdą”), usuwanie z **pytaniem o da
   w przełączniku okien i w Ustawieniach → Aplikacje (koło 22 px zamiast kropki). Gdzie ikona K1 ma N px, koło ma 7/6 N
   na tym samym środku (`ikona_pozycji` w gui). Ramka okna strefy bez zmian. Szkice A–C z 2026-12-02 (liniowe: pad, dymek,
   słuchawki) i szkic B z 2026-12-03 (znak w kolorze tekstu w menu i na pasku) odrzucone.
-- **Kolor strefy:** #5865F2 (niebieski Discorda) — kropka i linia ramki, kafelek w Sklepie.
+- **Kolor strefy:** #5865F2 (niebieski Discorda) — kropka na ramce, kafelek w Sklepie.
 - **Bez własnego paska Discorda (0.15.0, decyzja właściciela B z 2026-12-04):** przyciski okna (minimalizuj, maksymalizuj,
   zamknij) są tylko na ramce K1 — pasek, który Discord rysuje u góry swojej strony (tytuł, skrzynka, pomoc, trzy przyciski),
   K1 chowa nad górną krawędzią okna (32 px); skrzynka i pomoc Discorda znikają razem z nim. W pełnym ekranie okno całe.

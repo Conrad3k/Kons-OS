@@ -35,7 +35,8 @@ gościa = tylko ta maszyna.
    kolorze strefy i etykietę (nazwa aplikacji · „osobna maszyna”); inny odcień przy szybkiej
    grafice, inny przy maszynie jednorazowej. Aplikacja nie może narysować ramki K1 ani udawać okna
    systemu (domyka RYZYKA R26). [korekta: ADR 0048 — od 0.10.7 ramka w kolorach okna K1, kolor strefy tylko
-   w kropce przed nazwą sesji i linii pod paskiem tytułu]
+   w kropce przed nazwą sesji i linii pod paskiem tytułu] [korekta: ADR 0082 — od 0.17.0 bez linii: kolor
+   strefy tylko w kropce przed nazwą sesji]
 4. **Wydajność bez oddawania niezależności:** procesor przez wirtualizację sprzętową (strata ~2–5 %);
    wspólny, niezmienny obraz bazowy w pamięci tylko raz (tylko do odczytu); oddawanie nieużywanej
    pamięci (balon / free page reporting); start z zamrożonego stanu (snapshot) i — dla

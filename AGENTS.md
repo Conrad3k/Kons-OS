@@ -21,7 +21,7 @@ statycznie z musl. Budowany skryptami w `scripts/`, testowany w QEMU, CI w GitHu
   jeden czat = jeden PR, zakres zamrożony). Tu stanu nie powtarzamy.
 
 ## Właściciel
-- Pisze po polsku i używa Agentów, takich jak Ty, do pisania kodu. Dokumentacja, PR-y, komunikaty
+- Pisze po polsku; kod piszą dla niego asystenci (Claude, Codex i inni). Dokumentacja, PR-y, komunikaty
   w systemie i raporty — po polsku, prostym językiem; commity i komentarze w kodzie — po angielsku.
 - Po każdej nowej wersji podaj bezpośredni link do ISO i obrazu USB z wydania:
   `https://github.com/Conrad3k/Kons-OS/releases/download/k1-v<wersja>/k1-<wersja>.iso` oraz
@@ -64,7 +64,7 @@ czerwone wydanie), `VERSION`, `CHANGELOG.md`, na gałęziach `robot/…`. Dział
 - Na start pracy sprawdź też otwarte PR-y robota (etykieta „robot”), Issue „robot” i ostatni bieg workflow „Robot”;
   Issue robota naprawiasz jak czerwone CI.
 - Przed scaleniem PR-a, który zmienia `VERSION`: zaktualizuj gałąź z `main` tuż przed scaleniem i sprawdź `VERSION` na
-  `main` — jeśli robot wydał w tym czasie wersję, Twój numer to następny, a Twój wpis w CHANGELOG idzie nad wpisem robota.
+  `main` — jeśli robot wydał w tym czasie wersję, nowa wersja bierze następny numer, a jej wpis w CHANGELOG idzie nad wpisem robota.
   Nie scalaj w trakcie budowy wydania na `main`. Otwarty PR robota, który przeszkadza, możesz zamknąć — robot zrobi nowy
   następnego dnia.
 - Robot wydaje z `main` — każdy scalony krok planu trafia do laptopów z najbliższym wydaniem robota, przed wydaniem swojej
@@ -111,9 +111,9 @@ czerwone wydanie), `VERSION`, `CHANGELOG.md`, na gałęziach `robot/…`. Dział
 
 # Praca nad K1 (przewodnik ze skilla `kons-dev`)
 
-Ta część to **skrót i przewodnik** (kopia `.claude/skills/kons-dev/SKILL.md`). Prawdą są dokumenty w repo —
-gdy ten przewodnik i dokumenty się różnią, wygrywają dokumenty, a `AGENTS.md` i `.claude/skills/kons-dev/SKILL.md`
-poprawiasz w tym samym PR-ze.
+Ta część to **skrót i przewodnik** (od rozdziału 1 „Na start sesji” do końca — ta sama treść co `.claude/skills/kons-dev/SKILL.md`;
+pilnuje tego `scripts/sprawdz-czytelnosc.py`, ADR 0083). Prawdą są dokumenty w repo — gdy przewodnik i dokumenty się
+różnią, wygrywają dokumenty, a `AGENTS.md` i `.claude/skills/kons-dev/SKILL.md` poprawia się w tym samym PR-ze.
 
 | Dokument | Co w nim jest |
 |---|---|
@@ -124,13 +124,15 @@ poprawiasz w tym samym PR-ze.
 | `docs/SLOWNIK.md` | pojęcia K1 — jedno słowo, jedno znaczenie |
 | `docs/TESTY.md` | warstwy testów, `k1qemu.py`, jak uruchamiać |
 | `docs/komponenty/*.md` | każda usługa: cel, granica zaufania, uprawnienia, kanały, testy |
+| `docs/komponenty/szybka-grafika.md`, `raptor-bridge.md` | przewodniki po dwóch największych drogach strefy: grafika i filmy kartą (Mesa → VMM → pośrednik → karta → warstwa ekranu) i sieć (przekaźnik → vsock → łącznik → nadzorca) |
 | `docs/RYZYKA.md`, `docs/ZALEZNOSCI.md`, `docs/WYGLAD.md` | znane braki, obce biblioteki, ustalenia wyglądu |
 
 ## 1. Na start sesji
 
 1. `git fetch origin main`; własna gałąź (`claude/…`, `codex/…`, `agent/…`) od `origin/main` (scalona wcześniej → `git checkout -B <gałąź>
    origin/main`; gdy wypychanie z nadpisaniem jest zablokowane → `git merge -s ours origin/<gałąź>` i zwykły push).
-2. Otwarte PR-y i zgłoszenia (`gh pr list`, `gh issue list` albo MCP `list_pull_requests`, `list_issues`: etykiety `feedback`, `błąd`, `pomysł`).
+2. Otwarte PR-y i zgłoszenia (`gh pr list`, `gh issue list`, gdzie działa tylko REST — `gh api repos/Conrad3k/Kons-OS/pulls`, `…/issues`;
+   albo MCP `list_pull_requests`, `list_issues`: etykiety `feedback`, `błąd`, `pomysł`).
    Punkt z `DO_ZROBIENIA.txt` oznacz `[w toku: <Asystent>, gałąź …]` w pierwszym commicie; punktów innych asystentów nie ruszaj.
 3. Ostatni run „K1 — budowa i testy” na `main` (od 2026-11-17 sama budowa) — czerwony naprawiasz najpierw. **Robot**
    (ADR 0047): otwarte PR-y robota (gałęzie `robot/…`, etykieta „robot”), Issue „robot”, ostatni bieg workflow
@@ -267,7 +269,7 @@ w stanach virtio, transfer wraca do gościa dopiero, gdy jego ramki zostały zag
 `test_virtio_dzwiek`, `fuzz_virtio_dzwiek`), `vsock.c` (port 1: kanał sterujący — też „liczniki”, „kto”, linie z liczbami przez `linia.c`; port 2: połączenia przeglądarki z kredytem), `balon.c` (ADR 0044: balon — zgłaszanie wolnych stron, cel od nadzorcy; czyste `strony.c`: `test_balon`, `fuzz_balon`), tabela `K1_URZADZENIA` w `strefa.h`; pamięć gościa: górna granica od nadzorcy (`pamiec_stref.c`), ponad 3 GiB druga część od 4 GiB; `okno.c` okno u ekranu; łącznik (ADR 0043): `lacznik.c` SOCKS5 i DNS (czyste: `test_lacznik`, `fuzz_lacznik`), `polaczenia.c` stany połączeń i gniazda od nadzorcy (fd 7) — cały most (przekaźnik → vsock → łącznik → nadzorca) to
 **Raptor Bridge**: `docs/komponenty/raptor-bridge.md`, test w strefie `scripts/test-most.sh` (`gosc/most.c`, `fuzz_vsock`). Programy w strefie (nasze, statycznie): `agent/` — agent plików (ADR 0052: folder pobranych → port plików vsock 3; `foldery.c` — też katalog domowy przeglądarki i jego widoczne foldery, zapis w miejscu po 0,7 s ciszy, odmowa K1 → zgłoszenie znowu, `test_agent_foldery`; VMM `pliki.c`, nadzorca `strefy_pliki.c`, okienko gui `pobranie.c`, zapis w Pobranych właścicielem `K1_WL_POBRANIA`, test `scripts/test-pobrane.sh`; „Wyślij do” / sesje w „Otwórz za pomocą” — skarbiec `DOK_DO_STREFY` daje plik kanałowi `K1_WL_DO_STREF`, nadzorca `strefy_do.c`, VMM `pliki_do.c`, agent `odbior.c` → folder sesji „Z K1”, „Otwórz w…” wpisuje kompozytor strefy `kompozytor/otworz.c` (Firefox bez D-Bus), zmieniona wersja wraca z polem dotyczy — „Zapisać zmiany w oryginale?”; pliki upuszczone na
 okno — ramka `UPUSC`, agent „upusc X Y …” do kompozytora, który odgrywa upuszczenie `wl_data_offer` — `kompozytor/dane.c`, obiekty
-kompozytora od `0xff000000`; stanowisko `upusc.py`), `gosc/` — `/init` (strefa próbna z trybami złośliwymi; tryb przeglądarki `przegladarka.c`; pamięć strefy `pamiec.c` — zram, kolejność przy braku pamięci), `kms.c` wyświetlacz gościa, `kompozytor/` — Wayland bez libwayland (tabela `K1_INTERFEJSY`), `przekaznik/` — SOCKS5 127.0.0.1:1080 → vsock; `gosc/va/` — sterownik VA strefy (ADR 0063: `virtio_gpu_drv_video.so` na glibc strefy, reguła w `Makefile`; VA → prośby `k1_filmy` kontekstem filmów, powierzchnia = bufor karty strefy; czyste `h264.c`, `klatki.c`, `sprawdz.c` — `test_va_strefy` przeciw udawanemu K1, `fuzz_va_strefy`). Tabela stref `K1_STREFY` (`k1_uslugi.h`; sesje przeglądarki Ogólna/Bank/Prywatna, kolumna linii menu Start; kolumna „okno” — strefa pobierania bez okna: `gosc/pobieranie.c`, curl, łącznik tylko do `K1_HOSTY_POBIERANIA`), nadzorca `strefy.c` (powód końca: `strefy_powod.c`) + `strefy_balon.c` (pamięć stref, cel balonu, rozdzielacz — zasada w czystym `pamiec_stref.c`) + `strefy_siec.c` (gniazda dla stref, reguła D3 `k1_siec_dla_strefy`) + `strefy_ust.c` (sesje: pamięta / zapomina, nazwy — w skarbcu, format `sesje.c`; `STREFY_STAN`, `STREFA_NAZWA` do gui, ekranu, Ustawień), ramka `src/ekran/strefy.c` (pasek tytułu 40 px `K1_STREFA_TYTUL` nad obrazem + obwódka; w kolorach okna K1, kolor sesji w kropce i linii pod paskiem — ADR 0048; powód końca strefy — kod wyjścia VMM → nadzorca `strefa_koniec` → okienko gui „<tytuł> zamknęła się”); obraz przeglądarki `strefy/` + `scripts/zbuduj-strefe.sh`, `scripts/odswiez-strefe.py` |
+kompozytora od `0xff000000`; stanowisko `upusc.py`), `gosc/` — `/init` (strefa próbna z trybami złośliwymi; tryb przeglądarki `przegladarka.c`; pamięć strefy `pamiec.c` — zram, kolejność przy braku pamięci), `kms.c` wyświetlacz gościa, `kompozytor/` — Wayland bez libwayland (tabela `K1_INTERFEJSY`), `przekaznik/` — SOCKS5 127.0.0.1:1080 → vsock; `gosc/va/` — sterownik VA strefy (ADR 0063: `virtio_gpu_drv_video.so` na glibc strefy, reguła w `Makefile`; VA → prośby `k1_filmy` kontekstem filmów, powierzchnia = bufor karty strefy; czyste `h264.c`, `klatki.c`, `sprawdz.c` — `test_va_strefy` przeciw udawanemu K1, `fuzz_va_strefy`). Tabela stref `K1_STREFY` (`k1_uslugi.h`; sesje przeglądarki Ogólna/Bank/Prywatna, kolumna linii menu Start; kolumna „okno” — strefa pobierania bez okna: `gosc/pobieranie.c`, curl, łącznik tylko do `K1_HOSTY_POBIERANIA`), nadzorca `strefy.c` (powód końca: `strefy_powod.c`) + `strefy_balon.c` (pamięć stref, cel balonu, rozdzielacz — zasada w czystym `pamiec_stref.c`) + `strefy_siec.c` (gniazda dla stref, reguła D3 `k1_siec_dla_strefy`) + `strefy_ust.c` (sesje: pamięta / zapomina, nazwy — w skarbcu, format `sesje.c`; `STREFY_STAN`, `STREFA_NAZWA` do gui, ekranu, Ustawień), ramka `src/ekran/strefy.c` (pasek tytułu 40 px `K1_STREFA_TYTUL` nad obrazem + obwódka; w kolorach okna K1, kolor sesji tylko w kropce przed nazwą — ADR 0048, 0082; powód końca strefy — kod wyjścia VMM → nadzorca `strefa_koniec` → okienko gui „<tytuł> zamknęła się”); obraz przeglądarki `strefy/` + `scripts/zbuduj-strefe.sh`, `scripts/odswiez-strefe.py` |
 | `src/siec/` | `system/siec` | adres od routera: klient DHCP w klatce (`dhcp.c` pakiety, `klient.c` stany i czasy); zegar z internetu (`sntp.c` pakiety, `czas.c` runda i zgodność źródeł, `zegar.c` gniazda); gniazdo pakietowe, karty, kabel i ustawienie adresu — nadzorca `siec.c`, `siec_jadro.c`; stan dla ikony i Ustawień — `siec_stan.c`; gniazda UDP do serwerów czasu i zegar — `siec_zegar.c` (ADR 0039); Wi-Fi (ADR 0041): `wifi.c` opisy sieci z powietrza (nazwa do pokazania, zabezpieczenie) → lista, `lista.c` wyniki od nadzorcy w memfd i lista do niego (ze stanem połączenia); `eapol.c` ramki EAPOL-Key, `wpa.c` logowanie WPA2 (czyste, `test_wpa`, `fuzz_eapol`), `polacz.c` połączenie, `wybor.c` wybór sieci i kanał Ustawień (fd od `SIEC_USTAWIENIA`), `pamiec.c` + `skarb.c` zapamiętane sieci w skarbcu (fd 4); kryptografia `src/wspolne/k1_sha1.c`, `k1_aes.c`, `k1_wymaz.h` |
 | `src/filmy/` | `system/filmy` | dekoder filmów (ADR 0049): `main.c` kanał, okno (memfd z pieczęciami; prośba kopiowana przed sprawdzeniem), prośby; `karta.c` + `karta_h264.c` VA-API (libva + i965 + libdrm statycznie — `scripts/zbuduj-va.sh`, `src/zewnetrzne/va/zrodla.txt`); `testowy.c` szare klatki (tylko na prośbę programu testowego, `TEST_FILMY`); `obce.c` + `obce.txt` (`dlopen` daje i965, funkcje plikowe obcych bibliotek kończą się błędem bez wywołania jądra — `--wrap`); format `src/wspolne/k1_filmy.{h,c}` (tabela `K1_KODEKI`, `k1_filmy_sprawdz`; `test_filmy`, `fuzz_filmy`), komunikaty `k1_kom_filmy.c`; nadzorca `filmy.c` (węzeł render tylko i915, pytanie przy starcie, `filmy_dla_strefy`, pamięć w rozdzielaczu); dekoder strefy = wiersz strefy (`K1_PROFIL_FILMY_<STREFA>`, UID 400 + nr) |
 | `src/posrednik/` | `system/posrednik` | pośrednik grafiki (ADR 0049 pkt 7): strona K1 mostu native context — `main.c` kanał, okno i pamięć wspólna (memfd z pieczęciami; strumień kopiowany przed sprawdzeniem), dma-buf bufora dla VMM-a; `prosby.c` prośby (układ virglrenderera, wzór — nie biblioteka; mniej niż on: bez relokacji, płotów i wskaźników gościa); `plot.c` płoty i zawieszenie (koniec kodem 3; od 0.16.5 po kolei w każdej osi, przenoszone), `wysylka.c` kolejka do klienta (nic nie ginie przy pełnym gnieździe); `karta.c` (pełne PPGTT, izolacja, softpin, płoty — inaczej „nie obsługuje”: X230); rodziny kart — tabela `struct rodzina` (`posrednik.h`; i915 w `prosby.c`, amdgpu w `amd.c` + `amd_cs.c` — ADR 0079: native context amdgpu, każdy kontekst gościa z własnym plikiem karty fd 5–12, płot `SYNCOBJ_OUT`; format `src/wspolne/k1_posr_amd.{h,c}`, `test_posrednik_amd`, `fuzz_posrednik_amd`; po `POSR_UMIE` z b = rodzina — `POSR_AMD` z `address32_hi` dla capsetu VMM-a); `testowy.c` silnik testowy (`TEST_POSREDNIK`; „pamięć karty” — memfd od nadzorcy); konteksty gościa (`POSR_GOSC_KONIEC`) i pośrednik strefy z jej VMM-em przy włączonym przełączniku sesji (`sesje.c` format `K1Z2`, `STREFA_GRAFIKA`/`STREFY_GRAFIKA`, znak na ramce `K1_IK_KARTA`); w strefie nasza Mesa z iris i radeonsi (`scripts/zbuduj-mese.sh` — libdrm_amdgpu 2.4.134 statycznie, `src/zewnetrzne/mesa/zrodla.txt`) i `kompozytor/dmabuf.c` (linux-dmabuf v4); format `src/wspolne/k1_posrednik.{h,c}` (tabele `K1_POSR_PROSBY`, `K1_POSR_IOCTLE`, tabela buforów, pamięć strefy `K1_POSR_PAMIEC`; `test_posrednik`, `fuzz_posrednik`), komunikaty `k1_kom_posrednik.c`; nadzorca `posrednik.c` + wspólne z dekoderem filmów `karta.c` (karta szybkiej grafiki — najpierw karta ekranu, potem mocniejsza z rodzin `K1_RODZINY_KART`, czysta reguła `k1_karta_grafiki`, ADR 0080; dekoder filmów — tylko i915); pośrednik strefy = wiersz strefy (`K1_PROFIL_POSREDNIK_<STREFA>`, UID 410 + nr) |
@@ -329,7 +331,7 @@ Każdego pilnuje test. Zmiana któregokolwiek = zmiana architektury → ADR i de
 Sekret `K1_KLUCZ_PODPISU` dodaje właściciel sam — **nigdy go nie proś i nie wpisuj**. Prywatny klucz Secure
 Boot (`build/gen/sb/k1-sb.key`) jest kasowany po podpisaniu. Klucza deweloperskiego nie proponujemy do MOK.
 
-## 5. Czytelność (decyzja właściciela — skrót zasad z góry)
+## 5. Czytelność (decyzja właściciela — pełne zasady: `AGENTS.md`, „Czytelność”)
 
 System ma być czytelny od środka, także gdy rośnie: części może być dużo, ale każda mała, z jedną rolą
 i w tym samym kształcie co pozostałe.
@@ -595,7 +597,7 @@ w `docs/DO_ZROBIENIA.txt` (tu tego nie powtarzamy). ADR-y i zamknięte plany mó
 M8 = 0.10, M9 = 0.11, M5.3 Laptop = PATCH w dowolnej wersji) z poprawką ADR 0053 (M10 = 0.13, M12 = 0.14 — od ADR 0064: 0.15, od ADR 0069: 0.16; „0.12” i „0.13”
 w dokumentach sprzed 2026-11-22 to Bezpieczny start i Audyt, „0.14” sprzed 2026-11-27 — Audyt).
 **Robot a plany:** robot wydaje z `main` codziennie — scalony krok planu musi być gotowy dla użytkownika,
-a numer wydania z planu może zająć robot (zasady: wyżej, „Robot aktualizacji”; plany, punkt 0 „Robot i wydania”).
+a numer wydania z planu może zająć robot (zasady: `AGENTS.md`, „Robot aktualizacji”; plany, punkt 0 „Robot i wydania”).
 
 **Przepływ plików (ADR 0027):** Pliki K1 to jedyny węzeł; oryginał zawsze w Plikach, strefy dostają kopie;
 zgoda = gest użytkownika w interfejsie rysowanym przez K1; pochodzenie zapisane przy pliku.
@@ -617,7 +619,7 @@ Konflikt SPEC z Linuksem → najmniejsza bezpieczna korekta, ADR, dopisek w SPEC
 - **Wersja** (`VERSION`, raz na paczkę; ADR 0035): nowy temat z mapy drogi → MINOR (0.10…), kroki planu
   wersji, poprawki i jądro → PATCH, docs/CI → bez zmiany; **robot** (ADR 0047) wydaje sam tylko PATCH z poprawionym jądrem
   i pakietami przeglądarki — MINOR i kroki planów robią ludzie. Przed scaleniem PR-a ze zmianą `VERSION` zaktualizuj gałąź
-  z `main` tuż przed scaleniem: robot wydał w tym czasie → Twój numer to następny, wpis CHANGELOG nad wpisem robota; nie
+  z `main` tuż przed scaleniem: robot wydał w tym czasie → następny numer, wpis CHANGELOG nad wpisem robota; nie
   scalaj, gdy na `main` trwa budowa wydania; przeszkadzający PR robota możesz zamknąć (zrobi nowy jutro); robota wyłącza
   się na czas dużych prac (Actions → Disable workflow + wpis „Tymczasowe” w DO_ZROBIENIA). Wpis ma wiersz
   „Opis w K1:” (ADR 0046, `scripts/opisy-wersji.py`, pilnuje `sprawdz-czytelnosc`); wpis
@@ -644,8 +646,8 @@ Konflikt SPEC z Linuksem → najmniejsza bezpieczna korekta, ADR, dopisek w SPEC
 
 ## 10. Właściciel i raport
 
-- Pisze po polsku i używa Agentów, takich jak Ty do pisania kodu. **Decyzje produktowe** (wygląd, zachowanie, aplikacje) — jego;
-  **techniczne** — Twoje, z krótkim uzasadnieniem. Przy rekomendacji: jedna propozycja, nie przegląd wszystkiego.
+- Pisze po polsku; kod piszą dla niego asystenci. **Decyzje produktowe** (wygląd, zachowanie, aplikacje) — jego;
+  **techniczne** — asystenta, z krótkim uzasadnieniem. Przy rekomendacji: jedna propozycja, nie przegląd wszystkiego.
 - Mów o skutkach, nie mechanice; pojęcia ze słownika. Uwagi, których nie robisz od razu → zgłoszenie
   (`gh issue create` / `issue_write`). Przy błędzie dopytaj: wersja, gdzie uruchomione, co widać, czego się spodziewał.
 - **Raport po etapie (SPEC §2.11):** cel, co zrobiono, dowody (log, testy, zrzuty), testy negatywne,

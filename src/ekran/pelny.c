@@ -190,7 +190,6 @@ static void rysuj_pasek(struct k1_obraz *o, const struct prost *c, const struct 
     struct prost b = przycisk();
     int32_t bw = k1_tekst_szer(K1_CZ_TEKST, PRZYCISK_TEKST);
     k1_prostokat(o, -c->x, -c->y, s.W, K1_STREFA_TYTUL, k1_kolor(m->tlo, 255));
-    k1_prostokat(o, -c->x, K1_STREFA_TYTUL - 2 - c->y, s.W, 2, k1_kolor(kolor, 255));
     k1_kolo(o, (float)(21 - c->x), (float)(K1_STREFA_TYTUL / 2 - c->y), 5, k1_kolor(kolor, 255));
     k1_tekst(o, K1_CZ_TEKST_MOCNA, 34 - c->x, K1_STREFA_TYTUL / 2 + 5 - c->y, t, k1_kolor(m->tekst, 255), b.x - 50);
     k1_zaokraglony(o, (float)(b.x - c->x), (float)(b.y - c->y), (float)b.w, (float)b.h, 8,

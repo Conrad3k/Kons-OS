@@ -1,6 +1,6 @@
 # 0048. Ramka okna strefy bez kolorowej obwódki
 
-- Status: Przyjęty; wdrożony w 0.10.7 (krok 4)
+- Status: Przyjęty; wdrożony w 0.10.7 (krok 4); linia pod paskiem usunięta w 0.17.0 [korekta: ADR 0082]
 - Data: 2026-11-19
 - Dotyczy: ADR 0020 p. 3 (zaufana ramka — „obwódka w kolorze strefy”), ADR 0042 („Zaufana ramka”); plan
   `docs/PLAN-0.10.7.txt`: krok 4, D1, T5; RYZYKA R26, R50, R80

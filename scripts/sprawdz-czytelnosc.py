@@ -29,7 +29,11 @@
      komentarz `/* k1: napis do logu */` w jego wierszu);
  12. (0.10.7 krok 5) czas lokalny tylko przez k1_czas_warszawa (src/przybornik/k1_czas.h): localtime, mktime, tzset,
      ctime, strftime z musl w kodzie src/ (bez src/zewnetrzne/) = błąd — musl czyta wtedy strefę czasową z
-     /etc/localtime, a klatki nie mają open (Ustawienia → Aktualizacje kończyły się kodem 159).
+     /etc/localtime, a klatki nie mają open (Ustawienia → Aktualizacje kończyły się kodem 159);
+ 13. (0.17.0, ADR 0083) jeden przewodnik: AGENTS.md i skill .claude/skills/kons-dev/SKILL.md od wiersza
+     „## 1. Na start sesji” do końca są identyczne;
+ 14. (0.17.0, ADR 0083) żywe dokumenty są bezosobowe: bez zaimków drugiej osoby (Ty, Twój…, Tobie, Ciebie) — poza
+     cytatami „…” (teksty z ekranów K1), kodem w `…` i wierszami „Opis w K1:” w CHANGELOG.md.
 
 Użycie: python3 -I scripts/sprawdz-czytelnosc.py [KATALOG_REPO]. Kod wyjścia 0 = wszystko w porządku.
 """
@@ -406,6 +410,50 @@ def sprawdz_opisy_wersji(repo, bledy):
         bledy.extend([l for l in w.stdout.splitlines() if l] or ["CHANGELOG.md: opisy wersji — " + w.stderr.strip()])
 
 
+PRZEWODNIK = "\n## 1. Na start sesji\n"
+
+
+def sprawdz_przewodnik(repo, bledy):
+    """ADR 0083 point 4: AGENTS.md and the kons-dev skill carry the same guide from "## 1. Na start sesji" on."""
+    czesci = []
+    for wzgl in ("AGENTS.md", ".claude/skills/kons-dev/SKILL.md"):
+        with open(os.path.join(repo, wzgl), encoding="utf-8") as f:
+            tekst = f.read()
+        if tekst.count(PRZEWODNIK) != 1:
+            bledy.append(f"{wzgl}: wiersz „## 1. Na start sesji” nie jest dokładnie jeden")
+            return
+        czesci.append(tekst[tekst.index(PRZEWODNIK):].split("\n"))
+    for nr, (a, b) in enumerate(zip(*czesci)):
+        if a != b:
+            bledy.append(f"AGENTS.md i skill kons-dev różnią się od „## 1. Na start sesji” (wiersz {nr} rozdziału): "
+                         f"„{a[:60]}” / „{b[:60]}” — poprawia się oba naraz")
+            return
+    if len(czesci[0]) != len(czesci[1]):
+        bledy.append("AGENTS.md i skill kons-dev: różna długość przewodnika od „## 1. Na start sesji”")
+
+
+ZAIMEK = re.compile(r"\b(?:[Tt]w(?:ój|oja|oje|ojego|ojej|oją|oim|oich|oimi)|[Tt]obie|[Cc]iebie|Ty)\b")
+
+
+def zaimki(tekst):
+    """Line numbers with a second-person pronoun outside quotes „…”, code `…` and an "Opis w K1:" paragraph."""
+    tekst = re.sub(r"„[^”]*”", lambda m: "\n" * m.group(0).count("\n"), tekst)
+    tekst = re.sub(r"`[^`\n]*`", "", tekst)
+    opis = False
+    for nr, w in enumerate(tekst.split("\n"), 1):
+        opis = w.startswith("Opis w K1:") or (opis and w.strip() != "")
+        if not opis and ZAIMEK.search(w):
+            yield nr
+
+
+def sprawdz_zaimki(repo, bledy):
+    for wzgl in list(zywe_dokumenty(repo)) + ["CHANGELOG.md", "docs/adr/README.md"]:
+        with open(os.path.join(repo, wzgl), encoding="utf-8") as f:
+            for nr in zaimki(f.read()):
+                bledy.append(f"{wzgl}:{nr}: zaimek drugiej osoby — dokumenty są bezosobowe (właściciel, asystent, "
+                             "użytkownik; ADR 0083)")
+
+
 def samotest():
     """The checker itself: a too-long file and function, an exception, a test that catches nothing fails."""
     tekst = "/* top */\n" + "int a(void)\n{\n" + "    x();\n" * 90 + "}\n" + \
@@ -427,6 +475,9 @@ def samotest():
          'x = strftime (b, n, "%H", &tm);\n')
     assert list(czas_musl(c)) == [3, 4], list(czas_musl(c))
     assert lista_make("A := x y \\\n\tz\nB := q\n", "A") == ["x", "y", "z"]
+    z = ("Decyzja właściciela.\nTwoja decyzja\n„Twoje pliki nie mają\nhasła.” i `Ty`\nOpis w K1: Twoje okna.\n  Twoje.\n"
+         "\nSprawdzasz Ty.\nTwórca i tworzy\n")
+    assert list(zaimki(z)) == [2, 8], list(zaimki(z))
     assert lista_x("#define L(X) \\\n    X(A, 1, \"a\") \\\n    X(B, 2, \"b\")\n\n", "L") == [["A", "1", "a"], ["B", "2", "b"]]
 
 
@@ -446,13 +497,16 @@ def main():
     sprawdz_stan(repo, bledy)
     sprawdz_polpauzy(repo, bledy)
     sprawdz_czas_musl(repo, bledy)
+    sprawdz_przewodnik(repo, bledy)
+    sprawdz_zaimki(repo, bledy)
     for b in bledy:
         print("  " + b)
     if bledy:
         print(f"[k1] BŁĄD: zasady czytelności — {len(bledy)} do poprawy (AGENTS.md, „Czytelność”)")
         return 1
     print("[k1] czytelność: pliki ≤ 600 wierszy, funkcje ≤ 80, opisy usług, aplikacji i komunikatów, "
-          "spis ADR, ścieżki, spisy skryptów i testów, stan wersji, napisy bez półpauz, czas lokalny bez musl — OK")
+          "spis ADR, ścieżki, spisy skryptów i testów, stan wersji, napisy bez półpauz, czas lokalny bez musl, "
+          "przewodnik zgodny ze skillem, dokumenty bez drugiej osoby — OK")
     return 0
 
 

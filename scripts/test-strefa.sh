@@ -4,7 +4,7 @@
 # nadzorcę o strefę próbną (mikro-maszyna z jądrem strefy i programem gosc), a ten skrypt patrzy z zewnątrz:
 #   1. jądro K1 ma KVM (w emulacji QEMU udaje wirtualizację AMD — ADR 0042 T10), strefa startuje, okno w ramce
 #   2. ramkę (pasek tytułu nad obrazem strefy i obwódka 3 px — krok 3, D1: szkic A; od 0.10.7 krok 4, ADR 0048: w tle okna
-#      K1, kolor strefy tylko w kropce i linii pod paskiem) rysuje ekran K1;
+#      K1, kolor strefy tylko w kropce przed nazwą sesji — od 0.17.0 bez linii pod paskiem, ADR 0082) rysuje ekran K1;
 #      w środku wzór gościa (zrzut)
 #   3. kliknięcie i klawisz docierają do gościa (licznik w logu gościa, zmiana wzoru); bez fokusu klawisz nie dociera;
 #      kółko (0.10.0 krok 4) dociera — z fokusem i bez niego (okno pod kursorem)
@@ -73,7 +73,7 @@ qemu = subprocess.Popen([f"{repo}/scripts/uruchom-qemu.sh", "--obraz", f"{repo}/
                          "--pamiec", "1088", "--qemu", ZNAK] + emulacja)
 q = Maszyna(log, mon, out, limit, "strefa")
 czekaj, sprawdz = q.czekaj, q.sprawdz
-PIASEK = (0xA8, 0x83, 0x4A)   # K1_STREFY: the test zone's colour (0.10.7 step 4: the dot and the line under the bar)
+PIASEK = (0xA8, 0x83, 0x4A)   # K1_STREFY: the test zone's colour (0.17.0, ADR 0082: only the dot before the session)
 TLO_OKNA = {"jasny": (0xFA, 0xF9, 0xF6), "ciemny": (0x26, 0x25, 0x23)}  # k1_motyw tlo: the frame around the picture
 TLO_GOSCIA = (0x20, 0x30, 0x4A)
 ZIELONY, POMARANCZOWY, BIALY = (0x2E, 0x8B, 0x57), (0xD2, 0x69, 0x1E), (0xFF, 0xFF, 0xFF)
@@ -81,6 +81,11 @@ ZIELONY, POMARANCZOWY, BIALY = (0x2E, 0x8B, 0x57), (0xD2, 0x69, 0x1E), (0xFF, 0x
 
 def blisko(c, w, tol=24):
     return all(abs(a - b) <= tol for a, b in zip(c, w))
+
+
+def kropka(px, x0, x1, wiersz):
+    """0.17.0 (ADR 0082): the zone's colour is only in the dot before the session's name — somewhere on the bar's row."""
+    return any(blisko(px(xx, wiersz), PIASEK) for xx in range(x0, x1))
 
 
 g = czekaj(r"K1-GUI: pulpit gotowy: Start (\d+),(\d+), aplikacje od (\d+),(\d+) co (\d+)", czas=limit * 0.4)
@@ -115,7 +120,8 @@ TYTUL = 40  # K1_STREFA_TYTUL (k1_okno.h): the bar ekran draws above the zone's 
 
 def ramka_i_wzor(w, h, px):
     return (o and blisko(px(x - 2, y + h_ // 2), TLO_OKNA["jasny"], 8) and
-            blisko(px(x + w_ + 1, y + h_ // 2), TLO_OKNA["jasny"], 8) and blisko(px(x + w_ // 2, y - 1), PIASEK) and
+            blisko(px(x + w_ + 1, y + h_ // 2), TLO_OKNA["jasny"], 8) and blisko(px(x + w_ // 2, y - 1), TLO_OKNA["jasny"], 8) and
+            kropka(px, x, x + w_ // 2, y - TYTUL // 2) and
             blisko(px(x + w_ // 2, y - TYTUL - 2), TLO_OKNA["jasny"], 8) and
             not blisko(px(x + w_ // 2, y - TYTUL // 2), TLO_GOSCIA)
             and blisko(px(x + w_ // 2, y + h_ // 6), TLO_GOSCIA) and blisko(px(x + w_ // 2, y + h_ // 2), ZIELONY) and
@@ -123,8 +129,8 @@ def ramka_i_wzor(w, h, px):
 
 
 w, h, px = q.zrzut("1-okno", gdy=ramka_i_wzor)
-sprawdz("okno strefy: ramka okna K1 (tło okna wokół obrazu, 0.10.7 krok 4) i linia w kolorze strefy pod paskiem "
-        "tytułu, rysowane przez ekran, w środku wzór gościa "
+sprawdz("okno strefy: ramka okna K1 (tło okna wokół obrazu, 0.10.7 krok 4), kolor strefy tylko w kropce, pasek tytułu "
+        "bez kolorowej linii (0.17.0), rysowane przez ekran, w środku wzór gościa "
         "(zrzut strefa-1-okno)", ramka_i_wzor(w, h, px),
         str((px(x - 2, y + h_ // 2), px(x + w_ // 2, y - 1), px(x + w_ // 2, y + h_ // 2))) if o else "brak okna")
 zx, zy = x + w_ // 2, y - TYTUL // 2  # the bar, between the title and the buttons
@@ -242,7 +248,8 @@ sprawdz("obszar roboczy z paneli powłoki: pod górnym paskiem (32 px), do widoc
 
 
 def maks_widac(w, h, px):  # the top bar and the bottom bar seen, the zone's bar right under the top one, its pattern
-    return (not blisko(px(640, 12), PIASEK) and blisko(px(320, 32 + TYTUL - 1), PIASEK) and
+    return (not blisko(px(640, 12), PIASEK) and blisko(px(320, 32 + TYTUL - 1), TLO_OKNA["jasny"], 8) and
+            kropka(px, 0, 640, 32 + TYTUL // 2) and
             blisko(px(640, 32 + TYTUL + 30), TLO_GOSCIA) and not blisko(px(640, 790), TLO_GOSCIA) and
             blisko(px(1280 - 6, 32 + TYTUL + 6), (0xFF, 0xD7, 0x00)))
 
@@ -373,9 +380,10 @@ sprawdz("ciemny motyw", czekaj(r"K1-EKRAN: ustawienie 1=1", czas=60))
 n = q.ile(r"K1-GOSC: wejście: klawisze 8, kliknięcia 2")
 q.klik(x + w_ - 40, y + h_ - 40)
 czekaj(r"K1-GOSC: wejście: klawisze 8, kliknięcia 2", czas=60)
-ciemna_ramka = lambda w, h, px: blisko(px(x - 2, y + h_ // 2), TLO_OKNA["ciemny"], 8) and blisko(px(x + w_ // 2, y - 1), PIASEK)
+ciemna_ramka = lambda w, h, px: (blisko(px(x - 2, y + h_ // 2), TLO_OKNA["ciemny"], 8) and
+                                 blisko(px(x + w_ // 2, y - 1), TLO_OKNA["ciemny"], 8) and kropka(px, x, x + w_ // 2, y - TYTUL // 2))
 w, h, px = q.zrzut("6-ciemny", gdy=ciemna_ramka)
-sprawdz("ciemny motyw: ramka w tle okna, linia pod paskiem w kolorze strefy, pasek tytułu nad treścią (zrzut strefa-6-ciemny)",
+sprawdz("ciemny motyw: ramka w tle okna, kropka w kolorze strefy, bez linii pod paskiem, pasek tytułu nad treścią (zrzut strefa-6-ciemny)",
         ciemna_ramka(w, h, px) and not blisko(px(zx, zy), TLO_GOSCIA))
 if o:
     wzorzec_ramki("ciemny")
@@ -413,8 +421,9 @@ q.idz(640, 0)
 pk_ = czekaj(r"K1-EKRAN: pełny ekran: pasek K1 \(zakończ (\d+),(\d+)\)", od=n, czas=30)
 
 
-def pasek_widac(w, h, px):  # K1's bar: the theme's background over the zone's picture at the top, the line below
-    return blisko(px(300, 4), TLO_OKNA["ciemny"], 8) and blisko(px(300, TYTUL - 1), PIASEK) and \
+def pasek_widac(w, h, px):  # K1's bar: the theme's background over the zone's picture at the top, the dot (0.17.0: no line)
+    return blisko(px(300, 4), TLO_OKNA["ciemny"], 8) and blisko(px(300, TYTUL - 1), TLO_OKNA["ciemny"], 8) and \
+        blisko(px(21, TYTUL // 2), PIASEK) and \
         blisko(px(640, TYTUL + 30), TLO_GOSCIA)
 
 
