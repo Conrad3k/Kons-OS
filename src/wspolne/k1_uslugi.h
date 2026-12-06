@@ -34,15 +34,19 @@
     /* 0.12.0 step 1 (ADR 0054): sound — the only process with the sound card; its clients get a channel from nadzorca  \
      * (nadzorca/dzwiek.c). Profile 24: the next free one before the zones' film decoders and brokers (they own no data   \
      * in skarbiec, so theirs moved by one: FILMY 25, POSREDNIK 31; 0.14.0 step 1b: the test application's zone took 25 —
-     * FILMY 26, POSREDNIK 33; step 2a: the Sklep window took 26 — FILMY 27, POSREDNIK 34). */                                                \
+     * FILMY 26, POSREDNIK 33; step 2a: the Sklep window took 26 — FILMY 27, POSREDNIK 34; 0.14.0: Discord took 27 —
+     * FILMY 28, POSREDNIK 36; 0.17.5: Muzyka took 28, the music decoder 29 — FILMY 30, POSREDNIK 38). */            \
     X(DZWIEK, 24, 111, "dzwiek", "Dźwięk (karta dźwiękowa)", PRZY_STARCIE, BRAK, (KANAL_DZWIEKU))                    \
+    /* 0.17.5 (ADR 0084): one music file (MP3, FLAC, WAV, Ogg Vorbis) → its description or its samples, then it ends;  \
+     * Muzyka asks nadzorca for it (muzyka.c), as Podgląd for the picture decoder */                                  \
+    X(DEKODER_MUZYKI, 29, 112, "dekoder_muzyki", "Dekoder muzyki", NA_PROSBE, BRAK, ())                            \
     /* 0.10.9 step 2 (ADR 0049 pkt 2, 3): the film decoder — this row: nadzorca's question at boot, what the card      \
      * decodes (then it ends); the decoder of each zone follows from the zone's row (K1_PROFIL_FILMY_<ZONE>, below) */ \
-    X(FILMY, 28, 109, "filmy", "Dekoder filmów (karta graficzna)", NA_PROSBE, BRAK, ())                            \
+    X(FILMY, 30, 109, "filmy", "Dekoder filmów (karta graficzna)", NA_PROSBE, BRAK, ())                            \
     /* 0.10.9 step 5 (ADR 0049 pkt 7): the graphics broker — this row: nadzorca's question at boot, whether the card    \
      * can serve fast graphics (then it ends); the broker of each zone follows from the zone's row, as for FILMY. Its    \
      * profile comes right after those of the zones' film decoders (k1_uslugi.c checks it). */                        \
-    X(POSREDNIK, 36, 110, "posrednik", "Pośrednik grafiki (karta graficzna)", NA_PROSBE, BRAK, ())
+    X(POSREDNIK, 38, 110, "posrednik", "Pośrednik grafiki (karta graficzna)", NA_PROSBE, BRAK, ())
 
 /* The native applications: one line each — everything else (UIDs, profiles, the Start menu, window names,
  * Zasoby, the sandbox profile, the image contents, the tests) follows from it.
@@ -71,7 +75,11 @@
       (KANAL_SKARBCA, KANAL_PLIKU, KANAL_DEKODERA))                                                             \
     /* 0.14.0 step 2a (ADR 0066 pkt 5; the owner's D1: A — its own window): the applications from the Sklep, install and \
      * remove; what it knows comes from nadzorca (sklep_okno.c) — never a path, never the catalog's bytes */          \
-    X(SKLEP, 10, 26, 209, "sklep", "K1-SKLEP", "Sklep", "Aplikacje do zainstalowania", SKLEP, 0, (KANAL_SKLEPU))
+    X(SKLEP, 10, 26, 209, "sklep", "K1-SKLEP", "Sklep", "Aplikacje do zainstalowania", SKLEP, 0, (KANAL_SKLEPU)) \
+    /* 0.17.5 (ADR 0084): music from the folder Muzyka — the library, playing; the files through the music decoder  \
+     * (KANAL_MUZYKI: the decoder and the channel to the sound service), never a byte of them read by itself */       \
+    X(MUZYKA, 11, 28, 210, "muzyka", "K1-MUZYKA", "Muzyka", "Twoja muzyka: MP3, FLAC, WAV, Ogg", MUZYKA, 0,        \
+      (KANAL_SKARBCA, KANAL_PLIKU, KANAL_MUZYKI))
 
 /* 0.14.0 step 1 (ADR 0066, T1): what a zone may use — one line each; a zone's row ORs the bits it has (its column
  * `zgody`). Only the row decides: an image (from the release or, from step 2, from the Sklep) never brings permissions.

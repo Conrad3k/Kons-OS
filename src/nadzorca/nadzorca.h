@@ -296,6 +296,12 @@ void dekoder_otworz(int apl); /* a request of application `apl` (its row in the 
 void obsluz_podglad(void);
 void dekoder_koniec(void);
 
+/* muzyka.c — the music decoder for Muzyka (0.17.5, ADR 0084) */
+extern int muzyka_kanal;       /* our end of Muzyka's fd 6 (KANAL_MUZYKI) */
+void muzyka_nowy_kanal(void);  /* a new Muzyka: its channel to the sound service again */
+void obsluz_muzyke(void);
+void muzyka_dekoder_koniec(void);
+
 /* strefy.c (0.10.0, ADR 0042): the VMM of zone `nr` (its row of K1_STREFY); tryb: the guest's test mode (test only);
  * z_testu: the test program asked — the test decides its balloon, not the rozdzielacz (but in test mode 10) */
 void strefa_uruchom(int nr, int tryb, int z_testu);
@@ -468,6 +474,7 @@ extern int uevent_dzwiek;
 void dzwiek_nowy_kanal(void); /* KANAL_DZWIEKU: a new service — the card and the clients again */
 void dzwiek_nowy_gui(void);   /* a new gui: its channel again */
 void dzwiek_nowe_ustawienia(void);
+void dzwiek_nowa_muzyka(void); /* 0.17.5: a new Muzyka (KANAL_MUZYKI): its channel again */
 void dzwiek_strefa_koniec(int nr); /* step 3: zone nr's channel ended — its next VMM gets a channel again */ /* 0.12.0 step 2: new Ustawienia (KANAL_USTAWIEN): its channel again */
 int dzwiek_dla_testu(int rodzaj, int mikrofon); /* TEST_DZWIEK: the test program's channel (0.13.5: as a row), or -1 */
 void dzwiek_okresowe(double t);

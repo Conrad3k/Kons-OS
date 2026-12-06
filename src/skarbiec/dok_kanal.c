@@ -27,7 +27,9 @@ enum {
  * (0.8.2 step 4, Podgląd: ← / → through a folder; ADR 0037). */
 enum { Z_WSZYSTKO = 1, Z_PULPIT, Z_WIDOCZNE, Z_WLASNE, Z_OBRAZY_FOLDERU,
        Z_POBRANE, /* 0.11.0 step 2: nothing to see — only a new file from a zone, into Pobrane (ADR 0052) */
-       Z_STREFA }; /* step 3: the files given to the zones (DOK_DO_STREFY), new ones of a zone next to them */
+       Z_STREFA, /* step 3: the files given to the zones (DOK_DO_STREFY), new ones of a zone next to them */
+       Z_MUZYKA }; /* 0.17.5 (ADR 0084): the music of the folder Muzyka (with its folders) and of the folders of the files
+                    * the user opened in Muzyka */
 
 /* The table of rights: a client not listed may do nothing with files. */
 static const struct prawa {
@@ -44,6 +46,8 @@ static const struct prawa {
     { K1_PROFIL_WYBOR, P_LISTA | P_WYBRANO, Z_WIDOCZNE, NULL },
     /* Podgląd: the pictures of the folders the user opened a picture of in it — read, and into Kosz (D2) — nothing else */
     { K1_PROFIL_PODGLAD, P_LISTA | P_CZYTAJ | P_KOSZ | P_WYBIERZ, Z_OBRAZY_FOLDERU, NULL },
+    /* Muzyka (0.17.5): its library — the music files it may see, read (for the music decoder) — nothing else */
+    { K1_PROFIL_MUZYKA, P_LISTA | P_CZYTAJ, Z_MUZYKA, NULL },
     /* nadzorca's channel for a file from a zone the user chose to save (0.11.0 step 2, ADR 0052): a new file in Pobrane with
      * the zone's origin — it reads, lists and changes nothing */
     { K1_WL_POBRANIA, P_NOWY | P_POCHODZENIE, Z_POBRANE, NULL },
@@ -167,9 +171,27 @@ static int obrazy_folderu(const struct k1_dok_wpis *w)
            dostep_folder(wl_filtra, w->rodzic);
 }
 
+/* 1 when `folder` is Muzyka or a folder inside it (the depth of folders is bounded: K1_DOK_GLEBOKOSC). */
+static int w_muzyce(uint32_t folder)
+{
+    for (int i = 0; i <= K1_DOK_GLEBOKOSC && folder >= K1_DOK_PIERWSZY; i++) {
+        const struct k1_dok_wpis *f = dok_wpis(folder);
+        if (f == NULL)
+            return 0;
+        folder = f->rodzic;
+    }
+    return folder == K1_FOLDER_MUZYKA;
+}
+
+static int muzyka(const struct k1_dok_wpis *w)
+{
+    return w->rodzaj == K1_DOK_PLIK && k1_typ_rodzina(w->typ) == K1_RODZINA_MUZYKA && dok_widoczny(w->id) &&
+           (w_muzyce(w->rodzic) || dostep_ma(wl_filtra, w->id) || dostep_folder(wl_filtra, w->rodzic));
+}
+
 static int (*const filtry[])(const struct k1_dok_wpis *) = {
     [Z_WSZYSTKO] = dla_plikow, [Z_PULPIT] = dla_pulpitu, [Z_WIDOCZNE] = widoczny, [Z_WLASNE] = dla_wlasnych,
-    [Z_OBRAZY_FOLDERU] = obrazy_folderu, [Z_POBRANE] = zaden, [Z_STREFA] = dane_strefom
+    [Z_OBRAZY_FOLDERU] = obrazy_folderu, [Z_POBRANE] = zaden, [Z_STREFA] = dane_strefom, [Z_MUZYKA] = muzyka
 };
 
 static int w_zakresie(const struct prawa *p, uint32_t id)

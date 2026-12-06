@@ -34,6 +34,28 @@ static int bmp(const uint8_t *p, size_t n)
     return memchr(naglowki, p[14], sizeof naglowki) != NULL;
 }
 
+/* MP3 (0.17.5): a tag ID3v2 first ("ID3", version 2..4), or the header of an MPEG audio frame of layer III — the sync of
+ * 11 bits, a version that exists, a bit rate that is not "free" or wrong, a sample rate that exists. */
+static int mp3(const uint8_t *p, size_t n)
+{
+    if (n >= 10 && memcmp(p, "ID3", 3) == 0 && p[3] >= 2 && p[3] <= 4 &&
+        (p[6] | p[7] | p[8] | p[9]) < 0x80)
+        return 1;
+    return n >= 4 && p[0] == 0xff && (p[1] & 0xe0) == 0xe0 && (p[1] >> 3 & 3) != 1 && (p[1] >> 1 & 3) == 1 &&
+           (p[2] >> 4) != 0 && (p[2] >> 4) != 15 && (p[2] >> 2 & 3) != 3;
+}
+
+/* Ogg Vorbis: the first page of a stream ("OggS", version 0, "the first page" flag) whose first packet is the
+ * identification header of Vorbis. Other Ogg (Opus, FLAC in Ogg) is a file without a type of music yet. */
+static int vorbis(const uint8_t *p, size_t n)
+{
+    size_t poczatek;
+    if (n < 28 || memcmp(p, "OggS", 4) != 0 || p[4] != 0 || (p[5] & 2) == 0 || p[26] == 0)
+        return 0;
+    poczatek = 27 + (size_t)p[26];
+    return n >= poczatek + 7 && memcmp(p + poczatek, "\x01vorbis", 7) == 0;
+}
+
 int k1_dok_typ(const uint8_t *p, size_t n, uint64_t calosc)
 {
     static const uint8_t png[8] = { 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n' };
@@ -53,6 +75,14 @@ int k1_dok_typ(const uint8_t *p, size_t n, uint64_t calosc)
         return K1_TYP_PDF;
     if (n >= 4 && memcmp(p, "PK\x03\x04", 4) == 0)
         return K1_TYP_ZIP;
+    if (n >= 4 && memcmp(p, "fLaC", 4) == 0)
+        return K1_TYP_FLAC;
+    if (n >= 12 && memcmp(p, "RIFF", 4) == 0 && memcmp(p + 8, "WAVE", 4) == 0)
+        return K1_TYP_WAV;
+    if (vorbis(p, n))
+        return K1_TYP_VORBIS;
+    if (mp3(p, n))
+        return K1_TYP_MP3;
     return tekst(p, n, calosc) ? K1_TYP_TEKST : K1_TYP_INNY;
 }
 

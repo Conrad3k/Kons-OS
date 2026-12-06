@@ -410,6 +410,48 @@ każda), usunięta znika z paska i pulpitu (gui `sklep.c`). Jak to działa pod s
 (nie na pasku przy pierwszym starcie). Opis ekranu: kafelki (`K1_EL_KAFELEK`, nazwa aplikacji z wiersza), przyciski,
 pole „Usuń też dane aplikacji”; postęp pobierania — miejsce zmienne.
 
+### Muzyka
+(0.17.5, ADR 0084, `src/aplikacje/muzyka/`, UID 210, profil 28) — **muzyka użytkownika**: prosta biblioteka i odtwarzacz.
+Formaty: MP3, FLAC, WAV, Ogg Vorbis (rodzina „muzyka” w `K1_TYPY`; skarbiec rozpoznaje je po treści). Okno 960 × 640:
+na górze „Biblioteka” z podsumowaniem („12 utworów · 3 albumy · 54 min”; poniżej minuty — sekundy) i przycisk
+**„Otwórz…”**; kolumny #, Tytuł, Wykonawca, Jakość, Czas; utwory pogrupowane w albumy (nagłówek: album, pod nim wykonawca
+i rok), kolejność: wykonawca, album, numer utworu, tytuł (A–Z jak a–z, jak w Plikach). Utwór bez tagów stoi tam, gdzie
+jego zastępcze nazwy: „Nieznany wykonawca”, „Bez albumu”, tytuł — nazwa pliku bez rozszerzenia. Na dole odtwarzacz:
+z lewej tytuł i „wykonawca · album”, w środku **⏮ ⏯ ⏭** i pasek postępu (część już zdekodowana — jaśniej; przeciągnięcie
+przewija po puszczeniu), z prawej plakietka jakości i „FLAC · 24 bity · 96 kHz”.
+
+**Plakietki jakości** (jak w Apple Music; tabela `K1_MUZ_JAKOSCI`, `k1_muz_jakosc`): **„Hi-Res Lossless”** — plik
+bezstratny (FLAC, WAV) z co najmniej 24 bitami i częstotliwością ponad 48 kHz (wypełniona kolorem akcentu); **„Lossless”**
+— plik bezstratny z co najmniej 16 bitami (obrys). MP3 i Ogg Vorbis — bez plakietki. Plakietka mówi o pliku: usługa dźwięku
+gra 48 kHz (ADR 0054, 0055), więc plik 96 kHz przechodzi przez filtr dekodera muzyki do 48 kHz, a 24 bity docierają do
+karty w całości, gdy karta je przyjmuje (format F32 pierścienia).
+
+**Biblioteka** to pliki muzyki z folderu **Muzyka** (i folderów w nim) oraz z folderów plików, które użytkownik otworzył
+w Muzyce (prawa w skarbcu: `Z_MUZYKA` — tylko lista i odczyt, `komponenty/skarbiec.md`). Opisy (tagi, długość, jakość)
+daje dekoder muzyki w trybie OPIS, plik po pliku, z pierwszego kawałka pliku (1 MiB); trzymane tylko, póki okno jest
+otwarte. Utwór, którego dekoder nie umie odczytać, jest wyszarzony, bez plakietki, z „–” zamiast czasu.
+
+**Granie.** Kliknięcie utworu (albo nagłówka albumu — jego pierwszy utwór), podwójne kliknięcie pliku muzyki w Plikach
+lub na pulpicie (Muzyka jest domyślną aplikacją rodziny „muzyka”, `K1_OTWIERANIE`), „Otwórz…” (Ctrl+O: okno wyboru pliku
+z samą muzyką). Dekoder w trybie GRAJ daje próbki w częściach (pierwsza 2 s — gra od razu, potem po 30 s); Muzyka kopiuje
+je do swojego pierścienia (F32, 48 kHz) u usługi dźwięku (klient „Muzyka”, `komponenty/dzwiek.md`). Po końcu utworu —
+następny w kolejności biblioteki; po ostatnim — pauza na początku. Klawisze: **Spacja** (i klawisz ⏯ klawiatury)
+pauza / dalej, **← / →** 10 s wstecz / naprzód, **Ctrl+← / Ctrl+→** (i ⏮ ⏭ klawiatury) poprzedni / następny (poprzedni
+po 3 s utworu — jego początek), **PageUp / PageDown** lista, **Ctrl+O** „Otwórz…”. Komunikaty nad odtwarzaczem: „Ten plik
+jest uszkodzony albo niepełny.”, „Tego pliku nie da się odtworzyć: K1 nie zna takiej muzyki.”, „Ten utwór jest za długi.
+Muzyka odtwarza utwory do 20 minut.”, „Ten utwór jest za duży dla Muzyki.”. Pusta biblioteka: „Tu będzie Twoja muzyka”
+i jak ją dodać.
+
+Muzyka **nie czyta ani bajtu pliku muzyki**: kawałki od skarbca (`DOK_CZYTAJ` → `DOK_TRESC`) przekazuje dekoderowi bez
+czytania; z powrotem sprawdza opis pole po polu (`k1_muz_opis_czytaj`) i rozmiar oraz pieczęcie każdej części próbek.
+Nazwy, tagi i treść nigdy nie trafiają do logu (tylko numery utworów, typ, plakietka, sekundy). W menu Start (nie na
+pasku przy pierwszym starcie — jak Podgląd). Moduły: `main.c` (okno, klawisze, mysz), `lista.c` (biblioteka na ekranie,
+przewijanie, kliknięcia), `odtwarzacz.c` (odtwarzacz, plakietki), `biblioteka.c` (skarbiec, plik do otwarcia, opisy),
+`dekoder.c` (dekoder muzyki: jedna prośba naraz, 10 s na odpowiedź), `granie.c` (części próbek, pierścień, pauza,
+przewijanie, następny), `kolejnosc.c` (kolejność i nazwy zastępcze — czyste funkcje, test na hoście). Opis ekranu:
+„album N”, „utwór N” (numer w kolejności — nigdy tytuł), „Otwórz…”, „Poprzedni”, „Odtwórz” / „Wstrzymaj”, „Następny”;
+podsumowanie, postęp, utwór i jakość — miejsca zmienne.
+
 ## Granica zaufania
 Klienci ekranu w roli **aplikacja**: tylko własne okna. Ustawienia jako jedyna mogą zmieniać
 ustawienia (ekran sprawdza rolę i UID) — poza domyślną aplikacją typu pliku, którą od 0.8.2 zmieniają też Pliki
@@ -427,6 +469,7 @@ ustawienia (ekran sprawdza rolę i UID) — poza domyślną aplikacją typu plik
 | Pliki | 206 | `memfd_create`, `ftruncate` | brak ścieżek | 32 MiB, 1 proces |
 | Wybór pliku | 207 | `memfd_create`, `ftruncate` | brak ścieżek | 32 MiB, 1 proces |
 | Podgląd | 208 | `memfd_create`, `ftruncate` | brak ścieżek | 96 MiB (obraz do przybliżania: 1600 × 1600 i jego obrót), 1 proces |
+| Muzyka | 210 | `memfd_create`, `ftruncate` | brak ścieżek | 64 MiB (pierścień i okno; części próbek liczą się w cgroup dekodera muzyki), 1 proces |
 
 ## Wejścia i wyjścia
 fd 3: kanał do ekranu. Okno: memfd (ADR 0008). Notatki: fd 4 — kanał do skarbca: od 0.8.0 `DOK_*` — tylko
@@ -458,6 +501,10 @@ Podgląd (0.8.2): fd 4 — kanał do skarbca (`DOK_SPIS`, `DOK_CZYTAJ` kawałkam
 rodziną „obrazy”; tylko zdjęcia folderów otwartych w nim); fd 5 — od nadzorcy, jednokierunkowo: `PLIK_OTWORZ`; fd 6 —
 do nadzorcy `DEKODER`, od nadzorcy `DEKODER_KANAL` (kanał do nowego dekodera: `DEK_*`, `komponenty/dekoder.md`).
 Zdjęcie na tapetę: `TAPETA_ZDJECIE` do ekranu (memfd od dekodera, bez czytania), jak z Plików.
+Muzyka (0.17.5): fd 4 — kanał do skarbca (`DOK_SPIS`/`DOK_LISTA` — tylko muzyka z `Z_MUZYKA`, `DOK_CZYTAJ` kawałkami dla
+dekodera muzyki, `DOK_WYBIERZ` z rodziną „muzyka”); fd 5 — od nadzorcy, jednokierunkowo: `PLIK_OTWORZ`; fd 6 — do nadzorcy
+`MUZYKA_DEKODER`, od nadzorcy `MUZYKA_KANAL` (kanał do nowego dekodera muzyki: `DEKM_*`, `komponenty/dekoder_muzyki.md`)
+i `DZWIEK_KANAL` (kanał do usługi dźwięku, klient „Muzyka”).
 
 ## Obsługa błędów
 Zamknięcie okna (×) albo kanału → koniec procesu; aplikacje nie są restartowane (test).
@@ -488,3 +535,6 @@ Błąd zapisu notatki → komunikat w oknie i w logu.
 | host (0.8.5 krok 2): `test_podglad` — wybór kopii, połowa zdjęcia (średnia 2 × 2), próbkowanie 1:1 i 2×, wycinek za brzegiem (ASan), przezroczystość; `test_przybornik` — zaokrąglone prostokąty i obrysy bit w bit jak w 0.8.3 (400 losowych); `pomiar_podgladu` — czasy klatek (nie w testach) | jednostkowy / pomiar |
 | `test-pendrive.sh` (0.8.5 krok 2): 20 × „+” i 20 × „−” bez czekania, przeciąganie 20 ruchami — 400 % i z powrotem 100 %, log „ruch: klatek…”, zrzut; okno odpowiada dalej (←, ‹, Delete…) | funkcjonalny |
 | `test-pendrive.sh` (0.8.2 krok 4): Podgląd — dwuklik zdjęcia w Plikach, „zdjęcie 4 z 10” w klatce UID 208, kolor na zrzucie, R (widok 60×80), ← uszkodzone (komunikat), ‹ PNG, Delete → Kosz i następne zdjęcie, Ctrl+O → okno wyboru (obrazy), „Ustaw jako tapetę”, × ; + i − (150 % → 100 %, kolor na zrzucie) | funkcjonalny / negatywny |
+| host (0.17.5, ADR 0084): `test_muzyka_aplikacja` — kolejność biblioteki (wykonawca, album, numer przed brakiem numeru, tytuł, nazwa pliku; A–Z jak a–z), nazwy zastępcze, szczegóły jakości („FLAC · 24 bity · 96 kHz”, „44,1 kHz”) | jednostkowy |
+| `test-muzyka.sh` (0.17.5): Muzyka z menu Start, biblioteka 4 utworów (3 albumy) z dysku K1-DANE, uszkodzony FLAC — komunikat, ton WAV 24 bity / 96 kHz z plakietką „Hi-Res Lossless”, Spacja (pauza), „Odtwórz”, koniec utworu; w pliku WAV karty QEMU ton 1 kHz ok. 4 s | funkcjonalny / negatywny |
+| w systemie: klatka Muzyki (`t_klatki`) i próba w niej (`t_proby`) | funkcjonalny / negatywny |

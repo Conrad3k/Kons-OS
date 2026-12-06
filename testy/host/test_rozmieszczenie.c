@@ -12,19 +12,21 @@ static int NP; /* everything on the bar at the first start: NA and Przeglądarka
 #define PRZEGLADARKA (ROZM_STREFA + K1_STREFA_OGOLNA) /* the zone with the Start-menu line "Przeglądarka" */
 
 /* The first start: Kosz top left, then every application but the Instalator (the owner's choice), the file picker and
- * Podgląd (0.8.2: it opens pictures) and the Sklep (0.14.0 step 2a: the Start menu only), then Przeglądarka (0.10.5 step
- * 6, D12) — one column; an application from the Sklep never at the first start (only when installed — gui's sklep.c). */
+ * Podgląd (0.8.2: it opens pictures), the Sklep (0.14.0 step 2a: the Start menu only) and Muzyka (0.17.5: the Start menu
+ * and music files), then Przeglądarka (0.10.5 step 6, D12) — one column; an application from the Sklep never at the
+ * first start (only when installed — gui's sklep.c). */
 static void test_domyslne(void)
 {
     struct rozmieszczenie r;
     rozm_domyslne(&r, domyslne, 7);
-    EXPECT(NA == K1_APL_MAKS - 4 && NP == NA + 1 && r.n_pasek == NP && r.n_ikon == NP + 1);
+    EXPECT(NA == K1_APL_MAKS - 5 && NP == NA + 1 && r.n_pasek == NP && r.n_ikon == NP + 1);
     EXPECT(rozm_na_pasku(&r, K1_APL_SKLEP) < 0 && rozm_na_pasku(&r, ROZM_STREFA + K1_STREFA_APLIKACJA_PROBNA) < 0 &&
            rozm_ikona(&r, ROZM_STREFA + K1_STREFA_APLIKACJA_PROBNA) < 0);
     EXPECT(r.pasek[NP - 1] == PRZEGLADARKA && rozm_w_komorce(&r, 1, 0) == PRZEGLADARKA);
     EXPECT(rozm_na_pasku(&r, ROZM_STREFA + K1_STREFA_BANK) < 0 && rozm_na_pasku(&r, ROZM_STREFA + K1_STREFA_PROBNA) < 0);
     EXPECT(rozm_na_pasku(&r, K1_APL_WYBOR) < 0 && rozm_ikona(&r, K1_APL_WYBOR) < 0);
     EXPECT(rozm_na_pasku(&r, K1_APL_PODGLAD) < 0 && rozm_ikona(&r, K1_APL_PODGLAD) < 0);
+    EXPECT(rozm_na_pasku(&r, K1_APL_MUZYKA) < 0 && rozm_ikona(&r, K1_APL_MUZYKA) < 0);
     EXPECT(r.pasek[0] == K1_APL_ZEGAR && r.pasek[1] == K1_APL_NOTATKI);
     EXPECT(rozm_na_pasku(&r, K1_APL_INSTALACJA) < 0 && rozm_ikona(&r, K1_APL_INSTALACJA) < 0);
     EXPECT(rozm_w_komorce(&r, 0, 0) == ROZM_KOSZ && rozm_w_komorce(&r, 0, 1) == K1_APL_ZEGAR);

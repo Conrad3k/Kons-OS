@@ -401,7 +401,7 @@ void start(struct usluga *u)
     const struct k1_profil *p = &profile[u->profil];
     u->nastepny = 0;
     if (u->kiedy == START_NA_PROSBE && u->aplikacja == 0)
-        return; /* only by its module: the Instalator window (inst_zapis), Pliki (pendrive.c, dekoder.c) */
+        return; /* only by its module: the Instalator window (inst_zapis), Pliki (pendrive.c, dekoder.c), Muzyka (muzyka.c) */
     if (u->profil == K1_PROFIL_SKARBIEC)
         start_skarbiec(u, p);
     else if (u->profil == K1_PROFIL_EKRAN)
@@ -441,6 +441,8 @@ static void po_koncu(const struct usluga *u, int status)
     }
     if (u->profil == K1_PROFIL_DEKODER)
         dekoder_koniec();
+    if (u->profil == K1_PROFIL_DEKODER_MUZYKI) /* 0.17.5 */
+        muzyka_dekoder_koniec();
     if (u->profil == K1_PROFIL_FILMY || k1_profil_filmow(u->profil)) /* 0.10.9 step 2 */
         filmy_koniec(u, status);
     if (u->profil == K1_PROFIL_POSREDNIK || k1_profil_posrednika(u->profil)) /* 0.10.9 step 5 */

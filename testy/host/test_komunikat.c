@@ -589,8 +589,8 @@ int main(void)
     otwieranie();
     pendrive();
     dekoder();
-    raport();
-    mapa();
+    raport(), mapa();
+    muzyka();
     ochrona();
     kanal();
     strefy();

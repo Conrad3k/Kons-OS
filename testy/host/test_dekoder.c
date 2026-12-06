@@ -135,7 +135,8 @@ static void t_formaty(void)
     for (int t = 1; t <= K1_TYPY_MAKS; t++)
         EXPECT(obraz_czytelny(t) == (k1_typ_rodzina(t) == K1_RODZINA_OBRAZY));
     EXPECT(k1_dok_typ((const uint8_t *)"BM to tylko tekst", 17, 17) == K1_TYP_TEKST);
-    EXPECT(k1_dok_typ((const uint8_t *)"RIFF\0\0\0\0WAVE", 12, 12) == K1_TYP_INNY);
+    /* RIFF of sound is music (0.17.5), never a picture: not WebP */
+    EXPECT(k1_dok_typ((const uint8_t *)"RIFF\0\0\0\0WAVE", 12, 12) == K1_TYP_WAV);
 }
 
 /* Photos of 48 Mpx (8000 × 6000) and 100 Mpx (10000 × 10000): plain and progressive, shrunk to the wallpaper. */

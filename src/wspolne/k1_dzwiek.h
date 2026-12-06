@@ -47,7 +47,8 @@
     X(USTAWIENIA, 3, "Ustawienia", 1, POZIOM) /* step 2: Ustawienia → Dźwięk (DZWIEK_KANAL on its fd 4); 0.13.5:  \
                                                * "Powiedz coś" — the level only, never a sample */               \
     X(STREFA, 4, "strefa", 0, PROBKI)      /* step 3: a zone's VMM, for its guest (virtio-snd; DZWIEK_KANAL on fd 7); \
-                                            * 0.13.5 step 2: hears only when nadzorca says so (DZWIEK_KLIENT d) */
+                                            * 0.13.5 step 2: hears only when nadzorca says so (DZWIEK_KLIENT d) */ \
+    X(MUZYKA, 5, "Muzyka", 0, NIE)         /* 0.17.5 (ADR 0084): the tracks it plays, F32 (DZWIEK_KANAL on its fd 6) */
 /* 0.13.5: what a client may hear of the microphone — nothing, the level (a bar that moves), the samples (its ring) */
 enum { K1_DZW_SLUCHA_NIE = 0, K1_DZW_SLUCHA_POZIOM = 1, K1_DZW_SLUCHA_PROBKI = 2 };
 #define K1_X_DZW_KLIENT(n, nr, ...) K1_DZW_KLIENT_##n = nr,

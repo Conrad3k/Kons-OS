@@ -130,6 +130,17 @@ static const struct k1_warunek wa_strefa[] = { { SYS_ioctl, 1, 0xff00u, 0xae00u 
                        .pamiec = (uint64_t)K1_DEK_PAMIEC + K1_DEK_ZAPAS + (64u << 20), .pliki = 8,                 \
                        .rozmiar_pliku = 17u << 20, .czas_cpu = 20, .przestrzen = (uint64_t)K1_DEK_PAMIEC + K1_DEK_ZAPAS
 
+/* the music decoder (0.17.5, ADR 0084; k1_muzyka.h): the file (up to K1_MUZ_MAKS_BAJTY) and the work of the decoders in
+ * its address space (K1_MUZ_PAMIEC + K1_MUZ_ZAPAS: a file too large fails as "no memory", not as a killed process); in
+ * its cgroup also the samples it gives (the memfd of each part stays charged to it while Muzyka plays them — Muzyka lets
+ * the old track go before it asks for the next one): the same + 64 MiB. RLIMIT_FSIZE: one part (11.5 MB). Processor
+ * time: 20 min of 192 kHz through the filter of 576 taps — about 60 s on an X230; 300 s. Descriptors: its channel, a
+ * piece, a part. Seccomp: base + memfd_create, as the picture decoder. */
+#define KLATKA_DEKODER_MUZYKI .wywolania = sc_dekoder, .n_wywolan = N(sc_dekoder),                                  \
+                              .pamiec = (uint64_t)K1_MUZ_PAMIEC + K1_MUZ_ZAPAS + (64u << 20), .pliki = 16,         \
+                              .rozmiar_pliku = 16u << 20, .czas_cpu = K1_MUZ_CZAS_CPU,                             \
+                              .przestrzen = (uint64_t)K1_MUZ_PAMIEC + K1_MUZ_ZAPAS
+
 /* siec: the channel, the packet socket and (0.9.0 step 8) up to K1_SIEC_ZRODLA_MAKS UDP sockets to time servers from
  * nadzorca; 0.9.1: the channel to skarbiec, Ustawienia's channel, the EAPOL socket, a memfd for skarbiec — 24
  * descriptors; tens of kilobytes of state (the scan result: 132 KiB); 8 MiB like wejscie. RLIMIT_FSIZE (it limits
@@ -167,10 +178,12 @@ const struct k1_profil profile[K1_PROFIL_MAKS + 1] = {
     /* applications (k1_uslugi.h): windows only — what else an application gets comes from us on its
      * channels (k1_uslugi.h, kanaly.h). 32 MiB each; Podgląd 96 MiB (0.8.2, ADR 0037): the picture from dekoder (up to 1600 × 1600,
      * 10 MiB) and the same turned, so that zooming in has pixels to show — two times what fits in 32 MiB with the list
-     * of files and the window. */
+     * of files and the window. Muzyka 64 MiB (0.17.5): the descriptions of its library and the ring; the samples it plays
+     * are counted in the music decoder's cgroup (KLATKA_DEKODER_MUZYKI). */
 #define X_APL(n, a_, p_, uid_, program_, ...)                                                                       \
     [K1_PROFIL_##n] = { .nazwa = program_, .uid = uid_, .wywolania = sc_okna, .n_wywolan = N(sc_okna),                \
-                        .pamiec = (K1_APL_##n == K1_APL_PODGLAD ? 96u : 32u) << 20, .pliki = 32,                     \
+                        .pamiec = (K1_APL_##n == K1_APL_PODGLAD ? 96u : K1_APL_##n == K1_APL_MUZYKA ? 64u : 32u) << 20, \
+                        .pliki = 32,                                                                               \
                         .rozmiar_pliku = 16u << 20 },
     K1_APLIKACJE(X_APL)
 #undef X_APL

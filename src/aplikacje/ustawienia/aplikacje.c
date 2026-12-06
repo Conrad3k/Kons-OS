@@ -43,7 +43,8 @@ static const char *nazwa_wiersza(int typ, char *buf, size_t n)
     snprintf(buf, n, "%c%s (", r[0] >= 'a' && r[0] <= 'z' ? r[0] - 32 : r[0], r + 1);
     for (int t = 1; t <= K1_TYPY_MAKS; t++)
         if (k1_typ_rodzina(t) == k1_typ_rodzina(typ)) {
-            const char *nt = k1_typ_nazwa(t), *sp = strrchr(nt, ' '); /* "Obraz PNG" → "PNG" */
+            /* after the family's word: "Obraz PNG" → "PNG", "Muzyka Ogg Vorbis" → "Ogg Vorbis" */
+            const char *nt = k1_typ_nazwa(t), *sp = strchr(nt, ' ');
             dl = strlen(buf);
             snprintf(buf + dl, n - dl, "%s%s", buf[dl - 1] == '(' ? "" : ", ", sp != NULL ? sp + 1 : nt);
         }

@@ -18,6 +18,7 @@
 #include "k1_dekoder.h"
 #include "k1_dokument.h"
 #include "k1_filmy.h"
+#include "k1_muzyka.h"
 #include "k1_pendrive.h"
 #include "k1_pliki_strefy.h"
 #include "k1_posrednik.h"
@@ -51,8 +52,10 @@ enum k1_kanal_kierunek {
     K1_KIER_OD_POSREDNIKA = 16, /* posrednik → its client */
     K1_KIER_DO_DZWIEKU = 17,    /* a client (gui, the test program) → dzwiek (0.12.0 step 1) */
     K1_KIER_OD_DZWIEKU = 18,    /* dzwiek → its client */
+    K1_KIER_DO_DEKODERA_MUZYKI = 19, /* Muzyka → the music decoder (0.17.5, ADR 0084) */
+    K1_KIER_OD_DEKODERA_MUZYKI = 20, /* the music decoder → Muzyka */
 };
-#define K1_KIER_MAKS 18
+#define K1_KIER_MAKS 20
 
 enum k1_komunikat_typ {
     /* nadzorca → ekran */
@@ -758,8 +761,27 @@ enum k1_komunikat_typ {
     /* 0.14.8 step 5 (ADR 0079): posrednik → its client, right after POSR_UMIE of an amdgpu card */
     K1_KOM_POSR_AMD = 262,         /* obiekt=0, a=the upper 32 bits of the card's 32-bit addresses (libdrm address32_hi —
                                     * the capset DRM of the zone's radeonsi; any value), b..e=0 */
+    /* 0.17.5 (ADR 0084): Muzyka ↔ nadzorca (its fd 6, KANAL_MUZYKI; the channel to dzwiek comes on it as DZWIEK_KANAL) */
+    K1_KOM_MUZYKA_DEKODER = 263,   /* Muzyka → nadzorca (K1_KIER_DO_NADZORCY): obiekt=0, all 0 — start a music decoder */
+    K1_KOM_MUZYKA_KANAL = 264,     /* nadzorca → Muzyka (K1_KIER_OD_NADZORCY): obiekt=0, all 0; + 1 fd: the channel to the
+                                    * new music decoder */
+    /* Muzyka → the music decoder (K1_KIER_DO_DEKODERA_MUZYKI; once: it ends after the answer; obiekt = Muzyka's number,
+     * sent back). The file follows in pieces, as skarbiec gives them (k1_muzyka.h). */
+    K1_KOM_DEKM_UTWOR = 265,       /* a=the bytes that follow 1..K1_MUZ_MAKS_BAJTY (OPIS: the first piece only, ≤
+                                    * K1_MUZ_OPIS_BAJTY), b=K1_MUZ_TRYB_*, c=the file's type (K1_TYP_* of family "muzyka"),
+                                    * d=the size of the whole file a..K1_MUZ_MAKS_BAJTY (GRAJ: = a), e=0; then DEKM_KAWALEK
+                                    * 0, 1, … until a bytes came */
+    K1_KOM_DEKM_KAWALEK = 266,     /* a=piece 0..K1_MUZ_MAKS_BAJTY/K1_DOK_KAWALEK-1 (in order), b=its bytes 1..K1_DOK_KAWALEK
+                                    * (all but the last: K1_DOK_KAWALEK), c..e=0; + 1 sealed memfd of b bytes */
+    /* the music decoder → Muzyka (K1_KIER_OD_DEKODERA_MUZYKI) */
+    K1_KOM_DEKM_OPIS = 267,        /* a=K1_MUZ_OPIS_REKORD, b..e=0; + 1 sealed memfd: the description (k1_muz_opis_czytaj).
+                                    * OPIS: the answer; GRAJ: first, DEKM_PROBKI follows */
+    K1_KOM_DEKM_PROBKI = 268,      /* a part of the samples: a=frames 1..K1_MUZ_CZESC_RAMEK, b=the part 0..K1_MUZ_CZESCI_MAKS-1
+                                    * (in order), c=1 the last one, else 0, d..e=0; + 1 sealed memfd of exactly
+                                    * a × K1_MUZ_RAMKA bytes: 48 kHz, float left, right */
+    K1_KOM_DEKM_BLAD = 269,        /* a=K1_MUZ_BLAD_* (< 0): no answer from this file, b..e=0 */
 };
-#define K1_KOM_TYP_MAKS K1_KOM_POSR_AMD /* the highest type in use (the checks: test_komunikat) */
+#define K1_KOM_TYP_MAKS K1_KOM_DEKM_BLAD /* the highest type in use (the checks: test_komunikat) */
 
 /* What happened to the connection (SIEC_WIFI_ZDARZENIE a). */
 enum k1_wifi_zdarzenie {

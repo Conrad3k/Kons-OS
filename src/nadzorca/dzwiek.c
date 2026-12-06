@@ -21,13 +21,13 @@
 
 int dzwiek_kanal = -1; /* our end of the service's fd 3 (KN_DO: one way) */
 int uevent_dzwiek;      /* a kernel event of "sound" since the last loop pass (urzadzenia.c) */
-static int karta_wyslana, bez_karty_wyslano, gui_wyslano, ustawienia_wyslano;
+static int karta_wyslana, bez_karty_wyslano, gui_wyslano, ustawienia_wyslano, muzyka_wyslano;
 static int strefa_wyslano[K1_STREFY_MAKS + 1];
 
 /* A new service: the card and the clients again (KANAL_DZWIEKU, kanaly.h). */
 void dzwiek_nowy_kanal(void)
 {
-    karta_wyslana = bez_karty_wyslano = gui_wyslano = ustawienia_wyslano = 0;
+    karta_wyslana = bez_karty_wyslano = gui_wyslano = ustawienia_wyslano = muzyka_wyslano = 0;
     memset(strefa_wyslano, 0, sizeof strefa_wyslano);
 }
 
@@ -48,6 +48,12 @@ void dzwiek_nowy_gui(void)
 void dzwiek_nowe_ustawienia(void)
 {
     ustawienia_wyslano = 0;
+}
+
+/* A new Muzyka (KANAL_MUZYKI's new channel, 0.17.5): its channel to the service again. */
+void dzwiek_nowa_muzyka(void)
+{
+    muzyka_wyslano = 0;
 }
 
 /* "pcmC<k>D<u>p" exactly (k, u: 0..K1_DZW_KARTA_NR_MAKS): 0 and the numbers, else -1. */
@@ -221,6 +227,8 @@ void dzwiek_okresowe(double t)
         gui_wyslano = dla_klienta(bateria_kanal, K1_DZW_KLIENT_GUI, K1_UID_GUI, 0);
     if (!ustawienia_wyslano)
         ustawienia_wyslano = dla_klienta(ustaw_kanal, K1_DZW_KLIENT_USTAWIENIA, K1_UID_USTAWIENIA, 0);
+    if (!muzyka_wyslano) /* 0.17.5 */
+        muzyka_wyslano = dla_klienta(muzyka_kanal, K1_DZW_KLIENT_MUZYKA, K1_UID_MUZYKA, 0);
     for (int nr = 1; nr <= K1_STREFY_MAKS; nr++) /* step 3: the VMMs of the zones (0.14.0: whose row lets them play) */
         if (!strefa_wyslano[nr] && k1_strefa_moze(k1_strefa(nr), K1_ZGODA_GLOSNIKI) && strefa_kanal[nr] >= 0)
             strefa_wyslano[nr] = dla_klienta(strefa_kanal[nr], K1_DZW_KLIENT_STREFA, k1_strefa(nr)->uid, nr);
