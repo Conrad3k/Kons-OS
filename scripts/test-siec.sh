@@ -167,8 +167,24 @@ i = ikona("połączono")
 w, h, px = q.zrzut("2-ikona-polaczono", gdy=lambda w, h, px: i and w_ikonie(px, *i, jasny)) if i else (0, 0, None)
 sprawdz("górny pasek: ikona sieci „połączono” — jasna wtyczka z kablem (zrzut siec-2-ikona-polaczono)",
         i and w_ikonie(px, *i, jasny), str(i))
-q.klik(ax + 2 * krok, ay)
+# 0.18.0: the network icon opens its popover — title, state, how connected, since when; "Ustawienia sieci" opens Sieć
+OKIENKO_SIECI = r"K1-GUI: okienko paska: Sieć w (\d+),(\d+) \((\d+)x(\d+)\)"
+n_o = q.ile(OKIENKO_SIECI)
+if i:
+    q.klik(i[0] + 8, i[1] + 8)
+ok_s = czekaj(OKIENKO_SIECI, od=n_o, czas=20)
+os_ = czekaj(r"K1-GUI: okienko sieci: Sieć przewodowa, Połączono, Połączono od (\d+ min|\d+ h \d+ min)", czas=20)
+sprawdz("okienko sieci: „Sieć przewodowa”, „Połączono”, od kiedy (bez adresu)", ok_s and os_,
+        os_.group(0) if os_ else "brak")
+w, h, px = q.zrzut("2a-okienko-sieci", gdy=lambda w, h, px: True) if ok_s else (0, 0, None)
+pu = q.czekaj_na_element("Okienko paska", "Ustawienia sieci", "przycisk", czas=20) if ok_s else None
+if pu:
+    q.klik(*q.srodek(pu))
+else:
+    q.klik(ax + 2 * krok, ay)  # without the popover: from the bar, so that the rest still runs
 u = czekaj(r"K1-EKRAN: okno (\d+) \(ustawienia\) (\d+)x(\d+) w (\d+),(\d+)", czas=60)
+sprawdz("„Ustawienia sieci” w okienku → Ustawienia na sekcji Sieć, okienko zamknięte",
+        pu and czekaj(r"K1-GUI: okienko sieci: Ustawienia sieci") and czekaj(r"K1-NADZORCA: otwieram Ustawienia → Sieć", czas=30))
 sk = czekaj(r"K1-USTAWIENIA: układ: sekcje od (\d+),(\d+) co (\d+); przyciski od (\d+),(\d+) \(szer\. (\d+)", czas=30)
 ux, uy = (int(u.group(4)), int(u.group(5))) if u else (0, 0)
 SIEC_NR, WYGLAD_NR = 8, 0  # the order of sections in Ustawienia (S_SIEC, S_WYGLAD)

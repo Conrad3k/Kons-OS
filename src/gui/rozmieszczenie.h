@@ -62,6 +62,9 @@ int rozm_ikona(const struct rozmieszczenie *r, uint32_t klucz);
 uint32_t rozm_w_komorce(const struct rozmieszczenie *r, int kol, int wiersz);
 /* Adds `klucz` in the first free cell of a `kolumn` × `wierszy` grid (column by column); 0, or -1 when full. */
 int rozm_dodaj_ikone(struct rozmieszczenie *r, uint32_t klucz, int kolumn, int wierszy);
+/* "Nowy folder" on the desktop (0.18.0): adds `klucz` in cell (kol, wiersz) — or, when it is taken or outside the grid,
+ * in the free cell nearest to it (then column by column); 0, or -1 when full. */
+int rozm_dodaj_blisko(struct rozmieszczenie *r, uint32_t klucz, int kol, int wiersz, int kolumn, int wierszy);
 void rozm_usun_ikone(struct rozmieszczenie *r, uint32_t klucz);
 /* Moves the icon of `klucz` to a cell; an icon already there takes the cell it left. */
 void rozm_przenies_ikone(struct rozmieszczenie *r, uint32_t klucz, int kol, int wiersz);

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | PRZETESTOWANE (0.4; pulpit z ikonami 0.7.5) — `scripts/test-m4.sh` (klikanie, zrzuty), testy w systemie (klatka, próba, restart), `test_rozmieszczenie` + fuzzing |
-| **Kod** | `src/gui/` (0.7.5: moduły opisane w `gui.h`): `main.c` (start, pętla, ułożenie paneli), `okna.c` (lista okien, uruchamianie i zamykanie aplikacji), `pasek_gorny.c` (górny pasek, ikona sieci — 0.9.0, okienka paska — 0.11.8), `bateria.c` (bateria na górnym pasku; od 0.11.8 krok 3 osobno, z okienkiem baterii), `pasek_dolny.c`, `menu_start.c`, `pulpit.c` (warstwa ikon), `zabezpieczenia.c` + `haslo.c` (ekran zabezpieczeń i formularz hasła — 0.13.0 krok 6, ADR 0061), `pliki.c` (Kosz i pliki folderu Pulpit, 0.8.0), `kontekst.c` (menu pod prawym przyciskiem), `wersja.c` (okienko „Nowa wersja K1 nie uruchomiła się”, 0.10.5), `przelacznik.c` (przełącznik okien — Alt+Tab, 0.10.5 krok 6), `aktualizacja.c` (okienko „Jest nowa wersja K1” i kropka przy Start, 0.10.5 krok 2 — `docs/komponenty/aktualizacja.md`), `zapis.c` (rozmieszczenie w skarbcu), `rozmieszczenie.c` (reguły, bez rysowania); przybornik `src/przybornik/`, czcionki `narzedzia/czcionki.c` |
+| **Kod** | `src/gui/` (0.7.5: moduły opisane w `gui.h`): `main.c` (start, pętla, ułożenie paneli), `okna.c` (lista okien, uruchamianie i zamykanie aplikacji), `pasek_gorny.c` (górny pasek, okienka paska — 0.11.8), `siec.c` (ikona sieci — 0.9.0; od 0.18.0 osobno, z okienkiem sieci), `bateria.c` (bateria na górnym pasku; od 0.11.8 krok 3 osobno, z okienkiem baterii), `pasek_dolny.c`, `menu_start.c`, `pulpit.c` (warstwa ikon), `zabezpieczenia.c` + `haslo.c` (ekran zabezpieczeń i formularz hasła — 0.13.0 krok 6, ADR 0061), `pliki.c` (Kosz i pliki folderu Pulpit, 0.8.0), `kontekst.c` (menu pod prawym przyciskiem), `wersja.c` (okienko „Nowa wersja K1 nie uruchomiła się”, 0.10.5), `przelacznik.c` (przełącznik okien — Alt+Tab, 0.10.5 krok 6), `aktualizacja.c` (okienko „Jest nowa wersja K1” i kropka przy Start, 0.10.5 krok 2 — `docs/komponenty/aktualizacja.md`), `zapis.c` (rozmieszczenie w skarbcu), `rozmieszczenie.c` (reguły, bez rysowania); przybornik `src/przybornik/`, czcionki `narzedzia/czcionki.c` |
 | **Decyzje** | ADR 0008 (pulpit), ADR 0009 (czcionki), ADR 0007 (klatka), ADR 0026 i 0028 (ikony, menu kontekstowe, rozmieszczenie); wygląd: `docs/WYGLAD.md` |
 
 ## Cel
@@ -35,7 +35,8 @@ Rysuje pulpit i jego panele i obsługuje je myszą:
   podwójne kliknięcie otwiera Pliki w folderze Pulpit; gdy żadnej komórki nie ma, ikona ostatniego pliku ją zwalnia
   (`rozm_pliki`, `rozm_ostatnia_wolna`; kafelek nie jest zapisywany w rozmieszczeniu),
 - **menu pod prawym przyciskiem** (menu kontekstowe; od 0.8.2 rysuje je i układa wiersze pliku przybornik — `k1_menu`,
-  to samo menu co w Plikach): pulpit — „Ułóż ikony”, „Tapeta i wygląd…”; ikona —
+  to samo menu co w Plikach): pulpit — „Nowy folder” (od 0.18.0, gdy jest skarbiec: folder Pulpitu, jego ikona w komórce
+  pod kursorem, a gdy tam nie można — w najbliższej wolnej; `rozm_dodaj_blisko`), „Ułóż ikony”, „Tapeta i wygląd…”; ikona —
   „Otwórz”, „Przypnij do paska” / „Odepnij od paska”, „Usuń z pulpitu”; Kosz — „Otwórz”, „Opróżnij Kosz”;
   plik — „Otwórz”, „Otwórz za pomocą ›” (obok lista aplikacji typu), „Pokaż w Plikach”, „Zmień nazwę” (Pliki otwierają
   się przy pliku z polem nazwy), „Usuń” (do Kosza); folder — bez „Otwórz za pomocą”; aplikacja na pasku — jej nazwa
@@ -47,8 +48,8 @@ Rysuje pulpit i jego panele i obsługuje je myszą:
   Ustawieniach). Ikony stanu to **jedna tabela** `elementy` w `pasek_gorny.c` (nazwa w opisie ekranu, okienko, które
   otwiera, szerokość komórki, rysowanie); komórka z okienkiem podświetla się pod kursorem, bez okienka — nie (nic nie
   obiecuje). **Okienka paska** (T2): tabela `okienka` (nazwa, rozmiar, rysowanie, kogo powiadomić o otwarciu i
-  zamknięciu, kto obsługuje wskaźnik nad nim) — „Dźwięk” (od 0.12.0 krok 1 — `dzwiek.c`, niżej) i od 0.11.8 krok 3
-  „Bateria”; jedna powierzchnia `P_OKIENKO_PASKA` w rozmiarze największego
+  zamknięciu, kto obsługuje wskaźnik nad nim) — „Dźwięk” (od 0.12.0 krok 1 — `dzwiek.c`, niżej), od 0.11.8 krok 3
+  „Bateria” i od 0.18.0 „Sieć” (`siec.c`, niżej); jedna powierzchnia `P_OKIENKO_PASKA` w rozmiarze największego
   (`OKIENKO_PASKA_SZER` × `_WYS`: szerokość dźwięku, wysokość baterii), przy otwarciu przesuwana pod ikonę; otwarte
   najwyżej jedno, zamyka je drugie kliknięcie, kliknięcie obok (pasek, pulpit, okno), dolny pasek, menu Start i klawisz
   Super; ikona, która zniknęła (bateria wyjęta), zamyka swoje. Log przy otwarciu: „okienko paska: Dźwięk w x,y
@@ -111,6 +112,15 @@ Rysuje pulpit i jego panele i obsługuje je myszą:
   znany / nieznany, „okienko baterii: …” (te same liczby) przy otwarciu i każdej zmianie, póki jest otwarte, „okienko
   baterii: Ustawienia baterii”. Liczby to stan sprzętu, nie treść użytkownika. Opis ekranu: „Okienko paska” z przyciskiem
   „Ustawienia baterii”, miejsca zmienne „Stan baterii” (procent, symbol, stan) i „Liczby baterii” (wartości wierszy),
+- **okienko sieci** (0.18.0, prośba właściciela: „pigułka” dla Wi-Fi jak bateria i dźwięk, „może być prosta”; `siec.c` —
+  tam też ikona sieci na pasku): kliknięcie ikony sieci → tytuł („Wi-Fi”, „Sieć przewodowa”, „Sieć” bez karty), symbol
+  w kolorach motywu (wachlarz z kreskami albo wtyczka; blady bez połączenia), krótki stan („Połączono”, „Łączę…”, „Kabel
+  odłączony”…), wiersz „Połączenie” (Wi-Fi / kabel / brak), wiersz „Sygnał” (słaby / średni / dobry / bardzo dobry — Wi-Fi
+  połączone) albo „Połączono od” (`k1_minuty`; kabel) i przycisk „Ustawienia sieci” (`POKAZ_USTAWIENIA` a =
+  `K1_UST_MIEJSCE_SIEC` → Ustawienia na sekcji Sieć). Wszystko ze `SIEC_STAN` (gui o nic nie pyta; okienko odświeża się
+  samo przy nowym stanie); nazwy sieci ani adresu nie pokazuje (te są w Ustawieniach). Log: „okienko sieci: Sieć
+  przewodowa, Połączono, Połączono od 3 min” przy otwarciu, „okienko sieci: Ustawienia sieci”. Opis ekranu: przycisk
+  „Ustawienia sieci”, miejsca zmienne „Stan sieci” i „Liczby sieci”,
 - **dolny pasek** wyśrodkowany (jak Windows 11): przycisk Start (znak K1), przypięte aplikacje w kolejności
   właściciela (przeciągnięcie zmienia kolejność), a za kreską uruchomione aplikacje spoza paska (dopóki
   działają); kropka = uruchomiona, kreska w kolorze akcentu = aktywna; kliknięcie: uruchom / pokaż /
@@ -119,7 +129,7 @@ Rysuje pulpit i jego panele i obsługuje je myszą:
   „Pasek” (ikona „Start” i aplikacje po nazwach; wybrana = ma okno), „Menu Start” (wiersze aplikacji, „Zablokuj”,
   „Uruchom ponownie”, „Wyłącz”), „Pulpit” (ikony: aplikacje, „Kosz”, pliki jako „plik N”), „Menu” (wiersze menu pod prawym
   przyciskiem; nazwy sesji jako „sesja N” — `k1_menu_el` z kopii menu), „Okienko” (kafelki „sesja N”, „Anuluj”);
-  od 0.10.2 krok 3 „Pasek górny” („Dźwięk”; od 0.11.8 też „Sieć” — ikona bez okienka jako `K1_EL_IKONA` — i „Bateria”,
+  od 0.10.2 krok 3 „Pasek górny” („Dźwięk”; od 0.11.8 też „Sieć” — do 0.17 ikona bez okienka jako `K1_EL_IKONA`, od 0.18.0 przycisk z okienkiem — i „Bateria”,
   od kroku 3 przycisk z okienkiem),
   „Okienko paska” (0.11.8) i **miejsca zmienne** (`K1_EL_ZMIENNE`) dla zrzutów wzorcowych: „Stan i
   zegar” na górnym pasku (sieć, bateria, zegar — przesuwają się z szerokością zegara), „Wersja” w menu Start.
@@ -296,8 +306,8 @@ zostają, nowa powłoka dostaje ich listę (test).
 Komunikaty 32 B od ekranu, od nadzorcy (bateria) i od skarbca; rozmieszczenie ze skarbca (parser: test na hoście
 i fuzzing), od 0.8.0 lista plików folderu Pulpit (`k1_dok_lista_czytaj`, fuzzing). Przejęta powłoka może:
 przestawiać, minimalizować i prosić o zamknięcie okien, prosić o uruchomienie aplikacji, wyłączyć komputer, zmienić
-swoje rozmieszczenie, poznać nazwy plików z folderu Pulpit i przenieść je do Kosza albo do folderu Pulpitu (0.8.2)
-albo opróżnić Kosz (nie czyta
+swoje rozmieszczenie, poznać nazwy plików z folderu Pulpit i przenieść je do Kosza albo do folderu Pulpitu (0.8.2),
+założyć pusty folder w Pulpicie (0.18.0) albo opróżnić Kosz (nie czyta
 treści ani innych folderów; RYZYKA R27, R48).
 
 ## Testy
@@ -310,7 +320,7 @@ treści ani innych folderów; RYZYKA R27, R48).
 | w systemie: awaria gui → wraca, okna zostają | negatywny |
 | `test-m5.sh`: bateria ACPI w QEMU (73 %, ładowanie) → log i zrzut z ikoną; `test-m1.sh` start: „brak baterii” | funkcjonalny |
 | `test_komunikat`: `BATERIA` — zakresy, kierunek, brak baterii z procentem | negatywny |
-| `test_rozmieszczenie` (host, ASan/UBSan): pierwszy start (Kosz w rogu), klucze ikon, przypinanie i kolejność, komórki, pliki, „Ułóż ikony”, mniejszy ekran, zapisane bajty i uszkodzone, zapis 0.7.5; `fuzz_rozmieszczenie` | jednostkowy / fuzzing |
+| `test_rozmieszczenie` (host, ASan/UBSan): pierwszy start (Kosz w rogu), klucze ikon, przypinanie i kolejność, komórki, pliki, „Ułóż ikony”, „Nowy folder” w komórce pod kursorem albo najbliższej wolnej (0.18.0), mniejszy ekran, zapisane bajty i uszkodzone, zapis 0.7.5; `fuzz_rozmieszczenie` | jednostkowy / fuzzing |
 | `test-m4.sh` (0.8.0): Kosz na pulpicie, plik z folderu Pulpit jako ikona, podwójne kliknięcie otwiera Pliki, „Usuń” z menu pliku, Kosz pełny / pusty | funkcjonalny |
 | `test-m4.sh` (0.7.5): ikony na zrzucie, podwójne kliknięcie, przeciągnięcie ikony, menu kontekstowe (odepnij, zamknij okno, usuń i dodaj do pulpitu), rozmieszczenie po ponownym starcie | funkcjonalny |
 | w systemie (0.7.5): warstwa pulpitu i zamykanie cudzych okien od aplikacji — odrzucone | negatywny |

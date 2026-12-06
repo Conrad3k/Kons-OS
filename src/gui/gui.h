@@ -172,6 +172,18 @@ void bateria_okienko_otwarte(int tak); /* the popover opened / closed: nadzorca 
 void bateria_okienko(struct k1_obraz *o, const struct k1_motyw *m);
 void bateria_okienko_wskaznik(const struct k1_komunikat *m); /* coordinates of the popover's surface */
 
+/* siec.c (0.18.0: split from pasek_gorny.c) — the network's icon on the bar and its popover "Sieć" (the battery's shape:
+ * kind, state, signal or time connected, the button "Ustawienia sieci") */
+#define SIEC_KOMORKA 32 /* the cell of an icon in the bar's pill */
+#define SIEC_OKIENKO_SZER 272
+#define SIEC_OKIENKO_WYS 202
+void siec_stan(const struct k1_komunikat *m); /* K1_KOM_SIEC_STAN from nadzorca (fd 5) */
+int32_t siec_szer(void);                      /* the network's cell on the bar; 0: state not known yet */
+void siec_na_pasku(struct k1_obraz *o, int32_t x, uint32_t krem);
+void siec_okienko_otwarte(int tak);
+void siec_okienko(struct k1_obraz *o, const struct k1_motyw *m);
+void siec_okienko_wskaznik(const struct k1_komunikat *m); /* coordinates of the popover's surface */
+
 /* pasek_dolny.c */
 #define EL 44 /* bottom bar item */
 #define ODST 4
@@ -236,6 +248,7 @@ void pulpit_wszystko(void); /* redraw every icon (theme, arrangement) */
 void pulpit_loguj(void);    /* "ikony na pulpicie": where each icon is (the tests click by it) */
 int pulpit_kolumn(void);
 int pulpit_wierszy(void);
+int pulpit_komorka(int32_t x, int32_t y, int *kol, int *wiersz); /* the cell under (x, y): 1 inside the grid */
 
 /* pliki.c: what an icon shows and does, whatever it is (an application, Kosz, a file — rozmieszczenie.h keys; and
  * "Jeszcze n" — the files of Pulpit that did not fit, never saved, 0.8.2 step 6) */
@@ -257,6 +270,7 @@ void ikona_otworz(uint32_t klucz, int32_t x, int32_t y); /* x, y: where a messag
 void plik_do_kosza(uint32_t klucz);
 const char *plik_nazwa_folderu(uint32_t klucz); /* a folder of Pulpit: its name (NULL: not one) */
 void kosz_oproznij(void);
+void pliki_nowy_folder(int kol, int wiersz); /* 0.18.0: "Nowy folder" in Pulpit, its icon in that cell or next to it */
 int kosz_pelny(void);
 
 /* kontekst.c */

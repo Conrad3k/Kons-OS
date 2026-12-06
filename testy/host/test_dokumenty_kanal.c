@@ -118,6 +118,33 @@ void test_prawa(void)
     EXPECT(k.typ == K1_KOM_DOK_WYNIK && k.b == 0 && zm && !dok_widoczny(pulpit));
     k = zapytaj(K1_PROFIL_GUI, k1_komunikat_nowy(K1_KOM_DOK_PRZYWROC, pulpit, 0, 0, 0, 0, 0), -1, &zm, &fd);
     EXPECT(k.b == K1_DOK_BLAD_PRAWA && !zm);
+    { /* 0.18.0: "Nowy folder" from the desktop's menu — a folder in Pulpit (a taken name gets " (2)"), nothing else */
+        uint32_t f1, f2;
+        mfd = k1_memfd_z_danymi("t", "Nowy folder", 11);
+        k = zapytaj(K1_PROFIL_GUI, k1_komunikat_nowy(K1_KOM_DOK_NOWY, K1_FOLDER_PULPIT, K1_DOK_FOLDER, 11, 0, 0, 0), mfd, &zm, &fd);
+        f1 = (uint32_t)k.c;
+        EXPECT(k.b == 0 && zm && dok_wpis(f1) != NULL && dok_wpis(f1)->rodzic == K1_FOLDER_PULPIT &&
+               dok_wpis(f1)->rodzaj == K1_DOK_FOLDER && dok_wpis(f1)->tworca == K1_PROFIL_GUI);
+        mfd = k1_memfd_z_danymi("t", "Nowy folder", 11);
+        k = zapytaj(K1_PROFIL_GUI, k1_komunikat_nowy(K1_KOM_DOK_NOWY, K1_FOLDER_PULPIT, K1_DOK_FOLDER, 11, 0, 0, 0), mfd, &zm, &fd);
+        f2 = (uint32_t)k.c;
+        EXPECT(k.b == 0 && zm && dok_wpis(f2) != NULL && strcmp(dok_wpis(f2)->nazwa, "Nowy folder (2)") == 0);
+        mfd = k1_memfd_z_danymi("t", "plik.txtabc", 11); /* NEGATIVE: a file (with content) */
+        k = zapytaj(K1_PROFIL_GUI, k1_komunikat_nowy(K1_KOM_DOK_NOWY, K1_FOLDER_PULPIT, K1_DOK_PLIK, 8, 3, 0, 0), mfd, &zm, &fd);
+        EXPECT(k.b < 0 && !zm);
+        mfd = k1_memfd_z_danymi("t", "Nowy folder", 11); /* NEGATIVE: another folder */
+        k = zapytaj(K1_PROFIL_GUI, k1_komunikat_nowy(K1_KOM_DOK_NOWY, K1_FOLDER_DOKUMENTY, K1_DOK_FOLDER, 11, 0, 0, 0), mfd, &zm, &fd);
+        EXPECT(k.b < 0 && !zm);
+        mfd = k1_memfd_z_danymi("t", "Nowy folder", 11); /* NEGATIVE: inside a folder of Pulpit */
+        k = zapytaj(K1_PROFIL_GUI, k1_komunikat_nowy(K1_KOM_DOK_NOWY, f1, K1_DOK_FOLDER, 11, 0, 0, 0), mfd, &zm, &fd);
+        EXPECT(k.b < 0 && !zm);
+        mfd = k1_memfd_z_danymi("t", "Nowy folder", 11); /* NEGATIVE: an origin other than K1 */
+        k = zapytaj(K1_PROFIL_GUI, k1_komunikat_nowy(K1_KOM_DOK_NOWY, K1_FOLDER_PULPIT, K1_DOK_FOLDER, 11, 0, K1_POCH_PENDRIVE, 0),
+                    mfd, &zm, &fd);
+        EXPECT(k.b == K1_DOK_BLAD_PRAWA && !zm);
+        EXPECT(dok_do_kosza(f1, T0) == 0 && dok_do_kosza(f2, T0) == 0 && dok_usun_na_zawsze(f1) == 0 &&
+               dok_usun_na_zawsze(f2) == 0);
+    }
     { /* 0.11.0 step 2 (ADR 0052): nadzorca's channel for the zones — only a new file in Pobrane with a zone's origin */
         const int z = K1_POCH_STREFA_OD + K1_STREFA_OGOLNA;
         mfd = k1_memfd_z_danymi("t", "plik.pdf%PDF-1.4", 16);

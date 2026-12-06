@@ -1,6 +1,6 @@
 /* K1 gui — the menu under the right mouse button (0.7.5, ADR 0026, owner's sketch A "Kafelki"). Since 0.8.2 (step 5)
  * przybornik draws it (k1_menu) and decides a file's rows — the same menu as in Pliki. One panel above everything else:
- *   desktop      Ułóż ikony · Tapeta i wygląd…
+ *   desktop      Nowy folder (0.18.0: in the cell under the pointer, with skarbiec) · Ułóż ikony · Tapeta i wygląd…
  *   icon         Otwórz · Przypnij do paska / Odepnij od paska · Usuń z pulpitu
  *   Kosz         Otwórz · Opróżnij Kosz (when something is in it)                        (0.8.0)
  *   file         Otwórz · Otwórz za pomocą › · Pokaż w Plikach · Zmień nazwę · Usuń       (k1_menu_pliku)
@@ -22,7 +22,7 @@
 #include "k1_przeciaganie.h"
 
 /* The desktop's own rows (a file's rows act by K1_MA_*, k1_menu.h). */
-enum { A_PRZYPNIJ = 20, A_ODEPNIJ, A_DODAJ, A_USUN_IKONE, A_ZAMKNIJ, A_ULOZ, A_WYGLAD, A_OPROZNIJ };
+enum { A_PRZYPNIJ = 20, A_ODEPNIJ, A_DODAJ, A_USUN_IKONE, A_ZAMKNIJ, A_ULOZ, A_WYGLAD, A_OPROZNIJ, A_NOWY_FOLDER };
 #define A_SESJA 40 /* + the zone: open that session (0.10.0 step 5) */
 
 static struct k1_menu glowne, pod, okienko;
@@ -31,6 +31,7 @@ static const char *okienko_rodzaj = "";
 static int cel, apl, hover = -1, hover_pod = -1, pod_wiersz = -1, zawsze; /* pod_wiersz: the row of the open submenu */
 static const struct okienko_wlasne *wlasne; /* K_WLASNE: who draws the window */
 static uint32_t klucz;
+static int nowy_kol, nowy_wiersz; /* the desktop's menu: the cell under the pointer ("Nowy folder") */
 static int32_t gx, gy, px, py, ox, oy; /* on the screen: the menu's body, the submenu's body, the panel's origin */
 int kontekst_otwarte;
 
@@ -76,6 +77,10 @@ static void wiersze(void)
     if (cel == K_OKIENKO) {
         glowne = okienko;
     } else if (cel == K_PULPIT) {
+        if (skarb_fd >= 0) { /* the files of Pulpit are in skarbiec */
+            dodaj("Nowy folder", A_NOWY_FOLDER);
+            k1_menu_kreska(&glowne);
+        }
         dodaj("Ułóż ikony", A_ULOZ);
         dodaj("Tapeta i wygląd…", A_WYGLAD);
     } else if (cel == K_KOMUNIKAT) {
@@ -174,6 +179,8 @@ void kontekst_otworz(int nowy_cel, uint32_t nowy_klucz, int32_t x, int32_t y)
     apl = (cel == K_MENU || cel == K_PASEK || cel == K_WLASNE) && nowy_klucz >= 1 && nowy_klucz <= POZYCJE_MAKS ? (int)nowy_klucz
                                                                                             : pozycja_klucza(nowy_klucz);
     hover = hover_pod = pod_wiersz = -1;
+    if (cel == K_PULPIT)
+        pulpit_komorka(x, y, &nowy_kol, &nowy_wiersz);
     if (cel == K_WLASNE)
         k1_menu_zacznij(&glowne, 0); /* no rows: its module draws the window, its top left at (x, y) */
     else
@@ -259,6 +266,7 @@ static void wykonaj_pulpit(int akcja)
     case A_OPROZNIJ: k1_log(TAG, "pulpit: opróżniam Kosz"); kosz_oproznij(); return;
     case A_ZAMKNIJ: zamknij_aplikacje(apl); return;
     case A_WYGLAD: otworz_aplikacje(K1_APL_USTAWIENIA); return;
+    case A_NOWY_FOLDER: pliki_nowy_folder(nowy_kol, nowy_wiersz); return;
     case A_PRZYPNIJ: rozm_przypnij(&rozm, kl); snprintf(co, sizeof co, "przypięto do paska: %s", nazwa); break;
     case A_ODEPNIJ: rozm_odepnij(&rozm, kl); snprintf(co, sizeof co, "odpięto od paska: %s", nazwa); break;
     case A_DODAJ:

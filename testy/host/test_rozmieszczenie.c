@@ -120,6 +120,34 @@ static void test_ikony(void)
     EXPECT(rozm_dodaj_ikone(&r, K1_APL_KALKULATOR, 2, 2) == -1);
 }
 
+/* 0.18.0: "Nowy folder" from the desktop's menu — in the cell under the pointer, else the free cell nearest to it */
+static void test_nowy_folder(void)
+{
+    struct rozmieszczenie r;
+    int kol, wiersz;
+    rozm_domyslne(&r, domyslne, 7); /* column 0: Kosz and the applications, rows 0..6; Przeglądarka at 1,0 */
+    EXPECT(rozm_dodaj_blisko(&r, ROZM_PLIK + 200, 4, 3, 13, 7) == 0 && rozm_w_komorce(&r, 4, 3) == ROZM_PLIK + 200);
+    EXPECT(rozm_dodaj_blisko(&r, ROZM_PLIK + 200, 6, 6, 13, 7) == 0 && rozm_w_komorce(&r, 6, 6) == 0); /* already there */
+    /* the cell is taken: a neighbour (left of it is nearer than a diagonal), never far away */
+    EXPECT(rozm_dodaj_blisko(&r, ROZM_PLIK + 201, 4, 3, 13, 7) == 0);
+    kol = r.ikony[rozm_ikona(&r, ROZM_PLIK + 201)].kol, wiersz = r.ikony[rozm_ikona(&r, ROZM_PLIK + 201)].wiersz;
+    EXPECT((kol - 4) * (kol - 4) + (wiersz - 3) * (wiersz - 3) == 1);
+    /* on the taken column 0: the nearest free cell is column 1, the same row */
+    EXPECT(rozm_dodaj_blisko(&r, ROZM_PLIK + 202, 0, 4, 13, 7) == 0 && rozm_w_komorce(&r, 1, 4) == ROZM_PLIK + 202);
+    /* outside the grid (right of it, below it, far away): the nearest cell at its edge */
+    EXPECT(rozm_dodaj_blisko(&r, ROZM_PLIK + 203, 20, 2, 13, 7) == 0 && rozm_w_komorce(&r, 12, 2) == ROZM_PLIK + 203);
+    EXPECT(rozm_dodaj_blisko(&r, ROZM_PLIK + 204, 8, 9, 13, 7) == 0 && rozm_w_komorce(&r, 8, 6) == ROZM_PLIK + 204);
+    EXPECT(rozm_dodaj_blisko(&r, ROZM_PLIK + 205, 2000000000, -2000000000, 13, 7) == 0 &&
+           rozm_w_komorce(&r, 12, 0) == ROZM_PLIK + 205);
+    EXPECT(rozm_dodaj_blisko(&r, ROZM_PLIK + 5, 5, 5, 13, 7) == 0 && rozm_ikona(&r, ROZM_PLIK + 5) < 0); /* not a file key */
+    /* a full grid: -1, nothing added */
+    rozm_domyslne(&r, domyslne, 2);
+    while (rozm_dodaj_ikone(&r, ROZM_PLIK + 300 + (uint32_t)r.n_ikon, 4, 2) == 0)
+        ;
+    kol = r.n_ikon;
+    EXPECT(rozm_dodaj_blisko(&r, ROZM_PLIK + 299, 1, 1, 4, 2) == -1 && r.n_ikon == kol);
+}
+
 static void test_mniejszy_ekran(void)
 {
     struct rozmieszczenie r;
@@ -257,6 +285,7 @@ int main(void)
     test_klucze();
     test_pasek();
     test_ikony();
+    test_nowy_folder();
     test_mniejszy_ekran();
     test_zapis();
     test_stary_zapis();

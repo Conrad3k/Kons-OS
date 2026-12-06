@@ -38,8 +38,8 @@ static const struct prawa {
 } prawa[] = {
     { K1_PROFIL_PLIKI, P_WSZYSTKO | P_POCHODZENIE | P_STREFA, Z_WSZYSTKO, NULL },
     /* the desktop: the files of the Pulpit folder (names, to draw them), into its folders (dropped on one, 0.8.2 step 6)
-     * and Kosz — no content */
-    { K1_PROFIL_GUI, P_LISTA | P_PRZENIES | P_KOSZ | P_OPROZNIJ | P_OTWORZ | P_STREFA, Z_PULPIT, NULL },
+     * and Kosz, a new folder in Pulpit ("Nowy folder" from its menu, 0.18.0) — no content */
+    { K1_PROFIL_GUI, P_LISTA | P_NOWY | P_PRZENIES | P_KOSZ | P_OPROZNIJ | P_OTWORZ | P_STREFA, Z_PULPIT, NULL },
     /* Notatki: its notes and the text files the user opened in it; Kosz only for its own */
     { K1_PROFIL_NOTATKI, P_LISTA | P_CZYTAJ | P_NOWY | P_ZAPISZ | P_NAZWA | P_KOSZ | P_WYBIERZ, Z_WLASNE, "Notatki" },
     /* the file picker: names to choose from (no content), the user's choice */
@@ -435,8 +435,8 @@ static int widzi(const struct prawa *p, const struct k1_komunikat *m)
     case K1_KOM_DOK_KAWALEK:
     case K1_KOM_DOK_KONIEC: /* the client's own write in progress */
         return 1;
-    case K1_KOM_DOK_NOWY: /* the desktop: into Pulpit; an application with its folder: a file "into Dokumenty" = there */
-        return p->zakres == Z_PULPIT ? m->obiekt == K1_FOLDER_PULPIT
+    case K1_KOM_DOK_NOWY: /* the desktop: a folder into Pulpit; an application with its folder: a file "into Dokumenty" */
+        return p->zakres == Z_PULPIT ? m->obiekt == K1_FOLDER_PULPIT && m->a == K1_DOK_FOLDER
                                      : p->folder != NULL && m->obiekt == K1_FOLDER_DOKUMENTY && m->a == K1_DOK_PLIK;
     case K1_KOM_DOK_KOSZ: /* an application: only what it made itself */
         return w_zakresie(p, m->obiekt) && (p->zakres != Z_WLASNE || w->tworca == p->wlasciciel);

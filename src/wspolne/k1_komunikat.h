@@ -1161,10 +1161,10 @@ static inline int k1_bateria_niska(int32_t procent, int32_t stan)
 enum { K1_BOK_ZAMKNIETE = 0, K1_BOK_OTWARTE = 1, K1_BOK_USTAWIENIA = 2 }; /* K1_KOM_BATERIA_OKIENKO a */
 /* The places of Ustawienia nadzorca opens (K1_KOM_USTAWIENIA_MIEJSCE a; a popover of the top bar asks with
  * K1_KOM_POKAZ_USTAWIENIA a; rule 5: a new one is a row — 0.12.3 step 4 added the scene; step 3 made the battery's and
- * the updates' rows of their own messages). X(NAME, number 1.., the name in the log). */
+ * the updates' rows of their own messages; 0.18.0 the network's popover). X(NAME, number 1.., the name in the log). */
 #define K1_UST_MIEJSCA(X)                                                                                \
     X(KOREKTOR, 1, "Dźwięk → Korektor") X(BATERIA, 2, "Bateria") X(AKTUALIZACJE, 3, "Aktualizacje")          \
-    X(PRZESTRZEN, 4, "Dźwięk → Kons Spatial Audio")
+    X(PRZESTRZEN, 4, "Dźwięk → Kons Spatial Audio") X(SIEC, 5, "Sieć")
 #define K1_X_UST_MIEJSCE(n, nr, ...) K1_UST_MIEJSCE_##n = nr,
 enum { K1_UST_MIEJSCA(K1_X_UST_MIEJSCE) };
 #define K1_X_UST_LICZ(...) +1

@@ -222,6 +222,42 @@ void kosz_oproznij(void)
     do_skarbca(K1_KOM_DOK_OPROZNIJ, 0, 0);
 }
 
+/* "Nowy folder" from the desktop's menu (0.18.0): skarbiec names it ("Nowy folder (2)" when taken) and gives its number
+ * (DOK_WYNIK c); its icon goes to the cell under the pointer, or next to it — before the list gives it the first free. */
+static struct {
+    uint32_t id; /* 0: none awaited */
+    int kol, wiersz, czeka;
+} nowy;
+
+void pliki_nowy_folder(int kol, int wiersz)
+{
+    static const char n[] = "Nowy folder";
+    struct k1_komunikat m = k1_komunikat_nowy(K1_KOM_DOK_NOWY, K1_FOLDER_PULPIT, K1_DOK_FOLDER, (int32_t)(sizeof n - 1), 0, 0, 0);
+    int fd;
+    if (skarb_fd < 0 || (fd = k1_memfd_z_danymi("k1-gui", n, sizeof n - 1)) < 0)
+        return;
+    k1_kanal_wyslij(skarb_fd, &m, sizeof m, fd);
+    close(fd);
+    nowy.id = 0;
+    nowy.kol = kol;
+    nowy.wiersz = wiersz;
+    nowy.czeka = 1;
+    k1_log(TAG, "pulpit: nowy folder w komórce %d,%d", kol, wiersz);
+}
+
+/* Its icon where the user asked (1: placed now). Already given the first free cell (the list came first): moved. */
+static int poloz_nowy(void)
+{
+    uint32_t kl = ROZM_PLIK + nowy.id;
+    if (nowy.id == 0 || plik(kl) == NULL)
+        return 0;
+    rozm_usun_ikone(&rozm, kl);
+    nowy.id = 0;
+    if (rozm_dodaj_blisko(&rozm, kl, nowy.kol, nowy.wiersz, pulpit_kolumn(), pulpit_wierszy()) != 0)
+        return 0; /* the desktop is full: "Jeszcze n" */
+    return 1;
+}
+
 /* The icons follow the folder: added for new files, removed for the ones gone; how many did not fit (L19). */
 static int n_wszystkich; /* files of Pulpit in the latest list (also those over ROZM_IKON_MAKS) */
 
@@ -244,6 +280,7 @@ void pliki_dopasuj(void)
         dodane++; /* an arrangement from 0.7.5: Kosz joins it */
     for (i = 0; i < n_plikow; i++)
         klucze[i] = ROZM_PLIK + pliki[i].id;
+    dodane += poloz_nowy();
     n_przed = rozm.n_ikon;
     memcpy(przed, rozm.ikony, sizeof przed);
     bez = rozm_pliki(&rozm, klucze, n_plikow, pulpit_kolumn(), pulpit_wierszy());
@@ -295,7 +332,14 @@ void pliki_odbierz(const struct k1_komunikat *m, int fd)
         lista_przyszla(m, fd);
     else if (m->typ == K1_KOM_DOK_ZMIANA)
         pliki_start();
-    else if (m->typ == K1_KOM_DOK_WYNIK && m->b != 0) {
+    else if (m->typ == K1_KOM_DOK_WYNIK && m->a == K1_KOM_DOK_NOWY && nowy.czeka) {
+        nowy.czeka = 0;
+        nowy.id = m->b == 0 ? (uint32_t)m->c : 0;
+        if (m->b != 0)
+            k1_log(TAG, "skarbiec odmówił (komunikat %d, wynik %d)", m->a, m->b);
+        else if (poloz_nowy()) /* the list came before the result */
+            rozm_zmienione("nowy folder na pulpicie");
+    } else if (m->typ == K1_KOM_DOK_WYNIK && m->b != 0) {
         k1_log(TAG, "skarbiec odmówił (komunikat %d, wynik %d)", m->a, m->b);
         if (m->a == K1_KOM_DOK_PRZENIES && m->obiekt == czeka.id)
             odmowa(m);

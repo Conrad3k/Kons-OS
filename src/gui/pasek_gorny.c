@@ -5,13 +5,12 @@
  * 0.11.8 step 2 (owner's decision D3: A "Spokojny"): the bar across the screen darkens the wallpaper as before; the
  * network, the battery and the sound stand in one pill, each in its cell (one table: elementy — 0.11.8 step 3 gives the
  * battery a popover, 0.12 the sound a real one), the time stronger and the date lighter; a popover (one table: okienka)
- * stands under its icon, at most one is open. */
+ * stands under its icon, at most one is open. 0.18.0: the network too — its icon and popover in siec.c. */
 #include <stdio.h>
 #include <unistd.h>
 #include <time.h>
 
 #include "gui.h"
-#include "k1_wachlarz.h"
 #include "k1_czas.h"
 #include "k1_log.h"
 #include "k1_odbior.h"
@@ -36,10 +35,6 @@ static void tekst_zegara(void)
 
 int bat_kanal = 1;
 int zablokuj_mozna = -1;
-static int siec = -1;             /* K1_SIEC_* from nadzorca; -1: not known yet (no icon) */
-static int kreski, kreski_zalogowane; /* 0.9.1 step 2: the bars of Wi-Fi when connected (SIEC_STAN e) */
-static int32_t siec_x_zalogowane; /* the tests find the icon by the log line */
-static int siec_zalogowana = -1;
 
 /* "Zablokuj" only with a password */
 static void sesja(int haslo)
@@ -90,10 +85,8 @@ void odbierz_od_nadzorcy(void)
             ochrona_bez_hasla(m.b); /* 0.13.0 step 5 (D7: A) */
             continue;
         }
-        if (w == K1_ODB_JEST && m.typ == K1_KOM_SIEC_STAN) {
-            siec = m.a;
-            kreski = m.e;
-            gora.brudna = 1;
+        if (w == K1_ODB_JEST && m.typ == K1_KOM_SIEC_STAN) { /* siec.c: the icon and its popover */
+            siec_stan(&m);
             continue;
         }
         if (w == K1_ODB_JEST && m.typ == K1_KOM_SKLEP_STAN) { /* 0.14.0 step 2a */
@@ -143,93 +136,26 @@ void odbierz_od_nadzorcy(void)
     }
 }
 
-/* The network icon (D1: sketch C, the plug), 16 px at x: connected — the plug with its cable; connecting — dimmed with
- * a terracotta dot; no cable — the plug alone, dimmed, with a small ×; no card — faint and crossed out. Without a cable
- * and with a Wi-Fi card (0.9.1, D1: sketch B): the fan — off: faint and crossed out; not connected: faint with a ×;
- * joining: faint with a terracotta dot; connected: the filled part is the signal (step 2). */
-static void rysuj_siec(struct k1_obraz *o, float x, uint32_t krem)
-{
-    static const char *const stany[] = { "brak obsługiwanej karty", "kabel odłączony", "łączę (czekam na adres od routera)",
-                                         "połączono", "Wi-Fi wyłączone", "Wi-Fi nie połączono", "Wi-Fi łączę",
-                                         "Wi-Fi połączono" };
-    char opis[48];
-    const float y = 8;
-    const uint32_t slaby = k1_kolor(K1_KREM, 110), tlo = k1_kolor(K1_NOC, 255);
-    switch (siec) {
-    case K1_SIEC_POLACZONO:
-        k1_ikona(o, K1_IK_SIEC, x, y, 16, krem);
-        break;
-    case K1_SIEC_LACZENIE:
-        k1_ikona(o, K1_IK_SIEC, x, y, 16, slaby);
-        k1_kolo(o, x + 13, y + 14, 2.6f, tlo);
-        k1_kolo(o, x + 13, y + 14, 1.8f, k1_kolor(K1_TERAKOTA_JASNA, 255));
-        break;
-    case K1_SIEC_BEZ_KABLA:
-        k1_ikona(o, K1_IK_SIEC_BEZ_KABLA, x, y, 16, slaby);
-        k1_kolo(o, x + 13, y + 13, 4.2f, tlo);
-        k1_kreska(o, x + 11, y + 11, x + 15, y + 15, 1.3f, krem);
-        k1_kreska(o, x + 15, y + 11, x + 11, y + 15, 1.3f, krem);
-        break;
-    case K1_SIEC_WIFI_WYLACZONE: /* 0.9.1 (D1: sketch B "Wachlarz"): faint and crossed out */
-        k1_wachlarz(o, x, y, 16, 0, K1_KREM, 46, 0);
-        k1_kreska(o, x + 2, y + 2, x + 14, y + 14, 1.4f, k1_kolor(K1_KREM, 170));
-        break;
-    case K1_SIEC_WIFI_NIE_POLACZONO: /* faint, with a small × */
-        k1_wachlarz(o, x, y, 16, 0, K1_KREM, 90, 0);
-        k1_kolo(o, x + 13, y + 13, 4.2f, tlo);
-        k1_kreska(o, x + 11, y + 11, x + 15, y + 15, 1.3f, krem);
-        k1_kreska(o, x + 15, y + 11, x + 11, y + 15, 1.3f, krem);
-        break;
-    case K1_SIEC_WIFI_LACZENIE: /* 0.9.1 step 2: faint, with a terracotta dot */
-        k1_wachlarz(o, x, y, 16, 0, K1_KREM, 90, 0);
-        k1_kolo(o, x + 13, y + 14, 2.6f, tlo);
-        k1_kolo(o, x + 13, y + 14, 1.8f, k1_kolor(K1_TERAKOTA_JASNA, 255));
-        break;
-    case K1_SIEC_WIFI_POLACZONO: /* the filled part is the signal: 1–4 bars */
-        k1_wachlarz(o, x, y, 16, kreski >= 1 && kreski <= 4 ? kreski : 1, K1_KREM, 70, 255);
-        break;
-    default:
-        k1_ikona(o, K1_IK_SIEC_BEZ_KABLA, x, y, 16, k1_kolor(K1_KREM, 70));
-        k1_kreska(o, x + 2, y + 2, x + 14, y + 14, 1.4f, k1_kolor(K1_KREM, 160));
-        break;
-    }
-    snprintf(opis, sizeof opis, siec == K1_SIEC_WIFI_POLACZONO ? "%s, kreski %d" : "%s", stany[siec], kreski);
-    if (siec != siec_zalogowana || (int32_t)x != siec_x_zalogowane || (siec == K1_SIEC_WIFI_POLACZONO && kreski != kreski_zalogowane)) {
-        k1_log(TAG, "sieć: %s (ikona w %d,%d)", opis, (int)x, (int)y);
-        siec_zalogowana = siec;
-        siec_x_zalogowane = (int32_t)x;
-        kreski_zalogowane = kreski;
-    }
-}
-
 /* ---- the bar: its elements and the popovers under them (0.11.8 step 2, T2) ---- */
 
-#define KOMORKA 32 /* the cell of an icon in the pill */
+#define KOMORKA SIEC_KOMORKA /* the cell of an icon in the pill (the network's, siec.c, is one) */
 #define PIG_Y 4    /* the pill: 24 px high, 4 px from the bar's top */
 #define PIG_H 24
-
-static int32_t szer_sieci(void)
-{
-    return siec >= K1_SIEC_BRAK_KARTY && siec <= K1_SIEC_STAN_MAKS ? KOMORKA : 0;
-}
 
 static int32_t szer_dzwieku(void)
 {
     return KOMORKA;
 }
 
-static void el_siec(struct k1_obraz *o, int32_t x, uint32_t krem)
-{
-    rysuj_siec(o, (float)x + 8, krem);
-}
-
 /* The popover "Dźwięk": dzwiek.c (0.12.0 step 1). Higher than the surface at the start (0.12.3 step 4: the row "Kons
  * Spatial Audio"): the surface grows when it opens (dopasuj_powierzchnie), as for the list "Grają teraz". */
 _Static_assert(DZWIEK_OKIENKO_SZER <= OKIENKO_PASKA_SZER, "okienko paska w powierzchni");
 _Static_assert(MIKROFON_OKIENKO_SZER <= OKIENKO_PASKA_SZER, "okienko mikrofonu w powierzchni");
+_Static_assert(SIEC_OKIENKO_SZER <= OKIENKO_PASKA_SZER && SIEC_OKIENKO_WYS <= OKIENKO_PASKA_WYS,
+               "okienko sieci w powierzchni");
 
 /* The popovers of the bar: one surface (P_OKIENKO_PASKA) the size of the largest, under the icon that opens it. */
-enum { OK_DZWIEK = 0, OK_BATERIA, OK_MIKROFON, OK_N };
+enum { OK_DZWIEK = 0, OK_BATERIA, OK_MIKROFON, OK_SIEC, OK_N };
 static const struct {
     const char *nazwa;
     int32_t szer, wys;
@@ -243,6 +169,8 @@ static const struct {
                      bateria_okienko_wskaznik }, /* 0.11.8 step 3 (D4: A) */
     [OK_MIKROFON] = { "Mikrofon", MIKROFON_OKIENKO_SZER, 0, mikrofon_okienko, mikrofon_okienko_otwarte,
                       mikrofon_okienko_wskaznik }, /* 0.13.5 step 1 (D2: A): its height — mikrofon_okienko_wys */
+    [OK_SIEC] = { "Sieć", SIEC_OKIENKO_SZER, SIEC_OKIENKO_WYS, siec_okienko, siec_okienko_otwarte,
+                  siec_okienko_wskaznik }, /* 0.18.0: the network's popover, the battery's shape */
 };
 _Static_assert(BATERIA_OKIENKO_SZER <= OKIENKO_PASKA_SZER && BATERIA_OKIENKO_WYS <= OKIENKO_PASKA_WYS,
                "okienko baterii w powierzchni");
@@ -277,7 +205,7 @@ static const struct {
     void (*rysuj)(struct k1_obraz *o, int32_t x, uint32_t krem);
 } elementy[EL_N] = {
     [EL_MIKROFON] = { "Mikrofon", OK_MIKROFON, mikrofon_szer, mikrofon_na_pasku },
-    [EL_SIEC] = { "Sieć", -1, szer_sieci, el_siec },
+    [EL_SIEC] = { "Sieć", OK_SIEC, siec_szer, siec_na_pasku }, /* 0.18.0: its popover (siec.c) */
     [EL_BATERIA] = { "Bateria", OK_BATERIA, bateria_szer, bateria_na_pasku }, /* 0.11.8 step 3: its popover */
     [EL_DZWIEK] = { "Dźwięk", OK_DZWIEK, szer_dzwieku, dzwiek_na_pasku },
 };
