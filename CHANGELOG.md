@@ -3,6 +3,50 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.17.5] — 2026-12-06
+
+**Muzyka** (prośba właściciela z 2026-12-06; ADR 0084). Nowa aplikacja w menu Start: biblioteka muzyki z folderu Muzyka —
+utwory ułożone według wykonawców i albumów z tagów pliku, z numerami, latami i czasem — i odtwarzacz na dole okna. Gra
+MP3, FLAC, WAV i Ogg Vorbis. Przy utworach bezstratnych plakietka jak w Apple Music: „Lossless” (co najmniej 16 bitów)
+albo „Hi-Res Lossless” (24 bity i ponad 48 kHz). Jakość dźwięku najpierw: muzyka idzie do usługi dźwięku w liczbach
+zmiennoprzecinkowych, więc plik 24-bitowy dochodzi do karty w całości (gdy karta przyjmuje 24 bity), a plik 48 kHz —
+bit w bit; inne częstotliwości (44,1, 96, 192 kHz…) przelicza filtr wysokiej jakości. Plik muzyki czyta osobny,
+jednorazowy dekoder muzyki w klatce — Muzyka nie dotyka ani bajtu pliku.
+
+Opis w K1: Nowa aplikacja Muzyka: biblioteka z folderu Muzyka, MP3, FLAC, WAV i Ogg, plakietki „Lossless” i „Hi-Res Lossless”.
+
+### Dodane
+- **Aplikacja Muzyka** (`src/aplikacje/muzyka/`, aplikacja 11, UID 210): biblioteka z folderu Muzyka (i folderów
+  w nim) oraz z folderów plików otwartych w Muzyce, kolejność wykonawca → album → numer → tytuł, zastępcze nazwy dla plików
+  bez tagów; odtwarzacz (⏮ ⏯ ⏭, pasek postępu z przewijaniem, następny utwór sam), klawisze (Spacja, ← →, Ctrl+← →,
+  klawisze multimedialne, Ctrl+O), „Otwórz…”; domyślna aplikacja rodziny „muzyka” — podwójne kliknięcie pliku w Plikach
+  otwiera Muzykę. Komunikaty po polsku przy pliku uszkodzonym, nieznanym, za długim (ponad 20 min) i za dużym.
+- **Plakietki jakości** — tabela `K1_MUZ_JAKOSCI` (`src/wspolne/k1_muzyka.h`): „Hi-Res Lossless” i „Lossless”; opisują plik.
+- **Dekoder muzyki** (`src/dekoder_muzyki/`, usługa na prośbę, UID 112): wzór dekodera obrazów (ADR 0032) — jeden proces
+  na plik, klatka bez ścieżek, 896 MiB, 300 s procesora. Tryb OPIS (tagi ID3v2 2.2–2.4, ID3v1, komentarze Vorbis we FLAC-u
+  i Ogg, LIST INFO w WAV; długość i jakość z nagłówków — nasz kod) i tryb GRAJ (próbki F32 48 kHz w częściach: 2 s, potem
+  po 30 s). Biblioteki dr_mp3 0.7.4, dr_flac 0.13.4, dr_wav 0.14.6, stb_vorbis 1.25 (`src/zewnetrzne/muzyka/`, sumy SHA-256,
+  bez funkcji plikowych). Przeliczanie częstotliwości: filtr wielofazowy z oknem Kaisera, 8–384 kHz → 48 kHz, 48 kHz bez
+  zmian.
+- **Typy plików** MP3, FLAC, WAV, Ogg Vorbis (rodzina „muzyka”) — skarbiec rozpoznaje je po treści; prawa Muzyki w skarbcu
+  `Z_MUZYKA` (tylko lista i odczyt muzyki); klient „Muzyka” usługi dźwięku (pierścień F32); komunikaty `MUZYKA_DEKODER`,
+  `MUZYKA_KANAL`, `DEKM_*`; kanał nadzorcy `KANAL_MUZYKI` (`src/nadzorca/muzyka.c`).
+- **Testy**: `test_muzyka` (tagi, nagłówki, rekord opisu, plakietki, dekodowanie korpusu `testy/host/korpus-muzyka`,
+  przeliczanie — długość co do ramki, nic ponad 24 kHz po 96 → 48 kHz, 48 kHz bit w bit), `test_muzyka_aplikacja`
+  (kolejność, nazwy), `fuzz_muzyka`, komunikaty w `test_komunikat`, klatka i próba pamięci dekodera muzyki w systemie,
+  `scripts/test-muzyka.sh` (QEMU: biblioteka po nazwach, uszkodzony plik, ton 24 bity / 96 kHz — w pliku WAV z karty
+  1000 Hz przez 4 s, pauza i dalej).
+- Dokumenty: ADR 0084, `docs/komponenty/dekoder_muzyki.md`, rozdział „Muzyka” w `docs/komponenty/aplikacje.md`, wygląd
+  w `docs/WYGLAD.md`, ryzyka R129–R130.
+
+### Zmienione
+- Ustawienia → Aplikacje: wiersz „Muzyka (MP3, FLAC, WAV, Ogg Vorbis) — Muzyka” (nazwa rodzaju po pierwszym słowie typu —
+  „Ogg Vorbis” w całości). Menu Start: wiersz „Muzyka” (nowe zrzuty wzorcowe po „OK” właściciela).
+
+### Ograniczenia
+- Pliki muzyki zapisane w skarbcu przed 0.17.5 zostają „Plikiem” — Muzyka widzi je po ponownym skopiowaniu.
+- Usługa dźwięku gra 48 kHz: plik Hi-Res ponad 48 kHz jest przeliczany. Granie bez przeliczania — „Później”, osobny ADR.
+
 ## [0.17.0] — 2026-12-05
 
 **Porządki przed przeprowadzką** (prośba właściciela z 2026-12-05). Okna przeglądarki i aplikacji ze Sklepu nie mają już
