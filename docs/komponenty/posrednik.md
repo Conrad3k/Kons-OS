@@ -203,7 +203,8 @@ Warunki startu: amdgpu 3.40 lub nowszy, `ACCEL_WORKING`, `DEV_INFO`.
 | `BO_QUERY_INFO` | o buforze | zasób | `ret`, 312 B (rozmiar, domeny, flagi, metadane) |
 | `CREATE_CTX` | kontekst karty albo jego koniec | priorytet −1023…0; koniec — tylko kontekst tego kontekstu gościa | `ret`, numer kontekstu |
 
-Kolejki użytkownika (prośby 8–10, `AMD_USERQ`) — odmowa. Odmowa jądra wraca w `ret`, a przy prośbach bez odpowiedzi —
+Kolejki użytkownika (prośby 8–10, `AMD_USERQ`) — odmowa. Odmowa jądra wraca w `ret` (od 0.18.0 też w logu, same liczby,
+wiersz na 100: „jądro odmówiło: polecenie N, błąd E”), a przy prośbach bez odpowiedzi —
 `async_error` (radeonsi traktuje kontekst jak utracony i robi nowy). Zawieszenie: `CS` z `ECANCELED` i stan kontekstu
 „winny” (`AMDGPU_CTX_OP_QUERY_STATE2`) = koniec pośrednika kodem 3, jak i915. Uwaga: amdgpu przy zawieszeniu potrafi
 zresetować całą kartę (RYZYKA R128). VMM podaje gościowi capset 592 B z `context_type` 2 (`most_amd`).

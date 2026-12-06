@@ -1,0 +1,13 @@
+--- a/src/egl/drivers/dri2/platform_wayland.c
++++ b/src/egl/drivers/dri2/platform_wayland.c
+@@ -1527,6 +1527,10 @@
+    }
+ 
+    if (get_back_bo(dri2_surf, flow) < 0) {
++      /* Kons K1: get_back_bo picks dri2_surf->back before it allocates; on a failed allocation it stayed set with
++       * dri_image NULL, the next swap took it as ready and dri2_query_image(NULL) ended the program (SIGSEGV).
++       * Without a back buffer the next call tries again, and a swap fails cleanly with EGL_BAD_ALLOC. */
++      dri2_surf->back = NULL;
+       _eglError(EGL_BAD_ALLOC, "failed to allocate color buffer");
+       return -1;
+    }

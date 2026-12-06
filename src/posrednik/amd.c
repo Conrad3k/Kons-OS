@@ -291,6 +291,9 @@ int amd_winny(uint32_t g, uint32_t ctx)
     return amd_ioctl(g, DRM_IOCTL_AMDGPU_CTX, &c) == 0 && (c.out.state.flags & AMDGPU_CTX_QUERY2_FLAGS_GUILTY) != 0;
 }
 
+/* Requests the kernel refused (−errno in the reply) — counted and logged: the guest only sees the number. */
+static unsigned long odmowy_jadra;
+
 static int wykonaj(const struct k1_posr_prosba_ok *ok, const uint8_t *p)
 {
     uint32_t g = posr_biezacy;
@@ -318,6 +321,8 @@ static int wykonaj(const struct k1_posr_prosba_ok *ok, const uint8_t *p)
         ret = kontekst(g, p);
         break;
     }
+    if (ret < 0 && odmowy_jadra++ % 100 == 0) /* numbers only (invariant 8), at most a line per 100 */
+        k1_log(TAG, "jądro odmówiło: polecenie %u, błąd %d (odmów jądra: %lu)", ok->cmd, (int)-ret, odmowy_jadra);
     memcpy(posr_odp + 4, &ret, 4); /* amdgpu_ccmd_rsp: {len, ret} */
     posr_odpowiedz(ok);
     return 0;
