@@ -275,7 +275,14 @@ q4.sprawdz("Ustawienia → Aktualizacje: „zwłoka wydania” z przyciskiem „
 q4.zrzut("4-zainstaluj-teraz")
 q4.sprawdz("NEGATYWNE: K1 sam nie proponuje wersji w zwłoce (okienka na pulpicie nie ma)",
            "okienko (jest nowa wersja)" not in q4.tekst())
-q4.klik_w("Ustawienia", "Zainstaluj teraz", "przycisk")
+# In the test the release is checked again at once (POTWIERDZ_TEST), so the view flips between "sprawdzam" (no button)
+# and "zwłoka wydania"; a click in the "sprawdzam" moment hits nothing (CI, PR #314) — click again until nadzorca has it.
+for _ in range(5):
+    if q4.czekaj_na_element("Ustawienia", "Zainstaluj teraz", "przycisk", czas=30) is None:
+        continue
+    q4.klik_w("Ustawienia", "Zainstaluj teraz", "przycisk")
+    if q4.czekaj(r"K1-NADZORCA: aktualizacja: „Zainstaluj teraz” — bez reszty zwłoki wydania", czas=15):
+        break
 q4.sprawdz("„Zainstaluj teraz”: nadzorca i program zapisujący — bez reszty zwłoki, wersja w miejscu B",
            q4.czekaj(r"K1-NADZORCA: aktualizacja: „Zainstaluj teraz” — bez reszty zwłoki wydania", czas=60) and
            q4.czekaj(r"K1-INSTALATOR: zainstaluj: „Zainstaluj teraz” — bez reszty zwłoki wydania", czas=120) and

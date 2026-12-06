@@ -47,12 +47,12 @@ KOMUNIKAT := src/wspolne/k1_komunikat.c src/wspolne/k1_kom_ekran.c src/wspolne/k
              src/wspolne/k1_kom_nadzorca.c src/wspolne/k1_kom_pliki.c src/wspolne/k1_kom_siec.c src/wspolne/k1_siec.c \
              src/wspolne/k1_kom_wifi.c src/wspolne/k1_wifi.c src/wspolne/k1_kom_strefa.c src/wspolne/k1_opis.c \
              src/wspolne/k1_kom_filmy.c src/wspolne/k1_filmy.c src/wspolne/k1_kom_posrednik.c src/wspolne/k1_posrednik.c src/wspolne/k1_kom_pobrane.c src/wspolne/k1_pliki_strefy.c src/wspolne/k1_schowek.c \
-             src/wspolne/k1_kom_dzwiek.c
+             src/wspolne/k1_kom_dzwiek.c src/wspolne/k1_kom_muzyka.c
 # Services (M3): protocol, channels, sandbox.
 USLUGI  := src/wspolne/k1_uslugi.c $(KOMUNIKAT) src/wspolne/k1_kanal.c src/wspolne/k1_klatka.c src/wspolne/k1_memfd.c \
            src/wspolne/k1_skarb_klient.c src/wspolne/k1_odbior.c src/wspolne/k1_bat_arch.c \
            $(DOK_C) src/wspolne/k1_pendrive.c src/wspolne/k1_ogloszenie.c \
-           src/wspolne/k1_sklep.c src/wspolne/k1_obraz_strefy.c \
+           src/wspolne/k1_sklep.c src/wspolne/k1_obraz_strefy.c src/wspolne/k1_muzyka.c \
            src/wspolne/k1_mapa.c src/wspolne/k1_efi_wpis.c src/wspolne/k1_okno_zapisu.c # 0.14.0 step 2a: the Sklep's catalog (nadzorca, Sklep, instalator); 0.14.8: the map of the disks, the boot entry, the write window
 # Blob Vault (M5c, ADR 0015): format + Monocypher (src/zewnetrzne, docs/ZALEZNOSCI.md). Monocypher is
 # compiled as is; on the host (ASan build) -Wconversion warns about its code, so only there it is off.
@@ -172,6 +172,13 @@ WUFFS   := src/zewnetrzne/wuffs/wuffs-v0.4.c
 DEKODER_OBRAZ := src/dekoder/obraz.c src/dekoder/wuffs.c src/wspolne/k1_skaluj.c
 $(BIN)/dekoder: src/dekoder/main.c $(DEKODER_OBRAZ) src/dekoder/obraz.h $(WUFFS) $(WSPOLNE) $(USLUGI) $(NAGL) | $(BIN)
 	$(CC_K1) $(CFLAGS_K1) -Isrc/zewnetrzne/wuffs -o $@ src/dekoder/main.c $(DEKODER_OBRAZ) $(WSPOLNE) $(USLUGI) $(LDFLAGS_K1)
+
+# 0.17.5 (ADR 0084): the music decoder — dr_mp3, dr_flac, dr_wav, stb_vorbis (src/zewnetrzne/muzyka, docs/ZALEZNOSCI.md)
+# compiled as they are inside src/dekoder_muzyki/biblioteki.c, as system headers (their own warnings are not ours);
+# opis.c, tagi.c and przelicz.c (pure) are also built on the host (test_muzyka, fuzz_muzyka).
+DEKODER_MUZYKI := $(sort $(wildcard src/dekoder_muzyki/*.c))
+$(BIN)/dekoder_muzyki: $(DEKODER_MUZYKI) src/dekoder_muzyki/dekoder_muzyki.h $(wildcard src/zewnetrzne/muzyka/*) $(WSPOLNE) $(USLUGI) $(NAGL) | $(BIN)
+	$(CC_K1) $(CFLAGS_K1) -isystem src/zewnetrzne/muzyka -o $@ $(DEKODER_MUZYKI) $(WSPOLNE) $(USLUGI) $(LDFLAGS_K1)
 
 # 0.10.9 step 2 (ADR 0049 pkt 3): the film decoder — libva + i965 + libdrm built statically by scripts/zbuduj-va.sh
 # (src/zewnetrzne/va/zrodla.txt, docs/ZALEZNOSCI.md); the file functions of those libraries fail without a system call and
@@ -385,8 +392,8 @@ $(OBJ)/test_touchpad: testy/host/test_touchpad.c src/wejscie/touchpad.c src/wejs
 	src/wspolne/k1_zdarzenie.h testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/wejscie -o $@ testy/host/test_touchpad.c src/wejscie/touchpad.c src/wspolne/k1_zdarzenie.c
 
-$(OBJ)/test_komunikat: testy/host/test_komunikat.c testy/host/test_komunikat_pliki.c testy/host/test_komunikat_strefy.c testy/host/test_komunikat_ochrona.c testy/host/test_komunikat.h $(KOMUNIKAT) src/wspolne/k1_kanal.c src/wspolne/k1_komunikat.h src/wspolne/k1_kanal.h | $(OBJ)
-	$(CC_HOST) $(CFLAGS_HOST) -o $@ testy/host/test_komunikat.c testy/host/test_komunikat_pliki.c testy/host/test_komunikat_strefy.c testy/host/test_komunikat_ochrona.c $(KOMUNIKAT) $(DOK_C) src/wspolne/k1_kanal.c
+$(OBJ)/test_komunikat: testy/host/test_komunikat.c testy/host/test_komunikat_pliki.c testy/host/test_komunikat_strefy.c testy/host/test_komunikat_ochrona.c testy/host/test_komunikat_muzyka.c testy/host/test_komunikat.h $(KOMUNIKAT) src/wspolne/k1_kanal.c src/wspolne/k1_komunikat.h src/wspolne/k1_kanal.h | $(OBJ)
+	$(CC_HOST) $(CFLAGS_HOST) -o $@ testy/host/test_komunikat.c testy/host/test_komunikat_pliki.c testy/host/test_komunikat_strefy.c testy/host/test_komunikat_ochrona.c testy/host/test_komunikat_muzyka.c $(KOMUNIKAT) $(DOK_C) src/wspolne/k1_kanal.c
 
 $(OBJ)/test_pomiar: testy/host/test_pomiar.c src/wspolne/k1_pomiar.c $(NAGL) testy/host/k1_test_host.h | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -o $@ testy/host/test_pomiar.c src/wspolne/k1_pomiar.c
@@ -450,6 +457,15 @@ $(OBJ)/test_odcinki_pelny: testy/host/test_odcinki_pelny.c testy/host/k1_ram_dys
 $(OBJ)/test_dekoder: testy/host/test_dekoder.c $(DEKODER_OBRAZ) src/dekoder/obraz.h $(WUFFS) testy/host/k1_test_host.h $(NAGL) | $(OBJ)
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/dekoder -Isrc/zewnetrzne/wuffs -o $@ testy/host/test_dekoder.c \
 		$(DEKODER_OBRAZ) $(DOK_C) src/wspolne/k1_uslugi.c -lm
+
+# 0.17.5 (ADR 0084): the music decoder's parts on music made once by ffmpeg (testy/host/korpus-muzyka) and WAV the test
+# writes; the decoders of src/zewnetrzne/muzyka as in K1 (warnings of their code: -isystem, as there).
+MUZYKA_HOST := src/dekoder_muzyki/opis.c src/dekoder_muzyki/tagi.c src/dekoder_muzyki/przelicz.c \
+	src/dekoder_muzyki/biblioteki.c src/dekoder_muzyki/graj.c src/wspolne/k1_muzyka.c src/wspolne/k1_memfd.c
+$(OBJ)/test_muzyka: testy/host/test_muzyka.c testy/host/test_muzyka_przelicz.c testy/host/test_muzyka.h $(MUZYKA_HOST) \
+		src/dekoder_muzyki/dekoder_muzyki.h $(wildcard src/zewnetrzne/muzyka/*) testy/host/k1_test_host.h $(NAGL) | $(OBJ)
+	$(CC_HOST) $(CFLAGS_HOST) -Isrc/dekoder_muzyki -isystem src/zewnetrzne/muzyka -o $@ testy/host/test_muzyka.c \
+		testy/host/test_muzyka_przelicz.c $(MUZYKA_HOST) $(DOK_C) src/wspolne/k1_uslugi.c -lm
 
 # 0.8.0 step 3: czytnik's FAT reader on images made by mtools/sfdisk (testy/host/obrazy_fat.sh), and the list format
 $(OBJ)/test_fat: testy/host/test_fat.c $(CZYTNIK_FAT) src/czytnik/fat.h src/wspolne/k1_pendrive.c $(DOK_C) $(NAGL) | $(OBJ)
@@ -596,6 +612,12 @@ $(OBJ)/test_podglad: testy/host/test_podglad.c src/aplikacje/podglad/kolejnosc.c
 	$(CC_HOST) $(CFLAGS_HOST) -Isrc/aplikacje/podglad -o $@ testy/host/test_podglad.c src/aplikacje/podglad/kolejnosc.c \
 		src/aplikacje/podglad/skala.c $(DOK_C)
 
+# 0.17.5: Muzyka — the order of the library and the details (pure)
+$(OBJ)/test_muzyka_aplikacja: testy/host/test_muzyka_aplikacja.c src/aplikacje/muzyka/kolejnosc.c src/aplikacje/muzyka/muzyka.h \
+                              src/przybornik/k1_liczba.c $(NAGL) $(NAGL_P) testy/host/k1_test_host.h | $(OBJ)
+	$(CC_HOST) $(CFLAGS_HOST) -Isrc/aplikacje/muzyka -o $@ testy/host/test_muzyka_aplikacja.c \
+		src/aplikacje/muzyka/kolejnosc.c src/przybornik/k1_liczba.c
+
 # 0.8.5 step 2: the measurement of Podgląd's view (not in testy-host: a measurement, optimised like the image, no ASan)
 $(OBJ)/pomiar_podgladu: testy/host/pomiar_podgladu.c src/aplikacje/podglad/skala.c src/aplikacje/podglad/skala.h \
                         src/wspolne/k1_skaluj.c src/przybornik/k1_rysuj.c src/przybornik/k1_ikony.c $(GRAFIKA) $(GEN)/k1_czcionki_dane.c | $(OBJ)
@@ -653,11 +675,11 @@ $(addprefix $(OBJ)/,test_bat_arch test_bateria test_cmdline test_efi test_instal
 # named host-<name>, and the name in TESTY_HOST_PLIKI.
 TESTY_HOST := test_udp_strefy test_pakiety test_rozpakuj test_przekaznik_http test_gpu_most test_va_strefy test_ogloszenie test_sklep test_paczka test_odcinki test_odcinki_pelny test_dokumenty test_indeks test_wpa test_krypto test_virtio \
 	test_strefa_start test_wifi_polacz test_wifi test_siec test_czas test_zalegle test_skarb_zalegle test_notatki \
-	test_rozmieszczenie test_kalkulator test_podglad test_manifest test_efi test_sha256 test_bat_arch test_odbior \
+	test_rozmieszczenie test_kalkulator test_podglad test_muzyka_aplikacja test_manifest test_efi test_sha256 test_bat_arch test_odbior \
 	test_uevent test_cmdline test_log test_bateria test_zdarzenie test_komunikat test_przybornik test_menu \
 	test_przeciaganie test_lacznik test_touchpad test_dysk_strefy test_sesje test_powod_strefy test_pamiec_stref test_inst_prawa test_balon test_tlo test_edid test_sygnal test_pliki_strefy test_schowek test_agent_foldery test_palce \
 	test_opis test_obraz_strefy test_filmy test_posrednik test_karta_pomiar test_pomiar test_dzwiek test_mikrofon test_virtio_dzwiek test_dzw_tor test_korektor test_przestrzen test_stopka test_tpm test_urz_wejscia test_karty test_posrednik_amd test_plot
-TESTY_HOST_PLIKI := test_gpt test_gpt_obok test_efi_wpis podglad_instalatora test_drzewo test_siec_instalatora test_dekoder test_fat test_raport test_start test_uklad test_instalator podglad_grafiki \
+TESTY_HOST_PLIKI := test_gpt test_gpt_obok test_efi_wpis podglad_instalatora test_drzewo test_siec_instalatora test_dekoder test_muzyka test_fat test_raport test_start test_uklad test_instalator podglad_grafiki \
 	podglad_wylaczania
 
 # notatki_w_plikach and magazyn_testowy are not run here: scripts/test-*.sh use them
@@ -728,6 +750,9 @@ host-test_siec_instalatora: $(OBJ)/test_siec_instalatora $(OBJ)/podpisz $(OBJ)/w
 	K1_KLUCZ_PODPISU=$(KLUCZ_TESTU) sh testy/host/obrazy_paczki.sh $(OBJ)/siec $(OBJ) && \
 		$(OBJ)/test_siec_instalatora $(OBJ)/siec && rm -rf $(OBJ)/siec
 
+host-test_muzyka: $(OBJ)/test_muzyka
+	$(OBJ)/test_muzyka testy/host/korpus-muzyka
+
 host-test_dekoder: $(OBJ)/test_dekoder
 	rm -rf $(OBJ)/obrazy && mkdir -p $(OBJ)/obrazy && python3 -I testy/host/obrazy_dekoder.py $(OBJ)/obrazy && \
 		$(OBJ)/test_dekoder $(OBJ)/obrazy && rm -rf $(OBJ)/obrazy
@@ -757,7 +782,7 @@ host-podglad_grafiki: $(OBJ)/podglad_grafiki
 # inputs up to FUZZ_DL_<name> bytes. A new one: its .c file and these two lines.
 FUZZ := cmdline zdarzenie komunikat magazyn uevent bat_arch manifest uklad rozmieszczenie dokument fat pendrive dekoder fat32 dhcp sntp wifi eapol virtq \
         lacznik balon opis ogloszenie paczka vsock filmy posrednik posrednik_amd gpu_most pliki_strefy schowek dzwiek mikrofon virtio_dzwiek korektor przestrzen stopka tpm raport \
-        va_strefy drzewo sklep rozpakuj przekaznik_http udp_strefy pakiety gpt efi_wpis
+        va_strefy drzewo sklep rozpakuj przekaznik_http udp_strefy pakiety gpt efi_wpis muzyka
 FUZZ_ZR_cmdline   := src/wspolne/k1_cmdline.c
 FUZZ_DL_cmdline   := 8192
 FUZZ_ZR_zdarzenie := src/wspolne/k1_zdarzenie.c
@@ -856,11 +881,15 @@ FUZZ_ZR_gpt       := $(GPT_OBOK)
 FUZZ_DL_gpt       := 40000
 FUZZ_ZR_efi_wpis  := src/wspolne/k1_efi_wpis.c
 FUZZ_DL_efi_wpis  := 1024
+# 0.17.5 (ADR 0084): a music file — its description, its record, its first seconds decoded and changed to 48 kHz
+FUZZ_ZR_muzyka    := src/dekoder_muzyki/opis.c src/dekoder_muzyki/tagi.c src/dekoder_muzyki/przelicz.c \
+                     src/dekoder_muzyki/biblioteki.c src/wspolne/k1_muzyka.c $(DOK_C) src/wspolne/k1_uslugi.c
+FUZZ_DL_muzyka    := 65536
 FUZZ_ZR_va_strefy := src/strefa/gosc/va/h264.c src/strefa/gosc/va/sprawdz.c src/wspolne/k1_filmy.c
 FUZZ_DL_va_strefy := 16384
 FUZZ_FLAGI := -std=c11 -O1 -g -D_GNU_SOURCE -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all \
               -Isrc/wspolne -Isrc/grafika -Isrc/przybornik -Isrc/nadzorca -Isrc/skarbiec -Isrc/gui -Isrc/czytnik -Isrc/dekoder -Isrc/instalator -Isrc/siec -Isrc/strefa -Isrc/strefa/gosc/va -Isrc/strefa/gosc -Isrc/strefa/przekaznik -Isrc/zewnetrzne/monocypher \
-              -Isrc/zewnetrzne/wuffs
+              -Isrc/zewnetrzne/wuffs -Isrc/dekoder_muzyki -isystem src/zewnetrzne/muzyka
 
 $(OBJ)/fuzz_%: testy/host/fuzz_%.c $$(FUZZ_ZR_$$*) $(NAGL) $(wildcard src/nadzorca/*.h src/skarbiec/*.h src/gui/*.h src/czytnik/*.h src/dekoder/*.h src/siec/*.h src/strefa/*.h) | $(OBJ)
 	$(CC_FUZZ) $(FUZZ_FLAGI) -o $@ $< $(FUZZ_ZR_$*)

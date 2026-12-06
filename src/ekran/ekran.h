@@ -13,10 +13,13 @@
 #include "k1_grafika.h"
 #include "k1_komunikat.h"
 #include "k1_teraz.h"
+#include "k1_uslugi.h"
 #include "zalegle.h"
 
 #define TAG "K1-EKRAN"
-#define MAKS_KLIENTOW 16 /* wejscie, gui, every application (8 in 0.8.0) and room for the tests */
+/* wejscie, gui (or logowanie), every application, every zone with a window and room for the tests (0.17.5: from the
+ * tables — with Muzyka the eleventh application, 16 no longer held all applications open with zones and a test) */
+#define MAKS_KLIENTOW (2 + K1_APL_MAKS + K1_STREFY_MAKS + 4)
 #define MAKS_POW 48
 #define MAKS_PROST 16
 #define KROK_STRZALEK 20

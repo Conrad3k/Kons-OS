@@ -25,16 +25,17 @@ w osobnej „klatce”. System sprawdza przy starcie, czy nikt go nie podmienił
 Plan — co teraz, co dalej i czego potrzeba od właściciela: [`docs/DO_ZROBIENIA.txt`](docs/DO_ZROBIENIA.txt). Zasady:
 [`docs/SPEC.md`](docs/SPEC.md). Co się zmieniło: [`CHANGELOG.md`](CHANGELOG.md).
 
-**Co już jest (0.17.0):** K1 działa w maszynie wirtualnej i z pendrive'a na laptopach (ThinkPad X230, Lenovo IdeaPad
+**Co już jest (0.17.5):** K1 działa w maszynie wirtualnej i z pendrive'a na laptopach (ThinkPad X230, Lenovo IdeaPad
 110; ASUS ROG Zephyrus G14 z procesorem i kartą AMD — w trakcie sprawdzania), a Instalator zapisuje go na dysk: cały dysk
 albo **obok Windowsa** w wolnym miejscu lub w partycji przygotowanej dla K1 (pokazuje mapę dysków; Windows zostaje,
 w menu startowym komputera pojawia się „Kons K1”). Pulpit jak w Windows 11, w stylu K1: ikony na pulpicie (aplikacje, Kosz,
 pliki i foldery z folderu Pulpit), pasek na dole z menu Start i przypiętymi aplikacjami (Zegar, Notatki, Ustawienia, Zasoby,
-Kalkulator, Pliki, Przeglądarka; w menu Start też Instalator, Podgląd i Sklep), pasek na górze (sieć, bateria - kliknięcie pokazuje czas i pobór
+Kalkulator, Pliki, Przeglądarka; w menu Start też Instalator, Podgląd, Muzyka i Sklep), pasek na górze (sieć, bateria - kliknięcie pokazuje czas i pobór
 mocy, dźwięk, data i godzina), okna, Alt+Tab, menu pod prawym przyciskiem i polska klawiatura. **Pliki**: foldery jak w Windows (Pulpit,
 Dokumenty, Obrazy…), Kosz, przeciąganie i zaznaczanie wielu, „Otwórz za pomocą”, zdjęcia z pendrive'a z aparatu albo
 telefonu (FAT; tylko odczyt i import), **Podgląd** zdjęć (PNG, JPEG, GIF, BMP, WebP, do 100 Mpx), tapeta z własnego
-zdjęcia. Zna dyski SATA/NVMe oraz klawiatury, myszy, touchpady (także gładziki na I2C nowszych laptopów — dłoń leżąca na
+zdjęcia. **Muzyka**: biblioteka z folderu Muzyka (wykonawcy, albumy), MP3, FLAC, WAV i Ogg Vorbis, plakietki
+„Lossless” i „Hi-Res Lossless”, 24-bitowe pliki w pełnej jakości. Zna dyski SATA/NVMe oraz klawiatury, myszy, touchpady (także gładziki na I2C nowszych laptopów — dłoń leżąca na
 gładziku nie przeszkadza — i gładziki starszych MacBooków), klawisze Fn laptopów ASUS ROG i pamięci USB. Karty Wi-Fi:
 Intel (także Wi-Fi 7: BE200, BE201), MediaTek (MT7921, MT7922, MT7902, MT7925), Realtek, Qualcomm Atheros (starsze). Karty graficzne Intela i AMD (Radeony zintegrowane od 2015 i laptopowe do RX 7000; laptop z dwiema kartami pokazuje
 pulpit na tej z ekranem, a nieużywany Radeon zasypia) i procesory Intela i AMD (częstotliwość, poprawki procesora) — AMD

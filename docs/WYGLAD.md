@@ -266,6 +266,25 @@ szczegółami po prawej, C — zdjęcie na całe okno z pływającym paskiem): n
   pochodzenie”, ucięta „…”, gdy za długa. Komunikat (np. „Tapeta ustawiona.”) — taka sama etykieta nad paskiem.
 - Bez zdjęcia / błąd / wczytywanie: ikona obrazu 48 px i jedno zdanie na środku ciemnego obszaru.
 
+## Muzyka (0.17.5, ADR 0084)
+Prośba właściciela (2026-12-06): prosta biblioteka, plakietki jakości jak w Apple Music. Bez szkiców do wyboru — układ
+z tych samych części co Pliki i Podgląd; zmiany — po uwagach właściciela.
+- Okno 960 × 640 w kolorach motywu. Na górze „Biblioteka” (Plex Serif, tytuł) i obok podsumowanie („12 utworów ·
+  3 albumy · 54 min”, tekst drugi), z prawej przycisk „Otwórz…”. Pod nim nazwy kolumn (#, Tytuł, Wykonawca, Jakość,
+  Czas — małe, mocne, tekst trzeci).
+- Lista: nagłówek albumu 52 px (album mocno, pod nim „wykonawca · rok” w tekście drugim), utwór 36 px (numer, tytuł,
+  wykonawca, plakietka, czas). Utwór, który gra — tytuł mocny w kolorze tekstu akcentu, zamiast numeru znak grania.
+  Utwór, którego nie da się odczytać — przygaszony, „–” zamiast czasu, bez plakietki. Przewijanie jak w Plikach.
+- **Plakietki**: zaokrąglona pigułka (promień — połowa wysokości), Plex Sans mała mocna; „Hi-Res Lossless” —
+  wypełniona akcentem (terakota), napis w kolorze „na akcencie”; „Lossless” — sam obrys i napis w tekście drugim. W liście
+  mała, w odtwarzaczu większa.
+- Odtwarzacz na dole (104 px, tło pola, cienka kreska nad nim): z lewej tytuł (mocno) i „wykonawca · album”; w środku ⏮ ⏯ ⏭ (⏯ — koło
+  akcentu 44 px, odstęp 60 px), pod nimi pasek postępu 360 px (część zagrana — akcent z kropką 12 px, część zdekodowana
+  — jaśniej), czasy po obu stronach; z prawej plakietka i „FLAC · 24 bity · 96 kHz”. Bez utworu: „Nic nie gra”.
+- Komunikat (np. „Ten plik jest uszkodzony albo niepełny.”) — pigułka nad odtwarzaczem, tekst akcentu.
+- Pusta biblioteka: ikona nuty na środku, „Tu będzie Twoja muzyka” i dwa zdania, jak ją dodać. Ikona aplikacji
+  `K1_IK_MUZYKA` — nuta, liniowa jak inne.
+
 ## Zasoby
 Okno 560×520: „Procesor” i „Pamięć” — nazwa, liczba po prawej (Plex Sans Medium 15), pod spodem
 wykres z ostatniej minuty na karcie (`pole`, zaokrąglenie 8, włoskowaty obrys): jedna seria w kolorze

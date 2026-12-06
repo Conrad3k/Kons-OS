@@ -340,8 +340,9 @@ sprawdz("ikona: „Usuń z pulpitu” — Zasoby", menu_k(ikony["Zasoby"], "ikon
 sx, sy, ax, ay, krok = pasek()
 m = otworz_start()
 if m:
+    zs = q.przewin_do("Menu Start", "Zasoby")  # 0.17.5: with Muzyka the menu opens below Zasoby too
     sprawdz("menu Start: prawy przycisk → „Dodaj do pulpitu” — Zasoby wracają",
-            menu_k(q.srodek(q.element("Menu Start", "Zasoby")), "menu Start Zasoby", "Dodaj do pulpitu") and
+            zs and menu_k(q.srodek(zs), "menu Start Zasoby", "Dodaj do pulpitu") and
             czekaj(r"K1-GUI: dodano do pulpitu: Zasoby"), menu_opis[0])
     q.czekaj_na(lambda: q.element("Menu") is None, czas=10)  # the right-click menu closed: the Start menu again
     # 0.11.8 step 1: Notatki hides above the list when the menu opens — the wheel first; the right button after

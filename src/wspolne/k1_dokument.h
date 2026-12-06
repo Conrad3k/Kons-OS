@@ -63,7 +63,8 @@ enum { K1_CZESC_KOSZ = K1_FOLDERY_MAKS + 1, K1_CZESC_STREFY, K1_CZESC_APLIKACJE,
 
 /* File types, recognised by skarbiec from the first bytes of the content, never from the name:
  * X(NAME, number, description in Pliki, icon K1_IK_<icon>, family). A new type: one line (and its test in k1_dok_typ).
- * Family (0.8.2 step 3): K1_RODZINA_OBRAZY — dekoder reads it (a thumbnail, Podgląd, the wallpaper); 0 — none. */
+ * Family (0.8.2 step 3): K1_RODZINA_OBRAZY — dekoder reads it (a thumbnail, Podgląd, the wallpaper); K1_RODZINA_MUZYKA
+ * (0.17.5, ADR 0084) — the music decoder reads it (Muzyka); 0 — none. */
 #define K1_TYPY(X)                                       \
     X(INNY, 1, "Plik", PLIK, 0)                          \
     X(TEKST, 2, "Dokument tekstowy", NOTATKI, 0)         \
@@ -73,9 +74,13 @@ enum { K1_CZESC_KOSZ = K1_FOLDERY_MAKS + 1, K1_CZESC_STREFY, K1_CZESC_APLIKACJE,
     X(ZIP, 6, "Archiwum ZIP", PLIK, 0)                   \
     X(GIF, 7, "Obraz GIF", OBRAZ, K1_RODZINA_OBRAZY)     \
     X(BMP, 8, "Obraz BMP", OBRAZ, K1_RODZINA_OBRAZY)     \
-    X(WEBP, 9, "Obraz WebP", OBRAZ, K1_RODZINA_OBRAZY)
+    X(WEBP, 9, "Obraz WebP", OBRAZ, K1_RODZINA_OBRAZY)   \
+    X(MP3, 10, "Muzyka MP3", MUZYKA, K1_RODZINA_MUZYKA)  \
+    X(FLAC, 11, "Muzyka FLAC", MUZYKA, K1_RODZINA_MUZYKA) \
+    X(WAV, 12, "Muzyka WAV", MUZYKA, K1_RODZINA_MUZYKA)  \
+    X(VORBIS, 13, "Muzyka Ogg Vorbis", MUZYKA, K1_RODZINA_MUZYKA)
 /* Families of file types (0.8.2): X(NAME, number, the name in the system's texts). */
-#define K1_RODZINY(X) X(OBRAZY, 1, "obrazy")
+#define K1_RODZINY(X) X(OBRAZY, 1, "obrazy") X(MUZYKA, 2, "muzyka")
 #define K1_X_RODZ(n, nr, ...) K1_RODZINA_##n = nr,
 enum { K1_RODZINY(K1_X_RODZ) };
 enum { K1_RODZINY_MAKS = 0 K1_RODZINY(K1_X_JEDEN) };
@@ -85,9 +90,11 @@ enum { K1_TYPY_MAKS = 0 K1_TYPY(K1_X_JEDEN) };
 
 /* Which applications open which file types (ADR 0030): X(APPLICATION, TYPE), the default one first. A type without a
  * row has no application (0.8.2 step 5: K1_MENU_BEZ_APLIKACJI; Pliki only shows its details). A new pair: one line.
- * Podgląd (0.8.2 step 4, ADR 0037): every type of family "obrazy". */
+ * Podgląd (0.8.2 step 4, ADR 0037): every type of family "obrazy"; Muzyka (0.17.5, ADR 0084): every type of family
+ * "muzyka". */
 #define K1_OTWIERANIE(X)                                                                                         \
-    X(NOTATKI, TEKST) X(PODGLAD, PNG) X(PODGLAD, JPEG) X(PODGLAD, GIF) X(PODGLAD, BMP) X(PODGLAD, WEBP)
+    X(NOTATKI, TEKST) X(PODGLAD, PNG) X(PODGLAD, JPEG) X(PODGLAD, GIF) X(PODGLAD, BMP) X(PODGLAD, WEBP)          \
+    X(MUZYKA, MP3) X(MUZYKA, FLAC) X(MUZYKA, WAV) X(MUZYKA, VORBIS)
 
 /* Where a file came from (ADR 0027: shown in Pliki): X(NAME, number, text). */
 #define K1_POCHODZENIA(X)            \

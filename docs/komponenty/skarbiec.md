@@ -191,7 +191,10 @@ nazwa, nowy plik tylko w swoim folderze **Dokumenty › Notatki** (skarbiec twor
 tylko własne, okno wyboru pliku; Wybór pliku — lista widocznych (bez Kosza, bez treści) i odpowiedź; Podgląd (0.8.2
 krok 4, ADR 0037, zakres `Z_OBRAZY_FOLDERU`) — tylko zdjęcia (rodzina „obrazy”) folderów, w których leżały pliki dane
 mu przez użytkownika (`dostep.c` zapisuje folder przy dostępie): lista, treść, do Kosza (decyzja D2), okno wyboru
-pliku z rodziną „obrazy” (`DOK_WYBIERZ` b; `DOK_PROSBA` c; skarbiec odrzuca wybór pliku innej rodziny); nadzorca
+pliku z rodziną „obrazy” (`DOK_WYBIERZ` b; `DOK_PROSBA` c; skarbiec odrzuca wybór pliku innej rodziny); Muzyka (0.17.5,
+ADR 0084, zakres `Z_MUZYKA`) — tylko pliki muzyki (rodzina „muzyka”: MP3, FLAC, WAV, Ogg Vorbis — typy rozpoznane po treści
+przy zapisie; pliki zapisane wcześniej zostają „Plikiem”) z folderu Muzyka (z folderami w nim) i z folderów plików danych
+jej przez użytkownika: lista i treść, okno wyboru pliku z rodziną „muzyka”; nic nie tworzy, nie zmienia, nie usuwa; nadzorca
 — kanałem z właścicielem `K1_WL_POBRANIA` (0.11.0 krok 2, ADR 0052, zakres `Z_POBRANE`) — tylko nowy plik w folderze
 Pobrane z pochodzeniem strefy (`K1_POCH_STREFA_OD` + numer; twórca = profil strefy), zapisem w toku (`DOK_NOWY` z pierwszym
 kawałkiem, `DOK_KAWALEK`, `DOK_KONIEC`), bez listy i treści; pochodzenia strefy nie może nadać nikt inny (też Pliki);

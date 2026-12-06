@@ -6,22 +6,24 @@ właściciela, testy na laptopach, rozwiązania tymczasowe i otwarte decyzje tec
 planie (punkt 1). Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamknięte plany — docs/archiwum/.
 Dokument jest bezosobowy: „właściciel” to opiekun projektu (decyzje produktowe, testy na sprzęcie), „asystent” — każdy
 asystent pracujący w repo (AGENTS.md).
-Stan: 0.17.0 — porządki przed przeprowadzką (prośba właściciela z 2026-12-05): dokumentacja bezosobowa, skill kons-dev
-zgodny ze stanem repo (i pilnowany testem), pełny opis szybkiej grafiki (docs/komponenty/szybka-grafika.md) i Raptor
-Bridge, ramka okien stref bez kolorowej linii pod paskiem — kolor sesji tylko w kropce przed jej nazwą (ADR 0082).
+Stan: 0.17.5 — aplikacja Muzyka (prośba właściciela z 2026-12-06, ADR 0084): biblioteka z folderu Muzyka (wykonawcy,
+albumy, utwory), MP3, FLAC, WAV i Ogg Vorbis, plakietki „Lossless” i „Hi-Res Lossless” jak w Apple Music; plik czyta
+dekoder muzyki w klatce, próbki F32 48 kHz (24 bity do karty, 48 kHz bit w bit). Granie ponad 48 kHz bez przeliczania —
+„Później” (punkt 3, „Pliki”, osobny ADR). Przed nią 0.17.0 — porządki przed przeprowadzką: dokumentacja bezosobowa, skill
+kons-dev zgodny ze stanem repo, opis szybkiej grafiki i Raptor Bridge, ramka okien stref bez kolorowej linii (ADR 0082).
 Wcześniej: 0.16.5 (szybka grafika bez zawieszeń przy dużym ruchu), 0.16.0 (instalacja w partycji przygotowanej dla K1,
 ADR 0081; poprawki z audytu), 0.15.5–0.15.7 (szybka grafika naprawdę na karcie, ADR 0080), 0.15.0, 0.14.8
 „Uniwersalizm”, 0.14.2 „Aplikacje” — szczegóły w CHANGELOG.md.
-Najpierw — testy właściciela na sprzęcie (punkt 4): 0.16.0 (instalacja w „Nowym K” na Zephyrusie), 0.16.5 (gra i ciężka
+Najpierw — testy właściciela na sprzęcie (punkt 4): 0.17.5 (Muzyka na głośnikach i słuchawkach), 0.16.0 (instalacja w „Nowym K” na Zephyrusie), 0.16.5 (gra i ciężka
 strona z szybką grafiką), 0.15.5–0.15.7 (przeglądarka z szybką grafiką na IdeaPadzie i Zephyrusie), 0.15.0 (rozmowa
 głosowa w Discordzie), 0.14.8 na Zephyrusie; dalej 0.18–0.19 (tematy ustala właściciel), potem 0.20.
-Data: 2026-12-05.
+Data: 2026-12-06.
 
 Oznaczenia:  [!] decyzja albo działanie właściciela   [ ] do zrobienia   [~] częściowo   [x] zrobione
 Praca wielu asystentów (AGENTS.md): punkt, który ktoś zaczyna, dostaje „[w toku: <Asystent>, gałąź …]”.
 
 
-1. TERAZ — po wydaniu 0.17.0: następne 0.17.x–0.19
+1. TERAZ — po wydaniu 0.17.5: następne 0.17.x–0.19
 --------------------------------------------------
 0.17.0 (2026-12-05, prośba właściciela, bez planu): porządki dokumentacji przed przeprowadzką. Żywe dokumenty
 (README, docs/, opisy komponentów, AGENTS.md, skill) nie zwracają się do nikogo w drugiej osobie i nie mówią w pierwszej —
@@ -70,8 +72,10 @@ docs/PLAN-0.20.0.txt „Nowe repozytorium” — szkic celu, przed pracą do dop
              0.16.5 — gotowe: szybka grafika bez zawieszeń przy dużym ruchu (raport GPU właściciela)
              0.17.0 — gotowe: porządki dokumentacji (bezosobowo, skill zgodny ze stanem, opis szybkiej grafiki i Raptor
              Bridge), ramka okien stref bez kolorowej linii (ADR 0082)
+             0.17.5 — gotowe: aplikacja Muzyka z biblioteką — MP3, FLAC, WAV, Ogg Vorbis, plakietki „Lossless”
+             i „Hi-Res Lossless”, dekoder muzyki w klatce (ADR 0084)
     0.20     Nowe repozytorium — szkic: docs/PLAN-0.20.0.txt (do doprecyzowania i podziału na kroki; ADR 0075)
-    potem    do ustalenia (audyty, rozdzielczość, muzyka i PDF — dawne plany 0.16–0.18 w historii git) → 1.0
+    potem    do ustalenia (audyty, rozdzielczość, PDF — dawne plany 0.16–0.18 w historii git) → 1.0
     Laptop   małe kroki po zgłoszeniach właściciela, w dowolnej wersji jako PATCH
 Wersje: MINOR (0.9, 0.10…) = nowy temat z mapy; PATCH (0.9.1…) = kolejne kroki i poprawki w temacie. Od 0.10.5 wersje
 PATCH z poprawionym jądrem i pakietami przeglądarki wydaje też robot (ADR 0047), a K1 na dysku pobiera każde wydanie sam
@@ -132,7 +136,12 @@ Później (bez wersji — wejdą do planu którejś wersji, gdy będą potrzebne
     [ ] obraz przeglądarki na ISO (ADR 0050): jądro K1 bez napędu CD, więc K1 z ISO nie ma przeglądarki
     [ ] z planu 0.10.11: karty Intela ze sterownikiem xe (Lunar Lake i nowsze), Arc, NVIDIA (AMD — od 0.14.8); ekran składający pulpit kartą; klatki na sekundę w Zasobach (docs/archiwum/PLAN-0.10.11.txt, punkt 6)
   Pliki:
-    [ ] Przeglądarka PDF K1 (był w planie 0.18.0 — usuniętym, ADR 0075); aplikacja Muzyka
+    [ ] Przeglądarka PDF K1 (był w planie 0.18.0 — usuniętym, ADR 0075)
+    [x] aplikacja Muzyka z biblioteką (0.17.5, ADR 0084)
+    [ ] Muzyka dalej (ADR 0084): granie ponad 48 kHz bez przeliczania („bit w bit” dla Hi-Res) — zmiana toru usługi
+        dźwięku (częstotliwość karty zależna od tego, co gra, albo tryb wyłączny), osobny ADR; AAC/M4A, ALAC, Opus;
+        okładki albumów; biblioteka zapamiętana w skarbcu (dziś opisy liczone przy każdym otwarciu okna); listy
+        odtwarzania; pliki muzyki zapisane przed 0.17.5 (typ „Plik”) — rozpoznanie typu przy naprawie skarbca
     [ ] przeciąganie na okno aplikacji K1 (np. plik na Notatki); obrazy i pliki w schowku, historia schowka; kopiowanie
         folderów z Ctrl
     [ ] exFAT na pendrive'ach (karty SD i pendrive'y > 32 GB), potem NTFS (ocena: docs/archiwum/PLAN-0.8.2.txt, dodatek A);
@@ -178,11 +187,19 @@ Zgłoszenia na GitHubie (Issues) — naprawiać w kroku, który dotyka tej czę�
 4. TESTY NA PRAWDZIWYM SPRZĘCIE (ThinkPad X230, Lenovo IdeaPad 110-15ISK; od 0.13.5 też Lenovo Y700 i MacBook; od 0.14.8
    ASUS ROG Zephyrus G14 2022)
 -----------------------------------------------------------------------------------------------------------
-Jedna lista, ułożona tematami; w nawiasie wersja, która to wprowadziła. Sprawdza się na najnowszym wydaniu (dziś 0.17.0;
+Jedna lista, ułożona tematami; w nawiasie wersja, która to wprowadziła. Sprawdza się na najnowszym wydaniu (dziś 0.17.5;
 aktualizacja: Ustawienia → Aktualizacje → „Sprawdź teraz”). Potwierdzone przez właściciela: Wi-Fi (2026-11-14), pulpit z i915 na obu laptopach (2026-11-20), instalacja
 0.10.9 od nowa (2026-11-20), przeglądarka i szybka grafika na IdeaPadzie (Speedometer, 2026-11-22), filmy kartą na
 IdeaPadzie (0.13.2: YouTube 1080p płynnie, laptop bierze 12,7 W — 2026-11-28).
 [!] Raz na każdym laptopie: wirtualizacja w BIOS-ie (README, punkt 8) — bez niej przeglądarka nie ruszy.
+Nowe w 0.17.5 (Muzyka; dowolny laptop, najlepiej ze słuchawkami):
+    [ ] kilka plików muzyki (MP3, FLAC — także 24 bity, WAV, Ogg) z pendrive'a do folderu Muzyka w Plikach; menu Start
+        → Muzyka: wykonawcy i albumy z tagów, utwory po numerach; plik bez tagów — nazwa pliku, „Nieznany wykonawca”
+    [ ] plakietki: FLAC/WAV 16 bitów — „Lossless”, 24 bity i ponad 48 kHz — „Hi-Res Lossless”, MP3 — bez plakietki
+    [ ] odtwarzanie: start od razu, pauza (przycisk i spacja), następny utwór sam po końcu, pasek czasu; głośność K1,
+        korektor i Kons Spatial Audio działają też na Muzykę; brak trzasków przy przełączaniu utworów
+    [ ] podwójne kliknięcie pliku muzyki w Plikach otwiera Muzykę i gra ten plik
+    [ ] log K1-DZWIEK w raporcie: „karta gra … bity” — czy 24 bity (wtedy plik 24-bitowy dochodzi do karty cały)
 Najpierw — Discord i Sklep (0.14.2; X230 i IdeaPad):
     [!] AWARIA (2026-12-03, IdeaPad, 0.14.3): Discord pada po kilkunastu sekundach („Program w strefie uległ awarii”, kod
         139), z siecią i bez; pada mały program startowy Discorda, zanim uruchomi właściwego Discorda (z dysku czyta ok.
