@@ -45,7 +45,7 @@ dokładnie to: dwa kanały float, przeplatane (±1,0 — pełna skala); mono —
 
 Szybkość (host, jeden rdzeń Xeona 2,3 GHz, `-O2`, minuta stereo — dekodowanie z przeliczeniem): WAV 44,1 kHz 0,25 s,
 96 kHz 0,40 s, 192 kHz 0,77 s. Utwór 20 min 192 kHz — ok. 15 s; na starszym laptopie kilka razy dłużej, stąd limit
-procesora 300 s. W emulacji QEMU (TCG, `test-muzyka.sh`) ton 4 s 96 kHz — 1,7 s.
+procesora 300 s. W emulacji QEMU (TCG, `test-muzyka.sh`) ton 4 s 96 kHz dekodował się 1,7 s (test używa tonu 20 s, żeby pauza zdążyła przed końcem utworu).
 
 ## Limity — jedna tabela (`k1_muzyka.h`)
 | Stała | Wartość | Po co |

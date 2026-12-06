@@ -6,7 +6,7 @@
 # uszkodzony FLAC (nagłówek prawdziwy, dalej śmieci). Skrypt otwiera Muzykę z menu Start (opis ekranu, dysk „k1-test-opis”):
 # biblioteka — 4 utwory, wszystkie opisane (dekoder po kolei w trybie OPIS), albumy i wiersze w opisie ekranu;
 # NEGATYWNY: uszkodzony plik — komunikat w oknie, dekoder kończy się, Muzyka żyje; ton — „gra: … Hi-Res Lossless”,
-# pauza (Spacja) i „gra dalej”, koniec utworu. Potem plik WAV: ton 1 kHz, razem ok. 4 s (z przerwą pauzy), żadnej
+# pauza (Spacja) i „gra dalej”, koniec utworu. Potem plik WAV: ton 1 kHz, razem ok. 20 s (z przerwą pauzy), żadnej
 # innej częstotliwości. Wymaga: scripts/zbuduj.sh.
 . "$(dirname "$0")/wspolne.sh"
 TESTY=$K1_BUDOWA/testy
@@ -59,14 +59,17 @@ q.zrzut("blad", gdy=lambda w, h, px: True)
 q.klik_w(M, "utwór 1")
 q.sprawdz("ton: WAV 24 bity / 96 kHz — plakietka „Hi-Res Lossless”",
           q.czekaj(r"K1-MUZYKA: gra: utwór 1 z 4 \(Muzyka WAV, Hi-Res Lossless\)", czas=30))
-q.sprawdz("dekoder: całość w częściach, gra", q.czekaj(r"K1-MUZYKA: gra: start", czas=120) and
-          q.czekaj(r"K1-MUZYKA: zdekodowano: 4 s w \d+ częściach", czas=120))
+# the tone is 20 s: the pause comes at once after the start (with KVM a 4 s tone ended before the Space — CI, 0.17.5);
+# the decoder goes on while it is paused
+q.sprawdz("gra od pierwszej części", q.czekaj(r"K1-MUZYKA: gra: start", czas=120))
 q.sprawdz("przycisk „Wstrzymaj” w odtwarzaczu", q.czekaj_na_element(M, "Wstrzymaj", czas=30))
 q.zrzut("gra", gdy=lambda w, h, px: True)
 n = q.ile(r"K1-MUZYKA: pauza")
 q.pisz("spc")
 q.sprawdz("Spacja: pauza, „Odtwórz”", q.czekaj(r"K1-MUZYKA: pauza", od=n, czas=30) and
           q.czekaj_na_element(M, "Odtwórz", czas=30))
+q.sprawdz("dekoder: całość w częściach (także w pauzie)",
+          q.czekaj(r"K1-MUZYKA: zdekodowano: 20 s w \d+ częściach", czas=120))
 q.klik_w(M, "Odtwórz")
 q.sprawdz("„Odtwórz”: gra dalej", q.czekaj(r"K1-MUZYKA: gra dalej", czas=30))
 q.sprawdz("koniec utworu (ton do końca), dekoder kończy się kodem 0",
@@ -94,8 +97,8 @@ def info(*pola):
     return b"LIST" + struct.pack("<I", len(b)) + b
 
 
-# the tone: 1 kHz at a half of the full scale, 24 bits, 96 kHz, stereo, 4 s — Hi-Res Lossless
-czest, n = 96000, 4 * 96000
+# the tone: 1 kHz at a half of the full scale, 24 bits, 96 kHz, stereo, 20 s — Hi-Res Lossless
+czest, n = 96000, 20 * 96000
 probki = bytearray()
 for i in range(n):
     v = int(round(0.5 * 8388607 * math.sin(2 * math.pi * 1000 * i / czest)))
@@ -113,11 +116,11 @@ random.seed(17)
 open(os.path.join(d, "uszkodzony.flac"), "wb").write(bytes(naglowek) + bytes(random.randrange(256) for _ in range(60000)))
 PY
 DANE=$TESTY/muzyka-dane.img
-rm -f "$DANE.czesc"; truncate -s $((60000 * 512)) "$DANE.czesc"
+rm -f "$DANE.czesc"; truncate -s $((120000 * 512)) "$DANE.czesc"
 "$K1_BUDOWA/obj/notatki_w_plikach" "$DANE.czesc" --muzyka "$UTWORY/ton.wav" "$UTWORY/uszkodzony.flac" "$UTWORY/proba.flac" \
     "$UTWORY/proba.mp3" >/dev/null || { echo "[k1] muzyka: nie da się zapisać dysku K1-DANE"; exit 1; }
-dd if=/dev/zero of="$DANE" bs=1M count=32 status=none
-printf 'label: gpt\nstart=2048, size=60000, name="K1-DANE"\n' | sfdisk -q "$DANE" >/dev/null
+dd if=/dev/zero of="$DANE" bs=1M count=64 status=none
+printf 'label: gpt\nstart=2048, size=120000, name="K1-DANE"\n' | sfdisk -q "$DANE" >/dev/null
 dd if="$DANE.czesc" of="$DANE" bs=512 seek=2048 conv=notrunc status=none; rm -f "$DANE.czesc"
 
 info "test muzyki: QEMU z kartą Intel HD Audio, dźwięk do pliku WAV, cztery utwory w skarbcu"
@@ -142,7 +145,7 @@ s = probki(sys.argv[1])
 czesci = dzwieki(s) if s else []
 dlugosc = sum(z - a for a, z in czesci) / CZESTOTLIWOSC
 f = [czestotliwosc(s[a:z]) for a, z in czesci]
-ok = s is not None and 3.6 <= dlugosc <= 4.4 and len(czesci) >= 1 and all(abs(x - 1000) <= 10 for x in f)
+ok = s is not None and 19.6 <= dlugosc <= 20.4 and len(czesci) >= 1 and all(abs(x - 1000) <= 10 for x in f)
 print(f"  [{'OK' if ok else 'BŁĄD'}]{'    ' if ok else '  '}ton 1 kHz z Muzyki: {len(czesci)} części, razem {dlugosc:.2f} s, "
       f"częstotliwości {', '.join(f'{x:.0f} Hz' for x in f)}")
 sys.exit(0 if ok else 1)

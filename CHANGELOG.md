@@ -35,7 +35,7 @@ Opis w K1: Nowa aplikacja Muzyka: biblioteka z folderu Muzyka, MP3, FLAC, WAV i 
   przeliczanie — długość co do ramki, nic ponad 24 kHz po 96 → 48 kHz, 48 kHz bit w bit), `test_muzyka_aplikacja`
   (kolejność, nazwy), `fuzz_muzyka`, komunikaty w `test_komunikat`, klatka i próba pamięci dekodera muzyki w systemie,
   `scripts/test-muzyka.sh` (QEMU: biblioteka po nazwach, uszkodzony plik, ton 24 bity / 96 kHz — w pliku WAV z karty
-  1000 Hz przez 4 s, pauza i dalej).
+  1000 Hz przez 20 s, pauza i dalej).
 - Dokumenty: ADR 0084, `docs/komponenty/dekoder_muzyki.md`, rozdział „Muzyka” w `docs/komponenty/aplikacje.md`, wygląd
   w `docs/WYGLAD.md`, ryzyka R129–R130.
 
