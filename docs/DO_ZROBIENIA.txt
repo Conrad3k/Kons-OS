@@ -6,7 +6,10 @@ właściciela, testy na laptopach, rozwiązania tymczasowe i otwarte decyzje tec
 planie (punkt 1). Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamknięte plany — docs/archiwum/.
 Dokument jest bezosobowy: „właściciel” to opiekun projektu (decyzje produktowe, testy na sprzęcie), „asystent” — każdy
 asystent pracujący w repo (AGENTS.md).
-Stan: 0.17.5 — aplikacja Muzyka (prośba właściciela z 2026-12-06, ADR 0084): biblioteka z folderu Muzyka (wykonawcy,
+Stan: 0.18.0 — szybka grafika na kartach AMD naprawiona (Firefox na Radeonie nie kończy się przed pierwszą klatką: łatki
+Mesy 02 i 03 — raport Gemini właściciela), okienko sieci na górnym pasku, „Nowy folder” pod prawym przyciskiem na
+pulpicie (w miejscu kursora), zbadana awaria przy zmianie rozmiaru okna przeglądarki, dokumentacja sprawdzona przed
+przeprowadzką. Przed nią 0.17.5 — aplikacja Muzyka (prośba właściciela z 2026-12-06, ADR 0084): biblioteka z folderu Muzyka (wykonawcy,
 albumy, utwory), MP3, FLAC, WAV i Ogg Vorbis, plakietki „Lossless” i „Hi-Res Lossless” jak w Apple Music; plik czyta
 dekoder muzyki w klatce, próbki F32 48 kHz (24 bity do karty, 48 kHz bit w bit). Granie ponad 48 kHz bez przeliczania —
 „Później” (punkt 3, „Pliki”, osobny ADR). Przed nią 0.17.0 — porządki przed przeprowadzką: dokumentacja bezosobowa, skill
@@ -14,7 +17,8 @@ kons-dev zgodny ze stanem repo, opis szybkiej grafiki i Raptor Bridge, ramka oki
 Wcześniej: 0.16.5 (szybka grafika bez zawieszeń przy dużym ruchu), 0.16.0 (instalacja w partycji przygotowanej dla K1,
 ADR 0081; poprawki z audytu), 0.15.5–0.15.7 (szybka grafika naprawdę na karcie, ADR 0080), 0.15.0, 0.14.8
 „Uniwersalizm”, 0.14.2 „Aplikacje” — szczegóły w CHANGELOG.md.
-Najpierw — testy właściciela na sprzęcie (punkt 4): 0.17.5 (Muzyka na głośnikach i słuchawkach), 0.16.0 (instalacja w „Nowym K” na Zephyrusie), 0.16.5 (gra i ciężka
+Najpierw — testy właściciela na sprzęcie (punkt 4): 0.18.0 (przeglądarka z szybką grafiką na Zephyrusie, zmiana
+rozmiaru jej okna), 0.17.5 (Muzyka na głośnikach i słuchawkach), 0.16.0 (instalacja w „Nowym K” na Zephyrusie), 0.16.5 (gra i ciężka
 strona z szybką grafiką), 0.15.5–0.15.7 (przeglądarka z szybką grafiką na IdeaPadzie i Zephyrusie), 0.15.0 (rozmowa
 głosowa w Discordzie), 0.14.8 na Zephyrusie; dalej 0.18–0.19 (tematy ustala właściciel), potem 0.20.
 Data: 2026-12-06.
@@ -23,8 +27,13 @@ Oznaczenia:  [!] decyzja albo działanie właściciela   [ ] do zrobienia   [~] 
 Praca wielu asystentów (AGENTS.md): punkt, który ktoś zaczyna, dostaje „[w toku: <Asystent>, gałąź …]”.
 
 
-1. TERAZ — po wydaniu 0.17.5: następne 0.17.x–0.19
+1. TERAZ — po wydaniu 0.18.0: następne 0.18.x–0.19
 --------------------------------------------------
+0.18.0 (2026-12-06, prośby właściciela, bez planu): szybka grafika na Radeonie (łatki Mesy 02, 03), okienko sieci,
+„Nowy folder” na pulpicie, zbadana awaria przy zmianie rozmiaru okna przeglądarki (stanowisko `rozmiar.py`: 111 zmian
+bez awarii przy rysowaniu procesorem — przyczyna najpewniej w Mesie, łatka 03; potwierdzenie na Zephyrusie, punkt 4),
+sprawdzenie dokumentacji przed przeprowadzką (wynik w docs/PLAN-0.20.0.txt).
+
 0.17.0 (2026-12-05, prośba właściciela, bez planu): porządki dokumentacji przed przeprowadzką. Żywe dokumenty
 (README, docs/, opisy komponentów, AGENTS.md, skill) nie zwracają się do nikogo w drugiej osobie i nie mówią w pierwszej —
 „właściciel”, „asystent”, „użytkownik”; teksty z ekranów K1 w cudzysłowach zostają, jak są w systemie. Skill kons-dev
@@ -74,6 +83,7 @@ docs/PLAN-0.20.0.txt „Nowe repozytorium” — szkic celu, przed pracą do dop
              Bridge), ramka okien stref bez kolorowej linii (ADR 0082)
              0.17.5 — gotowe: aplikacja Muzyka z biblioteką — MP3, FLAC, WAV, Ogg Vorbis, plakietki „Lossless”
              i „Hi-Res Lossless”, dekoder muzyki w klatce (ADR 0084)
+             0.18.0 — gotowe: szybka grafika na kartach AMD (łatki Mesy), okienko sieci, „Nowy folder” na pulpicie
     0.20     Nowe repozytorium — szkic: docs/PLAN-0.20.0.txt (do doprecyzowania i podziału na kroki; ADR 0075)
     potem    do ustalenia (audyty, rozdzielczość, PDF — dawne plany 0.16–0.18 w historii git) → 1.0
     Laptop   małe kroki po zgłoszeniach właściciela, w dowolnej wersji jako PATCH
@@ -187,11 +197,21 @@ Zgłoszenia na GitHubie (Issues) — naprawiać w kroku, który dotyka tej czę�
 4. TESTY NA PRAWDZIWYM SPRZĘCIE (ThinkPad X230, Lenovo IdeaPad 110-15ISK; od 0.13.5 też Lenovo Y700 i MacBook; od 0.14.8
    ASUS ROG Zephyrus G14 2022)
 -----------------------------------------------------------------------------------------------------------
-Jedna lista, ułożona tematami; w nawiasie wersja, która to wprowadziła. Sprawdza się na najnowszym wydaniu (dziś 0.17.5;
+Jedna lista, ułożona tematami; w nawiasie wersja, która to wprowadziła. Sprawdza się na najnowszym wydaniu (dziś 0.18.0;
 aktualizacja: Ustawienia → Aktualizacje → „Sprawdź teraz”). Potwierdzone przez właściciela: Wi-Fi (2026-11-14), pulpit z i915 na obu laptopach (2026-11-20), instalacja
 0.10.9 od nowa (2026-11-20), przeglądarka i szybka grafika na IdeaPadzie (Speedometer, 2026-11-22), filmy kartą na
 IdeaPadzie (0.13.2: YouTube 1080p płynnie, laptop bierze 12,7 W — 2026-11-28).
 [!] Raz na każdym laptopie: wirtualizacja w BIOS-ie (README, punkt 8) — bez niej przeglądarka nie ruszy.
+Nowe w 0.18.0:
+    [ ] Zephyrus (Radeon 680M), Ustawienia → Przeglądarka → szybka grafika włączona: przeglądarka otwiera się i rysuje
+        (wcześniej kończyła się od razu); w Zasobach karta pracuje przy przewijaniu ciężkiej strony; jeśli dalej się
+        zamyka — raport (Ustawienia → Informacje): wiersze K1-POSREDNIK „jądro odmówiło: polecenie N, błąd E”
+    [ ] zmiana rozmiaru okna przeglądarki (ciągnięcie ramki, maksymalizacja, powrót) kilkanaście razy pod rząd —
+        z szybką grafiką i bez, na Zephyrusie i IdeaPadzie: przeglądarka nie zamyka się
+    [ ] kliknięcie ikony sieci na górnym pasku: okienko z „Wi-Fi” albo „Sieć przewodowa”, stanem, sygnałem (Wi-Fi)
+        albo czasem połączenia (kabel); „Ustawienia sieci” otwiera Ustawienia na sekcji Sieć; drugie kliknięcie zamyka
+    [ ] prawy przycisk na pustym miejscu pulpitu → „Nowy folder”: folder pojawia się pod kursorem; drugi tak samo obok
+        zajętego miejsca — „Nowy folder (2)”; nazwa zmienia się przez menu folderu → „Zmień nazwę”
 Nowe w 0.17.5 (Muzyka; dowolny laptop, najlepiej ze słuchawkami):
     [ ] kilka plików muzyki (MP3, FLAC — także 24 bity, WAV, Ogg) z pendrive'a do folderu Muzyka w Plikach; menu Start
         → Muzyka: wykonawcy i albumy z tagów, utwory po numerach; plik bez tagów — nazwa pliku, „Nieznany wykonawca”
@@ -520,6 +540,7 @@ ustalenia właściciela, które obowiązują (szczegóły w ADR-ach i docs/WYGLA
     [x] przegląd przy porządkach 0.14.8 (2026-12-04): w kodzie nadal żadnego rozwiązania tymczasowego; plan 0.14.8 nie
         dodał żadnego.
     [x] przegląd przy porządkach 0.17.0 (2026-12-05): w kodzie nadal żadnego rozwiązania tymczasowego.
+    [x] przegląd przy porządkach 0.18.0 (2026-12-06): w kodzie nadal żadnego rozwiązania tymczasowego.
     Wcześniejsze przeglądy i usunięte rozwiązania — CHANGELOG, „Porządki”.
 
 

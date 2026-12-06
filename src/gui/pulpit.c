@@ -322,20 +322,18 @@ void pulpit_utworz(int pierwszy)
     pulpit_loguj();
 }
 
-/* The cell under (x, y) inside the grid: 1, or 0 outside it. */
-static int komorka_pod(int32_t x, int32_t y, int *kol, int *wiersz)
+/* The cell under (x, y): 1 inside the grid, 0 outside it (left of it or above it: -1). */
+int pulpit_komorka(int32_t x, int32_t y, int *kol, int *wiersz)
 {
-    if (x < SIATKA_X || y < SIATKA_Y)
-        return 0;
-    *kol = (x - SIATKA_X) / KOM_W;
-    *wiersz = (y - SIATKA_Y) / KOM_H;
-    return *kol < pulpit_kolumn() && *wiersz < pulpit_wierszy();
+    *kol = x < SIATKA_X ? -1 : (x - SIATKA_X) / KOM_W;
+    *wiersz = y < SIATKA_Y ? -1 : (y - SIATKA_Y) / KOM_H;
+    return *kol >= 0 && *wiersz >= 0 && *kol < pulpit_kolumn() && *wiersz < pulpit_wierszy();
 }
 
 static uint32_t ikona_pod(int32_t x, int32_t y)
 {
     int kol, wiersz, wk, ww;
-    if (!komorka_pod(x, y, &kol, &wiersz))
+    if (!pulpit_komorka(x, y, &kol, &wiersz))
         return 0;
     if (rozm_w_komorce(&rozm, kol, wiersz) == 0 && komorka_klucza(KLUCZ_WIECEJ, &wk, &ww) == 0 && wk == kol && ww == wiersz)
         return KLUCZ_WIECEJ;
@@ -438,7 +436,7 @@ static void ruch(int32_t x, int32_t y)
         int i = rozm_ikona(&rozm, wcisk.klucz);
         kol = rozm.ikony[i].kol;
         wiersz = rozm.ikony[i].wiersz;
-    } else if (!wcisk.ciagnie || !komorka_pod(x, y, &kol, &wiersz)) {
+    } else if (!wcisk.ciagnie || !pulpit_komorka(x, y, &kol, &wiersz)) {
         return;
     }
     if (kol != wcisk.kol || wiersz != wcisk.wiersz) {

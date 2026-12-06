@@ -298,11 +298,23 @@ if plik:
         klik(*poz)
     sprawdz("menu Kosza → „Opróżnij Kosz”: pusty", czekaj(r"K1-GUI: pulpit: opróżniam Kosz") and
             czekaj(r"K1-GUI: pliki na pulpicie: 0, w Koszu: 0"))
+    # 0.18.0: the desktop's menu → "Nowy folder": the folder's icon in the cell under the pointer (column 3, row 2)
+    ik = ikony()
+    kw, kh = (int(v) for v in re.findall(r"K1-GUI: ikony na pulpicie \(siatka \d+x\d+, co (\d+),(\d+)\)", tekst())[-1])
+    cel_ = (ik["Kosz"][0] + 3 * kw, ik["Kosz"][1] + 2 * kh)
+    n_ik = q.ile(r"K1-GUI: pliki na pulpicie: 1, ")
+    poz = menu(r"pulpit", cel_, "Nowy folder") if cel_ not in ik.values() else None
+    if poz:
+        klik(*poz)
+    sprawdz("menu pulpitu → „Nowy folder”: folder w Pulpicie, ikona w komórce pod kursorem",
+            czekaj(r"K1-GUI: pulpit: nowy folder w komórce 3,2") and czekaj(r"K1-GUI: pliki na pulpicie: 1, ", od=n_ik) and
+            q.czekaj_na(lambda: cel_ in [xy for n, xy in ikony().items() if n.startswith("plik ")], czas=10),
+            f"cel {cel_}, ikony {ikony()}")
+    zrzut("10a-nowy-folder", gdy=lambda w, h, px: True)
     # 0.8.2 step 6: on the desktop a folder onto a folder, then a folder onto Kosz (the desktop asks for every folder)
     klik(*pliki_na_pasku)
-    widok(lambda: klik(*miejsce(0)), "Pulpit", 0)
+    widok(lambda: klik(*miejsce(0)), "Pulpit", 1)
     n_ik = q.ile(r"K1-GUI: pliki na pulpicie: 2, ")
-    nowy_folder()
     nowy_folder()
     czekaj(r"K1-GUI: pliki na pulpicie: 2, ", od=n_ik)
     schowaj_pliki()

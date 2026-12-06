@@ -50,7 +50,15 @@ biblioteką) jest virglrenderer 1.3.0: układ próśb jest bajt w bajt jego, bo 
 ### 1. Strefa: Mesa, kompozytor, przeglądarka
 - **Mesa** (`scripts/zbuduj-mese.sh`, sumy źródeł `src/zewnetrzne/mesa/zrodla.txt`; Mesa 26.2.6 bez LLVM): iris
   z `intel-virtio-experimental`, radeonsi z `amdgpu-virtio` (libdrm_amdgpu 2.4.134 statycznie). Leży w obrazie bazowym
-  stref — dostaje ją każda strefa, ale działa tylko z kanałem do pośrednika.
+  stref — dostaje ją każda strefa, ale działa tylko z kanałem do pośrednika. **Nasze łatki** (`src/zewnetrzne/mesa/latki/`,
+  opis każdej w `docs/ZALEZNOSCI.md`): 01 — tryb mapowania i915 przed mapowaniem; 02 (0.18.0) — radeonsi zna
+  modyfikatory buforów, choć virtio-gpu strefy odpowiada `DRM_CAP_ADDFB2_MODIFIERS` = 0 (jego wyświetlacz ich nie ma,
+  bufory są karty gospodarza). Bez 02 radeonsi nie miał `resource_create_with_modifiers`, EGL na Waylandzie szukał
+  u kompozytora modyfikatora niejawnego (`DRM_FORMAT_MOD_INVALID`), którego K1 nie ogłasza (tylko liniowy), nie tworzył
+  bufora okna i — przez błąd Mesy — Firefox kończył się sygnałem 11 przed pierwszą klatką (Zephyrus, Radeon 680M; iris
+  ogłasza modyfikatory zawsze, więc Intel działał); 03 (0.18.0) — ten błąd Mesy: nieudany przydział bufora okna
+  zostawiał wybrany bufor bez obrazu i następne `eglSwapBuffers` odwoływało się do pustego wskaźnika; teraz to czysty
+  `EGL_BAD_ALLOC`.
 - **Węzeł render dla programu sesji** (ADR 0080 pkt 1): jądro strefy nie ma udev i daje węzły `/dev/dri/*` tylko
   rootowi. Przy szybkiej grafice (`k1.grafika=1` w linii gościa) `gosc` oddaje `/dev/dri/renderD*` użytkownikowi sesji
   (`sesja_karta_dla_uzytkownika`, `src/strefa/gosc/sesja.c`); `card0` zostaje kompozytora. Do 0.15.5 Firefox dostawał
@@ -158,6 +166,7 @@ biblioteką) jest virglrenderer 1.3.0: układ próśb jest bajt w bajt jego, bo 
 | Kontekst strefy zawiesza kartę | i915 resetuje silnik i blokuje kontekst, pośrednik kończy się kodem 3 (`K1_POSR_KONIEC_ZAWIESZENIE`) | nadzorca: „kontekst strefy zawiesił kartę — koniec szybkiej grafiki tej strefy”; znak znika; strefa i K1 żyją, do następnego otwarcia sesji bez szybkiej grafiki |
 | Awaria pośrednika | polecenia 3D dostają błąd, czekające płoty — od razu „gotowe”, mapowania zostają | Firefox rysuje dalej procesorem |
 | Bufory ponad 768 MiB | `K1_POSR_BLAD_PAMIEC`, prośba odrzucona | Firefox wraca do procesora |
+| Mesa nie przydzieli bufora okna (np. przy zmianie rozmiaru) | od 0.18.0 `EGL_BAD_ALLOC` (łatka 03), następna klatka próbuje znowu | wcześniej Firefox kończył się sygnałem 11 („Program w strefie uległ awarii”) |
 | Karta odrzuca bufor na płaszczyźnie | obraz okna składa procesor ekranu | wolniej, bez błędów; log „warstwa karty: zatwierdzenie odrzucone” |
 | amdgpu przy zawieszeniu resetuje całą kartę | pulpit może mignąć, inne strefy z szybką grafiką tracą konteksty | R128; sprawdza właściciel na Zephyrusie |
 

@@ -3,6 +3,55 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.18.0] — 2026-12-06
+
+**Szybka grafika na Radeonie, okienko sieci, „Nowy folder” na pulpicie** (prośby właściciela z 2026-12-06). Przeglądarka
+z szybką grafiką na kartach AMD (ASUS ROG Zephyrus G14, Radeon 680M) nie kończy się już przed pierwszą klatką — błąd
+znalazł raport Gemini właściciela, potwierdziły go źródła Mesy i jądra. Ikona sieci na górnym pasku otwiera okienko jak
+bateria i dźwięk: Wi-Fi czy kabel, stan, siła sygnału albo czas połączenia i przycisk „Ustawienia sieci”. Prawy przycisk
+na pustym miejscu pulpitu ma „Nowy folder” — folder staje tam, gdzie był kursor (a gdy tam nie można, najbliżej obok).
+Zbadana też awaria przeglądarki przy zmianie rozmiaru okna: jej najbardziej prawdopodobna przyczyna to ten sam błąd Mesy
+(bufor okna, którego Mesa nie przydzieliła), który teraz kończy się zwykłym błędem zamiast awarii.
+
+Opis w K1: Szybka grafika na kartach AMD, okienko sieci na górnym pasku, „Nowy folder” pod prawym przyciskiem na pulpicie.
+
+### Naprawione
+- **Szybka grafika na kartach AMD** (Radeon 680M w Zephyrusie): radeonsi na amdgpu-virtio uznawał, że jądro strefy nie zna
+  modyfikatorów (sterownik virtio-gpu gościa mówi `DRM_CAP_ADDFB2_MODIFIERS` = 0), więc nie umiał przydzielić bufora okna
+  w jedynym układzie, jaki daje kompozytor strefy (LINEAR) — Firefox kończył się sygnałem 11 przed pierwszą klatką.
+  Łatka Mesy `02-amdgpu-virtio-modyfikatory.patch`: na virtio modyfikatory są zawsze (bufor przydziela karta K1 przez
+  pośrednika, nie jądro strefy).
+- **Mesa nie przydzieli bufora okna → błąd zamiast awarii** (łatka `03-egl-wayland-bez-bufora.patch`): EGL na Waylandzie
+  zostawiał po nieudanym przydziale wskaźnik na pusty bufor, a następne `eglSwapBuffers` sięgało pod NULL. Teraz program
+  dostaje `EGL_BAD_ALLOC` (Firefox przechodzi wtedy na rysowanie procesorem). Dotyczy też zmiany rozmiaru okna.
+
+### Dodane
+- **Okienko sieci** na górnym pasku (`src/gui/siec.c`; ikona sieci przeniesiona z `pasek_gorny.c`): tytuł („Wi-Fi”,
+  „Sieć przewodowa”), symbol, stan, „Połączenie”, „Sygnał” (Wi-Fi) albo „Połączono od” (kabel), przycisk „Ustawienia
+  sieci” — Ustawienia na sekcji Sieć (miejsce `SIEC` w `K1_UST_MIEJSCA`). Wszystko ze `SIEC_STAN`; nazwy sieci i adresu
+  nie pokazuje.
+- **„Nowy folder” w menu pulpitu** (gdy jest skarbiec): folder w Pulpicie („Nowy folder”, zajęta nazwa — „Nowy folder (2)”),
+  ikona w komórce pod kursorem albo w najbliższej wolnej (`rozm_dodaj_blisko`). Skarbiec: pulpit może teraz założyć
+  folder — tylko pusty, tylko w Pulpicie, tylko z pochodzeniem K1 (prawo `P_NOWY` w wierszu gui).
+- **Pośrednik grafiki AMD loguje odmowy jądra** (same liczby, wiersz na 100: „jądro odmówiło: polecenie N, błąd E”) —
+  kolejny raport z Zephyrusa pokaże, co karta odrzuca.
+- **Testy**: `test_rozmieszczenie` (komórka pod kursorem, zajęta, poza siatką, pełna siatka), `test_dokumenty` (pulpit:
+  nowy folder w Pulpicie; NEGATYWNE: plik, inny folder, folder w folderze, obce pochodzenie), `test-pliki.sh` („Nowy
+  folder” z menu pulpitu w komórce 3,2), `test-siec.sh` (okienko sieci, „Ustawienia sieci” → sekcja Sieć); stanowisko
+  `testy/stanowisko/rozmiar.py` — 111 zmian rozmiaru okna pod rząd (Firefox przeżywa, bez błędów ASan w kompozytorze);
+  ekran stanowiska przyjmuje listę zmian (`K1_EKRAN_POTEM` „SZERxWYS@S[ms],…”).
+
+### Porządki
+- Ikona sieci i jej okienko w osobnym `src/gui/siec.c` (górny pasek: 446 → 374 wiersze); komórka pulpitu pod kursorem —
+  jedna funkcja dla przeciągania i menu (`pulpit_komorka`).
+- Rozwiązania tymczasowe: w kodzie nadal żadnego.
+- Przed przeprowadzką: dokumentacja przechodzi wszystkie sprawdzenia; miejsca z adresem repozytorium spisane
+  w `docs/PLAN-0.20.0.txt`.
+
+### Ograniczenia
+- Zmiany rozmiaru z szybką grafiką i Firefox na Radeonie trzeba sprawdzić na Zephyrusie — CI i stanowisko rysują
+  procesorem.
+
 ## [0.17.5] — 2026-12-06
 
 **Muzyka** (prośba właściciela z 2026-12-06; ADR 0084). Nowa aplikacja w menu Start: biblioteka muzyki z folderu Muzyka —

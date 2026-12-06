@@ -1,0 +1,15 @@
+--- a/src/amd/common/ac_gpu_info.c
++++ b/src/amd/common/ac_gpu_info.c
+@@ -1598,7 +1598,11 @@
+ 
+    ac_fill_feature_info(info, &device_info);
+ 
+-   info->kernel_has_modifiers = has_modifiers(fd) || (info->is_virtio && fd < 0);
++   /* Kons K1: amdgpu native context — the guest's virtio-gpu says "no modifiers" (fb_modifiers_not_supported: its
++    * own display has none), but the buffers are the host card's, which has them. Without this radeonsi has no
++    * resource_create_with_modifiers, EGL on Wayland finds no implicit modifier at the K1 compositor (which offers
++    * only LINEAR) and creates no window buffer: Firefox ended with SIGSEGV before its first frame (Radeon 680M). */
++   info->kernel_has_modifiers = has_modifiers(fd) || info->is_virtio;
+ 
+    ac_fill_bug_info(info);
+ 

@@ -136,6 +136,31 @@ int rozm_dodaj_ikone(struct rozmieszczenie *r, uint32_t klucz, int kolumn, int w
     return 0;
 }
 
+int rozm_dodaj_blisko(struct rozmieszczenie *r, uint32_t klucz, int kol, int wiersz, int kolumn, int wierszy)
+{
+    int bk = -1, bw = -1;
+    long najblizej = -1;
+    if (!klucz_dobry(klucz) || rozm_ikona(r, klucz) >= 0)
+        return 0;
+    if (r->n_ikon >= ROZM_IKON_MAKS)
+        return -1;
+    kol = kol < -1 ? -1 : kol > ROZM_KOMORKA_MAKS + 1 ? ROZM_KOMORKA_MAKS + 1 : kol; /* a pointer far outside the grid */
+    wiersz = wiersz < -1 ? -1 : wiersz > ROZM_KOMORKA_MAKS + 1 ? ROZM_KOMORKA_MAKS + 1 : wiersz;
+    for (int k = 0; k < kolumn && k <= ROZM_KOMORKA_MAKS; k++)
+        for (int w = 0; w < wierszy && w <= ROZM_KOMORKA_MAKS; w++) {
+            long d = (long)(k - kol) * (k - kol) + (long)(w - wiersz) * (w - wiersz);
+            if (rozm_w_komorce(r, k, w) == 0 && (najblizej < 0 || d < najblizej)) {
+                najblizej = d;
+                bk = k;
+                bw = w;
+            }
+        }
+    if (najblizej < 0)
+        return -1;
+    r->ikony[r->n_ikon++] = (struct rozm_ikona){ klucz, (uint8_t)bk, (uint8_t)bw };
+    return 0;
+}
+
 int rozm_ostatnia_wolna(const struct rozmieszczenie *r, int kolumn, int wierszy, int *kol, int *wiersz)
 {
     for (int k = (kolumn <= ROZM_KOMORKA_MAKS ? kolumn : ROZM_KOMORKA_MAKS + 1) - 1; k >= 0; k--)

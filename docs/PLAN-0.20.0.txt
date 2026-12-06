@@ -34,3 +34,18 @@ DO DOPRECYZOWANIA (przed podziałem na kroki)
   - nazwa i adres nowego repozytorium; czy niesie historię git;
   - jak długo stare repozytorium podpisuje ogłoszenia; co z ADR-ami i zamkniętymi planami;
   - co z tego zrobią już porządki 0.15–0.19 (żeby nie robić dwa razy).
+
+
+SPRAWDZENIE DOKUMENTACJI PRZED PRZEPROWADZKĄ (0.18.0, 2026-12-06)
+----------------------------------------------------------------
+  - Dokumentacja jest gotowa do przeniesienia: `scripts/sprawdz-czytelnosc.py` przechodzi (opisy każdej usługi,
+    aplikacji i komunikatu, spis ADR, istniejące ścieżki `docs/…`, przewodnik AGENTS.md zgodny ze skillem kons-dev,
+    dokumenty bez drugiej osoby); nowe rzeczy 0.18.0 opisane w komponentach, słowniku i TESTY.md.
+  - Adres repozytorium jest dziś w kilku miejscach — krok 0.20 musi zebrać je w jedno (cel wyżej):
+      * kod K1: `src/strefa/gosc/pobieranie.c` (ADRES — skąd strefa pobierania bierze ogłoszenie, paczki i katalog
+        Sklepu; hosty: `K1_HOSTY_POBIERANIA`) i `scripts/zbuduj-k1efi.sh` (adres w sekcji `.sbat` k1.efi);
+      * narzędzia asystentów: `.claude/settings.json`, `.claude-plugin/marketplace.json`,
+        `narzedzia/claude-motyw/` (motyw Claude Code);
+      * dokumenty: README.md, AGENTS.md i skill (linki do ISO i obrazu USB), `docs/komponenty/sprzatanie.md`,
+        ADR 0001, 0046 i spis ADR (opis historii — zostaje);
+      * workflow GitHuba biorą adres z `github.repository` — bez zmian.
