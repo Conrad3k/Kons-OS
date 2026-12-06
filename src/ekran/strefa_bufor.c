@@ -6,6 +6,7 @@
  * mapped read only and only the part with the picture; its pixels are only pixels. The memory belongs to the zone's
  * broker (its cgroup, ADR 0044); ekran holds a reference until the number goes to another buffer or the window goes. */
 #include <fcntl.h>
+#include <poll.h>
 #include <string.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
@@ -15,6 +16,8 @@
 
 #include "ekran.h"
 #include "k1_log.h"
+#include "k1_pomiar.h"
+#include "odczyt.h"
 
 #define STRONA 4096
 
@@ -124,9 +127,24 @@ const char *strefa_obraz(int kl, const struct k1_komunikat *m)
     return NULL;
 }
 
+/* Before the processor reads a zone's buffer: the card's work on it done, its caches clean (i915: DMA_BUF_IOCTL_SYNC).
+ * amdgpu (0.18.1): its SYNC for reading moves the buffer from the card's memory to the GTT (amdgpu_dma_buf_begin_cpu_access)
+ * — the zone's next frame moves it back, every frame both ways, and our mapping faults anew page by page: on the ASUS
+ * Zephyrus G14 the browser's window cut badly. Its memory needs no cleaning for the processor (VRAM through the BAR and
+ * the GTT with USWC are not cached, the rest of the GTT is snooped), so only the end of the drawing is waited for: poll
+ * — at most CZEKAJ_MS, a zone that never finishes spoils only its own picture. Reading: odczyt.c. */
+#define CZEKAJ_MS 50
+_Static_assert(K1_ODCZYT_MAKS == K1_POW_MAKS_BOK, "a row of a zone's buffer fits odczyt.c");
+
 static void synchronizuj(const struct bufor_strefy *b, uint64_t flagi)
 {
     struct dma_buf_sync z = { .flags = flagi | DMA_BUF_SYNC_READ };
+    if (s.amdgpu) {
+        struct pollfd c = { .fd = b->fd, .events = POLLIN };
+        if (flagi == DMA_BUF_SYNC_START)
+            (void)poll(&c, 1, CZEKAJ_MS);
+        return;
+    }
     if (!b->bez_sync && ioctl(b->fd, (int)DMA_BUF_IOCTL_SYNC, &z) != 0) /* a memfd (the test broker): nothing to do */
         ((struct bufor_strefy *)(uintptr_t)b)->bez_sync = 1;
 }
@@ -135,17 +153,19 @@ static void synchronizuj(const struct bufor_strefy *b, uint64_t flagi)
 void strefa_bufor_skladaj(const struct pow *p, const struct bufor_strefy *b, const struct prost *k)
 {
     struct prost r = { p->x, p->y, b->w, b->h }, ekran = { 0, 0, s.W, s.H };
-    int32_t x, y;
+    int32_t y;
+    uint64_t t0, t1;
     if (!przetnij(&r, k) || !przetnij(&r, &ekran))
         return;
+    t0 = k1_pomiar_teraz_us();
     synchronizuj(b, DMA_BUF_SYNC_START);
+    t1 = k1_pomiar_teraz_us();
     for (y = r.y; y < r.y + r.h; y++) {
         const uint32_t *z = (const uint32_t *)(const void *)(b->mapa + b->przes + (size_t)(y - p->y) * (size_t)b->krok) +
                             (r.x - p->x);
-        uint32_t *d = s.scena.px + (size_t)y * s.scena.krok + (size_t)r.x;
-        for (x = 0; x < r.w; x++)
-            d[x] = z[x] & 0xffffffu;
+        odczyt_wiersza(s.scena.px + (size_t)y * s.scena.krok + (size_t)r.x, z, r.w, s.amdgpu);
     }
     synchronizuj(b, DMA_BUF_SYNC_END);
+    pomiar_bufor(t1 - t0, k1_pomiar_teraz_us() - t1);
 }
 

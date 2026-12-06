@@ -6,9 +6,10 @@ właściciela, testy na laptopach, rozwiązania tymczasowe i otwarte decyzje tec
 planie (punkt 1). Bez historii: co się zmieniło — CHANGELOG.md, decyzje — docs/adr/, zamknięte plany — docs/archiwum/.
 Dokument jest bezosobowy: „właściciel” to opiekun projektu (decyzje produktowe, testy na sprzęcie), „asystent” — każdy
 asystent pracujący w repo (AGENTS.md).
-Stan: 0.18.1 — dźwięk na Zephyrusie (zgłoszenie właściciela: głośniki milczały, słuchawki wpięte po starcie nie
-grały): kodek zasypia w ciszy i budzi się przy dźwięku i po zmianie w gnieździe, a jądro ustawia go wtedy od nowa
-(uśpienie kodeka, `src/dzwiek/kodek.c`; potwierdzenie na sprzęcie — punkt 4). Przed nią 0.18.0 — szybka grafika na kartach AMD naprawiona (Firefox na Radeonie nie kończy się przed pierwszą klatką: łatki
+Stan: 0.18.1 — dźwięk i szybka grafika na Zephyrusie (zgłoszenia właściciela: głośniki milczały, słuchawki wpięte po
+starcie nie grały; przeglądarka z szybką grafiką strasznie cięła): kodek zasypia w ciszy i budzi się przy dźwięku i po
+zmianie w gnieździe, a jądro ustawia go wtedy od nowa (uśpienie kodeka, `src/dzwiek/kodek.c`); ekran czyta bufor karty
+AMD bez przenoszenia go co klatkę do pamięci systemowej (`src/ekran/odczyt.c`; potwierdzenie na sprzęcie — punkt 4). Przed nią 0.18.0 — szybka grafika na kartach AMD naprawiona (Firefox na Radeonie nie kończy się przed pierwszą klatką: łatki
 Mesy 02 i 03 — raport Gemini właściciela), okienko sieci na górnym pasku, „Nowy folder” pod prawym przyciskiem na
 pulpicie (w miejscu kursora), zbadana awaria przy zmianie rozmiaru okna przeglądarki, dokumentacja sprawdzona przed
 przeprowadzką. Przed nią 0.17.5 — aplikacja Muzyka (prośba właściciela z 2026-12-06, ADR 0084): biblioteka z folderu Muzyka (wykonawcy,
@@ -19,7 +20,7 @@ kons-dev zgodny ze stanem repo, opis szybkiej grafiki i Raptor Bridge, ramka oki
 Wcześniej: 0.16.5 (szybka grafika bez zawieszeń przy dużym ruchu), 0.16.0 (instalacja w partycji przygotowanej dla K1,
 ADR 0081; poprawki z audytu), 0.15.5–0.15.7 (szybka grafika naprawdę na karcie, ADR 0080), 0.15.0, 0.14.8
 „Uniwersalizm”, 0.14.2 „Aplikacje” — szczegóły w CHANGELOG.md.
-Najpierw — testy właściciela na sprzęcie (punkt 4): 0.18.1 (dźwięk na Zephyrusie), 0.18.0 (przeglądarka z szybką grafiką na Zephyrusie, zmiana
+Najpierw — testy właściciela na sprzęcie (punkt 4): 0.18.1 (dźwięk i płynność przeglądarki na Zephyrusie), 0.18.0 (przeglądarka z szybką grafiką na Zephyrusie, zmiana
 rozmiaru jej okna), 0.17.5 (Muzyka na głośnikach i słuchawkach), 0.16.0 (instalacja w „Nowym K” na Zephyrusie), 0.16.5 (gra i ciężka
 strona z szybką grafiką), 0.15.5–0.15.7 (przeglądarka z szybką grafiką na IdeaPadzie i Zephyrusie), 0.15.0 (rozmowa
 głosowa w Discordzie), 0.14.8 na Zephyrusie; dalej 0.18–0.19 (tematy ustala właściciel), potem 0.20.
@@ -34,6 +35,11 @@ Praca wielu asystentów (AGENTS.md): punkt, który ktoś zaczyna, dostaje „[w 
 0.18.1 (2026-12-06, zgłoszenie właściciela, bez planu): dźwięk na Zephyrusie — uśpienie kodeka (węzły PCM zamknięte
 w ciszy i po zmianie w gnieździe, `SND_HDA_POWER_SAVE_DEFAULT=1`, `DZWIEK_OBUDZ`). Gdy na sprzęcie dalej cisza — raport
 z Ustawień → Informacje po starcie bez słuchawek, zagraniu próby, wpięciu słuchawek i drugiej próbie (wiersze K1-DZWIEK).
+Szybka grafika na Radeonie cięła: ekran przy każdej klatce wołał `DMA_BUF_IOCTL_SYNC`, a amdgpu przenosi wtedy bufor
+z VRAM do GTT (następna klatka — z powrotem); teraz `poll` i ładowanie strumieniowe (`src/ekran/odczyt.c`). Gdy dalej
+tnie — raport po minucie przewijania: linie K1-EKRAN „pomiar okien stref” (warstwa karty czy procesor, czas odczytu)
+i „warstwa karty …” / „karta nie przyjmuje bufora jako warstwy”. Następny krok wtedy: warstwa karty na amdgpu (czemu
+odmawia) albo bufory okna w GTT z pamięcią podręczną (pośrednik).
 
 0.18.0 (2026-12-06, prośby właściciela, bez planu): szybka grafika na Radeonie (łatki Mesy 02, 03), okienko sieci,
 „Nowy folder” na pulpicie, zbadana awaria przy zmianie rozmiaru okna przeglądarki (stanowisko `rozmiar.py`: 111 zmian
@@ -90,7 +96,7 @@ docs/PLAN-0.20.0.txt „Nowe repozytorium” — szkic celu, przed pracą do dop
              0.17.5 — gotowe: aplikacja Muzyka z biblioteką — MP3, FLAC, WAV, Ogg Vorbis, plakietki „Lossless”
              i „Hi-Res Lossless”, dekoder muzyki w klatce (ADR 0084)
              0.18.0 — gotowe: szybka grafika na kartach AMD (łatki Mesy), okienko sieci, „Nowy folder” na pulpicie
-             0.18.1 — gotowe: dźwięk na Zephyrusie (uśpienie kodeka)
+             0.18.1 — gotowe: dźwięk na Zephyrusie (uśpienie kodeka), szybka grafika AMD bez cięcia
     0.20     Nowe repozytorium — szkic: docs/PLAN-0.20.0.txt (do doprecyzowania i podziału na kroki; ADR 0075)
     potem    do ustalenia (audyty, rozdzielczość, PDF — dawne plany 0.16–0.18 w historii git) → 1.0
     Laptop   małe kroki po zgłoszeniach właściciela, w dowolnej wersji jako PATCH
@@ -217,6 +223,10 @@ Nowe w 0.18.1 (dźwięk; Zephyrus, potem X230 i IdeaPad):
     [ ] mikrofon (Ustawienia → Dźwięk → „Powiedz coś”): pasek poziomu rośnie; Discord — rozmowa głosowa
     [ ] X230 i IdeaPad: dźwięk po ciszy wraca bez trzasków i bez uciętego początku (pierwsze ok. 0,2 s); jeśli coś nie tak
         — raport (Ustawienia → Informacje), wiersze K1-DZWIEK „karta zamknięta”, „budzę kartę”, „karta obudzona”
+    [ ] Zephyrus, szybka grafika włączona: przewijanie ciężkiej strony i film 1080p w oknie przeglądarki — płynnie
+        (wcześniej strasznie cięło); okno zmaksymalizowane i mniejsze; jeśli dalej tnie — minuta przewijania i raport:
+        linie K1-EKRAN „pomiar okien stref” i „warstwa karty …”
+    [ ] IdeaPad (Intel), szybka grafika włączona: przeglądarka rysuje jak w 0.18.0 (bez zmian dla kart Intela)
 Nowe w 0.18.0:
     [ ] Zephyrus (Radeon 680M), Ustawienia → Przeglądarka → szybka grafika włączona: przeglądarka otwiera się i rysuje
         (wcześniej kończyła się od razu); w Zasobach karta pracuje przy przewijaniu ciężkiej strony; jeśli dalej się

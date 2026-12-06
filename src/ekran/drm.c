@@ -47,6 +47,7 @@ void sprawdz_sterownik(void)
         return;
     }
     nazwa[sizeof nazwa - 1] = '\0';
+    s.amdgpu = strcmp(nazwa, "amdgpu") == 0;
     if (strcmp(nazwa, "simpledrm") == 0) {
         s.brak_flip = 1;
         k1_log(TAG, "sterownik simpledrm: jeden bufor, do karty tylko zmienione obszary");

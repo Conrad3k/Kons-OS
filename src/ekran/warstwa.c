@@ -377,6 +377,8 @@ int warstwa_wymiana(int tylny)
         k1_log(TAG, "okno %u na warstwie karty (obraz strefy bez kopii procesorem)", s.p[w.okno].okno);
     w.bylo = w.okno, w.bylo_fb = w.fb, w.bylo_kursor = w.kursor;
     w.klatki++;
+    if (w.okno >= 0)
+        pomiar_warstwa();
     return 0;
 }
 
