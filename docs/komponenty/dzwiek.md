@@ -69,7 +69,7 @@ ADR 0054 pkt 1); swoje kopie zamyka od razu. Bez `open`, `socket`, `memfd_create
    klientów: M”. Brakujące ramki strumienia to cisza; „niedobór” karty (EPIPE) →
    PREPARE i dalej (licznik przerw w logu).
 6. **Cisza (T8):** bez strumieni karta gra ciszę jeszcze 5 s, potem DROP + HW_FREE (log: „cisza: karta uśpiona”, liczba
-   przerw, okresów z ogranicznikiem i złych próbek). Usypianie kodeka przez PM — decyzja kroku 2: **jeszcze nie** (niżej).
+   przerw, okresów z ogranicznikiem i złych próbek). Od 0.18.1 potem **uśpienie kodeka** (niżej, `kodek.c`).
 7. **Słuchawki (krok 2):** wśród kontrolek karty usługa szuka gniazd słuchawek (`k1_dzw_gniazdo_sluchawek`: kontrolka karty
    typu tak/nie, „Headphone Jack”, „Front Headphone Jack”…, nigdy mikrofonu); są — trzyma kontrolki otwarte, prosi jądro
    o ich zdarzenia (SUBSCRIBE_EVENTS) i po każdym czyta gniazda od nowa. Coś w gnieździe — **wyjście „Słuchawki”**, puste —
@@ -77,10 +77,22 @@ ADR 0054 pkt 1); swoje kopie zamyka od razu. Bez `open`, `socket`, `memfd_create
    usługa tylko mówi, co gra, i bierze głośność tego wyjścia: każde wyjście ma własną głośność i wyciszenie
    (`DZWIEK_GLOSNOSC` z `c` = wyjście; zapamiętuje je gui — D5). Bez gniazda (QEMU) — zawsze głośniki.
 
-**Energia (T8, decyzja kroku 2):** `power_save` kodeka wymaga w jądrze `PM`, a `PM` zmienia zachowanie także USB, i915
-i kart sieciowych (usypianie urządzeń). Bez pomiaru na laptopach właściciela (kontener nie ma baterii) i przy zamrożonym
-zakresie wersji K1 zostaje bez `PM`: karta po 5 s ciszy nie gra (DROP + HW_FREE), kodek nie usypia. Pomiar i decyzja —
-w „Później” (`DO_ZROBIENIA.txt`).
+**Uśpienie kodeka (0.18.1, `kodek.c`):** gdy nic nie gra i nikt nie słucha mikrofonu, usługa **zamyka węzły PCM** karty
+(odtwarzanie i nagrywanie; kontrolki zostają otwarte — zdarzenia gniazd). Bez otwartego węzła PCM jądro usypia kodek HDA
+po 1 s (`SND_HDA_POWER_SAVE_DEFAULT=1`, `PM` jest od 0.14.8), a przy obudzeniu **ustawia go od nowa** — z tym, co jest
+wtedy w gniazdach, jak każdy Linux z serwerem dźwięku. Log: „karta zamknięta (cisza): kodek może zasnąć”.
+- Nowy strumień albo słuchacz mikrofonu przy zamkniętych węzłach: strumień jest przyjęty i czeka, usługa prosi nadzorcę
+  o węzły (`DZWIEK_OBUDZ` na fd 3 — kanał dźwięku jest od 0.18.1 dwukierunkowy; ponownie po 2 s bez odpowiedzi; log
+  „budzę kartę”, „karta obudzona”), a gdy przyjdą — karta gra, mikrofon nagrywa.
+- **Zmiana w gnieździe** (słuchawki, mikrofon) przy otwartych węzłach: usługa je zamyka („karta zamknięta (gniazdo)”) i prosi
+  o nie znowu po 1,5 s, jeśli ktoś dalej gra albo słucha — kodek zdąży zasnąć, a jądro ustawi go dla nowego wyjścia
+  (dźwięk ma wtedy ok. 1,5 s przerwy). Przy zamkniętych węzłach kodek budzi samo zdarzenie gniazda.
+- **Dlaczego (Zephyrus G14 2022, ALC289):** sterownik Realteka (`sound/hda/codecs/realtek/alc269.c`, `alc225_init`) włącza
+  tor słuchawek (zasilanie, „3k pull low”) tylko przy ustawianiu kodeka i tylko, gdy słuchawki są wtedy w gnieździe. Do
+  0.18.0 węzły były otwarte zawsze, a kodek nie zasypiał wcale (`SND_HDA_POWER_SAVE_DEFAULT=0`) — ustawiał się raz, przy
+  starcie: głośniki milczały, słuchawki wpięte później nie grały, a wszystko działało tylko po starcie ze słuchawkami.
+  Potwierdzenie na sprzęcie — właściciel (`DO_ZROBIENIA.txt`).
+- Energia: kodek śpi w ciszy (wcześniej — „Później”, po pomiarze; pomiar na baterii dalej w „Później”).
 
 ## Mikrofon (0.13.5 krok 1, ADR 0065; D2: A, D3: A)
 Nagrywa ta sama usługa (jeden właściciel karty). Nadzorca daje jej z kartą jej pierwszy węzeł nagrywania (`DZWIEK_KARTA`
@@ -176,6 +188,7 @@ Typy i pola: `k1_komunikat.h` (sekcja „0.12.0 step 1”), sprawdzanie: `k1_kom
 | `DZWIEK_KARTA` | nadzorca → usługa (+ fd) | a = węzeł (ODTWARZANIE / KONTROLKI / — 0.13.5 — NAGRYWANIE), b = karta 0…31, c = urządzenie 0…31 (kontrolki: 0) |
 | `DZWIEK_KLIENT` | nadzorca → usługa (+ fd) | a = wiersz `K1_DZW_KLIENCI`, b = UID klienta, c = strefa (tylko klient `STREFA`, krok 3), d = 1 może słuchać mikrofonu (0.13.5 krok 2: tylko `STREFA` z przełącznikiem „Mikrofon”) |
 | `DZWIEK_BEZ_KARTY` | nadzorca → usługa | wszystko 0 |
+| `DZWIEK_OBUDZ` (0.18.1) | usługa → nadzorca | wszystko 0: usługa zamknęła węzły PCM (uśpienie kodeka) i potrzebuje ich znowu — nadzorca wysyła jeszcze raz `DZWIEK_KARTA` ODTWARZANIE i NAGRYWANIE tej samej karty (nigdy kontrolek); inny komunikat — odrzucony, log „odrzucono prośbę usługi” |
 | `DZWIEK_OTWORZ` | klient → usługa (+ fd pierścienia) | a = format pierścienia `K1_DZW_FORMAT_*` (0.12.3: 0 S16, 1 F32), b = `K1_DZW_KIER_GRA` / `SLUCHA` (0.13.5: mikrofon do pierścienia), reszta 0 |
 | `DZWIEK_ZAPISANO` | klient → usługa | a = nowe ramki 1…16384 |
 | `DZWIEK_ZAMKNIJ` | klient → usługa | a = 0 po odegraniu / 1 od razu, b = kierunek (0.13.5: SŁUCHA — tylko a = 1) |

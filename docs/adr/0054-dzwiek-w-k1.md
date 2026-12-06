@@ -79,6 +79,10 @@ włączeniu taka, jak przy wyłączaniu — osobno głośniki i słuchawki).
     Usługa dźwięku nie dostaje skarbca (jej klatka zostaje bez kanałów poza kartą i klientami).
 12. **Energia (T8):** `PM` w jądrze — **jeszcze nie**: zmienia też USB, i915 i karty sieciowe, a pomiaru na laptopach w tym
     kroku nie ma; karta po 5 s ciszy dalej przestaje grać (DROP + HW_FREE). Pomiar i decyzja — „Później”.
+    [Uzupełnienie 0.18.1: `PM` jest od 0.14.8 (ADR 0077); od 0.18.1 kodek zasypia — `SND_HDA_POWER_SAVE_DEFAULT=1`, usługa
+    zamyka węzły PCM po ciszy i po zmianie w gnieździe, a o nowe prosi nadzorcę (`DZWIEK_OBUDZ`; kanał od nadzorcy staje
+    się dwukierunkowy, jedyna prośba usługi to ta). Powód: Zephyrus G14 (ALC289) włącza tor słuchawek tylko przy ustawianiu
+    kodeka; jeden właściciel karty bez zmian — węzły dalej otwiera tylko nadzorca, dostaje je tylko usługa dźwięku.]
 
 ## Uzupełnienie — krok 3 (dźwięk przeglądarki, głośnik na pasku sesji; 2026-11-25)
 Właściciel, 2026-11-25: **D6 = A** (mały głośnik na pasku okna sesji, która gra; kliknięcie wycisza tylko tę sesję) —

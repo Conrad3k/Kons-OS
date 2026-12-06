@@ -19,15 +19,17 @@
 #include "k1_dzwiek.h"
 #include "k1_karty.h"
 
-int dzwiek_kanal = -1; /* our end of the service's fd 3 (KN_DO: one way) */
+int dzwiek_kanal = -1; /* our end of the service's fd 3 (KN_OD since 0.18.1: its only request is DZWIEK_OBUDZ) */
 int uevent_dzwiek;      /* a kernel event of "sound" since the last loop pass (urzadzenia.c) */
 static int karta_wyslana, bez_karty_wyslano, gui_wyslano, ustawienia_wyslano, muzyka_wyslano;
+static int karta_nr = -1, karta_urz; /* 0.18.1: the card sent, for DZWIEK_OBUDZ (its PCM nodes again) */
 static int strefa_wyslano[K1_STREFY_MAKS + 1];
 
 /* A new service: the card and the clients again (KANAL_DZWIEKU, kanaly.h). */
 void dzwiek_nowy_kanal(void)
 {
     karta_wyslana = bez_karty_wyslano = gui_wyslano = ustawienia_wyslano = muzyka_wyslano = 0;
+    karta_nr = -1;
     memset(strefa_wyslano, 0, sizeof strefa_wyslano);
 }
 
@@ -137,26 +139,62 @@ static int wyslij_wezel(int rodzaj, int karta, int urz, const char *sciezka, int
     return r;
 }
 
+/* The card's PCM nodes: playback, and (0.13.5) the first recording node of the same card — the service records only on
+ * request. `log`: say it (at the start; 0.18.1: not each time the service wakes the card). 0 or -1. */
+static int wyslij_pcm(int karta, int urz, int log)
+{
+    char sciezka[64];
+    snprintf(sciezka, sizeof sciezka, DEV "/snd/pcmC%dD%dp", karta, urz);
+    if (wyslij_wezel(K1_DZW_WEZEL_ODTWARZANIE, karta, urz, sciezka, O_RDWR | O_NONBLOCK) != 0)
+        return -1;
+    if (znajdz_nagrywanie(karta, &urz) == 0) {
+        snprintf(sciezka, sizeof sciezka, DEV "/snd/pcmC%dD%dc", karta, urz);
+        if (wyslij_wezel(K1_DZW_WEZEL_NAGRYWANIE, karta, urz, sciezka, O_RDONLY | O_NONBLOCK) == 0 && log)
+            k1_log(TAG, "dźwięk: mikrofon — karta %d, urządzenie %d", karta, urz);
+    } else if (log) {
+        k1_log(TAG, "dźwięk: karta %d nie ma mikrofonu", karta);
+    }
+    return 0;
+}
+
 static int wyslij_karte(void)
 {
     char sciezka[64];
     int karta = 0, urz = 0;
     if (znajdz_odtwarzanie(&karta, &urz) != 0)
         return -1;
-    snprintf(sciezka, sizeof sciezka, DEV "/snd/pcmC%dD%dp", karta, urz);
-    if (wyslij_wezel(K1_DZW_WEZEL_ODTWARZANIE, karta, urz, sciezka, O_RDWR | O_NONBLOCK) != 0)
-        return -1;
     snprintf(sciezka, sizeof sciezka, DEV "/snd/controlC%d", karta);
     wyslij_wezel(K1_DZW_WEZEL_KONTROLKI, karta, 0, sciezka, O_RDWR); /* without it the card plays at its own volume */
+    if (wyslij_pcm(karta, urz, 1) != 0)
+        return -1;
+    karta_nr = karta, karta_urz = urz;
     k1_log(TAG, "dźwięk: karta %d, urządzenie %d dla usługi dźwięku", karta, urz);
-    if (znajdz_nagrywanie(karta, &urz) == 0) { /* 0.13.5: the microphone of the same card — the service records only on request */
-        snprintf(sciezka, sizeof sciezka, DEV "/snd/pcmC%dD%dc", karta, urz);
-        if (wyslij_wezel(K1_DZW_WEZEL_NAGRYWANIE, karta, urz, sciezka, O_RDONLY | O_NONBLOCK) == 0)
-            k1_log(TAG, "dźwięk: mikrofon — karta %d, urządzenie %d", karta, urz);
-    } else {
-        k1_log(TAG, "dźwięk: karta %d nie ma mikrofonu", karta);
-    }
     return 0;
+}
+
+/* 0.18.1: the service's fd 3 — it may only ask for the card's PCM nodes again (DZWIEK_OBUDZ): it closes them after the
+ * silence and when a jack changes, so that the codec sleeps (power_save) and the kernel sets it up again when it wakes
+ * (with what is in the jacks then — the Zephyrus G14's ALC289 powers its outputs up only there). Once per pass. */
+void obsluz_dzwiek(void)
+{
+    int prosba = 0;
+    for (int i = 0; i < 8 && dzwiek_kanal >= 0; i++) {
+        struct k1_komunikat k;
+        enum k1_odbior_wynik w = k1_odbierz_komunikat(dzwiek_kanal, K1_UID_DZWIEK, K1_KIER_DO_NADZORCY, &k, NULL);
+        if (w == K1_ODB_PUSTO)
+            break;
+        if (w == K1_ODB_KONIEC) {
+            close(dzwiek_kanal);
+            dzwiek_kanal = -1;
+            return;
+        }
+        if (w == K1_ODB_JEST && k.typ == K1_KOM_DZWIEK_OBUDZ)
+            prosba = 1;
+        else
+            k1_log(TAG, "dźwięk: odrzucono prośbę usługi");
+    }
+    if (prosba && karta_wyslana && karta_nr >= 0 && wyslij_pcm(karta_nr, karta_urz, 0) != 0)
+        k1_log(TAG, "dźwięk: karta %d nie wróciła do usługi", karta_nr);
 }
 
 /* A new channel of client `rodzaj` (K1_DZW_KLIENT_*) with UID `uid` (a zone's: its number, `mikrofon` 1 — it may hear

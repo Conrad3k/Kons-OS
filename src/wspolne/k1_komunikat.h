@@ -780,8 +780,12 @@ enum k1_komunikat_typ {
                                     * (in order), c=1 the last one, else 0, d..e=0; + 1 sealed memfd of exactly
                                     * a × K1_MUZ_RAMKA bytes: 48 kHz, float left, right */
     K1_KOM_DEKM_BLAD = 269,        /* a=K1_MUZ_BLAD_* (< 0): no answer from this file, b..e=0 */
+    /* 0.18.1: dzwiek → nadzorca (its fd 3, KANAL_DZWIEKU, K1_KIER_DO_NADZORCY) */
+    K1_KOM_DZWIEK_OBUDZ = 270,     /* obiekt=0, all 0: the service closed the card's PCM nodes (the codec could sleep) and
+                                    * needs them again — nadzorca sends DZWIEK_KARTA ODTWARZANIE and NAGRYWANIE of the same
+                                    * card again (never the controls) */
 };
-#define K1_KOM_TYP_MAKS K1_KOM_DEKM_BLAD /* the highest type in use (the checks: test_komunikat) */
+#define K1_KOM_TYP_MAKS K1_KOM_DZWIEK_OBUDZ /* the highest type in use (the checks: test_komunikat) */
 
 /* What happened to the connection (SIEC_WIFI_ZDARZENIE a). */
 enum k1_wifi_zdarzenie {

@@ -58,6 +58,12 @@ static int slucha_ktos(void)
     return 0;
 }
 
+/* 0.18.1 (kodek.c): someone hears the microphone — its node must be open */
+int mikrofon_slucha(void)
+{
+    return slucha_ktos();
+}
+
 /* K1 hears it (not a zone): the bit of DZWIEK_STAN e; the steering clients hear when it changes. */
 static void zglos(void)
 {

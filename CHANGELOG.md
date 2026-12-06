@@ -3,6 +3,38 @@
 Format: każda wersja ma sekcje **Dodane**, **Zmienione**, **Naprawione**, **Usunięte** (tylko potrzebne).
 Numeracja: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md#wersjonowanie). Tagi wersji K1: `k1-vX.Y.Z`.
 
+## [0.18.1] — 2026-12-06
+
+**Dźwięk na Zephyrusie** (zgłoszenie właściciela z 2026-12-06: z głośników nic, słuchawki wpięte po starcie nie grają,
+wszystko działa tylko po starcie z wpiętymi słuchawkami). Kodek dźwięku zasypia teraz w ciszy i budzi się przy następnym
+dźwięku, a przy wpięciu lub wypięciu słuchawek ustawia się od nowa — jak w każdym Linuksie z serwerem dźwięku. Przy
+wpięciu słuchawek w trakcie grania dźwięk ma ok. 1,5 s przerwy. Przy okazji laptop oszczędza prąd w ciszy.
+
+Opis w K1: Dźwięk na laptopach ASUS (Zephyrus G14): głośniki i przełączanie na słuchawki.
+
+### Naprawione
+- **Głośniki i słuchawki na Zephyrusie G14 2022 (Realtek ALC289)**: sterownik Realteka w jądrze
+  (`sound/hda/codecs/realtek/alc269.c`, `alc225_init`) włącza tor słuchawek tylko przy ustawianiu kodeka i tylko, gdy
+  słuchawki są wtedy w gnieździe. K1 trzymał węzły karty otwarte cały czas, a kodek nie zasypiał wcale
+  (`SND_HDA_POWER_SAVE_DEFAULT=0`), więc kodek ustawiał się tylko raz, przy starcie. Teraz:
+  - **uśpienie kodeka** (`src/dzwiek/kodek.c`): po 5 s ciszy usługa dźwięku zamyka węzły PCM (odtwarzanie, nagrywanie;
+    kontrolki zostają — zdarzenia gniazd), jądro usypia kodek po 1 s (`SND_HDA_POWER_SAVE_DEFAULT=1`), a przy następnym
+    dźwięku albo słuchaczu mikrofonu usługa prosi nadzorcę o węzły (`DZWIEK_OBUDZ`, nowy komunikat 270; kanał dźwięku jest
+    teraz dwukierunkowy) i jądro ustawia kodek od nowa, z tym, co jest w gniazdach;
+  - **zmiana w gnieździe** przy otwartych węzłach: usługa je zamyka i prosi o nie znowu po 1,5 s, jeśli coś dalej gra.
+  Potwierdzenie na sprzęcie — właściciel (DO_ZROBIENIA, punkt 4).
+
+### Zmienione
+- Węzły karty pokazuje się w logu raz (przy pierwszym przyjęciu), nie po każdym obudzeniu karty.
+
+### Testy
+- `test_dzwiek`: `DZWIEK_OBUDZ` tylko od usługi do nadzorcy, same zera (NEGATYWNE: inny kierunek, niezerowe pola).
+- `test-dzwiek.sh`: po ciszy węzły zamknięte („kodek może zasnąć”), próba z Ustawień budzi kartę, nadzorca nie odrzuca
+  żadnej prośby usługi; sprawdzenie węzłów `/dev/snd` — nikt poza usługą (w ciszy — nikt).
+
+### Ograniczenia
+- QEMU nie ma gniazda słuchawek: przełączanie po zmianie w gnieździe sprawdza tylko właściciel na sprzęcie.
+
 ## [0.18.0] — 2026-12-06
 
 **Szybka grafika na Radeonie, okienko sieci, „Nowy folder” na pulpicie** (prośby właściciela z 2026-12-06). Przeglądarka

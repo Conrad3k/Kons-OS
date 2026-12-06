@@ -56,9 +56,12 @@ static void karta_od_nadzorcy(const struct k1_komunikat *m, int fd)
         return;
     }
     if (karta_przyjmij(fd, m->b, m->c) == 0) {
+        int byla = stan_karty == K1_DZW_KARTA_JEST;
         stan_karty = K1_DZW_KARTA_JEST;
         cisza_od = k1_teraz();
-        klienci_stan_wszystkim();
+        kodek_karta(); /* 0.18.1: again after the codec slept — a waiting stream plays */
+        if (!byla)
+            klienci_stan_wszystkim();
     }
 }
 
@@ -178,6 +181,7 @@ int main(void)
         if (kfd >= 0 && klienci_strumienie() == 0)
             czas = 250; /* the silence after the last stream: look whether it is time to sleep */
         czas = klienci_czas(czas);
+        czas = kodek_czas(czas, k1_teraz()); /* 0.18.1 */
         for (int j = 0; j < 2; j++) { /* 0.12.3 steps 2–3: the last change of the bands, of a scene, said within 0.5 s */
             int zal = j == 0 ? korektor_zalegle(k1_teraz()) : przestrzen_zalegle(k1_teraz());
             if (zal >= 0 && (czas < 0 || czas > zal))
@@ -190,6 +194,7 @@ int main(void)
         if ((pfd[2].revents & (POLLIN | POLLERR)) && kontrolki_zdarzenia()) {
             k1_log(TAG, "wyjście: %s, mikrofon: %s", k1_dzw_wyjscie_nazwa(kontrolki_wyjscie()),
                    k1_dzw_zrodlo_nazwa(kontrolki_zrodlo()));
+            kodek_gniazdo(k1_teraz()); /* 0.18.1: the kernel sets the codec up for it when it wakes */
             klienci_stan_wszystkim();
         }
         klienci_obsluz(&pfd[3]);
@@ -197,6 +202,7 @@ int main(void)
             mikrofon_okres();
         if (kfd >= 0)
             graj((pfd[1].revents & (POLLOUT | POLLERR)) != 0);
+        kodek_okresowe(k1_teraz());
         klienci_sesje();
     }
 }

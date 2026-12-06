@@ -290,8 +290,10 @@ Point, kodek Realtek albo Conexant — do potwierdzenia; QEMU: `ich9-intel-hda` 
 i nowszych zasila łącze kodeka HDMI — analogowy działa i bez niego). Kodeki Realteka i Conexanta wybierają klasę LED
 (dioda wyciszenia), więc `INPUT_LEDS` wprost wyłączone. Wprost wyłączone opcje „default y” (żeby robot nie miał pytań —
 `scripts/porownaj-jadro.sh`: 0): OSS, timery ALSA, `/proc/asound`, stare ioctl, karty z `sound/drivers`, USB, FireWire,
-`sound/x86`, ASoC (SOF/AVS/SST), sekwencer, hwdep, „beep”, łatki kodeka, pozostałe rodziny Realteka. Kodek analogowy nie
-zasypia sam (`SND_HDA_POWER_SAVE_DEFAULT=0`, od 0.14.8 krok 3 jest `PM`) — kartę zatrzymuje usługa dźwięku po 5 s ciszy.
+`sound/x86`, ASoC (SOF/AVS/SST), sekwencer, hwdep, „beep”, łatki kodeka, pozostałe rodziny Realteka. Kodek analogowy od
+0.18.1 zasypia 1 s po zamknięciu ostatniego węzła PCM (`SND_HDA_POWER_SAVE_DEFAULT=1`; `PM` jest od 0.14.8 krok 3) — węzły
+zamyka usługa dźwięku po 5 s ciszy i przy zmianie w gnieździe, a jądro po obudzeniu ustawia kodek od nowa (Zephyrus G14
+2022, ALC289: tor słuchawek włącza tylko wtedy — `docs/komponenty/dzwiek.md`, „Uśpienie kodeka”).
 Od 0.14.8 krok 3 (ADR 0077) **kodek HDMI kart AMD** (`SND_HDA_CODEC_HDMI` + `_HDMI_ATI`) — tylko po to, żeby Radeon mógł
 zasnąć: wyjście dźwięku HDMI karty to osobna funkcja PCI, od której karta zależy (`quirk_gpu_hda`), a dopiero sterownik
 kodeka HDMI AMD pozwala jej zasnąć (`auto_runtime_pm`). Dźwięku przez HDMI K1 nie wybiera. Kodeki HDMI Intela, NVIDII,

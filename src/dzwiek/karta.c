@@ -17,6 +17,7 @@
 #include "k1_log.h"
 
 static int pcm = -1, spi = 1, wybrany = -1, bity_karty = 16;
+static int znana; /* 0.18.1: a playback node came once — closed by kodek.c, it comes again on request */
 static unsigned long przerwy;
 
 /* The formats K1 tries, the best first (rule 5: a row each). bity 0: the card's msbits (at most 24). */
@@ -69,7 +70,9 @@ int karta_przyjmij(int fd, int nr, int urzadzenie)
             *c = '?'; /* the kernel's name of a driver: printable ASCII in the log */
     pcm = fd;
     spi = 1;
-    k1_log(TAG, "karta %d, urządzenie %d: odtwarzanie „%s”", nr, urzadzenie, (const char *)info.name);
+    if (!znana) /* 0.18.1: again after each sleep of the codec — said once */
+        k1_log(TAG, "karta %d, urządzenie %d: odtwarzanie „%s”", nr, urzadzenie, (const char *)info.name);
+    znana = 1;
     return 0;
 }
 
@@ -142,10 +145,30 @@ static int parametry(void)
     return 0;
 }
 
+int karta_otwarta(void)
+{
+    return pcm >= 0;
+}
+
+int karta_gra(void)
+{
+    return pcm >= 0 && !spi;
+}
+
+/* 0.18.1 (kodek.c): the node closed — with no PCM open the kernel lets the codec sleep */
+void karta_zamknij(void)
+{
+    karta_usypiaj();
+    if (pcm >= 0)
+        close(pcm);
+    pcm = -1;
+    spi = 1;
+}
+
 int karta_obudz(void)
 {
     if (pcm < 0)
-        return -1;
+        return znana ? 0 : -1; /* 0.18.1: closed — the stream waits, kodek.c asks for the node */
     if (!spi)
         return 0;
     if (parametry() != 0 || ioctl(pcm, (int)SNDRV_PCM_IOCTL_PREPARE) != 0)

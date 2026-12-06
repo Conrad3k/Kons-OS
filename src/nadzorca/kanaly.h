@@ -25,8 +25,9 @@
 #define KANAL_SIECI { KN_OD, &siec_kanal, NULL, siec_nowy_kanal } /* siec: the card with a cable, its address (siec.c) */
 /* 0.9.1 step 2: Ustawienia → siec straight (a Wi-Fi password never passes through us; wifi_polacz.c) */
 #define KANAL_DO_SIECI { KN_SIEC, NULL, NULL, NULL }
-/* 0.12.0 step 1: the sound service — the card's nodes, its clients' channels (dzwiek.c; one way) */
-#define KANAL_DZWIEKU { KN_DO, &dzwiek_kanal, NULL, dzwiek_nowy_kanal }
+/* 0.12.0 step 1: the sound service — the card's nodes, its clients' channels (dzwiek.c); 0.18.1: also its request for
+ * the card's PCM nodes again (DZWIEK_OBUDZ — it closes them while nothing plays, so that the codec can sleep) */
+#define KANAL_DZWIEKU { KN_OD, &dzwiek_kanal, NULL, dzwiek_nowy_kanal }
 /* 0.14.0 step 2a: the Sklep window — the applications' states in, install and remove out (sklep_okno.c) */
 #define KANAL_SKLEPU { KN_OD, &sklep_kanal, NULL, sklep_nowy_kanal }
 /* 0.17.5 (ADR 0084): Muzyka — a music decoder on request, the channel to the sound service (muzyka.c, dzwiek.c) */

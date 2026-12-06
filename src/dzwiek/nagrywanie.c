@@ -17,6 +17,7 @@
 #include "k1_log.h"
 
 static int pcm = -1, otwarte, bajty = 2, kanaly = 2;
+static int znana, chce; /* 0.18.1: a recording node came once; someone hears while it is closed (kodek.c asks for it) */
 static unsigned long przepelnienia, puste; /* puste: poll said a period waits, the read had none */
 
 /* What K1 asks the card for, the best first (rule 5: a row each): the format and its bytes, the channels. */
@@ -33,7 +34,24 @@ static const struct {
 
 int nagr_jest(void)
 {
+    return pcm >= 0 || znana;
+}
+
+int nagr_otwarta(void)
+{
     return pcm >= 0;
+}
+
+/* 0.18.1 (kodek.c): the node closed — after the silence (nobody hears) or a jack (whoever heard waits for it again) */
+void nagr_odloz(void)
+{
+    if (otwarte) {
+        nagr_zamknij();
+        chce = 1;
+    }
+    if (pcm >= 0)
+        close(pcm);
+    pcm = -1;
 }
 
 int nagr_fd(void)
@@ -67,7 +85,11 @@ int nagr_przyjmij(int fd, int nr, int urzadzenie)
         if (*c < 0x20 || *c > 0x7e)
             *c = '?';
     pcm = fd;
-    k1_log(TAG, "karta %d, urządzenie %d: nagrywanie „%s”", nr, urzadzenie, (const char *)info.name);
+    if (!znana)
+        k1_log(TAG, "karta %d, urządzenie %d: nagrywanie „%s”", nr, urzadzenie, (const char *)info.name);
+    znana = 1;
+    if (chce && nagr_otworz() != 0) /* 0.18.1: someone heard before the node was closed, or asked while it was */
+        k1_log(TAG, "mikrofon nie wrócił po obudzeniu karty");
     return 0;
 }
 
@@ -142,8 +164,11 @@ int nagr_otworz(void)
     static uint8_t pierwszy[K1_DZW_OKRES * 2 * 4];
     struct snd_pcm_sw_params s;
     int u = 0;
-    if (pcm < 0)
-        return -1;
+    if (pcm < 0) {
+        chce = znana; /* 0.18.1: closed — it records when the node comes again (kodek.c asks for it) */
+        return znana ? 0 : -1;
+    }
+    chce = 0;
     if (otwarte)
         return 0;
     while (u < USTAWIENIA && hw_parametry(u) != 0)
@@ -176,6 +201,7 @@ int nagr_otworz(void)
 
 void nagr_zamknij(void)
 {
+    chce = 0;
     if (!otwarte)
         return;
     ioctl(pcm, (int)SNDRV_PCM_IOCTL_DROP);
