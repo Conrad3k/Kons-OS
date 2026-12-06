@@ -116,6 +116,7 @@ struct stan {
     int nowy_tryb;          /* requested by Ustawienia, applied between frames (0: none) */
     struct bufor buf[2];
     int przedni, flip_w_toku, brak_flip;
+    int amdgpu; /* 0.18.1: the card is amdgpu — a zone's buffer is waited for with poll, never DMA_BUF_IOCTL_SYNC */
     int32_t W, H;
     struct k1_obraz tlo, scena;
     struct obszar nowe;   /* scene areas to recompose */
@@ -327,6 +328,8 @@ void pomiar_skladanie(uint64_t us); /* one composition of the scene */
 void pomiar_zapis(uint64_t us);     /* the scene into the card's buffer */
 void pomiar_wymiana(int koniec);    /* the page flip asked (0) / done (1) */
 void pomiar_loguj(void);            /* the loop: the line every 10 s while a zone's window is open */
+void pomiar_bufor(uint64_t czekanie_us, uint64_t odczyt_us); /* 0.18.1: a zone's buffer composed by the processor */
+void pomiar_warstwa(void);          /* 0.18.1: a frame with a zone's window on the layer of the card */
 
 /* drm.c */
 int drm(int fd, unsigned long req, void *arg);

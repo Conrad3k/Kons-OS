@@ -173,7 +173,7 @@ int main(void)
             int *fd;
             void (*obsluz)(void);
         } kanaly[] = {
-            { &test_kanal, obsluz_test },     { &gui_kanal, obsluz_gui },
+            { &test_kanal, obsluz_test },     { &gui_kanal, obsluz_gui }, { &dzwiek_kanal, obsluz_dzwiek }, /* 0.18.1 */
             { &skarb_ster, obsluz_skarbiec }, /* skarbiec ending is seen by waitpid */
             { &inst_kanal, obsluz_instalacje }, { &inst_ster, obsluz_zapis },
             { &akt_kanal, obsluz_aktualizacje }, /* 0.10.5 step 1: Ustawienia → Aktualizacje */

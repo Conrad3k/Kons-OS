@@ -10,7 +10,8 @@
 #include "k1_komunikat.h"
 
 #define TAG "K1-DZWIEK"
-#define FD_NADZORCA 3 /* from nadzorca, one way (its UID 0 checked): the card's nodes, the clients' channels */
+#define FD_NADZORCA 3 /* from nadzorca (its UID 0 checked): the card's nodes, the clients' channels; 0.18.1: to it
+                       * DZWIEK_OBUDZ (kodek.c) */
 #define KLIENCI_MAKS 12 /* channels at once (gui, Ustawienia, the test program, a VMM per zone with a window) */
 
 struct pollfd;
@@ -42,6 +43,8 @@ int nagr_fd(void);                                 /* for poll while it records 
 int nagr_czytaj(uint8_t *ramki);                   /* one period: K1_DZW_OKRES frames read, 0 none yet, -1 failed */
 int nagr_bajty(void);                              /* bytes of a sample it records (2, 4) */
 int nagr_kanaly(void);                             /* 1 or 2 */
+int nagr_otwarta(void);                            /* 0.18.1: the node is here (not closed by kodek.c) */
+void nagr_odloz(void);                             /* 0.18.1: close the node; whoever heard waits for it again */
 
 /* mikrofon.c — who hears the microphone and what they get (0.13.5 step 1): the clients' requests, each period. */
 int32_t mikrofon_pole(void);                       /* DZWIEK_STAN e (k1_dzw_mik_pole) */
@@ -53,6 +56,7 @@ int mikrofon_prosba(int i, int rodzaj, const struct k1_komunikat *m); /* DZWIEK_
 void mikrofon_przyjmij(int fd, int nr, int urzadzenie); /* DZWIEK_KARTA NAGRYWANIE */
 int mikrofon_fd(void);                             /* nagr_fd */
 void mikrofon_okres(void);                         /* a period recorded: to every listener */
+int mikrofon_slucha(void);                         /* 0.18.1: someone hears (kodek.c) */
 
 /* karta.c — the playback node (pcmC<k>D<u>p) from nadzorca: 48 kHz, stereo, K1_DZW_OKRESY periods of K1_DZW_OKRES
  * frames; 0.12.3 (ADR 0055, T1): the card's best format of its table — 24 bits (HDA: S32_LE with 24 significant), 20,
@@ -65,6 +69,16 @@ int karta_bajty(void);                              /* bytes of one sample in th
 int karta_bity(void);                               /* the bits it really plays (16..24) */
 int karta_zapisz(const uint8_t *ramki);             /* one period in that format: 1 written, 0 no room, -1 the card failed */
 void karta_usypiaj(void);                           /* nothing plays: stop and free the card's buffer (T8) */
+int karta_otwarta(void);                            /* 0.18.1: the node is here (not closed by kodek.c) */
+int karta_gra(void);                                /* 0.18.1: it plays (parameters set, not asleep) */
+void karta_zamknij(void);                           /* 0.18.1: close the node, so that the codec can sleep */
+
+/* kodek.c — the codec's sleep (0.18.1): the PCM nodes closed while nobody needs them, asked for again (DZWIEK_OBUDZ);
+ * closed and asked for again after a jack changes — the kernel sets the codec up for the new output when it wakes. */
+void kodek_okresowe(double t);
+void kodek_karta(void);              /* the playback node came */
+void kodek_gniazdo(double t);        /* the jacks changed */
+int kodek_czas(int czas, double t);  /* the poll's timeout */
 unsigned long karta_przerwy(void);                  /* underruns since the start (the log: a number only) */
 
 /* kontrolki.c — the card's controls (controlC<k>): the outputs on, their hardware volume at 0 dB (T3: the volume is the

@@ -410,8 +410,10 @@ void t_dzwiek_opis(const struct k1_opis_el *el, int n)
     if (!sprawdzone) { /* the popover with the card is open: the card is given out — who holds its nodes */
         int dz, inni = wezly_karty(&dz);
         sprawdzone = 1;
+        /* 0.18.1: in silence the service has closed them (the codec's sleep) — then nobody holds one */
         k1_log(TAG, "dźwięk: węzły karty ma %s (usługa dźwięku: %s, inne procesy: %d)",
-               dz && inni == 0 ? "tylko usługa dźwięku" : "NIE TYLKO usługa dźwięku", dz ? "tak" : "nie", inni);
+               inni != 0 ? "NIE TYLKO usługa dźwięku" : dz ? "tylko usługa dźwięku" : "nikt (uśpienie kodeka)",
+               dz ? "tak" : "nie", inni);
     }
     if (bylo_wyciszone && !wyciszone && ++odciszenia == 2 && !zabita) {
         long pid = find_process("dzwiek");

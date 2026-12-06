@@ -293,11 +293,16 @@ potem działa kolejka w ekranie.
   tabela `STEROWNIKI_WARSTWY`, ADR 0080) — **warstwa karty**: nakładka
   pokazuje bufor bez kopii, kursor na płaszczyźnie kursora, jedno zatwierdzenie atomowe na klatkę (bufor pulpitu, nakładka,
   kursor) ze zdarzeniem wymiany; nowy bufor najpierw próbą `TEST_ONLY`, odmowa = składanie. Inaczej (D4 „A”) ekran składa
-  okno z bufora sam, nieprzezroczyście, z `DMA_BUF_IOCTL_SYNC` przed odczytem i po nim. Log: „warstwa karty (<sterownik>): płaszczyzna …”
+  okno z bufora sam, nieprzezroczyście, z `DMA_BUF_IOCTL_SYNC` przed odczytem i po nim. Karta amdgpu (od 0.18.1) — bez
+  `DMA_BUF_IOCTL_SYNC`: amdgpu przy nim przenosi bufor z pamięci karty do GTT, a następna klatka strefy z powrotem (co klatkę
+  w obie strony — przeglądarka na Zephyrusie G14 cięła); ekran czeka tylko na koniec rysowania (`poll` na dma-bufie, najwyżej
+  50 ms) i czyta wiersze ładowaniem strumieniowym (SSE4.1 `MOVNTDQA`, `odczyt.c`) — pamięci karty procesor nie trzyma
+  w pamięci podręcznej (VRAM przez BAR, GTT z USWC), zwykłe ładowanie czeka na każde 16 bajtów osobno. Log: „warstwa karty (<sterownik>): płaszczyzna …”
   przy starcie (albo „niedostępna”), „okno N: obraz strefy z bufora karty …”, „okno N na warstwie karty …”.
 - Pomiar (0.10.11 krok 1, `pomiar.c`): czas składania sceny, zapisu do bufora karty i wymiany na karcie (od `PAGE_FLIP`
   do `FLIP_COMPLETE`); co 10 s, gdy jest otwarte okno strefy: `pomiar ekranu (10 s, średnio/95%): klatki N, składanie
-  A/B ms, zapis do karty …, wymiana na karcie …` (same liczby).
+  A/B ms, zapis do karty …, wymiana na karcie …` (same liczby); od 0.18.1 druga linia — jak okna stref trafiły na ekran:
+  `pomiar okien stref (10 s): klatki na warstwie karty N; bufor karty procesorem M razy, czekanie A/B ms, odczyt C/D ms`.
 
 ## Zależności
 musl (statycznie, w tym libm), jądro: DRM + `bochs` (QEMU), `i915` (karty Intela — od 0.10.9 krok 2, ADR 0049; page flip

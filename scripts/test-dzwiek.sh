@@ -9,6 +9,8 @@
 # (45 %, bez wyciszenia, D5) i próba z Ustawień. Potem słucha pliku: dokładnie pięć dźwięków (wyciszona próba — cisza),
 # w każdym nuty 660 i 880 Hz, 50 % ≈ 1/8 amplitudy 100 % (krzywa sześcienna), po restarcie tak samo jak przed, 40 % i 45 %
 # w stosunku sześcianów do 50 %; węzły karty ma tylko usługa dźwięku.
+# 0.18.1 (uśpienie kodeka): po ciszy usługa zamyka węzły PCM — kodek może zasnąć; próba z Ustawień budzi kartę
+# (DZWIEK_OBUDZ — nadzorca daje węzły znowu), a nadzorca nie odrzuca żadnej prośby usługi.
 # Krok 3: zamknięcie Ustawień — program testowy uruchamia strefę próbną z tonem 480 Hz (karta virtio-snd VMM-a → usługa
 # dźwięku): głośnik na pasku okna sesji i „Grają teraz” w okienku, kliknięcie głośnika — sesja wyciszona (4 s ciszy), drugie
 # — znów gra; potem gość złośliwy dla karty (VMM kończy jego maszynę). W pliku po pięciu próbach — ton 480 Hz z przerwą.
@@ -81,8 +83,8 @@ q.klik_w(OK, "Kons Spatial Audio")
 q.sprawdz("przełącznik w okienku: scena głośników wyłączona (próby niżej bez sceny)",
           q.czekaj(r"K1-DZWIEK: scena \(Głośniki\): Wyłączony", od=n_sc, czas=30) and
           q.czekaj_na(lambda: not (q.element(OK, "Kons Spatial Audio") or {}).get("stan", 1) & 1, czas=30))
-q.sprawdz("NEGATYWNY/węzły: /dev/snd ma tylko usługa dźwięku (program testowy patrzy na deskryptory)",
-          q.czekaj(r"K1-TEST: dźwięk: węzły karty ma tylko usługa dźwięku", czas=30))
+q.sprawdz("NEGATYWNY/węzły: /dev/snd ma tylko usługa dźwięku (deskryptory; 0.18.1: w ciszy nikt)",
+          q.czekaj(r"K1-TEST: dźwięk: węzły karty ma (tylko usługa dźwięku|nikt \(uśpienie kodeka\))", czas=30))
 
 
 def slad(wzor, n=14):
@@ -130,8 +132,12 @@ q.sprawdz("nadzorca uruchamia usługę dźwięku od nowa, daje jej kartę, gui d
           q.czekaj(r"K1-GUI: dźwięk: kanał do usługi dźwięku", od=n_kanal, czas=60) and
           q.czekaj(r"K1-DZWIEK: klient pulpit: kanał", od=n_klient, czas=60))  # its volume: the WAV (the third sound)
 n_cisza = q.ile(r"K1-DZWIEK: cisza: karta uśpiona")
+n_zam = q.ile(r"K1-DZWIEK: karta zamknięta \(cisza\): kodek może zasnąć")
 proba("po restarcie usługi, 50 %")
 q.sprawdz("5 s ciszy po próbie: karta uśpiona (T8)", q.czekaj(r"K1-DZWIEK: cisza: karta uśpiona", od=n_cisza, czas=60))
+q.sprawdz("0.18.1: potem węzły PCM zamknięte — kodek może zasnąć (uśpienie kodeka)",
+          q.czekaj(r"K1-DZWIEK: karta zamknięta \(cisza\): kodek może zasnąć", od=n_zam, czas=30))
+n_budze, n_obudz = q.ile(r"K1-DZWIEK: budzę kartę"), q.ile(r"K1-DZWIEK: karta obudzona")
 
 # ---- 0.12.0 step 2: the volume keys (D4: A — ekran's pill), Ustawienia → Dźwięk, the remembered volume (D5: A) ----
 q.klik_w("Pasek górny", "Dźwięk")  # the popover closed: the keys go to the shell anyway
@@ -164,6 +170,10 @@ q.zrzut("ustawienia", gdy=lambda w, h, px: True)
 n = q.ile(r"K1-USTAWIENIA: próba: zagrana")
 q.klik_w("Ustawienia", "Odtwórz próbę")
 q.sprawdz("próba z Ustawień zagrana (40 %)", q.czekaj(r"K1-USTAWIENIA: próba: zagrana", od=n, czas=120))
+q.sprawdz("0.18.1: próba przy zamkniętych węzłach budzi kartę (DZWIEK_OBUDZ — nadzorca daje węzły PCM znowu)",
+          q.czekaj(r"K1-DZWIEK: budzę kartę", od=n_budze, czas=30) and
+          q.czekaj(r"K1-DZWIEK: karta obudzona", od=n_obudz, czas=30) and
+          q.ile(r"K1-NADZORCA: dźwięk: odrzucono prośbę usługi") == 0)
 
 n_zap = q.ile(r"K1-GUI: dźwięk: głośność zapamiętana")
 PIG_WYC = lambda: bool((q.element("Pigułka głośności", "Głośność") or {}).get("stan", 0) & 1)

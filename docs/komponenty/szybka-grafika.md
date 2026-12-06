@@ -136,6 +136,9 @@ biblioteką) jest virglrenderer 1.3.0: układ próśb jest bajt w bajt jego, bo 
 - `src/ekran/warstwa.c` (**warstwa karty**): obraz okna strefy idzie na osobną płaszczyznę karty — bez żadnej kopii.
   Sterowniki z warstwą — tabela `STEROWNIKI_WARSTWY` (i915, amdgpu). Nowy bufor na warstwie najpierw próbą (`TEST_ONLY`);
   bufor, którego karta nie przyjmie, składa procesor; zatwierdzenie odrzucone w biegu wyłącza warstwę na dobre (log raz).
+- Składanie procesorem na amdgpu (od 0.18.1, `strefa_bufor.c`, `odczyt.c`): bez `DMA_BUF_IOCTL_SYNC` — amdgpu przenosiłby
+  przy nim bufor z VRAM do GTT co klatkę (przeglądarka cięła); ekran czeka `poll` na koniec rysowania i czyta ładowaniem
+  strumieniowym. Ile klatek idzie warstwą, a ile procesorem — linia „pomiar okien stref” w logu ekranu (co 10 s).
 - Ramka okna (`src/ekran/strefy.c`) jest zawsze rysowana przez K1 poza prostokątem strefy; mały znak układu scalonego
   za nazwą sesji mówi, że strefa działa z pośrednikiem (`STREFY_GRAFIKA`).
 - Kursor zostaje na swojej płaszczyźnie; ekran nigdy nie zleca karcie pracy.
