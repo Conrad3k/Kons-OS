@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/timerfd.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "kompozytor.h"
@@ -54,21 +55,50 @@ void ekran_pokaz(int32_t x, int32_t y, int32_t w, int32_t h)
 }
 
 /* 0.10.5 step 4: K1 resizes the zone's window. On the host only with K1_EKRAN_POTEM="WxH@S" (2026-12-03): S seconds
- * after the start the display becomes WxH once — as K1 maximising a session's window right when its program starts. */
-static int zmiana_fd = -2, nowa_w, nowa_h;
+ * after the start the display becomes WxH — as K1 maximising a session's window right when its program starts. 0.18.0:
+ * a list "WxH@S,WxH@S,…" (S in ms with "ms": "800x600@2500ms") — one change after another, as a person dragging the
+ * frame and maximising (the scenario rozmiar.py: the browser must survive every change). */
+#define ZMIANY_MAKS 128
+static int zmiana_fd = -2, n_zmian, nastepna;
+static struct { int w, h; long ms; } zmiany[ZMIANY_MAKS];
+
+static void nastaw(void)
+{
+    struct timespec t0;
+    struct itimerspec t = { { 0, 0 }, { 0, 0 } };
+    static struct timespec start;
+    long ms;
+    if (start.tv_sec == 0)
+        clock_gettime(CLOCK_MONOTONIC, &start);
+    if (nastepna >= n_zmian)
+        return;
+    clock_gettime(CLOCK_MONOTONIC, &t0);
+    ms = zmiany[nastepna].ms - ((t0.tv_sec - start.tv_sec) * 1000L + (t0.tv_nsec - start.tv_nsec) / 1000000L);
+    ms = ms < 1 ? 1 : ms;
+    t.it_value.tv_sec = ms / 1000, t.it_value.tv_nsec = (ms % 1000) * 1000000L;
+    timerfd_settime(zmiana_fd, 0, &t, NULL);
+}
 
 int ekran_zmiany_fd(void)
 {
     const char *e = getenv("K1_EKRAN_POTEM");
-    int s;
     if (zmiana_fd != -2)
         return zmiana_fd;
     zmiana_fd = -1;
-    if (e != NULL && sscanf(e, "%dx%d@%d", &nowa_w, &nowa_h, &s) == 3 && nowa_w >= 320 && nowa_h >= 240 &&
-        nowa_w <= 4096 && nowa_h <= 4096 && s >= 0 && (zmiana_fd = timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC)) >= 0) {
-        struct itimerspec t = { { 0, 0 }, { s, 1 } };
-        timerfd_settime(zmiana_fd, 0, &t, NULL);
+    while (e != NULL && *e != '\0' && n_zmian < ZMIANY_MAKS) {
+        char *k;
+        long w = strtol(e, &k, 10), h = *k == 'x' ? strtol(k + 1, &k, 10) : 0, v = *k == '@' ? strtol(k + 1, &k, 10) : -1;
+        if (w < 320 || h < 240 || w > 4096 || h > 4096 || v < 0)
+            break;
+        zmiany[n_zmian].w = (int)w, zmiany[n_zmian].h = (int)h, zmiany[n_zmian].ms = k[0] == 'm' ? v : v * 1000L;
+        n_zmian++;
+        e = k[0] == 'm' && k[1] == 's' ? k + 2 : k;
+        if (*e != ',')
+            break;
+        e++;
     }
+    if (n_zmian > 0 && (zmiana_fd = timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC)) >= 0)
+        nastaw();
     return zmiana_fd;
 }
 
@@ -76,15 +106,18 @@ int ekran_zmiana(void)
 {
     uint64_t n;
     uint32_t *px;
-    if (zmiana_fd < 0 || read(zmiana_fd, &n, sizeof n) != (ssize_t)sizeof n ||
-        (px = calloc((size_t)nowa_w * (size_t)nowa_h, 4)) == NULL)
+    int w, h;
+    if (zmiana_fd < 0 || nastepna >= n_zmian || read(zmiana_fd, &n, sizeof n) != (ssize_t)sizeof n)
         return 0;
-    close(zmiana_fd);
-    zmiana_fd = -1;
+    w = zmiany[nastepna].w, h = zmiany[nastepna].h;
+    nastepna++;
+    nastaw();
+    if ((px = calloc((size_t)w * (size_t)h, 4)) == NULL)
+        return 0;
     free(ekran.px);
-    ekran = (struct wyswietlacz){ px, nowa_w, nowa_h, nowa_w };
+    ekran = (struct wyswietlacz){ px, w, h, w };
     scena_zmiana(0, 0, ekran.szer, ekran.wys);
-    fprintf(stderr, "stanowisko: ekran %dx%d\n", nowa_w, nowa_h);
+    fprintf(stderr, "stanowisko: ekran %dx%d (zmiana %d z %d)\n", w, h, nastepna, n_zmian);
     return 1;
 }
 

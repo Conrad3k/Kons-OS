@@ -6,7 +6,8 @@
 # Użycie: scripts/stanowisko.sh [scenariusz] — domyślnie testy/stanowisko/palce.py (przewijanie dwoma palcami po nowej
 # karcie, plan 0.10.1 krok 5); K1_EKRAN=SZERxWYS — inny rozmiar ekranu sesji (0.11.4, np. 1366x640 jak okno sesji
 # na laptopie); K1_EKRAN_POTEM=SZERxWYS@S — po S sekundach ekran sesji zmienia rozmiar (jak K1 maksymalizujący okno sesji
-# zaraz po starcie jej programu; 2026-12-03, testy/stanowisko/ekran.c). Wynik: build/stanowisko/{firefox,kompozytor}.log, zrzuty *.ppm. Wymaga: root (unshare -m,
+# zaraz po starcie jej programu; 2026-12-03, testy/stanowisko/ekran.c; od 0.18.0 lista „SZERxWYS@S,…”, S także w ms
+# „@2500ms”; scenariusz rozmiar.py — wiele zmian rozmiaru pod rząd, lista domyślna niżej). Wynik: build/stanowisko/{firefox,kompozytor}.log, zrzuty *.ppm. Wymaga: root (unshare -m,
 # chroot), scripts/zbuduj.sh (obraz strefy). Narzędzie do szukania błędów — nie wchodzi do scripts/testy.sh (Firefox
 # na hoście zależy od komputera budowy; od 0.10.1 przeglądarkę sprawdza tylko właściciel na sprzęcie — AGENTS.md).
 . "$(dirname "$0")/wspolne.sh"
@@ -19,6 +20,15 @@ OBRAZ=$K1_BUDOWA/strefa-przegladarka
 [ -x "$OBRAZ/usr/bin/firefox-esr" ] || [ -n "${K1_ELECTRON:-}${K1_DISCORD:-}" ] || { echo "[k1] brak obrazu strefy: najpierw scripts/zbuduj.sh"; exit 1; }
 [ -d "$OBRAZ/usr/lib/k1" ] || { echo "[k1] brak obrazu strefy: najpierw scripts/zbuduj.sh"; exit 1; }
 rm -rf "$WYNIK"; mkdir -p "$WYNIK"
+# 0.18.0: rozmiar.py — the frame dragged smaller and back (8 px every 200 ms), then maximise / restore fast (120 ms)
+if [ "$(basename "$SCEN")" = rozmiar.py ] && [ -z "${K1_EKRAN_POTEM:-}" ]; then
+    K1_EKRAN_POTEM=$(awk 'BEGIN { t = 32000; s = "";
+        for (i = 1; i <= 45; i++) { s = s sprintf("%dx%d@%dms,", 1024 - 8 * i, 700 - 5 * i, t); t += 200 }
+        for (i = 44; i >= 0; i--) { s = s sprintf("%dx%d@%dms,", 1024 - 8 * i, 700 - 5 * i, t); t += 200 }
+        for (i = 0; i < 20; i++) { s = s sprintf("%s@%dms,", i % 2 ? "1024x700" : "700x500", t); t += 120 }
+        printf "%s900x640@%dms", s, t + 1000 }')
+    export K1_EKRAN_POTEM
+fi
 gcc -std=c11 -g -O1 -D_GNU_SOURCE -fsanitize=address,undefined -fno-omit-frame-pointer \
     -I"$K1_REPO/src/strefa/kompozytor" -I"$K1_REPO/src/strefa/gosc" -I"$K1_REPO/src/wspolne" -I"$K1_BUDOWA/naglowki/include" \
     $(ls "$K1_REPO"/src/strefa/kompozytor/*.c | grep -v '/drm\.c$') "$K1_REPO/src/wspolne/k1_pomiar.c" "$K1_REPO/src/wspolne/k1_schowek.c" "$K1_REPO/testy/stanowisko/ekran.c" \
